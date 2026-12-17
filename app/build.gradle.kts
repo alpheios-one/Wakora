@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
 }
+
+// Release signing: the Gradle property "wakora.signing" (set in the Gradle user home, never in the
+// repository) names a properties file with storeFile, storePassword, keyAlias and keyPassword.
+val releaseSigning: Properties? =
+  (findProperty("wakora.signing") as String?)
+    ?.let { file(it) }
+    ?.takeIf { it.isFile }
+    ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 android {
   namespace = "app.wakora"
@@ -14,13 +24,33 @@ android {
     minSdk = 26
     targetSdk = 37
     versionCode = 1
-    versionName = "1.0"
+    versionName = "0.1.0"
+  }
+
+  signingConfigs {
+    if (releaseSigning != null) {
+      create("upload") {
+        storeFile = file(releaseSigning.getProperty("storeFile"))
+        storePassword = releaseSigning.getProperty("storePassword")
+        keyAlias = releaseSigning.getProperty("keyAlias")
+        keyPassword = releaseSigning.getProperty("keyPassword")
+      }
+    }
   }
 
   buildTypes {
     release {
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      signingConfig = signingConfigs.findByName("upload")
+    }
+    // The release build signed with the debug key: installs over the development app on a test
+    // phone, so its alarms and settings stay, while the code is shrunk exactly as in a release.
+    create("releaseCheck") {
+      initWith(getByName("release"))
+      signingConfig = signingConfigs.getByName("debug")
+      matchingFallbacks += "release"
     }
   }
   compileOptions {
