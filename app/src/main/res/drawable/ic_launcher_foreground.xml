@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wakora: the sun rising over the horizon. Content stays inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Sun -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M43,64A11,11 0,0 1,65,64Z" />
+    <!-- Rays -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M38.00,64.00L33.00,64.00M40.14,56.00L34.95,53.00M46.00,50.14L43.00,44.95M54.00,48.00L54.00,42.00M62.00,50.14L65.00,44.95M67.86,56.00L73.05,53.00M70.00,64.00L75.00,64.00" />
+    <!-- Horizon -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M30,68H78" />
+    <path android:strokeColor="#B3FFFFFF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M38,75H70" />
+</vector>

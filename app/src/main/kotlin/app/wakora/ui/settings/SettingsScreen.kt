@@ -1,0 +1,662 @@
+package app.wakora.ui.settings
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.wakora.R
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import app.wakora.ui.components.AuroraBackground
+import app.wakora.data.BackgroundAnimation
+import androidx.compose.ui.text.style.TextDecoration
+import app.wakora.ui.components.edgeBump
+import app.wakora.data.shownPages
+import app.wakora.ui.components.stepTick
+import app.wakora.data.pages
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import app.wakora.ui.components.impulse
+import app.wakora.ui.theme.pageIcon
+import app.wakora.ui.theme.GradientThemes
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
+import app.wakora.ui.pageTitle
+import app.wakora.data.Page
+import app.wakora.ui.components.rememberEdgeHaptics
+import app.wakora.data.AppSettings
+import app.wakora.sound.Sounds
+import app.wakora.ui.sound.SoundMissingColor
+import app.wakora.ui.sound.SoundPickerDialog
+import app.wakora.ui.sound.soundSummary
+import app.wakora.reliability.Check
+import app.wakora.reliability.CheckResult
+import app.wakora.reliability.Reliability
+import app.wakora.reliability.Status
+
+private val okColor = Color(0xFF7CF29C)
+private val problemColor = Color(0xFFFF8A80)
+private val unknownColor = Color(0xFFFFD180)
+
+/** Re-runs the reliability checks whenever the screen comes back (e.g. from system settings). */
+@Composable
+fun rememberReliability(): List<CheckResult> {
+  val context = LocalContext.current
+  var results by remember { mutableStateOf(Reliability.run(context)) }
+  LifecycleResumeEffect(Unit) {
+    results = Reliability.run(context)
+    onPauseOrDispose {}
+  }
+  return results
+}
+
+/** Says which checks fail, at the start of the app or when one starts failing; leads to the fixes. */
+@Composable
+fun ReliabilityDialog(failing: List<Check>, onFix: () -> Unit, onLater: () -> Unit) {
+  AlertDialog(
+    onDismissRequest = onLater,
+    title = { Text(stringResource(R.string.reliability_dialog_title)) },
+    text = {
+      Column {
+        Text(stringResource(R.string.reliability_dialog_text))
+        failing.forEach { check ->
+          Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(problemColor))
+            Text(stringResource(check.title), modifier = Modifier.padding(start = 10.dp))
+          }
+        }
+      }
+    },
+    confirmButton = { TextButton(onClick = onFix) { Text(stringResource(R.string.reliability_fix)) } },
+    dismissButton = { TextButton(onClick = onLater) { Text(stringResource(R.string.later)) } },
+  )
+}
+
+/** Banner on every page when something could stop alarms from ringing. */
+@Composable
+fun ReliabilityBanner(lostAlarms: Int, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+  val problems = rememberReliability().count { it.status == Status.PROBLEM }
+  if (problems == 0 && lostAlarms == 0) return
+  Text(
+    if (lostAlarms > 0) stringResource(R.string.alarms_lost_banner) else stringResource(R.string.reliability_banner),
+    color = Color.White,
+    fontSize = 14.sp,
+    modifier = modifier
+      .padding(horizontal = 20.dp, vertical = 8.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(14.dp))
+      .background(Color(0xFFB3261E).copy(alpha = 0.55f))
+      .clickable(onClick = onOpen)
+      .padding(14.dp),
+  )
+}
+
+@Composable
+fun SettingsScreen(
+  settings: AppSettings,
+  onDefaultSound: (String?) -> Unit,
+  onTimerSound: (String?) -> Unit,
+  onThemes: () -> Unit,
+  onAppHaptics: (Boolean) -> Unit,
+  onCrescendo: (Int) -> Unit,
+  onStartPage: (Page?) -> Unit,
+  onPageOrder: (List<Page>) -> Unit,
+  onHiddenPages: (Set<Page>) -> Unit,
+  onWidget: ((AppSettings) -> AppSettings) -> Unit,
+  onAnimation: (BackgroundAnimation) -> Unit,
+  lostAlarms: Int,
+  onDismissLost: () -> Unit,
+  onBack: () -> Unit,
+) {
+  val context = LocalContext.current
+  val view = LocalView.current
+  val results = rememberReliability()
+  var showSounds by rememberSaveable { mutableStateOf(false) }
+  var showTimerSounds by rememberSaveable { mutableStateOf(false) }
+  var checksOpen by rememberSaveable { mutableStateOf(false) }
+  /** The checks of everything alarms need, with the fixes. */
+  val ReliabilitySection: @Composable () -> Unit = {
+    SectionHeader(stringResource(R.string.reliability), stringResource(R.string.reliability_summary))
+
+      if (lostAlarms > 0) {
+        Column(
+          Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(problemColor.copy(alpha = 0.25f)).padding(14.dp)
+        ) {
+          Text(pluralStringResource(R.plurals.alarms_lost_detail, lostAlarms, lostAlarms), color = Color.White, fontSize = 14.sp)
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            OutlinedButton(onClick = { Reliability.openFix(context, Check.AUTOSTART) }) { Text(stringResource(R.string.open), color = Color.White) }
+            OutlinedButton(onClick = onDismissLost) { Text(stringResource(R.string.ok), color = Color.White) }
+          }
+        }
+      }
+
+      // All green: nothing to do, so one line says so; the single checks open on a tap.
+      val allGreen = lostAlarms == 0 && results.isNotEmpty() && results.all { it.status == Status.OK }
+      if (allGreen) {
+        Row(
+          Modifier
+            .padding(top = 12.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.Black.copy(alpha = 0.2f))
+            .clickable { checksOpen = !checksOpen }
+            .padding(14.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Box(Modifier.size(12.dp).clip(CircleShape).background(okColor))
+          Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(stringResource(R.string.reliability_all_ok), color = Color.White, fontSize = 16.sp)
+            Text(stringResource(if (checksOpen) R.string.reliability_hide_checks else R.string.reliability_show_checks), color = okColor, fontSize = 12.sp)
+          }
+          Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(24.dp).rotate(if (checksOpen) 180f else 0f))
+        }
+      }
+      if (!allGreen || checksOpen) {
+        results.forEach { result -> CheckRow(result) { Reliability.openFix(context, result.check) } }
+      }
+  }
+  Column(Modifier.fillMaxSize().safeDrawingPadding().nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+      IconButton(onClick = onBack) { Image(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.back), Modifier.size(28.dp).rotate(90f)) }
+      Text(stringResource(R.string.settings), color = Color.White, fontSize = 24.sp, modifier = Modifier.padding(start = 8.dp))
+    }
+
+    // Something keeps alarms from ringing reliably: that comes first.
+    val failing = lostAlarms > 0 || results.any { it.status == Status.PROBLEM }
+    if (failing) ReliabilitySection()
+
+    SectionHeader(stringResource(R.string.sounds), stringResource(R.string.section_sounds_summary))
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .clickable { showSounds = true }
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.default_sound), color = Color.White, fontSize = 16.sp)
+      Text(soundSummary(context, settings.defaultSound, alarmMode = false, defaultSound = null), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+      if (!Sounds.isAvailable(context, settings.defaultSound)) {
+        Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+      }
+      Text(stringResource(R.string.default_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .clickable { showTimerSounds = true }
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.timer_sound), color = Color.White, fontSize = 16.sp)
+      Text(soundSummary(context, settings.timerSound, alarmMode = false, defaultSound = null, timer = true), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+      if (!Sounds.isAvailable(context, settings.timerSound)) {
+        Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+      }
+      Text(stringResource(R.string.timer_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+    // How fast alarms grow loud; applies to the phone and to cast devices alike.
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.crescendo), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.crescendo_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+        listOf(0, 10, 30, 60).forEach { seconds ->
+          val chosen = settings.crescendoSeconds == seconds
+          Text(
+            if (seconds == 0) stringResource(R.string.crescendo_off) else stringResource(R.string.seconds_short, seconds),
+            color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
+            fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+            modifier = Modifier
+              .clip(RoundedCornerShape(18.dp))
+              .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
+              .clickable {
+                view.impulse()
+                onCrescendo(seconds)
+              }
+              .padding(horizontal = 14.dp, vertical = 8.dp),
+          )
+        }
+      }
+    }
+    // How alarms stay safe with web links and own files: there is always a sound.
+    InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 12.dp))
+
+    SectionHeader(stringResource(R.string.section_look), stringResource(R.string.section_look_summary))
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .clickable(onClick = onThemes)
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.themes), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.themes_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(vertical = 14.dp)
+    ) {
+      Text(stringResource(R.string.animation), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 14.dp))
+      // Each tile plays its animation on the alarm page's colours.
+      val tileColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
+      LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 12.dp)) {
+        items(BackgroundAnimation.entries) { kind ->
+          val chosen = settings.animation == kind
+          Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
+            view.impulse()
+            onAnimation(kind)
+          }) {
+            Box(
+              Modifier
+                .size(width = 64.dp, height = 96.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .border(if (chosen) 2.dp else 0.dp, Color.White, RoundedCornerShape(14.dp))
+            ) { AuroraBackground(colors = { tileColors }, animation = kind) }
+            Text(
+              stringResource(animationNames.getValue(kind)),
+              color = Color.White.copy(alpha = if (chosen) 1f else 0.7f), fontSize = 11.sp,
+              fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+              modifier = Modifier.padding(top = 4.dp),
+            )
+          }
+        }
+      }
+    }
+
+    SectionHeader(stringResource(R.string.section_pages), stringResource(R.string.section_pages_summary))
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.page_order), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.page_order_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      PageOrder(
+        order = settings.pages,
+        hidden = settings.hiddenPages,
+        colorsOf = { GradientThemes.resolve(settings.pageThemes[it], settings.customTheme).colors },
+        onReorder = onPageOrder,
+        onToggle = { page ->
+          val hidden = if (page in settings.hiddenPages) settings.hiddenPages - page else settings.hiddenPages + page
+          // At least one page stays shown.
+          if (hidden.size < Page.entries.size) {
+            view.impulse()
+            onHiddenPages(hidden)
+          } else {
+            view.edgeBump()
+          }
+        },
+      )
+    }
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.start_page), color = Color.White, fontSize = 16.sp)
+      // One tile per choice, coloured like the page it opens; the chosen one is larger and outlined.
+      Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+        (listOf<Page?>(null) + settings.shownPages).forEach { page ->
+          val shownPage = page ?: settings.lastPage
+          StartPageTile(
+            colors = GradientThemes.resolve(settings.pageThemes[shownPage], settings.customTheme).colors,
+            icon = if (page == null) R.drawable.ic_reset else pageIcon(page),
+            label = stringResource(if (page == null) R.string.start_page_last_short else pageTitle(page)),
+            selected = settings.startPage == page,
+          ) {
+            view.impulse()
+            onStartPage(page)
+          }
+        }
+      }
+    }
+
+    SectionHeader(stringResource(R.string.section_use), stringResource(R.string.section_use_summary))
+    Row(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(Modifier.weight(1f)) {
+        Text(stringResource(R.string.app_haptics), color = Color.White, fontSize = 16.sp)
+        Text(stringResource(R.string.app_haptics_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      }
+      Switch(settings.appHaptics, onCheckedChange = onAppHaptics)
+    }
+
+    SectionHeader(stringResource(R.string.widget_section), stringResource(R.string.widget_section_summary))
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      SwitchRow(stringResource(R.string.widget_show_date), settings.widgetDate) { on ->
+        view.impulse()
+        onWidget { it.copy(widgetDate = on) }
+      }
+      SwitchRow(stringResource(R.string.widget_show_alarm), settings.widgetAlarm) { on ->
+        view.impulse()
+        onWidget { it.copy(widgetAlarm = on) }
+      }
+      Text(stringResource(R.string.widget_tap_opens), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
+      Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+        settings.shownPages.forEach { page ->
+          StartPageTile(
+            colors = GradientThemes.resolve(settings.pageThemes[page], settings.customTheme).colors,
+            icon = pageIcon(page),
+            label = stringResource(pageTitle(page)),
+            selected = settings.widgetPage == page,
+          ) {
+            view.impulse()
+            onWidget { it.copy(widgetPage = page) }
+          }
+        }
+      }
+    }
+
+    if (!failing) ReliabilitySection()
+
+    // Where the name comes from, at the very end.
+    InfoBox(stringResource(R.string.about_name_title), stringResource(R.string.about_name_text), Modifier.padding(top = 32.dp))
+    Spacer(Modifier.height(48.dp))
+  }
+
+  val pageColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
+  if (showTimerSounds) {
+    SoundPickerDialog(
+      current = settings.timerSound,
+      alarmMode = false,
+      defaultSound = null,
+      timer = true,
+      title = stringResource(R.string.timer_sound),
+      colors = pageColors,
+      onPick = {
+        onTimerSound(it)
+        showTimerSounds = false
+      },
+      onDismiss = { showTimerSounds = false },
+    )
+  }
+
+  if (showSounds) {
+    SoundPickerDialog(
+      current = settings.defaultSound,
+      alarmMode = false,
+      defaultSound = null,
+      title = stringResource(R.string.default_sound),
+      colors = pageColors,
+      onPick = {
+        onDefaultSound(it)
+        showSounds = false
+      },
+      onDismiss = { showSounds = false },
+    )
+  }
+}
+
+@Composable
+private fun CheckRow(result: CheckResult, onFix: () -> Unit) {
+  val (color, label) = when (result.status) {
+    Status.OK -> okColor to R.string.status_ok
+    Status.PROBLEM -> problemColor to R.string.status_problem
+    Status.UNKNOWN -> unknownColor to R.string.status_unknown
+  }
+  Row(
+    Modifier
+      .padding(top = 12.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .background(Color.Black.copy(alpha = 0.2f))
+      .padding(14.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+      Text(stringResource(result.check.title), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(label), color = color, fontSize = 12.sp)
+      Text(stringResource(Reliability.helpFor(result.check)), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+    if (result.status != Status.OK) {
+      OutlinedButton(onClick = onFix) { Text(stringResource(R.string.open), color = Color.White) }
+    }
+  }
+}
+
+/** A choice of start page: a small gradient tile with the page's symbol, its name below. */
+@Composable
+private fun StartPageTile(colors: List<Color>, icon: Int, label: String, selected: Boolean, onClick: () -> Unit) {
+  Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick)) {
+    Box(
+      Modifier
+        .size(if (selected) 54.dp else 44.dp)
+        .clip(RoundedCornerShape(12.dp))
+        .background(Brush.verticalGradient(colors))
+        .border(if (selected) 2.dp else 0.dp, Color.White, RoundedCornerShape(12.dp)),
+      contentAlignment = Alignment.Center,
+    ) { Image(painterResource(icon), null, Modifier.size(if (selected) 24.dp else 20.dp)) }
+    Text(
+      label,
+      color = Color.White.copy(alpha = if (selected) 1f else 0.7f), fontSize = 11.sp,
+      fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+      modifier = Modifier.padding(top = 4.dp),
+    )
+  }
+}
+
+private val ORDER_TILE = 60.dp
+private val ORDER_GAP = 16.dp
+
+/**
+ * The pages in their order as tiles; tap one to show or hide it, hold one and slide it sideways to
+ * move it. Each change of place ticks; the new order is saved when the tile is let go.
+ */
+@Composable
+private fun PageOrder(
+  order: List<Page>,
+  hidden: Set<Page>,
+  colorsOf: (Page) -> List<Color>,
+  onReorder: (List<Page>) -> Unit,
+  onToggle: (Page) -> Unit,
+) {
+  val view = LocalView.current
+  var items by remember(order) { mutableStateOf(order) }
+  var dragged by remember { mutableStateOf<Page?>(null) }
+  var dragX by remember { mutableFloatStateOf(0f) }
+  val slotPx = with(LocalDensity.current) { (ORDER_TILE + ORDER_GAP).toPx() }
+  Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(ORDER_GAP, Alignment.CenterHorizontally)) {
+    items.forEach { page ->
+      key(page) {
+        val moving = dragged == page
+        val off = page in hidden
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          modifier = Modifier
+            .zIndex(if (moving) 1f else 0f)
+            .graphicsLayer {
+              translationX = if (moving) dragX else 0f
+              val scale = if (moving) 1.12f else 1f
+              scaleX = scale
+              scaleY = scale
+            }
+            .clickable { onToggle(page) }
+            .pointerInput(page) {
+              detectDragGesturesAfterLongPress(
+                onDragStart = {
+                  dragged = page
+                  dragX = 0f
+                  view.impulse()
+                },
+                onDragEnd = {
+                  dragged = null
+                  dragX = 0f
+                  if (items != order) onReorder(items)
+                },
+                onDragCancel = {
+                  dragged = null
+                  dragX = 0f
+                },
+              ) { change, amount ->
+                change.consume()
+                dragX += amount.x
+                val index = items.indexOf(page)
+                // Past half a slot the tile takes its neighbour's place.
+                if (dragX > slotPx / 2 && index < items.lastIndex) {
+                  items = items.toMutableList().apply { add(index + 1, removeAt(index)) }
+                  dragX -= slotPx
+                  view.stepTick()
+                } else if (dragX < -slotPx / 2 && index > 0) {
+                  items = items.toMutableList().apply { add(index - 1, removeAt(index)) }
+                  dragX += slotPx
+                  view.stepTick()
+                }
+              }
+            },
+        ) {
+          Box(
+            Modifier
+              .size(ORDER_TILE)
+              .clip(RoundedCornerShape(14.dp))
+              .graphicsLayer { alpha = if (off) 0.3f else 1f }
+              .background(Brush.verticalGradient(colorsOf(page)))
+              .border(if (moving) 2.dp else 0.dp, Color.White, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center,
+          ) {
+            Image(painterResource(pageIcon(page)), null, Modifier.size(24.dp))
+            // A switched-off page is struck through.
+            if (off) Box(Modifier.size(width = 40.dp, height = 2.dp).graphicsLayer { rotationZ = -45f }.background(Color.White))
+          }
+          Text(
+            stringResource(pageTitle(page)),
+            color = Color.White.copy(alpha = if (off) 0.4f else 0.85f), fontSize = 11.sp,
+            textDecoration = if (off) TextDecoration.LineThrough else null,
+            modifier = Modifier.padding(top = 4.dp),
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+  Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+    Switch(checked, onCheckedChange = onChange)
+  }
+}
+
+private val animationNames = mapOf(
+  BackgroundAnimation.NONE to R.string.animation_none,
+  BackgroundAnimation.MOTES to R.string.animation_motes,
+  BackgroundAnimation.STARS to R.string.animation_stars,
+  BackgroundAnimation.SNOW to R.string.animation_snow,
+  BackgroundAnimation.AURORA to R.string.animation_aurora,
+  BackgroundAnimation.GLOW to R.string.animation_glow,
+  BackgroundAnimation.FIREFLIES to R.string.animation_fireflies,
+)
+
+/** Title of a group of settings with a line saying what it holds. */
+@Composable
+private fun SectionHeader(title: String, summary: String) {
+  Text(title, color = Color.White, fontSize = 18.sp, modifier = Modifier.padding(top = 24.dp))
+  Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+}
+
+/** A short explanation: only its title shows; a tap opens or closes the text. */
+@Composable
+private fun InfoBox(title: String, text: String, modifier: Modifier = Modifier) {
+  var open by rememberSaveable(title) { mutableStateOf(false) }
+  Column(
+    modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .background(Color.White.copy(alpha = 0.08f))
+      .clickable { open = !open }
+      .padding(16.dp)
+      .animateContentSize()
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Image(painterResource(R.drawable.ic_help), null, Modifier.size(20.dp))
+      Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp).weight(1f))
+      Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(22.dp).rotate(if (open) 180f else 0f))
+    }
+    if (open) Text(text, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+  }
+}

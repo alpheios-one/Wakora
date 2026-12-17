@@ -1,0 +1,527 @@
+package app.wakora.ui.alarm
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import app.wakora.R
+import androidx.compose.foundation.layout.FlowRow
+import app.wakora.data.AutomationTrigger
+import app.wakora.alarm.AlarmRingService
+import app.wakora.data.PhoneDuringCast
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import app.wakora.automation.WebhookOutcome
+import app.wakora.automation.AutomationWorker
+import app.wakora.ui.components.impulse
+import app.wakora.ui.components.edgeBump
+import app.wakora.data.Alarm
+import app.wakora.data.TimeInput
+import app.wakora.data.Automation
+import app.wakora.data.AutomationType
+import app.wakora.data.Challenge
+import app.wakora.sound.Sounds
+import app.wakora.ui.sound.SoundMissingColor
+import app.wakora.ui.sound.SoundPickerDialog
+import app.wakora.ui.sound.soundSummary
+import app.wakora.ui.components.AuroraBackground
+import app.wakora.ui.components.ValueSlider
+import app.wakora.ui.components.stepTick
+import app.wakora.ui.scrubber.TimeScrubberScreen
+import app.wakora.ui.theme.GradientTheme
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import kotlinx.coroutines.delay
+
+private val challengeNames = mapOf(
+  Challenge.NONE to R.string.challenge_none,
+  Challenge.SHAKE to R.string.challenge_shake,
+  Challenge.MATH to R.string.challenge_math,
+  Challenge.PATTERN to R.string.challenge_pattern,
+  Challenge.MATCH to R.string.challenge_match,
+)
+
+/** Pause after the last change before it is saved, so typing a label saves once. */
+private const val SAVE_DELAY_MS = 400L
+/** Lets the saved settings arrive before the try rings. */
+private const val TRY_OUT_DELAY_MS = 600L
+
+private fun Alarm.sameSettings(other: Alarm) =
+  days == other.days && label == other.label && gentleWake == other.gentleWake && challenge == other.challenge &&
+    ringtoneUri == other.ringtoneUri && vibrate == other.vibrate && snoozeMinutes == other.snoozeMinutes &&
+    automations == other.automations && castDeviceId == other.castDeviceId && castDeviceName == other.castDeviceName &&
+    castVolume == other.castVolume && phoneDuringCast == other.phoneDuringCast
+
+/** [this] with the settings edited in [AlarmSettingsPanel] taken from [draft]; time and switch stay. */
+private fun Alarm.withSettingsOf(draft: Alarm) = copy(
+  days = draft.days, label = draft.label, gentleWake = draft.gentleWake, challenge = draft.challenge,
+  ringtoneUri = draft.ringtoneUri, vibrate = draft.vibrate, snoozeMinutes = draft.snoozeMinutes,
+  automations = draft.automations, castDeviceId = draft.castDeviceId, castDeviceName = draft.castDeviceName,
+  castVolume = draft.castVolume, phoneDuringCast = draft.phoneDuringCast,
+)
+
+/**
+ * The settings of one alarm, shown inside its opened card in the list. Every change is saved at
+ * once (after a short pause); only the fields edited here are written back, so the time or the
+ * on/off switch changed meanwhile are kept.
+ */
+@Composable
+fun AlarmSettingsPanel(alarm: Alarm, defaultSound: String?, onSave: (Alarm) -> Unit, onDelete: () -> Unit, pageColors: List<Color>? = null) {
+  val context = LocalContext.current
+  val locale = LocalConfiguration.current.locales[0]
+  val view = LocalView.current
+  var draft by remember(alarm.id) { mutableStateOf(alarm) }
+  val latest by rememberUpdatedState(alarm)
+  val save by rememberUpdatedState(onSave)
+  val scope = rememberCoroutineScope()
+  LaunchedEffect(draft) {
+    if (draft.sameSettings(latest)) return@LaunchedEffect
+    delay(SAVE_DELAY_MS)
+    save(latest.withSettingsOf(draft))
+  }
+  var showGentleWakeHelp by rememberSaveable { mutableStateOf(false) }
+  var showChallenges by rememberSaveable { mutableStateOf(false) }
+  var showSounds by rememberSaveable { mutableStateOf(false) }
+  var showCast by rememberSaveable { mutableStateOf(false) }
+  val soundTitle = remember(draft.ringtoneUri, defaultSound) { soundSummary(context, draft.ringtoneUri, alarmMode = true, defaultSound) }
+  val soundAvailable = remember(draft.ringtoneUri, defaultSound) {
+    Sounds.isAvailable(context, draft.ringtoneUri) && (draft.ringtoneUri != null || Sounds.isAvailable(context, defaultSound))
+  }
+
+  Column(Modifier.fillMaxWidth()) {
+    // Days
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+      DayOfWeek.entries.forEach { day ->
+        val selected = day.value in draft.days
+        Box(
+          Modifier
+            .size(38.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = if (selected) 0.35f else 0.08f))
+            .clickable {
+              view.stepTick()
+              draft = draft.copy(days = if (selected) draft.days - day.value else draft.days + day.value)
+            },
+          contentAlignment = Alignment.Center,
+        ) {
+          Text(day.getDisplayName(TextStyle.NARROW, locale), color = Color.White, fontWeight = if (selected) FontWeight.Medium else FontWeight.Light)
+        }
+      }
+    }
+
+    Section {
+      OutlinedTextField(
+        value = draft.label,
+        onValueChange = { draft = draft.copy(label = it.take(60)) },
+        label = { Text(stringResource(R.string.label)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+    }
+
+    Section {
+      SettingRow(stringResource(R.string.gentle_wake), stringResource(R.string.gentle_wake_summary)) {
+        IconButton(onClick = { showGentleWakeHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
+        Switch(draft.gentleWake, { view.impulse(); draft = draft.copy(gentleWake = it) })
+      }
+      SettingRow(stringResource(R.string.challenge), stringResource(challengeNames.getValue(draft.challenge)), onClick = { showChallenges = true })
+      SettingRow(stringResource(R.string.sound), soundTitle, onClick = { showSounds = true })
+      if (!soundAvailable) Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+      SettingRow(
+        stringResource(R.string.cast_target),
+        draft.castDeviceId?.let { draft.castDeviceName.ifBlank { stringResource(R.string.cast_device) } } ?: stringResource(R.string.cast_this_phone),
+        onClick = { showCast = true },
+      )
+      if (draft.castDeviceId != null) {
+        Text(stringResource(R.string.cast_volume, draft.castVolume), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        ValueSlider(
+          value = draft.castVolume.toFloat(),
+          onValueChange = {
+            val v = (it / 5).toInt() * 5
+            if (v != draft.castVolume) view.stepTick()
+            draft = draft.copy(castVolume = v)
+          },
+          valueRange = 5f..100f,
+          steps = 18,
+        )
+        Text(stringResource(R.string.cast_phone), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+          listOf(PhoneDuringCast.SILENT to R.string.cast_phone_silent, PhoneDuringCast.QUIET to R.string.cast_phone_quiet).forEach { (option, label) ->
+            val sel = draft.phoneDuringCast == option
+            Box(
+              Modifier
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = if (sel) 0.35f else 0.08f))
+                .clickable { view.impulse(); draft = draft.copy(phoneDuringCast = option) }
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) { Text(stringResource(label), color = Color.White, fontSize = 13.sp) }
+          }
+        }
+        Text(stringResource(R.string.cast_safety), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+      }
+      SettingRow(stringResource(R.string.vibrate), null) { Switch(draft.vibrate, { view.impulse(); draft = draft.copy(vibrate = it) }) }
+      Text(stringResource(R.string.snooze_minutes, draft.snoozeMinutes), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+      ValueSlider(
+        value = draft.snoozeMinutes.toFloat(),
+        onValueChange = {
+          if (it.toInt() != draft.snoozeMinutes) view.stepTick()
+          draft = draft.copy(snoozeMinutes = it.toInt())
+        },
+        valueRange = 1f..30f,
+        steps = 28,
+      )
+    }
+
+    Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary)) {
+      draft.automations.forEachIndexed { index, automation ->
+        // Retired types are removed at app start; never shown.
+        if (automation.type != AutomationType.WEBHOOK) return@forEachIndexed
+        AutomationEditor(
+          alarm = draft,
+          automation = automation,
+          onChange = { changed -> draft = draft.copy(automations = draft.automations.toMutableList().also { it[index] = changed }) },
+          onRemove = { draft = draft.copy(automations = draft.automations.filterIndexed { i, _ -> i != index }) },
+        )
+      }
+      if (draft.automations.size < Alarm.MAX_AUTOMATIONS) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
+          OutlinedButton(onClick = { draft = draft.copy(automations = draft.automations + Automation(AutomationType.WEBHOOK)) }) {
+            Text(stringResource(R.string.add_webhook), color = Color.White)
+          }
+        }
+      }
+    }
+
+    // Rings the alarm now with everything set here, e.g. to hear it on a cast device.
+    OutlinedButton(
+      onClick = {
+        view.impulse()
+        save(latest.withSettingsOf(draft))
+        scope.launch {
+          delay(TRY_OUT_DELAY_MS)
+          AlarmRingService.tryOut(context, alarm.id)
+        }
+      },
+      modifier = Modifier.padding(top = 16.dp).align(Alignment.CenterHorizontally),
+    ) { Text(stringResource(R.string.try_out), color = Color.White) }
+
+    OutlinedButton(
+      onClick = {
+        view.edgeBump()
+        onDelete()
+      },
+      modifier = Modifier.padding(top = 16.dp).align(Alignment.CenterHorizontally),
+    ) {
+      Image(painterResource(R.drawable.ic_delete), null, Modifier.size(20.dp))
+      Text(stringResource(R.string.delete_alarm), color = Color.White, modifier = Modifier.padding(start = 8.dp))
+    }
+  }
+
+  if (showCast) {
+    CastTargetPage(
+      currentId = draft.castDeviceId,
+      currentName = draft.castDeviceName,
+      colors = pageColors ?: listOf(Color(0xFF3F7DF2), Color(0xFF1531B8), Color(0xFF050B3A)),
+      onPick = { target ->
+        draft = draft.copy(castDeviceId = target?.id, castDeviceName = target?.name ?: "")
+        showCast = false
+      },
+      onDismiss = { showCast = false },
+    )
+  }
+  if (showSounds) {
+    SoundPickerDialog(
+      current = draft.ringtoneUri,
+      alarmMode = true,
+      defaultSound = defaultSound,
+      colors = pageColors ?: listOf(Color(0xFF3F7DF2), Color(0xFF1531B8), Color(0xFF050B3A)),
+      onPick = {
+        draft = draft.copy(ringtoneUri = it)
+        showSounds = false
+      },
+      onDismiss = { showSounds = false },
+      // The open alarm must not save a deleted sound back.
+      onDeleted = { uri -> if (draft.ringtoneUri == uri) draft = draft.copy(ringtoneUri = null) },
+    )
+  }
+
+  if (showGentleWakeHelp) {
+    AlertDialog(
+      onDismissRequest = { showGentleWakeHelp = false },
+      confirmButton = { TextButton(onClick = { showGentleWakeHelp = false }) { Text(stringResource(R.string.ok)) } },
+      title = { Text(stringResource(R.string.gentle_wake)) },
+      text = { Text(stringResource(R.string.gentle_wake_help, Alarm.GENTLE_WAKE_MINUTES)) },
+    )
+  }
+
+  if (showChallenges) {
+    var selected by remember { mutableStateOf(draft.challenge) }
+    AlertDialog(
+      onDismissRequest = { showChallenges = false },
+      title = { Text(stringResource(R.string.challenge)) },
+      text = {
+        Column {
+          Challenge.entries.forEach { c ->
+            Row(
+              Modifier.fillMaxWidth().selectable(selected == c, onClick = { selected = c }).padding(vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              RadioButton(selected == c, onClick = { selected = c })
+              Text(stringResource(challengeNames.getValue(c)))
+            }
+          }
+        }
+      },
+      confirmButton = {
+        TextButton(onClick = {
+          draft = draft.copy(challenge = selected)
+          showChallenges = false
+        }) { Text(stringResource(R.string.ok)) }
+      },
+      dismissButton = { TextButton(onClick = { showChallenges = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+  }
+}
+
+/** Full-screen setting of an alarm time with the scale, the dial or the keypad. */
+@Composable
+fun TimeSetterDialog(
+  initialMinutes: Int,
+  theme: GradientTheme,
+  timeInput: TimeInput,
+  onTimeInputChange: (TimeInput) -> Unit,
+  onConfirm: (Int) -> Unit,
+  onCancel: () -> Unit,
+) {
+  Dialog(
+    onDismissRequest = onCancel,
+    properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+  ) {
+    Box(Modifier.fillMaxSize()) {
+      AuroraBackground(theme, motes = false)
+      TimeScrubberScreen(
+        initialMinutes = initialMinutes,
+        onConfirm = onConfirm,
+        onCancel = onCancel,
+        input = timeInput,
+        onInputChange = onTimeInputChange,
+      )
+    }
+  }
+}
+
+@Composable
+private fun Section(title: String? = null, subtitle: String? = null, content: @Composable () -> Unit) {
+  Column(
+    Modifier
+      .padding(top = 16.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(20.dp))
+      .background(Color.Black.copy(alpha = 0.18f))
+      .padding(16.dp)
+  ) {
+    if (title != null) Text(title, color = Color.White, fontSize = 18.sp)
+    if (subtitle != null) Text(subtitle, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+    content()
+  }
+}
+
+@Composable
+private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
+  Row(
+    Modifier
+      .fillMaxWidth()
+      .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+      .padding(vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(title, color = Color.White, fontSize = 16.sp)
+      if (value != null) Text(value, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+    }
+    trailing()
+  }
+}
+
+@Composable
+private fun AutomationEditor(alarm: Alarm, automation: Automation, onChange: (Automation) -> Unit, onRemove: () -> Unit) {
+  val view = LocalView.current
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  // Result of the last test: null = none yet; testing shows while a call runs.
+  var testResult by remember(automation.url, automation.method, automation.body) { mutableStateOf<Pair<Int, Any?>?>(null) }
+  var testing by remember { mutableStateOf(false) }
+  Column(
+    Modifier
+      .padding(vertical = 6.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(14.dp))
+      .background(Color.White.copy(alpha = 0.08f))
+      .padding(12.dp)
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        stringResource(R.string.webhook),
+        color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f),
+      )
+      Switch(automation.enabled, { onChange(automation.copy(enabled = it)) })
+      IconButton(onClick = onRemove) { Image(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }
+    }
+    // When it fires: before the ring (with lead time), on snooze or on dismiss.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+      listOf(
+        AutomationTrigger.BEFORE_RING to R.string.trigger_before_ring,
+        AutomationTrigger.SNOOZE to R.string.trigger_snooze,
+        AutomationTrigger.DISMISS to R.string.trigger_dismiss,
+      ).forEach { (trigger, label) ->
+        val sel = trigger in automation.triggers
+        Box(
+          Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color.White.copy(alpha = if (sel) 0.35f else 0.08f))
+            .clickable {
+              // Several at once; the last one chosen stays, a webhook always fires on something.
+              val next = if (sel) automation.triggers - trigger else automation.triggers + trigger
+              if (next.isNotEmpty()) {
+                view.impulse()
+                onChange(automation.copy(triggers = next))
+              }
+            }
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+        ) { Text(stringResource(label), color = Color.White, fontSize = 13.sp) }
+      }
+    }
+    if (AutomationTrigger.BEFORE_RING in automation.triggers) {
+      Text(
+        if (automation.offsetMinutes == 0) stringResource(R.string.offset_at_ring) else stringResource(R.string.offset_before, automation.offsetMinutes),
+        color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp,
+      )
+      ValueSlider(
+        value = automation.offsetMinutes.toFloat(),
+        onValueChange = {
+          if (it.toInt() != automation.offsetMinutes) view.stepTick()
+          onChange(automation.copy(offsetMinutes = it.toInt()))
+        },
+        valueRange = 0f..Automation.MAX_OFFSET_MINUTES.toFloat(),
+        steps = Automation.MAX_OFFSET_MINUTES - 1,
+      )
+    }
+    if (AutomationTrigger.SNOOZE in automation.triggers) {
+      Text(stringResource(R.string.trigger_snooze_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+    }
+    if (AutomationTrigger.DISMISS in automation.triggers) {
+      Text(stringResource(R.string.trigger_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+    when (automation.type) {
+      AutomationType.WEBHOOK -> {
+        OutlinedTextField(
+          value = automation.url,
+          onValueChange = { onChange(automation.copy(url = it.trim())) },
+          label = { Text(stringResource(R.string.webhook_url)) },
+          singleLine = true,
+          isError = automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url),
+          supportingText = if (automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url)) {
+            { Text(stringResource(R.string.webhook_https_only)) }
+          } else null,
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+          modifier = Modifier.fillMaxWidth(),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+          listOf("POST", "GET", "PUT").forEach { m ->
+            val sel = automation.method == m
+            Box(
+              Modifier
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = if (sel) 0.35f else 0.08f))
+                .clickable { onChange(automation.copy(method = m)) }
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) { Text(m, color = Color.White, fontSize = 13.sp) }
+          }
+        }
+        if (automation.method != "GET") {
+          OutlinedTextField(
+            value = automation.body,
+            onValueChange = { onChange(automation.copy(body = it)) },
+            label = { Text(stringResource(R.string.webhook_body)) },
+            placeholder = { Text(stringResource(R.string.webhook_body_hint)) },
+            minLines = 2,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+          )
+        }
+      }
+      AutomationType.GEMINI -> Unit
+    }
+    // Runs the automation now with what is entered, without waiting for the alarm.
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+      OutlinedButton(
+        enabled = !testing,
+        onClick = {
+          view.impulse()
+          when (automation.type) {
+            AutomationType.WEBHOOK -> {
+              testing = true
+              testResult = null
+              scope.launch {
+                val outcome = AutomationWorker.sendWebhook(context, alarm, automation, System.currentTimeMillis(), automation.triggers.first())
+                testResult = when (outcome) {
+                  WebhookOutcome.InvalidUrl -> R.string.test_invalid_url to null
+                  is WebhookOutcome.Failed -> R.string.test_failed to outcome.reason
+                  is WebhookOutcome.Answered ->
+                    if (outcome.code in 200..299) R.string.test_ok to outcome.code
+                    else R.string.test_refused to outcome.code
+                }
+                testing = false
+              }
+            }
+            AutomationType.GEMINI -> Unit
+          }
+        },
+      ) { Text(stringResource(if (testing) R.string.test_running else R.string.test), color = Color.White) }
+      testResult?.let { (res, arg) ->
+        Text(if (arg == null) stringResource(res) else stringResource(res, arg), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(start = 12.dp).weight(1f))
+      }
+    }
+  }
+}

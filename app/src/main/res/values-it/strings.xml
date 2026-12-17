@@ -1,0 +1,302 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Notifications -->
+    <string name="channel_alarm">Sveglie</string>
+    <string name="channel_gentle_wake">Risveglio dolce</string>
+    <string name="channel_info">Informazioni</string>
+    <string name="alarm_missed">Sveglia persa alle %1$s</string>
+    <string name="gentle_wake_running">Risveglio dolce fino alle %1$s</string>
+    <string name="automation_running">Automazione della sveglia in corso</string>
+    <string name="timer_done">Timer terminato</string>
+
+    <!-- Common actions -->
+    <string name="snooze">Posticipa</string>
+    <string name="dismiss">Spegni</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annulla</string>
+    <string name="delete">Elimina</string>
+    <string name="apply">Applica</string>
+    <string name="undo">Annulla</string>
+    <string name="help">Aiuto</string>
+    <string name="reset">Reimposta</string>
+    <string name="timer_step">%1$d min</string>
+    <plurals name="timer_less">
+        <item quantity="one">%1$d minuto in meno</item>
+        <item quantity="many">%1$d minuti in meno</item>
+        <item quantity="other">%1$d minuti in meno</item>
+    </plurals>
+    <plurals name="timer_more">
+        <item quantity="one">%1$d minuto in più</item>
+        <item quantity="many">%1$d minuti in più</item>
+        <item quantity="other">%1$d minuti in più</item>
+    </plurals>
+
+    <!-- Pages -->
+    <string name="page_alarm">Sveglie</string>
+    <string name="page_clock">Orologio</string>
+    <string name="page_stopwatch">Cronometro</string>
+    <string name="page_timer">Timer</string>
+    <string name="themes">Temi</string>
+
+    <!-- Clock -->
+    <string name="clock_style">Stile dell\'orologio</string>
+    <string name="show_seconds">Mostra i secondi</string>
+
+    <!-- Stopwatch and timer -->
+    <string name="tap_to_start">Tocca per avviare</string>
+    <string name="tap_to_pause">Tocca per mettere in pausa</string>
+    <string name="lap">Giro</string>
+    <string name="lap_n">Giro %1$d</string>
+    <string name="timer_drag_hint">Trascina l\'anello per impostare</string>
+
+    <!-- Alarm list -->
+    <string name="add_alarm">Aggiungi sveglia</string>
+    <string name="widget_name">Orologio Wakora</string>
+    <string name="widget_section">Widget</string>
+    <string name="widget_section_summary">L\'ora sulla schermata iniziale, se vuoi con la data e la prossima sveglia.</string>
+    <string name="widget_show_date">Mostra la data</string>
+    <string name="widget_show_alarm">Mostra la prossima sveglia</string>
+    <string name="widget_tap_opens">Toccandolo si apre</string>
+    <string name="widget_description">Ora, data e prossima sveglia; tocca per aprire le sveglie.</string>
+    <string name="widget_date_format">EEEE d MMMM</string>
+    <string name="widget_next_alarm">Prossima sveglia %1$s</string>
+    <string name="rings_in_minutes">tra %1$d min</string>
+    <string name="rings_in_hours">tra %1$d h %2$d min</string>
+    <string name="rings_in_days">tra %1$d g %2$d h</string>
+    <string name="delete_alarm">Elimina sveglia</string>
+    <string name="set_time">Imposta l\'ora</string>
+    <string name="open_alarm_settings">Apri le impostazioni della sveglia</string>
+    <string name="alarm_deleted">Sveglia eliminata</string>
+    <string name="days_once">Una volta</string>
+    <string name="days_daily">Ogni giorno</string>
+    <string name="days_weekdays">Giorni feriali</string>
+    <string name="days_weekend">Fine settimana</string>
+
+    <!-- Alarm editor -->
+    <string name="label">Etichetta</string>
+    <string name="gentle_wake">Risveglio dolce</string>
+    <string name="gentle_wake_summary">Un suono lieve che cresce piano prima della sveglia</string>
+    <string name="gentle_wake_help" tools:ignore="PluralsCandidate,Typos">A partire da %1$d minuti prima della sveglia, Wakora riproduce un suono molto lieve che diventa piano piano più forte. Se sei in una fase di sonno leggero, può svegliarti dolcemente ancora prima della sveglia vera e propria.</string>
+    <string name="challenge">Sfida di risveglio</string>
+    <string name="challenge_none">Nessuna</string>
+    <string name="challenge_shake">Scuoti il telefono</string>
+    <string name="challenge_math">Risolvi un calcolo</string>
+    <string name="challenge_pattern">Ripeti uno schema</string>
+    <string name="challenge_match">Trova le coppie</string>
+    <string name="sound">Suono</string>
+    <string name="vibrate">Vibrazione</string>
+    <string name="snooze_minutes" tools:ignore="PluralsCandidate">Posticipa di %1$d min</string>
+
+    <!-- Automations -->
+    <string name="automations">Automazioni</string>
+    <string name="automations_summary">Avvia azioni prima del risveglio, quando posticipi o quando spegni.</string>
+    <string name="add_webhook">+ Webhook</string>
+    <string name="webhook">Webhook</string>
+    <string name="offset_at_ring">All\'ora della sveglia</string>
+    <string name="offset_before" tools:ignore="PluralsCandidate">%1$d min prima della sveglia</string>
+    <string name="webhook_url">URL (https://…)</string>
+    <string name="webhook_https_only">Sono consentiti solo indirizzi https://</string>
+    <string name="webhook_body">Contenuto (facoltativo)</string>
+    <string name="webhook_body_hint">Se vuoto, invia i dati della sveglia come JSON</string>
+
+    <!-- Themes -->
+    <string name="theme_custom">Personalizzato</string>
+    <string name="custom_top">Alto</string>
+    <string name="custom_middle">Centro</string>
+    <string name="custom_bottom">Basso</string>
+    <string name="theme_dawn">Alba</string>
+    <string name="theme_glacier">Ghiacciaio</string>
+    <string name="theme_lagoon">Laguna</string>
+    <string name="theme_rose">Rosa</string>
+    <string name="theme_forest">Foresta</string>
+    <string name="theme_desert">Deserto</string>
+    <string name="theme_alpine">Alpi</string>
+    <string name="theme_nebula">Nebulosa</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_mars">Marte</string>
+    <string name="theme_graphite">Grafite</string>
+    <string name="theme_midnight">Mezzanotte</string>
+    <string name="theme_ember">Brace</string>
+
+    <!-- Challenges -->
+    <string name="back">Indietro</string>
+    <string name="challenge_shake_title">Scuoti il telefono</string>
+    <string name="challenge_math_title">Calcolo %1$d di %2$d</string>
+    <string name="challenge_pattern_watch">Osserva lo schema</string>
+    <string name="challenge_pattern_repeat">Ora toccalo nell\'ordine giusto</string>
+    <string name="challenge_try_again">Non proprio. Guarda di nuovo.</string>
+    <string name="challenge_match_title">Trova tutte le coppie</string>
+
+    <!-- Time scrubber -->
+    <string name="edit_hours">Cambia le ore</string>
+    <string name="edit_minutes">Cambia i minuti</string>
+    <string name="keypad">Inserisci le cifre</string>
+    <string name="scrub_hint">Trascina su o giù. Al centro: ampio, ai bordi: preciso.</string>
+    <string name="zone_coarse">Ampio</string>
+    <string name="zone_medium">Medio</string>
+    <string name="zone_fine">Preciso</string>
+    <string name="zone_step" tools:ignore="PluralsCandidate">%1$d min</string>
+
+    <!-- Snooze -->
+    <string name="channel_snooze">Posticipo</string>
+    <string name="snooze_until">Posticipata fino alle %1$s</string>
+    <string name="snooze_end">Termina il posticipo</string>
+    <string name="snooze_solve">Risolvi la sfida</string>
+
+    <!-- Settings and reliability -->
+    <string name="settings">Impostazioni</string>
+    <string name="open">Apri</string>
+    <string name="reliability">Affidabilità</string>
+    <string name="reliability_summary">Tutto ciò che serve perché le sveglie suonino puntuali. Wakora lo controlla a ogni apertura.</string>
+    <string name="reliability_banner">Le sveglie potrebbero non suonare in modo affidabile. Tocca per controllare.</string>
+    <string name="alarms_lost_banner">Android aveva rimosso delle sveglie. Wakora le ha ripristinate. Tocca per evitare che succeda ancora.</string>
+    <plurals name="alarms_lost_detail">
+        <item quantity="one">Android aveva rimosso %d sveglia, probabilmente perché l\'avvio automatico o l\'attività in background sono bloccati. Wakora l\'ha programmata di nuovo. Consenti l\'avvio automatico per evitare che succeda ancora.</item>
+        <item quantity="many">Android aveva rimosso %d sveglie, probabilmente perché l\'avvio automatico o l\'attività in background sono bloccati. Wakora le ha programmate di nuovo. Consenti l\'avvio automatico per evitare che succeda ancora.</item>
+        <item quantity="other">Android aveva rimosso %d sveglie, probabilmente perché l\'avvio automatico o l\'attività in background sono bloccati. Wakora le ha programmate di nuovo. Consenti l\'avvio automatico per evitare che succeda ancora.</item>
+    </plurals>
+    <string name="status_ok">OK</string>
+    <string name="status_problem">Richiede attenzione</string>
+    <string name="status_unknown">Controlla a mano</string>
+    <string name="check_notifications">Notifiche</string>
+    <string name="check_notifications_help">Necessarie per mostrare la sveglia e il posticipo.</string>
+    <string name="check_exact">Sveglie esatte</string>
+    <string name="check_exact_help">Permette alle sveglie di suonare al minuto esatto.</string>
+    <string name="check_full_screen">Sveglia a schermo intero</string>
+    <string name="check_full_screen_help">Mostra la sveglia sopra la schermata di blocco.</string>
+    <string name="check_battery">Ottimizzazione batteria disattivata</string>
+    <string name="check_battery_help">Impedisce ad Android di mettere Wakora in stop.</string>
+    <string name="check_background">Attività in background consentita</string>
+    <string name="check_background_help">L\'attività in background limitata può bloccare le sveglie.</string>
+    <string name="check_volume">Volume della sveglia</string>
+    <string name="check_volume_help">Con il volume della sveglia a zero, la sveglia resterebbe muta.</string>
+    <string name="check_autostart">Avvio automatico</string>
+    <string name="check_autostart_help">Alcuni produttori impediscono alle app di avviarsi da sole. Consenti l\'avvio automatico a Wakora. Android non può segnalare questa impostazione, quindi controllala tu.</string>
+    <string name="check_unused">Mantieni i permessi se inutilizzata</string>
+    <string name="check_unused_help">Altrimenti Android rimuove i permessi di Wakora se l\'app non viene aperta per alcuni mesi. Disattiva «Gestisci app se inutilizzata».</string>
+    <string name="check_battery_help_oplus">Nelle info dell\'app apri «Utilizzo batteria» e scegli «Consenti attività in background». Su questo dispositivo consente anche l\'avvio automatico.</string>
+    <string name="check_autostart_help_oplus">Su questo dispositivo l\'impostazione si trova nelle info dell\'app, in «Utilizzo batteria»: scegli «Consenti attività in background». Se la tua versione ha l\'opzione «Avvio automatico», attivala anche.</string>
+    <string name="sounds">Suoni</string>
+    <string name="start_page">Pagina iniziale</string>
+    <string name="page_order">Visibilità e ordine</string>
+    <string name="page_order_hint">Tocca una pagina per mostrarla o nasconderla. Tienila premuta e trascinala per cambiare l\'ordine.</string>
+    <string name="reliability_dialog_title">Le sveglie potrebbero non suonare in modo affidabile</string>
+    <string name="reliability_dialog_text">Questo non è a posto:</string>
+    <string name="reliability_fix">Risolvi</string>
+    <string name="later">Più tardi</string>
+    <string name="start_page_last_short">Ultima</string>
+    <string name="app_haptics">Feedback tattile</string>
+    <string name="app_haptics_summary">Brevi vibrazioni durante l\'uso dell\'app. La vibrazione della sveglia si imposta per ogni sveglia.</string>
+    <string name="themes_summary">Sfumatura di colori per sveglia, orologio, cronometro e timer, con anteprima dal vivo.</string>
+    <string name="default_sound">Suono della sveglia</string>
+    <string name="default_sound_summary">Per ogni sveglia senza un suono proprio.</string>
+    <string name="timer_sound">Suono del timer</string>
+    <string name="timer_sound_summary">Suona quando un timer scade.</string>
+    <string name="sound_builtin">Tono Wakora</string>
+    <string name="sound_standard">Predefinito (%1$s)</string>
+    <string name="sound_android">Suono sveglia di Android (%1$s)</string>
+    <string name="sound_pick_alarm">Suono sveglia di sistema …</string>
+    <string name="sound_pick_ringtone">Suoneria di sistema …</string>
+    <string name="sound_pick_file">File audio personale …</string>
+    <string name="sound_preview">Ascolta</string>
+    <string name="sound_stop">Stop</string>
+    <string name="sound_not_found">Suono non trovato. Suonerà un suono di riserva.</string>
+    <string name="sound_import_failed">Non è stato possibile aggiungere il file.</string>
+    <string name="sound_missing_title">Suono non trovato</string>
+    <string name="sound_missing_text">Il suono scelto non c\'è più. Wakora ha riprodotto un suono di riserva. Scegli un nuovo suono per la sveglia o nelle impostazioni.</string>
+    <string name="use_dial">Quadrante</string>
+    <string name="use_scale">Scala</string>
+    <string name="dial_hint">Fuori le ore, dentro i minuti</string>
+    <string name="theme_cat_two">Due colori</string>
+    <string name="theme_cat_three">Tre colori</string>
+    <string name="theme_cat_multi">Multicolore</string>
+    <string name="theme_cat_dark">Scuro</string>
+    <string name="theme_peach">Pesca</string>
+    <string name="theme_mint">Menta</string>
+    <string name="theme_lavender">Lavanda</string>
+    <string name="theme_ocean">Oceano</string>
+    <string name="theme_citrus">Agrumi</string>
+    <string name="theme_berry">Frutti di bosco</string>
+    <string name="theme_rainbow">Arcobaleno</string>
+    <string name="theme_tropics">Tropici</string>
+    <string name="theme_sunset">Tramonto</string>
+    <string name="theme_candy">Caramella</string>
+    <string name="theme_galaxy">Galassia</string>
+    <string name="theme_autumn">Autunno</string>
+    <string name="theme_deepsea">Abissi</string>
+    <string name="theme_aubergine">Melanzana</string>
+    <string name="animation">Animazione</string>
+    <string name="animation_none">Nessuna</string>
+    <string name="animation_motes">Pulviscolo luminoso</string>
+    <string name="animation_stars">Cielo stellato</string>
+    <string name="animation_snow">Nevicata</string>
+    <string name="animation_aurora">Aurora</string>
+    <string name="animation_fireflies">Lucciole</string>
+    <string name="animation_glow">Alone</string>
+    <string name="section_sounds_summary">Suono per le sveglie e il timer.</string>
+    <string name="section_look">Aspetto</string>
+    <string name="section_look_summary">Colori e movimento degli sfondi.</string>
+    <string name="section_pages">Pagine</string>
+    <string name="section_pages_summary">Quali pagine ci sono, in che ordine e con quale si apre l\'app.</string>
+    <string name="section_use">Utilizzo</string>
+    <string name="section_use_summary">Come si sente l\'app al tatto.</string>
+    <string name="sound_more">Altri suoni</string>
+    <string name="sound_android_signal">Segnale di Android (%1$s)</string>
+    <string name="sound_delete">Elimina</string>
+    <string name="sound_delete_title">Eliminare «%1$s»?</string>
+    <string name="sound_delete_text">Le sveglie e le impostazioni che usano questo suono tornano al loro suono predefinito.</string>
+    <string name="sound_own_hint">I file personali e le radio in streaming sono disponibili per ogni sveglia e per il timer.</string>
+    <string name="reliability_all_ok">Tutto a posto: le sveglie suonano in modo affidabile</string>
+    <string name="reliability_show_checks">Mostra i singoli controlli</string>
+    <string name="reliability_hide_checks">Nascondi i singoli controlli</string>
+    <string name="test">Prova</string>
+    <string name="test_running">Prova in corso …</string>
+    <string name="test_ok">Inviato: risposta %1$d (OK)</string>
+    <string name="test_refused">Rifiutato: risposta %1$d. Controlla l\'indirizzo e il metodo (GET o POST).</string>
+    <string name="test_failed">Non raggiunto: %1$s</string>
+    <string name="test_invalid_url">L\'indirizzo deve iniziare con https://.</string>
+    <string name="sound_pick_stream">Radio in streaming …</string>
+    <string name="stream_add_title">Aggiungi una radio in streaming</string>
+    <string name="stream_url">Indirizzo dello stream</string>
+    <string name="stream_url_hint">Inizia con http:// o https://, ad esempio dal sito web dell\'emittente.</string>
+    <string name="stream_name">Nome (facoltativo)</string>
+    <string name="stream_failed_title">Radio non raggiungibile</string>
+    <string name="stream_failed_text">Lo stream radio non è partito o è rimasto muto. Wakora ha riprodotto invece un suono di riserva.</string>
+    <string name="about_name_title">Perché «Wakora»?</string>
+    <string name="about_name_text">Wakora unisce «wake» con «Aurora», l\'alba. Una sveglia che ti sveglia come la prima luce del giorno.</string>
+    <string name="kind_stream">Radio in streaming (link web)</string>
+    <string name="kind_own_file">File personale</string>
+    <string name="kind_builtin">Incluso in Wakora</string>
+    <string name="kind_system">Suono del telefono</string>
+    <string name="sound_safety_title">Ti svegli sempre</string>
+    <string name="sound_safety_text">Una radio in streaming ha bisogno di internet. Se non parte, si interrompe, va in buffering o resta muta per 10 secondi, Wakora passa da sola a un suono di riserva. Lo stesso vale se manca un file personale. Come riserva c\'è il suono predefinito, poi i suoni del telefono, poi il tono Wakora e infine un bip. Dopo, un avviso ti informa.</string>
+    <string name="crescendo">Volume crescente</string>
+    <string name="crescendo_summary">Quanto tempo impiega una sveglia a passare da piano al volume massimo, sul telefono e sui dispositivi Cast.</string>
+    <string name="crescendo_off">Disattivo</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="cast_failed_title">Dispositivo Cast non raggiungibile</string>
+    <string name="cast_failed_text">%1$s non era raggiungibile o ha smesso di riprodurre. Ha suonato invece il telefono.</string>
+    <string name="cast_device">Il dispositivo Cast</string>
+    <string name="cast_target">Riproduci su</string>
+    <string name="cast_this_phone">Questo telefono</string>
+    <string name="cast_found">Trovati nella rete domestica</string>
+    <string name="cast_not_found_now">Non trovati al momento</string>
+    <string name="cast_searching">Ricerca di dispositivi Cast nella rete domestica …</string>
+    <string name="cast_page_hint">Il suono arriva dal telefono; il dispositivo e il telefono devono essere sulla stessa rete Wi-Fi.</string>
+    <string name="cast_volume">Volume sul dispositivo: %1$d %%</string>
+    <string name="cast_phone">Nel frattempo il telefono</string>
+    <string name="cast_phone_silent">Muto</string>
+    <string name="cast_phone_quiet">Suona piano insieme</string>
+    <string name="cast_safety">Se lo stream radio non funziona, il dispositivo riproduce il tuo suono predefinito dal telefono. Se il dispositivo non è raggiungibile, non riproduce entro 15 secondi o ammutolisce, suona il telefono. Per posticipare sul dispositivo: con la radio premi una volta pausa, con i suoni del telefono due volte (la prima pressione riavvia il suono, per sicurezza). «Hey Google, stop» termina la sveglia.</string>
+    <string name="cast_needs_permission">Senza accesso ai dispositivi nella rete domestica, Wakora non trova nessun dispositivo Cast. Puoi consentirlo nelle impostazioni Android dell\'app.</string>
+    <string name="check_local_network">Dispositivi nella rete domestica</string>
+    <string name="check_local_network_help">Una sveglia suona su un dispositivo Cast. Per questo Wakora ha bisogno di accedere ai dispositivi nella rete domestica; senza, suona invece il telefono.</string>
+    <string name="ringing_now">Una sveglia sta suonando</string>
+    <string name="try_out">Provala ora</string>
+    <string name="trigger_before_ring">Prima del risveglio</string>
+    <string name="trigger_snooze">Posticipo</string>
+    <string name="trigger_dismiss">Spegnimento</string>
+    <string name="trigger_snooze_hint">Scatta a ogni posticipo di questa sveglia, anche con la pausa su un dispositivo Cast.</string>
+    <string name="trigger_dismiss_hint">Scatta quando termini questa sveglia, anche dopo una sfida di risveglio o con «Hey Google, stop». Non quando suona fino alla fine senza risposta.</string>
+    <string name="cast_snoozed_title">Posticipata</string>
+    <string name="cast_snoozed_text">Posticipata su %1$s, suona di nuovo alle %2$s.</string>
+</resources>

@@ -1,0 +1,335 @@
+package app.wakora.ui
+
+import android.Manifest
+import kotlinx.coroutines.flow.drop
+import app.wakora.ui.components.rememberEdgeHaptics
+import app.wakora.ui.components.impulse
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.wakora.R
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.collectAsState
+import app.wakora.alarm.AlarmRingService
+import app.wakora.data.Alarm
+import app.wakora.data.ClockStyle
+import app.wakora.data.Page
+import app.wakora.data.shownPages
+import app.wakora.ui.alarm.AlarmListPage
+import app.wakora.ui.alarm.AlarmZoom
+import app.wakora.ui.alarm.TimeSetterDialog
+import app.wakora.ui.clock.ClockPage
+import app.wakora.ui.settings.ReliabilityBanner
+import app.wakora.ui.settings.ReliabilityDialog
+import app.wakora.ui.settings.rememberReliability
+import app.wakora.reliability.Status
+import app.wakora.ui.components.edgeBump
+import app.wakora.ui.clock.ClockStylePreview
+import app.wakora.ui.components.AuroraBackground
+import app.wakora.ui.components.blend
+import app.wakora.ui.stopwatch.StopwatchPage
+import app.wakora.ui.stopwatch.StopwatchViewModel
+import app.wakora.ui.theme.GradientThemes
+import app.wakora.ui.theme.pageIcon
+import app.wakora.ui.timer.TimerPage
+import app.wakora.ui.timer.TimerViewModel
+import kotlin.math.abs
+import kotlinx.coroutines.launch
+
+/** Id for an alarm not saved yet; stored alarms start at 1. */
+private const val NEW_ALARM = 0
+
+@Composable
+fun MainScreen(
+  vm: AppViewModel,
+  onSettings: (Page) -> Unit,
+  pageRequest: Pair<Page, Long>? = null,
+  stopwatchVm: StopwatchViewModel = viewModel(),
+  timerVm: TimerViewModel = viewModel(),
+) {
+  val context = LocalContext.current
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val alarms by vm.alarms.collectAsStateWithLifecycle()
+  val nextAlarm by vm.nextAlarm.collectAsStateWithLifecycle()
+  val stopwatch by stopwatchVm.state.collectAsStateWithLifecycle()
+  val timer by timerVm.state.collectAsStateWithLifecycle()
+
+  // Nothing is shown until it is known which page to open on, so no other page flashes up first.
+  val startPage by vm.startPage.collectAsStateWithLifecycle()
+  val initialPage = startPage ?: return
+  val pages = settings.shownPages
+  val pagerState = rememberPagerState(initialPage = pages.indexOf(initialPage).coerceAtLeast(0)) { pages.size }
+  // A page asked for from outside (the widget opens the alarm page).
+  LaunchedEffect(pageRequest) {
+    val page = pageRequest?.first ?: return@LaunchedEffect
+    pagerState.scrollToPage(pages.indexOf(page).coerceAtLeast(0))
+  }
+  // Remember the page shown, for the next start.
+  LaunchedEffect(pagerState) {
+    snapshotFlow { pagerState.settledPage }.drop(1).collect { index ->
+      vm.updateSettings { it.copy(lastPage = pages[index]) }
+    }
+  }
+  val scope = rememberCoroutineScope()
+  var showClockStyles by rememberSaveable { mutableStateOf(false) }
+  /** Alarm shown in full (zoomed out of its card), and the card's bounds it zooms from. */
+  var openAlarm by rememberSaveable { mutableStateOf<Int?>(null) }
+  var zoomFrom by remember { mutableStateOf<Rect?>(null) }
+  /** Alarm whose time is being set, [NEW_ALARM] for a new one; null while no time is being set. */
+  var editTimeOf by rememberSaveable { mutableStateOf<Int?>(null) }
+
+  NotificationPermissionRequest()
+  // At every start, and whenever another check fails while the app is in use, say what is wrong.
+  val lostAlarms by vm.lostAlarms.collectAsStateWithLifecycle()
+  val failing = rememberReliability().filter { it.status == Status.PROBLEM }.map { it.check }
+  /** Checks already reported in this run of the app; null before the first report. */
+  var reported by rememberSaveable { mutableStateOf<List<String>?>(null) }
+  var showReliability by rememberSaveable { mutableStateOf(false) }
+  val alertView = LocalView.current
+  LaunchedEffect(failing) {
+    val names = failing.map { it.name }
+    if (names.isNotEmpty() && !(reported ?: emptyList()).containsAll(names)) {
+      showReliability = true
+      alertView.edgeBump()
+    }
+    reported = names
+  }
+  if (showReliability && failing.isNotEmpty()) {
+    ReliabilityDialog(
+      failing = failing,
+      onFix = {
+        showReliability = false
+        onSettings(pages[pagerState.currentPage])
+      },
+      onLater = { showReliability = false },
+    )
+  }
+
+  /** Alarms just deleted; their cards show "deleted, undo" in place for a few seconds. */
+  val recentlyDeleted = remember { mutableStateListOf<Alarm>() }
+  LaunchedEffect(Unit) {
+    vm.events.collect { event ->
+      when (event) {
+        is UiEvent.AlarmDeleted -> recentlyDeleted += event.alarm
+      }
+    }
+  }
+
+  val view = LocalView.current
+  val edgeHaptics = rememberEdgeHaptics()
+  // A small impulse whenever another page comes in.
+  LaunchedEffect(pagerState) {
+    snapshotFlow { pagerState.currentPage }.drop(1).collect { view.impulse() }
+  }
+
+  fun themeFor(page: Page) = GradientThemes.resolve(settings.pageThemes[page], settings.customTheme)
+  fun themeOf(i: Int) = themeFor(pages[i])
+  // Swipe position, read only in draw and layer phases (changes every frame while swiping).
+  val position = { pagerState.currentPage + pagerState.currentPageOffsetFraction }
+
+  Box(Modifier.fillMaxSize()) {
+    // Background blends between the themes of the two pages being swiped between.
+    AuroraBackground(colors = {
+      val p = position()
+      val from = p.toInt().coerceIn(0, pages.lastIndex)
+      blend(themeOf(from), themeOf((from + 1).coerceAtMost(pages.lastIndex)), p - from)
+    })
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+      // Page indicator icons (the current one is bright); settings at the right of the same row,
+      // reached by tapping only, not by swiping.
+      Box(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Row(Modifier.align(Alignment.Center)) {
+          pages.forEachIndexed { i, page ->
+            IconButton(onClick = { scope.launch { pagerState.animateScrollToPage(i) } }) {
+              Image(
+                painterResource(pageIcon(page)),
+                stringResource(pageTitle(page)),
+                Modifier.size(24.dp).graphicsLayer { alpha = 1f - 0.7f * abs(position() - i).coerceAtMost(1f) },
+              )
+            }
+          }
+        }
+        IconButton(onClick = { onSettings(pages[pagerState.currentPage]) }, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) {
+          Image(painterResource(R.drawable.ic_settings), stringResource(R.string.settings), Modifier.size(24.dp))
+        }
+      }
+      // While an alarm rings (also when it plays on a cast device), it can always be ended here.
+      val ringing by AlarmRingService.state.collectAsState()
+      ringing?.let { RingingBar(it.alarm.label, onSnooze = { AlarmRingService.snooze(context) }, onDismiss = { AlarmRingService.dismiss(context) }) }
+      // As long as something could keep alarms from ringing, on every page.
+      ReliabilityBanner(lostAlarms = lostAlarms, onOpen = { onSettings(pages[pagerState.currentPage]) })
+      // Pages and the lists in them bump when they cannot go further.
+      HorizontalPager(pagerState, Modifier.weight(1f).nestedScroll(edgeHaptics)) { index ->
+        when (pages[index]) {
+          Page.ALARM -> AlarmListPage(
+            alarms.orEmpty(),
+            onToggle = { a, on -> vm.setEnabled(a.id, on) },
+            onAdd = { editTimeOf = NEW_ALARM },
+            onDelete = { vm.delete(it.id) },
+            deleted = recentlyDeleted,
+            onUndo = { a ->
+              recentlyDeleted.remove(a)
+              vm.undoDelete(a)
+            },
+            onDeletedGone = { recentlyDeleted.remove(it) },
+            onOpen = { a, bounds ->
+              zoomFrom = bounds
+              openAlarm = a.id
+            },
+          )
+          Page.CLOCK -> ClockPage(settings.clockStyle, settings.showSeconds, nextAlarm, onLongPress = { showClockStyles = true })
+          Page.STOPWATCH -> StopwatchPage(stopwatch, stopwatchVm::toggle, stopwatchVm::lap, stopwatchVm::reset)
+          Page.TIMER -> TimerPage(timer, timerVm::setDuration, timerVm::adjust, timerVm::toggle, timerVm::reset)
+        }
+      }
+    }
+  }
+
+  openAlarm?.let { id ->
+    val alarm = alarms.orEmpty().firstOrNull { it.id == id }
+    if (alarm == null) {
+      // Deleted (from the full view or elsewhere): back to the list.
+      LaunchedEffect(id) { openAlarm = null }
+      return@let
+    }
+    AlarmZoom(
+      alarm = alarm,
+      from = zoomFrom,
+      theme = themeFor(Page.ALARM),
+      defaultSound = settings.defaultSound,
+      onToggle = { on -> vm.setEnabled(alarm.id, on) },
+      onEditTime = { editTimeOf = alarm.id },
+      onSave = vm::update,
+      onDelete = { vm.delete(alarm.id) },
+      onClosed = {
+        openAlarm = null
+        zoomFrom = null
+      },
+    )
+  }
+
+  editTimeOf?.let { id ->
+    val existing = alarms.orEmpty().firstOrNull { it.id == id }
+    if (id != NEW_ALARM && existing == null) {
+      // The alarm was deleted meanwhile.
+      LaunchedEffect(id) { editTimeOf = null }
+      return@let
+    }
+    TimeSetterDialog(
+      initialMinutes = existing?.let { it.hour * 60 + it.minute } ?: settings.lastAlarmMinutes,
+      theme = themeFor(Page.ALARM),
+      timeInput = settings.timeInput,
+      onTimeInputChange = { input -> vm.updateSettings { it.copy(timeInput = input) } },
+      onConfirm = { m ->
+        // Setting the time (also of a new alarm) saves it and switches it on.
+        vm.save((existing ?: Alarm(id = NEW_ALARM, hour = 0, minute = 0)).copy(hour = m / 60, minute = m % 60, enabled = true))
+        editTimeOf = null
+      },
+      onCancel = { editTimeOf = null },
+    )
+  }
+
+  if (showClockStyles) {
+    AlertDialog(
+      onDismissRequest = { showClockStyles = false },
+      title = { Text(stringResource(R.string.clock_style)) },
+      text = {
+        Column {
+          ClockStyle.entries.forEach { style ->
+            val selected = settings.clockStyle == style
+            Box(
+              Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.Black.copy(alpha = if (selected) 0.55f else 0.3f))
+                .selectable(selected) { vm.updateSettings { it.copy(clockStyle = style) } }
+                .padding(8.dp),
+              contentAlignment = Alignment.Center,
+            ) { ClockStylePreview(style) }
+          }
+          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+            Text(stringResource(R.string.show_seconds), Modifier.weight(1f))
+            Switch(settings.showSeconds, { on -> vm.updateSettings { it.copy(showSeconds = on) } })
+          }
+        }
+      },
+      confirmButton = { TextButton(onClick = { showClockStyles = false }) { Text(stringResource(R.string.ok)) } },
+    )
+  }
+}
+
+fun pageTitle(page: Page): Int = when (page) {
+  Page.ALARM -> R.string.page_alarm
+  Page.CLOCK -> R.string.page_clock
+  Page.STOPWATCH -> R.string.page_stopwatch
+  Page.TIMER -> R.string.page_timer
+}
+
+@Composable
+private fun NotificationPermissionRequest() {
+  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+  val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+  LaunchedEffect(Unit) { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+}
+
+/** Bar at the top while an alarm rings: snooze or end it right from the app. */
+@Composable
+private fun RingingBar(label: String, onSnooze: () -> Unit, onDismiss: () -> Unit) {
+  Row(
+    Modifier
+      .padding(horizontal = 20.dp, vertical = 6.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .background(Color.White.copy(alpha = 0.18f))
+      .padding(horizontal = 14.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(label.ifBlank { stringResource(R.string.ringing_now) }, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+    TextButton(onClick = onSnooze) { Text(stringResource(R.string.snooze), color = Color.White) }
+    TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss), color = Color.White) }
+  }
+}

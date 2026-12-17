@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symmetric gear: 8 teeth and a hole, both centred on (12,12). Generated, do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M10.22,4.82 L10.42,2.53 L13.58,2.53 L13.78,4.82 L15.82,5.66 L17.58,4.19 L19.81,6.42 L18.34,8.18 L19.18,10.22 L21.47,10.42 L21.47,13.58 L19.18,13.78 L18.34,15.82 L19.81,17.58 L17.58,19.81 L15.82,18.34 L13.78,19.18 L13.58,21.47 L10.42,21.47 L10.22,19.18 L8.18,18.34 L6.42,19.81 L4.19,17.58 L5.66,15.82 L4.82,13.78 L2.53,13.58 L2.53,10.42 L4.82,10.22 L5.66,8.18 L4.19,6.42 L6.42,4.19 L8.18,5.66ZM15,12A3,3 0,1 1,9,12A3,3 0,1 1,15,12Z" />
+</vector>

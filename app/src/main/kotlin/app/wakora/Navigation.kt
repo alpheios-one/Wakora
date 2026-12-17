@@ -1,0 +1,101 @@
+package app.wakora
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import app.wakora.data.Page
+import app.wakora.ui.components.LocalBackgroundAnimation
+import androidx.compose.runtime.CompositionLocalProvider
+import app.wakora.ui.AppViewModel
+import app.wakora.ui.MainScreen
+import app.wakora.ui.alarm.AlarmListPage
+import app.wakora.ui.clock.ClockPage
+import app.wakora.ui.stopwatch.StopwatchPage
+import app.wakora.ui.stopwatch.StopwatchState
+import app.wakora.ui.timer.TimerPage
+import app.wakora.ui.timer.TimerState
+import app.wakora.ui.components.AuroraBackground
+import app.wakora.ui.theme.GradientThemes
+import app.wakora.ui.settings.SettingsScreen
+import app.wakora.ui.theme.ThemePickerScreen
+
+@Composable
+fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>? = null) {
+  val backStack = rememberNavBackStack(Main)
+  val settings by vm.settings.collectAsStateWithLifecycle()
+  val alarms by vm.alarms.collectAsStateWithLifecycle()
+  val nextAlarm by vm.nextAlarm.collectAsStateWithLifecycle()
+  // The themes open on the page the settings were opened from.
+  var themePage by rememberSaveable { mutableStateOf(Page.CLOCK) }
+
+  CompositionLocalProvider(LocalBackgroundAnimation provides settings.animation) {
+  NavDisplay(
+    backStack = backStack,
+    onBack = { backStack.removeLastOrNull() },
+    entryProvider = entryProvider {
+      entry<Main> {
+        MainScreen(
+          vm = vm,
+          pageRequest = pageRequest,
+          onSettings = { page ->
+            themePage = page
+            backStack.add(SettingsKey)
+          },
+        )
+      }
+      entry<SettingsKey> {
+        val lost by vm.lostAlarms.collectAsStateWithLifecycle()
+        val theme = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme)
+        Box(Modifier.fillMaxSize()) {
+          AuroraBackground(theme, motes = false)
+          SettingsScreen(
+            settings = settings,
+            onDefaultSound = vm::setDefaultSound,
+            onTimerSound = vm::setTimerSound,
+            onThemes = { backStack.add(Themes(themePage)) },
+            onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
+            onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
+            onStartPage = { page -> vm.updateSettings { it.copy(startPage = page) } },
+            onPageOrder = { order -> vm.updateSettings { it.copy(pageOrder = order) } },
+            onHiddenPages = { hidden -> vm.updateSettings { it.copy(hiddenPages = hidden) } },
+            onWidget = { change -> vm.updateSettings(change) },
+            onAnimation = { a -> vm.updateSettings { it.copy(animation = a) } },
+            lostAlarms = lost,
+            onDismissLost = vm::dismissLostAlarms,
+            onBack = { backStack.removeLastOrNull() },
+          )
+        }
+      }
+      entry<Themes> { key ->
+        ThemePickerScreen(
+          settings = settings,
+          startPage = key.page,
+          preview = { page ->
+            when (page) {
+              Page.ALARM -> AlarmListPage(alarms.orEmpty(), onToggle = { _, _ -> })
+              Page.CLOCK -> ClockPage(settings.clockStyle, settings.showSeconds, nextAlarm, onLongPress = {})
+              Page.STOPWATCH -> StopwatchPage(StopwatchState(), onToggle = {}, onLap = {}, onReset = {})
+              Page.TIMER -> TimerPage(TimerState(), {}, {}, {}, {})
+            }
+          },
+          onApply = { draft ->
+            vm.updateSettings { it.copy(pageThemes = draft.pageThemes, customTheme = draft.customTheme) }
+            backStack.removeLastOrNull()
+          },
+          onCancel = { backStack.removeLastOrNull() },
+        )
+      }
+    },
+  )
+  }
+}

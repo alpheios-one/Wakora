@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Wakora" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Alarm screen: dark window so nothing flashes white before Compose draws. -->
+    <style name="Theme.Wakora.Ring" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

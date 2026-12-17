@@ -1,0 +1,181 @@
+package app.wakora.automation
+
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ForegroundInfo
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import androidx.core.content.edit
+import app.wakora.R
+import app.wakora.alarm.Notifications
+import app.wakora.data.Alarm
+import app.wakora.data.Automation
+import app.wakora.data.AutomationTrigger
+import app.wakora.data.AutomationType
+import app.wakora.wakora
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.MalformedURLException
+import java.net.URL
+import java.time.Instant
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Runs one automation of an alarm (a webhook call), with retries. */
+class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+  override suspend fun doWork(): Result {
+    val alarmId = inputData.getInt(KEY_ALARM_ID, -1)
+    val index = inputData.getInt(KEY_INDEX, -1)
+    val ringAt = inputData.getLong(KEY_RING_AT, 0L)
+    val trigger = inputData.getString(KEY_TRIGGER)?.let { runCatching { AutomationTrigger.valueOf(it) }.getOrNull() } ?: AutomationTrigger.BEFORE_RING
+    val alarm = applicationContext.wakora.repository.get(alarmId) ?: return Result.failure()
+    val automation = alarm.automations.getOrNull(index)?.takeIf { it.enabled } ?: return Result.failure()
+
+    // Retrying long after the alarm makes no sense.
+    if (System.currentTimeMillis() > ringAt + GIVE_UP_AFTER_MS) return Result.failure()
+
+    // Each automation runs once per ring time, however often the alarm is planned again.
+    val sent = sentLog(applicationContext)
+    val key = "$alarmId-$index-$ringAt-$trigger"
+    if (sent.contains(key)) return Result.success()
+
+    val result = when (automation.type) {
+      AutomationType.WEBHOOK -> callWebhook(alarm, automation, ringAt, trigger)
+      // Retired; removed from the data at app start.
+      AutomationType.GEMINI -> Result.success()
+    }
+    // Done for good (sent, or refused): remember it. A retry is not done yet.
+    if (result != Result.retry()) {
+      val old = System.currentTimeMillis() - KEEP_SENT_MS
+      sent.edit {
+        sent.all.forEach { (k, v) -> if (v is Long && v < old) remove(k) }
+        putLong(key, ringAt)
+      }
+    }
+    return result
+  }
+
+  private suspend fun callWebhook(alarm: Alarm, automation: Automation, ringAt: Long, trigger: AutomationTrigger): Result =
+    when (val outcome = sendWebhook(applicationContext, alarm, automation, ringAt, trigger)) {
+      WebhookOutcome.InvalidUrl -> {
+        Log.w(TAG, "Invalid webhook URL for alarm ${alarm.id}")
+        Result.failure()
+      }
+      is WebhookOutcome.Failed -> Result.retry()
+      is WebhookOutcome.Answered -> when (outcome.code) {
+        in 200..299 -> Result.success()
+        408, 429, in 500..599 -> Result.retry()
+        else -> Result.failure()
+      }
+    }
+
+  override suspend fun getForegroundInfo(): ForegroundInfo {
+    // Only used on Android 11 and older, where expedited work runs as a foreground service.
+    val notification = NotificationCompat.Builder(applicationContext, Notifications.CHANNEL_INFO)
+      .setSmallIcon(R.drawable.ic_stat_alarm)
+      .setContentTitle(applicationContext.getString(R.string.automation_running))
+      .build()
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      ForegroundInfo(Notifications.ID_AUTOMATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+    } else {
+      ForegroundInfo(Notifications.ID_AUTOMATION, notification)
+    }
+  }
+
+  companion object {
+    private const val TAG = "AutomationWorker"
+    private const val KEY_ALARM_ID = "alarm_id"
+    private const val KEY_INDEX = "index"
+    private const val KEY_RING_AT = "ring_at"
+    private const val KEY_TRIGGER = "trigger"
+    private const val GIVE_UP_AFTER_MS = 30 * 60_000L
+    private const val KEEP_SENT_MS = 2 * 24 * 60 * 60_000L
+
+    /** Which automations ran for which ring time; readable before unlock like the other data. */
+    private fun sentLog(context: Context) =
+      context.createDeviceProtectedStorageContext().getSharedPreferences("automations_sent", Context.MODE_PRIVATE)
+
+    internal fun defaultPayload(alarm: Alarm, automation: Automation, ringAt: Long, trigger: AutomationTrigger): String =
+      buildJsonObject {
+        put("event", "alarm")
+        put("alarm_id", alarm.id)
+        put("label", alarm.label)
+        put("ring_at", Instant.ofEpochMilli(ringAt).toString())
+        put("trigger", trigger.name.lowercase())
+        put("minutes_before", automation.offsetMinutes)
+        put("sent_at", Instant.now().toString())
+      }.toString()
+
+    /** Calls the webhook of [automation] once; used by the worker and by the test button. */
+    /**
+     * Only encrypted connections: the payload may reveal when the user wakes up. The developer build
+     * may also call the phone itself over http (forwarded to a test server on the computer).
+     */
+    fun webhookUrlAllowed(context: Context, url: String): Boolean {
+      if (url.startsWith("https://", ignoreCase = true)) return true
+      val debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+      return debuggable && (url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost"))
+    }
+
+    suspend fun sendWebhook(context: Context, alarm: Alarm, automation: Automation, ringAt: Long, trigger: AutomationTrigger): WebhookOutcome = withContext(Dispatchers.IO) {
+      val url = try { URL(automation.url) } catch (_: MalformedURLException) { null }
+      if (url == null || !webhookUrlAllowed(context, automation.url)) return@withContext WebhookOutcome.InvalidUrl
+      val method = automation.method.uppercase().takeIf { it in setOf("GET", "POST", "PUT") } ?: "POST"
+      val body = automation.body.ifBlank { defaultPayload(alarm, automation, ringAt, trigger) }
+      try {
+        val conn = url.openConnection() as HttpURLConnection
+        try {
+          conn.requestMethod = method
+          conn.connectTimeout = 15_000
+          conn.readTimeout = 15_000
+          if (method != "GET") {
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            conn.outputStream.use { it.write(body.encodeToByteArray()) }
+          }
+          val code = conn.responseCode
+          Log.i(TAG, "Webhook for alarm ${alarm.id} answered $code")
+          WebhookOutcome.Answered(code)
+        } finally {
+          conn.disconnect()
+        }
+      } catch (e: IOException) {
+        Log.w(TAG, "Webhook for alarm ${alarm.id} failed", e)
+        WebhookOutcome.Failed(e.message ?: e.javaClass.simpleName)
+      }
+    }
+
+    fun enqueue(context: Context, alarmId: Int, index: Int, ringAt: Long, trigger: AutomationTrigger = AutomationTrigger.BEFORE_RING) {
+      val request = OneTimeWorkRequestBuilder<AutomationWorker>()
+        .setInputData(workDataOf(KEY_ALARM_ID to alarmId, KEY_INDEX to index, KEY_RING_AT to ringAt, KEY_TRIGGER to trigger.name))
+        .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+        .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+        .build()
+      WorkManager.getInstance(context).enqueueUniqueWork("automation-$alarmId-$index-$ringAt-$trigger", ExistingWorkPolicy.KEEP, request)
+    }
+  }
+}
+
+/** What became of one webhook call. */
+sealed interface WebhookOutcome {
+  data object InvalidUrl : WebhookOutcome
+  data class Answered(val code: Int) : WebhookOutcome
+  data class Failed(val reason: String) : WebhookOutcome
+}

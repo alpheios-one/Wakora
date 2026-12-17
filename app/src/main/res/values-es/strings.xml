@@ -1,0 +1,302 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Notifications -->
+    <string name="channel_alarm">Alarmas</string>
+    <string name="channel_gentle_wake">Despertar suave</string>
+    <string name="channel_info">Información</string>
+    <string name="alarm_missed">Alarma perdida a las %1$s</string>
+    <string name="gentle_wake_running">Despertar suave hasta las %1$s</string>
+    <string name="automation_running">Ejecutando la automatización de la alarma</string>
+    <string name="timer_done">Temporizador terminado</string>
+
+    <!-- Common actions -->
+    <string name="snooze">Posponer</string>
+    <string name="dismiss">Detener</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Eliminar</string>
+    <string name="apply">Aplicar</string>
+    <string name="undo">Deshacer</string>
+    <string name="help">Ayuda</string>
+    <string name="reset">Restablecer</string>
+    <string name="timer_step">%1$d min</string>
+    <plurals name="timer_less">
+        <item quantity="one">%1$d minuto menos</item>
+        <item quantity="many">%1$d minutos menos</item>
+        <item quantity="other">%1$d minutos menos</item>
+    </plurals>
+    <plurals name="timer_more">
+        <item quantity="one">%1$d minuto más</item>
+        <item quantity="many">%1$d minutos más</item>
+        <item quantity="other">%1$d minutos más</item>
+    </plurals>
+
+    <!-- Pages -->
+    <string name="page_alarm">Alarmas</string>
+    <string name="page_clock">Reloj</string>
+    <string name="page_stopwatch">Cronómetro</string>
+    <string name="page_timer">Temporizador</string>
+    <string name="themes">Temas</string>
+
+    <!-- Clock -->
+    <string name="clock_style">Estilo del reloj</string>
+    <string name="show_seconds">Mostrar segundos</string>
+
+    <!-- Stopwatch and timer -->
+    <string name="tap_to_start">Toca para iniciar</string>
+    <string name="tap_to_pause">Toca para pausar</string>
+    <string name="lap">Vuelta</string>
+    <string name="lap_n">Vuelta %1$d</string>
+    <string name="timer_drag_hint">Arrastra el anillo para ajustar</string>
+
+    <!-- Alarm list -->
+    <string name="add_alarm">Añadir alarma</string>
+    <string name="widget_name">Reloj Wakora</string>
+    <string name="widget_section">Widget</string>
+    <string name="widget_section_summary">La hora en la pantalla de inicio, con la fecha y la próxima alarma si quieres.</string>
+    <string name="widget_show_date">Mostrar fecha</string>
+    <string name="widget_show_alarm">Mostrar próxima alarma</string>
+    <string name="widget_tap_opens">Al tocarlo se abre</string>
+    <string name="widget_description">Hora, fecha y próxima alarma; toca para abrir las alarmas.</string>
+    <string name="widget_date_format">EEEE, d \'de\' MMMM</string>
+    <string name="widget_next_alarm">Próxima alarma %1$s</string>
+    <string name="rings_in_minutes">en %1$d min</string>
+    <string name="rings_in_hours">en %1$d h %2$d min</string>
+    <string name="rings_in_days">en %1$d d %2$d h</string>
+    <string name="delete_alarm">Eliminar alarma</string>
+    <string name="set_time">Ajustar hora</string>
+    <string name="open_alarm_settings">Abrir ajustes de alarma</string>
+    <string name="alarm_deleted">Alarma eliminada</string>
+    <string name="days_once">Una vez</string>
+    <string name="days_daily">Todos los días</string>
+    <string name="days_weekdays">Entre semana</string>
+    <string name="days_weekend">Fin de semana</string>
+
+    <!-- Alarm editor -->
+    <string name="label">Etiqueta</string>
+    <string name="gentle_wake">Despertar suave</string>
+    <string name="gentle_wake_summary">Un sonido suave que sube poco a poco antes de la alarma</string>
+    <string name="gentle_wake_help" tools:ignore="PluralsCandidate">Desde %1$d minutos antes de tu alarma, Wakora reproduce un sonido muy suave que sube poco a poco de volumen. Si estás en una fase de sueño ligero, puede despertarte con calma antes de la alarma.</string>
+    <string name="challenge">Reto para despertar</string>
+    <string name="challenge_none">Ninguno</string>
+    <string name="challenge_shake">Agitar el teléfono</string>
+    <string name="challenge_math">Resolver una operación</string>
+    <string name="challenge_pattern">Repetir un patrón</string>
+    <string name="challenge_match">Encontrar las parejas</string>
+    <string name="sound">Sonido</string>
+    <string name="vibrate">Vibrar</string>
+    <string name="snooze_minutes" tools:ignore="PluralsCandidate">Posponer %1$d min</string>
+
+    <!-- Automations -->
+    <string name="automations">Automatizaciones</string>
+    <string name="automations_summary">Activa acciones antes de despertar, al posponer o al detener.</string>
+    <string name="add_webhook">+ Webhook</string>
+    <string name="webhook">Webhook</string>
+    <string name="offset_at_ring">Al sonar</string>
+    <string name="offset_before" tools:ignore="PluralsCandidate">%1$d min antes de la alarma</string>
+    <string name="webhook_url">URL (https://…)</string>
+    <string name="webhook_https_only">Solo se permiten direcciones https://</string>
+    <string name="webhook_body">Cuerpo (opcional)</string>
+    <string name="webhook_body_hint">Si está vacío, envía los datos de la alarma como JSON</string>
+
+    <!-- Themes -->
+    <string name="theme_custom">Personalizado</string>
+    <string name="custom_top">Arriba</string>
+    <string name="custom_middle">Centro</string>
+    <string name="custom_bottom">Abajo</string>
+    <string name="theme_dawn">Amanecer</string>
+    <string name="theme_glacier">Glaciar</string>
+    <string name="theme_lagoon">Laguna</string>
+    <string name="theme_rose">Rosa</string>
+    <string name="theme_forest">Bosque</string>
+    <string name="theme_desert">Desierto</string>
+    <string name="theme_alpine">Alpino</string>
+    <string name="theme_nebula">Nebulosa</string>
+    <string name="theme_aurora">Aurora</string>
+    <string name="theme_mars">Marte</string>
+    <string name="theme_graphite">Grafito</string>
+    <string name="theme_midnight">Medianoche</string>
+    <string name="theme_ember">Brasa</string>
+
+    <!-- Challenges -->
+    <string name="back">Atrás</string>
+    <string name="challenge_shake_title">Agita el teléfono</string>
+    <string name="challenge_math_title">Operación %1$d de %2$d</string>
+    <string name="challenge_pattern_watch">Observa el patrón</string>
+    <string name="challenge_pattern_repeat">Ahora tócalo en orden</string>
+    <string name="challenge_try_again">No del todo. Mira otra vez.</string>
+    <string name="challenge_match_title">Encuentra todas las parejas</string>
+
+    <!-- Time scrubber -->
+    <string name="edit_hours">Cambiar horas</string>
+    <string name="edit_minutes">Cambiar minutos</string>
+    <string name="keypad">Introducir dígitos</string>
+    <string name="scrub_hint">Arrastra hacia arriba o abajo. Centro: grueso, bordes exteriores: fino.</string>
+    <string name="zone_coarse">Grueso</string>
+    <string name="zone_medium">Medio</string>
+    <string name="zone_fine">Fino</string>
+    <string name="zone_step" tools:ignore="PluralsCandidate">%1$d min</string>
+
+    <!-- Snooze -->
+    <string name="channel_snooze">Posponer</string>
+    <string name="snooze_until">Pospuesta hasta las %1$s</string>
+    <string name="snooze_end">Terminar posposición</string>
+    <string name="snooze_solve">Resolver reto</string>
+
+    <!-- Settings and reliability -->
+    <string name="settings">Ajustes</string>
+    <string name="open">Abrir</string>
+    <string name="reliability">Fiabilidad</string>
+    <string name="reliability_summary">Todo lo necesario para que las alarmas suenen a tiempo. Wakora lo comprueba cada vez que se abre.</string>
+    <string name="reliability_banner">Puede que las alarmas no suenen con fiabilidad. Toca para comprobar.</string>
+    <string name="alarms_lost_banner">Android había eliminado alarmas. Wakora las ha restaurado. Toca para evitarlo.</string>
+    <plurals name="alarms_lost_detail">
+        <item quantity="one">Android había eliminado %d alarma, probablemente porque el inicio automático o la actividad en segundo plano están bloqueados. Wakora la ha programado de nuevo. Permite el inicio automático para que no vuelva a ocurrir.</item>
+        <item quantity="many">Android había eliminado %d alarmas, probablemente porque el inicio automático o la actividad en segundo plano están bloqueados. Wakora las ha programado de nuevo. Permite el inicio automático para que no vuelva a ocurrir.</item>
+        <item quantity="other">Android había eliminado %d alarmas, probablemente porque el inicio automático o la actividad en segundo plano están bloqueados. Wakora las ha programado de nuevo. Permite el inicio automático para que no vuelva a ocurrir.</item>
+    </plurals>
+    <string name="status_ok">OK</string>
+    <string name="status_problem">Requiere atención</string>
+    <string name="status_unknown">Compruébalo manualmente</string>
+    <string name="check_notifications">Notificaciones</string>
+    <string name="check_notifications_help">Necesarias para mostrar la alarma y la opción de posponer.</string>
+    <string name="check_exact">Alarmas exactas</string>
+    <string name="check_exact_help">Permite que las alarmas suenen en el minuto exacto.</string>
+    <string name="check_full_screen">Alarma a pantalla completa</string>
+    <string name="check_full_screen_help">Muestra la alarma sobre la pantalla de bloqueo.</string>
+    <string name="check_battery">Optimización de batería desactivada</string>
+    <string name="check_battery_help">Evita que Android suspenda Wakora.</string>
+    <string name="check_background">Actividad en segundo plano permitida</string>
+    <string name="check_background_help">Restringir la actividad en segundo plano puede bloquear las alarmas.</string>
+    <string name="check_volume">Volumen de la alarma</string>
+    <string name="check_volume_help">Con el volumen de alarma a cero, la alarma sonaría en silencio.</string>
+    <string name="check_autostart">Inicio automático</string>
+    <string name="check_autostart_help">Algunos fabricantes impiden que las apps se inicien solas. Permite el inicio automático para Wakora. Android no puede informar de este ajuste, así que compruébalo tú mismo.</string>
+    <string name="check_unused">Conservar permisos si no se usa</string>
+    <string name="check_unused_help">De lo contrario, Android quita los permisos de Wakora si la app no se abre durante algunos meses. Desactiva «Administrar app si no se usa».</string>
+    <string name="check_battery_help_oplus">En la información de la app, abre «Uso de batería» y elige «Permitir actividad en segundo plano». En este dispositivo, eso también permite el inicio automático.</string>
+    <string name="check_autostart_help_oplus">En este dispositivo el ajuste está en la información de la app, «Uso de batería»: elige «Permitir actividad en segundo plano». Si tu versión tiene un interruptor «Inicio automático», actívalo también.</string>
+    <string name="sounds">Sonidos</string>
+    <string name="start_page">Página de inicio</string>
+    <string name="page_order">Visibles y orden</string>
+    <string name="page_order_hint">Toca una página para mostrarla u ocultarla. Mantenla pulsada y deslízala para cambiar el orden.</string>
+    <string name="reliability_dialog_title">Puede que las alarmas no suenen con fiabilidad</string>
+    <string name="reliability_dialog_text">Esto no está en orden:</string>
+    <string name="reliability_fix">Corregir</string>
+    <string name="later">Más tarde</string>
+    <string name="start_page_last_short">Última</string>
+    <string name="app_haptics">Respuesta táctil</string>
+    <string name="app_haptics_summary">Vibraciones breves al usar la app. La vibración de la alarma se ajusta en cada alarma.</string>
+    <string name="themes_summary">Degradado de color para alarma, reloj, cronómetro y temporizador, con vista previa en vivo.</string>
+    <string name="default_sound">Sonido de alarma</string>
+    <string name="default_sound_summary">Para cada alarma sin sonido propio.</string>
+    <string name="timer_sound">Sonido del temporizador</string>
+    <string name="timer_sound_summary">Suena cuando termina un temporizador.</string>
+    <string name="sound_builtin">Tono de Wakora</string>
+    <string name="sound_standard">Predeterminado (%1$s)</string>
+    <string name="sound_android">Sonido de alarma de Android (%1$s)</string>
+    <string name="sound_pick_alarm">Sonido de alarma del sistema …</string>
+    <string name="sound_pick_ringtone">Tono del sistema …</string>
+    <string name="sound_pick_file">Archivo de audio propio …</string>
+    <string name="sound_preview">Escuchar</string>
+    <string name="sound_stop">Detener</string>
+    <string name="sound_not_found">Sonido no encontrado. Sonará un sonido de reserva.</string>
+    <string name="sound_import_failed">No se pudo añadir el archivo.</string>
+    <string name="sound_missing_title">Sonido no encontrado</string>
+    <string name="sound_missing_text">Falta el sonido elegido. Wakora reprodujo un sonido de reserva. Elige un sonido nuevo para la alarma o en los ajustes.</string>
+    <string name="use_dial">Esfera</string>
+    <string name="use_scale">Escala</string>
+    <string name="dial_hint">Fuera las horas, dentro los minutos</string>
+    <string name="theme_cat_two">Dos colores</string>
+    <string name="theme_cat_three">Tres colores</string>
+    <string name="theme_cat_multi">Multicolor</string>
+    <string name="theme_cat_dark">Oscuro</string>
+    <string name="theme_peach">Melocotón</string>
+    <string name="theme_mint">Menta</string>
+    <string name="theme_lavender">Lavanda</string>
+    <string name="theme_ocean">Océano</string>
+    <string name="theme_citrus">Cítrico</string>
+    <string name="theme_berry">Frutos rojos</string>
+    <string name="theme_rainbow">Arcoíris</string>
+    <string name="theme_tropics">Trópicos</string>
+    <string name="theme_sunset">Atardecer</string>
+    <string name="theme_candy">Caramelo</string>
+    <string name="theme_galaxy">Galaxia</string>
+    <string name="theme_autumn">Otoño</string>
+    <string name="theme_deepsea">Mar profundo</string>
+    <string name="theme_aubergine">Berenjena</string>
+    <string name="animation">Animación</string>
+    <string name="animation_none">Ninguna</string>
+    <string name="animation_motes">Motas de luz</string>
+    <string name="animation_stars">Cielo estrellado</string>
+    <string name="animation_snow">Nevada</string>
+    <string name="animation_aurora">Aurora</string>
+    <string name="animation_fireflies">Luciérnagas</string>
+    <string name="animation_glow">Aura</string>
+    <string name="section_sounds_summary">Sonido de las alarmas y del temporizador.</string>
+    <string name="section_look">Aspecto</string>
+    <string name="section_look_summary">Colores y movimiento de los fondos.</string>
+    <string name="section_pages">Páginas</string>
+    <string name="section_pages_summary">Qué páginas hay, en qué orden y con cuál se abre la app.</string>
+    <string name="section_use">Uso</string>
+    <string name="section_use_summary">Cómo se siente la app al tacto.</string>
+    <string name="sound_more">Más sonidos</string>
+    <string name="sound_android_signal">Señal de Android (%1$s)</string>
+    <string name="sound_delete">Eliminar</string>
+    <string name="sound_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="sound_delete_text">Las alarmas y los ajustes que usan este sonido vuelven a su sonido predeterminado.</string>
+    <string name="sound_own_hint">Los archivos propios y las emisoras de radio están disponibles para todas las alarmas y el temporizador.</string>
+    <string name="reliability_all_ok">Todo en orden: las alarmas suenan con fiabilidad</string>
+    <string name="reliability_show_checks">Mostrar cada comprobación</string>
+    <string name="reliability_hide_checks">Ocultar cada comprobación</string>
+    <string name="test">Probar</string>
+    <string name="test_running">Probando …</string>
+    <string name="test_ok">Enviado: respuesta %1$d (OK)</string>
+    <string name="test_refused">Rechazado: respuesta %1$d. Revisa la dirección y el método (GET o POST).</string>
+    <string name="test_failed">Sin conexión: %1$s</string>
+    <string name="test_invalid_url">La dirección debe empezar por https://.</string>
+    <string name="sound_pick_stream">Emisora de radio por internet …</string>
+    <string name="stream_add_title">Añadir una emisora de radio</string>
+    <string name="stream_url">Dirección de la emisora</string>
+    <string name="stream_url_hint">Empieza por http:// o https://, p. ej. desde la web de la emisora.</string>
+    <string name="stream_name">Nombre (opcional)</string>
+    <string name="stream_failed_title">Radio no disponible</string>
+    <string name="stream_failed_text">La emisora de radio no se reprodujo o se quedó en silencio. Wakora reprodujo un sonido de reserva.</string>
+    <string name="about_name_title">¿Por qué «Wakora»?</string>
+    <string name="about_name_text">Wakora une «wake» (despertar) con «Aurora», el amanecer. Una alarma que te despierta como la primera luz del día.</string>
+    <string name="kind_stream">Emisora de radio (enlace web)</string>
+    <string name="kind_own_file">Archivo propio</string>
+    <string name="kind_builtin">Incluido en Wakora</string>
+    <string name="kind_system">Sonido del teléfono</string>
+    <string name="sound_safety_title">Siempre te despiertas</string>
+    <string name="sound_safety_text">Una emisora de radio necesita internet. Si no arranca, se corta, se queda cargando o permanece en silencio durante 10 segundos, Wakora cambia solo a un sonido de reserva. Lo mismo ocurre si falta un archivo propio. El sonido de reserva es primero el predeterminado, luego los sonidos del teléfono, después el sonido de Wakora y, por último, un pitido. Después te lo avisa una notificación.</string>
+    <string name="crescendo">Subir el volumen</string>
+    <string name="crescendo_summary">Cuánto tarda una alarma en pasar de suave a volumen máximo, en el teléfono y en dispositivos Cast.</string>
+    <string name="crescendo_off">Desactivado</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="cast_failed_title">Dispositivo Cast no disponible</string>
+    <string name="cast_failed_text">No se pudo conectar con %1$s o dejó de reproducir. Sonó el teléfono en su lugar.</string>
+    <string name="cast_device">El dispositivo Cast</string>
+    <string name="cast_target">Reproducir en</string>
+    <string name="cast_this_phone">Este teléfono</string>
+    <string name="cast_found">Encontrado en la red doméstica</string>
+    <string name="cast_not_found_now">No encontrado ahora mismo</string>
+    <string name="cast_searching">Buscando dispositivos Cast en la red doméstica …</string>
+    <string name="cast_page_hint">El sonido viene del teléfono; el dispositivo y el teléfono deben estar en la misma red Wi-Fi.</string>
+    <string name="cast_volume">Volumen en el dispositivo: %1$d %%</string>
+    <string name="cast_phone">Mientras tanto, el teléfono</string>
+    <string name="cast_phone_silent">En silencio</string>
+    <string name="cast_phone_quiet">Suena bajito a la vez</string>
+    <string name="cast_safety">Si falla la emisora de radio, el dispositivo reproduce tu sonido predeterminado desde el teléfono. Si no se puede conectar con el dispositivo, no reproduce nada en 15 segundos o se queda en silencio, suena el teléfono. Para posponer en el dispositivo: con radio pulsa pausa una vez, con sonidos del teléfono dos veces (la primera pulsación reinicia el sonido por seguridad). «Hey Google, para» detiene la alarma.</string>
+    <string name="cast_needs_permission">Sin acceso a los dispositivos de la red doméstica, Wakora no puede encontrar ningún dispositivo Cast. Puedes permitirlo en los ajustes de Android de la app.</string>
+    <string name="check_local_network">Dispositivos de la red doméstica</string>
+    <string name="check_local_network_help">Una alarma suena en un dispositivo Cast. Para eso, Wakora necesita acceso a los dispositivos de la red doméstica; sin él, suena el teléfono.</string>
+    <string name="ringing_now">Está sonando una alarma</string>
+    <string name="try_out">Probar ahora</string>
+    <string name="trigger_before_ring">Antes de despertar</string>
+    <string name="trigger_snooze">Posponer</string>
+    <string name="trigger_dismiss">Detener</string>
+    <string name="trigger_snooze_hint">Se activa cada vez que pospones esta alarma, también con la pausa en un dispositivo Cast.</string>
+    <string name="trigger_dismiss_hint">Se activa cuando terminas esta alarma, también tras un reto para despertar o con «Hey Google, para». No cuando suena hasta el final sin respuesta.</string>
+    <string name="cast_snoozed_title">Pospuesta</string>
+    <string name="cast_snoozed_text">Pospuesta en %1$s, vuelve a sonar a las %2$s.</string>
+</resources>
