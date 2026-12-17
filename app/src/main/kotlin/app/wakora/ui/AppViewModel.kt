@@ -1,0 +1,96 @@
+package app.wakora.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import app.wakora.alarm.NextAlarmCalculator
+import app.wakora.data.Alarm
+import app.wakora.data.AppSettings
+import app.wakora.sound.Sounds
+import app.wakora.wakora
+import java.time.ZonedDateTime
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
+import app.wakora.data.Page
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** One-off UI messages (snackbars). */
+sealed interface UiEvent {
+  data class AlarmDeleted(val alarm: Alarm) : UiEvent
+}
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+  private val wakora = app.wakora
+
+  /** Null until the store has been read once. */
+  val alarms: StateFlow<List<Alarm>?> =
+    wakora.repository.alarms.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+  val settings: StateFlow<AppSettings> =
+    wakora.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+
+  /**
+   * Page to open the app on: the chosen start page, or the page shown last. Null until the settings
+   * are read; then fixed for this session, so saving the current page does not move the pager.
+   */
+  val startPage: StateFlow<Page?> =
+    wakora.settings.settings.map { it.startPage ?: it.lastPage }.take(1).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+  /** Next ring time across all enabled alarms, for the clock page. */
+  val nextAlarm: StateFlow<ZonedDateTime?> =
+    wakora.repository.alarms
+      .map { list -> list.mapNotNull { NextAlarmCalculator.next(it, ZonedDateTime.now()) }.minOrNull() }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+  /** Enabled alarms Android had dropped (e.g. blocked autostart, force stop). */
+  val lostAlarms: StateFlow<Int> = wakora.controller.lostAlarms
+
+  init {
+    // Opening the app re-plans all alarms. This restores them if Android dropped them,
+    // e.g. after "force stop" in the system settings.
+    wakora.appScope.launch { wakora.controller.rescheduleAll(reportLost = true) }
+  }
+
+
+  fun dismissLostAlarms() = wakora.controller.acknowledgeLostAlarms()
+
+  private val _events = Channel<UiEvent>(Channel.BUFFERED)
+  val events = _events.receiveAsFlow()
+
+  fun save(alarm: Alarm) = viewModelScope.launch {
+    wakora.controller.save(alarm)
+    wakora.settings.update { it.copy(lastAlarmMinutes = alarm.hour * 60 + alarm.minute) }
+  }
+
+  /** Saves edited alarm settings quietly (no "rings in" message), as the settings in the list change. */
+  fun update(alarm: Alarm) = viewModelScope.launch {
+    wakora.controller.save(alarm)
+  }
+
+  fun setDefaultSound(sound: String?) = viewModelScope.launch {
+    wakora.settings.update { it.copy(defaultSound = sound) }
+  }
+
+  /** Sound of the timer; null rings with the Android alarm sound. */
+  fun setTimerSound(sound: String?) = viewModelScope.launch {
+    wakora.settings.update { it.copy(timerSound = sound) }
+  }
+
+  fun setEnabled(id: Int, enabled: Boolean) = viewModelScope.launch {
+    wakora.controller.setEnabled(id, enabled)
+  }
+
+  fun delete(id: Int) = viewModelScope.launch {
+    wakora.controller.delete(id)?.let { _events.send(UiEvent.AlarmDeleted(it)) }
+  }
+
+  fun undoDelete(alarm: Alarm) = viewModelScope.launch { wakora.controller.restore(alarm) }
+
+  fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch { wakora.settings.update(transform) }
+}

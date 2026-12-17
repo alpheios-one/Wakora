@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Home screen widget: time, date and the next alarm; tapping it opens the alarm page.
+  No background: white text with a soft dark shadow stays readable on light and dark wallpapers.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="0dp">
+
+    <!--
+      The time takes the room the other lines leave and sizes itself to it, on one line, up to 72sp.
+      Two identical clocks on top of each other: the lower one casts the dark shadow that keeps it
+      readable on any wallpaper, the upper ones make the strokes heavier than
+      the system's bold: white copies shifted a few pixels sideways and down (launchers do not apply app
+      fonts in widgets).
+    -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextClock
+            android:id="@+id/widget_time"
+            style="@style/WidgetTime"
+            android:shadowColor="#CC000000"
+            android:shadowDy="2"
+            android:shadowRadius="14" />
+
+        <TextClock
+            android:id="@+id/widget_time_bold"
+            style="@style/WidgetTime"
+            android:importantForAccessibility="no"
+            android:shadowColor="#FFFFFFFF"
+            android:shadowDx="3"
+            android:shadowRadius="0.5" />
+
+        <TextClock
+            android:id="@+id/widget_time_bold2"
+            style="@style/WidgetTime"
+            android:importantForAccessibility="no"
+            android:shadowColor="#FFFFFFFF"
+            android:shadowDx="-3"
+            android:shadowRadius="0.5" />
+
+        <TextClock
+            android:id="@+id/widget_time_bold3"
+            style="@style/WidgetTime"
+            android:importantForAccessibility="no"
+            android:shadowColor="#FFFFFFFF"
+            android:shadowDy="2"
+            android:shadowRadius="0.5" />
+    </FrameLayout>
+
+    <TextClock
+        android:id="@+id/widget_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="sans-serif"
+        android:includeFontPadding="false"
+        android:format12Hour="@string/widget_date_format"
+        android:format24Hour="@string/widget_date_format"
+        android:shadowColor="#CC000000"
+        android:shadowDy="1"
+        android:shadowRadius="10"
+        android:textColor="#FFFFFFFF"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/widget_next"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:drawablePadding="6dp"
+        android:fontFamily="sans-serif"
+        android:includeFontPadding="false"
+        android:gravity="center_vertical"
+        android:shadowColor="#CC000000"
+        android:shadowDy="1"
+        android:shadowRadius="10"
+        android:textColor="#FFFFFFFF"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

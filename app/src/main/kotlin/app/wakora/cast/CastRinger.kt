@@ -1,0 +1,330 @@
+package app.wakora.cast
+
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.mediarouter.media.MediaRouter
+import app.wakora.sound.StreamPlayer
+import com.google.android.gms.cast.MediaInfo
+import com.google.android.gms.cast.MediaLoadRequestData
+import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.MediaStatus
+import com.google.android.gms.cast.framework.CastContext
+import com.google.android.gms.cast.framework.CastSession
+import com.google.android.gms.cast.framework.SessionManagerListener
+import com.google.android.gms.cast.framework.media.RemoteMediaClient
+
+/**
+ * Plays an alarm on a cast device and watches it. The sound comes from the phone ([LocalAudioServer]).
+ * Everything that goes wrong ends in [Listener.onFailed], so the phone can ring instead: device not
+ * found, no connection, not playing within [START_TIMEOUT_MS], connection lost, stream hanging.
+ * Pause on the device means snooze, stop means dismiss. Use on the main thread.
+ */
+class CastRinger(
+  private val context: Context,
+  private val deviceId: String,
+  private val source: Uri,
+  private val title: String,
+  /** 0..1 on the device. */
+  private val volume: Double,
+  private val crescendoSeconds: Int,
+  /** When the ring began (elapsed realtime): the volume grows from then on, once, whatever plays where. */
+  private val rampStartedAt: Long = SystemClock.elapsedRealtime(),
+  private val listener: Listener,
+  /** Sound of the phone the device plays when the radio stream fails while the device itself is fine. */
+  private val fallbackSound: Uri? = null,
+) {
+  interface Listener {
+    fun onPlaying()
+    fun onFailed(reason: String)
+    fun onSnoozedOnDevice()
+    fun onStoppedOnDevice()
+    /** The radio stream failed; the device now plays the fallback sound from the phone. */
+    fun onFallbackOnDevice()
+  }
+
+  private val handler = Handler(Looper.getMainLooper())
+  /** The device opens a radio stream itself; turns false once the phone's fallback sound plays there instead. */
+  private var streaming = source.scheme == "http" || source.scheme == "https"
+  private var onFallback = false
+  private var server: LocalAudioServer? = null
+  private var castContext: CastContext? = null
+  private var router: MediaRouter? = null
+  private var session: CastSession? = null
+  private var client: RemoteMediaClient? = null
+  private var routeSelected = false
+  private var playing = false
+  private var finished = false
+  private var reloads = 0
+  /** For a radio stream: the phone listens along without sound, to notice silence or a hanging stream. */
+  private var monitor: StreamPlayer? = null
+  private var monitorSoundAt = 0L
+  /** When the device last answered at all; it is asked every 2 s, so a long silence means it is gone. */
+  private var lastStatusAt = 0L
+  /** When the device last reported playing or buffering (elapsed realtime). */
+  private var soundingAt = 0L
+
+  private val routerCallback = object : MediaRouter.Callback() {
+    override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) = pickRoute()
+    override fun onRouteChanged(router: MediaRouter, route: MediaRouter.RouteInfo) = pickRoute()
+  }
+
+  private val sessionListener = object : SessionManagerListener<CastSession> {
+    override fun onSessionStarted(session: CastSession, sessionId: String) = load(session)
+    override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = load(session)
+    override fun onSessionStartFailed(session: CastSession, error: Int) = fail("session start failed ($error)")
+    override fun onSessionResumeFailed(session: CastSession, error: Int) = fail("session resume failed ($error)")
+    override fun onSessionSuspended(session: CastSession, reason: Int) = fail("connection lost ($reason)")
+    override fun onSessionEnded(session: CastSession, error: Int) {
+      // Ended from the device or by the user there while it played: like stop. Anything else is a failure.
+      if (finished) return
+      if (playing && error == 0) end { listener.onStoppedOnDevice() } else fail("session ended ($error)")
+    }
+    override fun onSessionStarting(session: CastSession) = Unit
+    override fun onSessionEnding(session: CastSession) = Unit
+    override fun onSessionResuming(session: CastSession, sessionId: String) = Unit
+  }
+
+  private val clientCallback = object : RemoteMediaClient.Callback() {
+    override fun onStatusUpdated() {
+      val c = client ?: return
+      Log.i(TAG, "Device status: player ${c.playerState}, idle reason ${c.idleReason}")
+      lastStatusAt = SystemClock.elapsedRealtime()
+      // Only playing counts: a device that keeps loading is as good as silent.
+      if (c.playerState == MediaStatus.PLAYER_STATE_PLAYING) soundingAt = SystemClock.elapsedRealtime()
+      when (c.playerState) {
+        MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
+          playing = true
+          soundingAt = SystemClock.elapsedRealtime()
+          listener.onPlaying()
+          startCrescendo()
+        }
+        MediaStatus.PLAYER_STATE_PAUSED -> if (playing) end { listener.onSnoozedOnDevice() }
+        MediaStatus.PLAYER_STATE_IDLE -> when (c.idleReason) {
+          MediaStatus.IDLE_REASON_CANCELED -> if (playing) end { listener.onStoppedOnDevice() } else fail("cancelled before playing")
+          MediaStatus.IDLE_REASON_ERROR, MediaStatus.IDLE_REASON_INTERRUPTED ->
+            if (!streaming) restartOnDevice("device reported ${c.idleReason}") else streamTrouble("device reported ${c.idleReason}")
+          // The sound comes as an endless stream; should it end anyway, it starts again a few times.
+          MediaStatus.IDLE_REASON_FINISHED -> if (reloads++ < MAX_RELOADS) loadMedia() else streamTrouble("sound ended")
+          else -> Unit
+        }
+        else -> Unit
+      }
+    }
+  }
+
+  fun start() {
+    // Without Wi-Fi (or Ethernet) no cast device can be reached: the phone rings at once.
+    if (LocalAudioServer.homeNetworkAddress(context) == null) return fail("not in a home network")
+    // A radio stream the device opens itself; only sounds of the phone are served from the phone.
+    if (!streaming) server = LocalAudioServer.start(context, source) ?: return fail("not in a home network")
+    handler.postDelayed({ if (!playing) streamTrouble("not playing after ${START_TIMEOUT_MS / 1000} s") }, START_TIMEOUT_MS)
+    if (streaming) {
+      monitorSoundAt = SystemClock.elapsedRealtime()
+      monitor = StreamPlayer(context) { handler.post { streamTrouble("stream failed (checked on the phone)") } }.apply {
+        volume = 0f
+        start(source.toString())
+      }
+    }
+    watchDevice()
+    val task = try {
+      CastContext.getSharedInstance(context.applicationContext, ContextCompat.getMainExecutor(context))
+    } catch (e: Exception) {
+      return fail("cast not available: ${e.message}")
+    }
+    task.addOnSuccessListener { cc ->
+      if (finished) return@addOnSuccessListener
+      castContext = cc
+      cc.sessionManager.addSessionManagerListener(sessionListener, CastSession::class.java)
+      val current = cc.sessionManager.currentCastSession
+      if (current != null && current.isConnected && current.castDevice?.deviceId == deviceId) {
+        load(current)
+      } else {
+        if (current != null) cc.sessionManager.endCurrentSession(true)
+        val r = MediaRouter.getInstance(context)
+        router = r
+        r.addCallback(CastDevices.selector, routerCallback, MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
+        pickRoute()
+      }
+    }.addOnFailureListener { fail("cast not available: ${it.message}") }
+  }
+
+  /** Connects to the wanted device as soon as it is found. */
+  private fun pickRoute() {
+    val r = router ?: return
+    if (routeSelected || finished) return
+    val route = r.routes.firstOrNull { !it.isDefault && it.matchesSelector(CastDevices.selector) && CastDevices.targetOf(it)?.id == deviceId } ?: return
+    routeSelected = true
+    r.selectRoute(route)
+  }
+
+  private fun load(castSession: CastSession) {
+    if (finished || client != null) return
+    session = castSession
+    val c = castSession.remoteMediaClient ?: return fail("no media control")
+    client = c
+    c.registerCallback(clientCallback)
+    setVolume(volume * levelAt(SystemClock.elapsedRealtime()))
+    loadMedia()
+  }
+
+  /**
+   * A radio stream the device opens itself; a sound of the phone comes from the phone as an endless
+   * stream. Both are announced as live, which the device plays on without end.
+   */
+  private fun loadMedia() {
+    val c = client ?: return
+    val url = if (streaming) source.toString() else server?.url ?: return fail("no server")
+    val type = if (streaming) "audio/mpeg" else server?.contentType ?: "audio/mpeg"
+    val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK).apply { putString(MediaMetadata.KEY_TITLE, title) }
+    val info = MediaInfo.Builder(url)
+      .setContentType(type)
+      .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
+      .setMetadata(metadata)
+      .build()
+    c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
+  }
+
+  /** Share of the set volume at [now]: from 30 % at the start of the ring up to full over the crescendo time. */
+  private fun levelAt(now: Long): Double =
+    if (crescendoSeconds <= 0) 1.0 else (0.3 + 0.7 * (now - rampStartedAt) / (crescendoSeconds * 1_000.0)).coerceIn(0.3, 1.0)
+
+  /** Follows the growing volume, carrying on where it stands; a restart or a fallback never starts soft again. */
+  private fun startCrescendo() {
+    handler.removeCallbacks(crescendoStep)
+    handler.post(crescendoStep)
+  }
+
+  private val crescendoStep = object : Runnable {
+    override fun run() {
+      if (finished) return
+      val level = levelAt(SystemClock.elapsedRealtime())
+      setVolume(volume * level)
+      if (level < 1.0) handler.postDelayed(this, 1_000L)
+    }
+  }
+
+  private fun setVolume(v: Double) {
+    try {
+      session?.volume = v.coerceIn(0.0, 1.0)
+    } catch (e: Exception) {
+      Log.w(TAG, "Cannot set volume", e)
+    }
+  }
+
+  /**
+   * Once it played: the device must keep reporting play (asked every 2 s, not only waited for) and,
+   * for a radio stream, data must keep flowing. Otherwise the phone takes over.
+   */
+  private fun watchDevice() {
+    val watch = object : Runnable {
+      override fun run() {
+        if (finished) return
+        val now = SystemClock.elapsedRealtime()
+        monitor?.let { if (it.isAudible(now)) monitorSoundAt = now }
+        if (playing) {
+          try { client?.requestStatus() } catch (_: Exception) { }
+          if (streaming && now - monitorSoundAt > STALL_MS) return streamTrouble("stream silent or hanging (checked on the phone)")
+          when {
+            now - soundingAt > SILENT_MS -> {
+              if (streaming) return streamTrouble("device not playing for ${SILENT_MS / 1000} s")
+              restartOnDevice("device not playing for ${SILENT_MS / 1000} s")
+              if (finished) return
+            }
+            // No check of the data flow for sounds from the phone: the device loads large pieces ahead
+            // and then takes nothing for a while, which is normal. Its reported state is what counts.
+          }
+        }
+        handler.postDelayed(this, 2_000L)
+      }
+    }
+    handler.postDelayed(watch, 2_000L)
+  }
+
+  /**
+   * Something is wrong with what plays. While the device is connected and a radio stream was the
+   * trouble, the device switches to the fallback sound from the phone; otherwise the phone rings.
+   */
+  private fun streamTrouble(reason: String) {
+    if (finished) return
+    val sound = fallbackSound
+    // Only a device that still answers can take the fallback sound; one that is gone means the phone rings now.
+    val answering = SystemClock.elapsedRealtime() - lastStatusAt < ANSWER_MS
+    if (!streaming || onFallback || sound == null || !answering || session?.isConnected != true || client == null) return fail(reason)
+    Log.w(TAG, "Radio stream trouble ($reason): fallback sound on the device")
+    onFallback = true
+    streaming = false
+    monitor?.release()
+    monitor = null
+    server = LocalAudioServer.start(context, sound) ?: return fail("not in a home network")
+    playing = false
+    reloads = 0
+    soundingAt = SystemClock.elapsedRealtime()
+    handler.postDelayed({ if (!playing) fail("fallback not playing after ${FALLBACK_TIMEOUT_MS / 1000} s") }, FALLBACK_TIMEOUT_MS)
+    loadMedia()
+    listener.onFallbackOnDevice()
+  }
+
+  /**
+   * A sound from the phone broke off on the device. It starts again there a few times while the
+   * device still answers; otherwise, or after that, the phone rings.
+   */
+  private fun restartOnDevice(reason: String) {
+    if (finished) return
+    val now = SystemClock.elapsedRealtime()
+    val answering = now - lastStatusAt < ANSWER_MS && session?.isConnected == true
+    if (!answering || reloads >= MAX_RELOADS) return fail(reason)
+    reloads++
+    Log.w(TAG, "Sound broke off on the device ($reason): starting it again ($reloads)")
+    server?.lastDataAt?.set(now)
+    soundingAt = now
+    loadMedia()
+  }
+
+  private fun fail(reason: String) {
+    if (finished) return
+    Log.w(TAG, "Cast failed: $reason")
+    end { listener.onFailed(reason) }
+  }
+
+  private inline fun end(report: () -> Unit) {
+    if (finished) return
+    stop()
+    report()
+  }
+
+  /** Stops the sound on the device and closes everything; reports nothing. */
+  fun stop() {
+    if (finished) return
+    finished = true
+    handler.removeCallbacksAndMessages(null)
+    client?.let {
+      it.unregisterCallback(clientCallback)
+      try { it.stop() } catch (_: Exception) { }
+    }
+    castContext?.sessionManager?.let {
+      it.removeSessionManagerListener(sessionListener, CastSession::class.java)
+      it.endCurrentSession(true)
+    }
+    router?.removeCallback(routerCallback)
+    server?.close()
+    monitor?.release()
+    monitor = null
+  }
+
+  private companion object {
+    const val TAG = "CastRinger"
+    /** From the start until the device plays: finding it, connecting and loading. */
+    const val START_TIMEOUT_MS = 15_000L
+    /** Short, so a failing stream leaves only a brief gap before the fallback sound. */
+    const val STALL_MS = 5_000L
+    const val SILENT_MS = 5_000L
+    const val ANSWER_MS = 4_000L
+    const val FALLBACK_TIMEOUT_MS = 8_000L
+    const val MAX_RELOADS = 3
+  }
+}

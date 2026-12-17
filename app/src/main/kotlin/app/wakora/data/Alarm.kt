@@ -1,0 +1,94 @@
+package app.wakora.data
+
+import kotlinx.serialization.Serializable
+
+/** When an automation fires: before the ring (with its lead time), on snooze or on dismiss. */
+@Serializable
+enum class AutomationTrigger { BEFORE_RING, SNOOZE, DISMISS }
+
+/** What the phone does while the alarm plays on a cast device. */
+@Serializable
+enum class PhoneDuringCast { SILENT, QUIET }
+
+/** Wake-up challenge that must be solved before an alarm can be dismissed. */
+@Serializable
+enum class Challenge { NONE, SHAKE, MATH, PATTERN, MATCH }
+
+/**
+ * What an automation does when it fires. GEMINI is retired: it is only kept so that older data can
+ * still be read, and such automations are removed when the app starts.
+ */
+@Serializable
+enum class AutomationType { WEBHOOK, GEMINI }
+
+/**
+ * An action that fires a fixed number of minutes before the alarm rings
+ * (0 = exactly at ring time).
+ */
+@Serializable
+data class Automation(
+  val type: AutomationType,
+  val enabled: Boolean = true,
+  /** When it fires; one webhook may fire on several of these. Never empty. */
+  val triggers: Set<AutomationTrigger> = setOf(AutomationTrigger.BEFORE_RING),
+  /** Minutes before the alarm, 0..[MAX_OFFSET_MINUTES]. */
+  val offsetMinutes: Int = 0,
+  /** Webhook target; ignored for other types. */
+  val url: String = "",
+  /** HTTP method for webhooks, e.g. POST or GET. */
+  val method: String = "POST",
+  /** Optional request body for webhooks; empty sends the default JSON payload. */
+  val body: String = "",
+) {
+  companion object {
+    const val MAX_OFFSET_MINUTES = 30
+  }
+}
+
+@Serializable
+data class Alarm(
+  val id: Int,
+  val hour: Int,
+  val minute: Int,
+  val enabled: Boolean = true,
+  /** ISO day numbers (1 = Monday .. 7 = Sunday). Empty means a one-time alarm. */
+  val days: Set<Int> = emptySet(),
+  val label: String = "",
+  /** Sound URI (system tone, imported file or built-in); null uses the default from the settings. */
+  val ringtoneUri: String? = null,
+  val vibrate: Boolean = true,
+  /** Plays a quiet, slowly rising sound [GENTLE_WAKE_MINUTES] before the alarm. */
+  val gentleWake: Boolean = false,
+  val challenge: Challenge = Challenge.NONE,
+  val snoozeMinutes: Int = 10,
+  val automations: List<Automation> = emptyList(),
+  /** Cast device the alarm plays on (its Cast device id); null plays on the phone. */
+  val castDeviceId: String? = null,
+  /** Name of [castDeviceId] as last seen, to show it while the device is not around. */
+  val castDeviceName: String = "",
+  /** Volume on the cast device, 0..100. */
+  val castVolume: Int = 60,
+  val phoneDuringCast: PhoneDuringCast = PhoneDuringCast.SILENT,
+  /** While snoozed: wall-clock millis of the next ring, otherwise null. */
+  val snoozedUntil: Long? = null,
+) {
+  init {
+    require(hour in 0..23) { "hour out of range: $hour" }
+    require(minute in 0..59) { "minute out of range: $minute" }
+    require(days.all { it in 1..7 }) { "invalid day in $days" }
+  }
+
+  val isRepeating: Boolean get() = days.isNotEmpty()
+
+  companion object {
+    const val GENTLE_WAKE_MINUTES = 30
+    /** Per alarm the scheduler reserves this many PendingIntent slots for automations. */
+    const val MAX_AUTOMATIONS = 6
+  }
+}
+
+@Serializable
+data class AlarmStore(
+  val alarms: List<Alarm> = emptyList(),
+  val nextId: Int = 1,
+)

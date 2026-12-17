@@ -1,0 +1,614 @@
+package app.wakora.alarm
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.media.ToneGenerator
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import app.wakora.R
+import app.wakora.automation.AutomationWorker
+import app.wakora.data.AutomationType
+import app.wakora.data.AutomationTrigger
+import app.wakora.data.PhoneDuringCast
+import app.wakora.data.DeviceStorage
+import app.wakora.cast.CastRinger
+import androidx.core.os.HandlerCompat
+import app.wakora.sound.StreamPlayer
+import android.os.SystemClock
+import app.wakora.data.Alarm
+import app.wakora.data.Challenge
+import app.wakora.sound.Sounds
+import app.wakora.wakora
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/** What is currently sounding; observed by [RingActivity]. */
+data class RingingState(val alarm: Alarm, val mode: AlarmRingService.Mode)
+
+/**
+ * Foreground service that plays the alarm sound and vibration.
+ * GENTLE_WAKE plays very quietly and rises slowly; RING plays at full volume after a short ramp.
+ */
+class AlarmRingService : Service() {
+
+  enum class Mode { GENTLE_WAKE, RING }
+
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+  private val handler = Handler(Looper.getMainLooper())
+  private var player: MediaPlayer? = null
+  /** The radio stream while one plays; replaced by [player] if it fails or stays silent. */
+  private var stream: StreamPlayer? = null
+  /** Current playback volume (0..1), also for a player that takes over later. */
+  private var volume = 1f
+  private var castRinger: CastRinger? = null
+  /** When the current ring began (elapsed realtime); growing louder counts from here. */
+  private var ringStartedAt = 0L
+  /** Rung with "try it now": nothing about the real alarm changes. */
+  private var tryingOut = false
+  /** Rings again after a snooze: no growing louder, full volume at once. */
+  private var afterSnooze = false
+  /** From the settings: how long the alarm takes to reach its full volume. */
+  private var crescendoSeconds = 30
+  private var vibrator: Vibrator? = null
+  private var toneGenerator: ToneGenerator? = null
+  /** Alarm volume to put back when ringing ends, if we had to raise it from zero. */
+  private var restoreAlarmVolume: Int? = null
+  private var loadJob: Job? = null
+
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    val alarmId = intent?.getIntExtra(EXTRA_ALARM_ID, -1) ?: -1
+    when (intent?.action) {
+      ACTION_DISMISS -> { dismissAndStop(); return START_NOT_STICKY }
+      ACTION_SNOOZE -> {
+        snoozeAndStop()
+        return START_NOT_STICKY
+      }
+    }
+    tryingOut = intent?.getBooleanExtra(EXTRA_TRY_OUT, false) == true
+    afterSnooze = intent?.getBooleanExtra(EXTRA_AFTER_SNOOZE, false) == true
+    val mode = intent?.getStringExtra(EXTRA_MODE)?.let { runCatching { Mode.valueOf(it) }.getOrNull() } ?: Mode.RING
+
+    val current = _state.value
+    // A running ring is never downgraded to Gentle Wake; just confirm the foreground state.
+    if (mode == Mode.GENTLE_WAKE && current?.mode == Mode.RING) {
+      startForeground(buildNotification(current.alarm, Mode.RING))
+      return START_NOT_STICKY
+    }
+    // Must call startForeground right away, before loading anything.
+    startForeground(if (current != null) buildNotification(current.alarm, current.mode) else placeholderNotification(mode))
+    loadJob?.cancel()
+    loadJob = scope.launch {
+      val alarm = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) {
+        val now = java.time.LocalTime.now()
+        Alarm(id = alarmId, hour = now.hour, minute = now.minute, label = getString(R.string.timer_done))
+      } else {
+        wakora.repository.get(alarmId) ?: Alarm(id = alarmId, hour = 0, minute = 0)
+      }
+      _state.value = RingingState(alarm, mode)
+      startForeground(buildNotification(alarm, mode))
+      val settings = wakora.settings.settings.first()
+      crescendoSeconds = settings.crescendoSeconds
+      // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
+      val defaultSound = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) null else settings.defaultSound
+      // The timer has a sound of its own if one is chosen; like an alarm without one it falls back to the default.
+      val own = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) settings.timerSound else alarm.ringtoneUri
+      val candidates = withContext(Dispatchers.IO) { Sounds.candidates(this@AlarmRingService, own, defaultSound) }
+      play(alarm, mode, candidates, wanted = own ?: defaultSound)
+    }
+    return START_NOT_STICKY
+  }
+
+  override fun onDestroy() {
+    releasePlayback()
+    handler.removeCallbacksAndMessages(null)
+    scope.cancel()
+    _state.value = null
+    super.onDestroy()
+  }
+
+  private fun startForeground(notification: Notification) {
+    val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
+    ServiceCompat.startForeground(this, Notifications.ID_RINGING, notification, type)
+  }
+
+  /**
+   * Plays the first of [candidates] that works. If none does, a generated tone sounds instead, so
+   * an alarm is never silent. Tells the user when [wanted] could not be used.
+   */
+  private fun play(alarm: Alarm, mode: Mode, candidates: List<Uri>, wanted: String?) {
+    releasePlayback()
+    ensureAudible()
+    when (mode) {
+      Mode.GENTLE_WAKE -> {
+        volume = 0.02f
+        startPhoneSound(candidates, wanted)
+        rampVolume(from = 0.02f, to = 0.35f, durationMs = Alarm.GENTLE_WAKE_MINUTES * 60_000L)
+      }
+      Mode.RING -> {
+        // After a snooze the ring counts as begun long ago: growing louder is over, it is loud at once.
+        ringStartedAt = SystemClock.elapsedRealtime() - if (afterSnooze) crescendoSeconds * 1_000L else 0L
+        // On a cast device only once the phone has been unlocked since a reboot; else the phone rings at once.
+        val castId = alarm.castDeviceId
+        if (castId != null && DeviceStorage.isUnlocked(this)) startCast(alarm, castId, candidates, wanted) else ringPhone(candidates, wanted)
+        if (alarm.vibrate) startVibration()
+        handler.postDelayed({ onTimeout(alarm) }, RING_TIMEOUT_MS)
+      }
+    }
+  }
+
+  private fun startPhoneSound(candidates: List<Uri>, wanted: String?) {
+    if (Sounds.isStream(wanted)) startStream(checkNotNull(wanted), candidates) else startLocal(candidates, wanted)
+  }
+
+  /** The phone rings as usual, growing louder as set. */
+  private fun ringPhone(candidates: List<Uri>, wanted: String?) {
+    // Growing louder counts from the start of the ring: taking over later starts where the volume stands.
+    val elapsed = SystemClock.elapsedRealtime() - ringStartedAt
+    val total = crescendoSeconds * 1_000L
+    val from = if (total <= 0) 1f else (0.3f + 0.7f * elapsed / total).coerceIn(0.3f, 1f)
+    volume = from
+    if (player == null && stream == null && toneGenerator == null) startPhoneSound(candidates, wanted)
+    rampVolume(from = from, to = 1f, durationMs = (total - elapsed).coerceAtLeast(0L))
+  }
+
+  /**
+   * Plays the alarm on the cast device [deviceId]. The phone stays silent or rings quietly, as set
+   * for the alarm; whatever goes wrong with the device, the phone rings in full.
+   */
+  private fun startCast(alarm: Alarm, deviceId: String, candidates: List<Uri>, wanted: String?) {
+    val source = if (Sounds.isStream(wanted)) Uri.parse(wanted) else candidates.firstOrNull()
+    if (source == null) return ringPhone(candidates, wanted)
+    if (alarm.phoneDuringCast == PhoneDuringCast.QUIET) {
+      // Quietly along with the same sound; if the device fails, this sound simply grows loud.
+      volume = QUIET_VOLUME
+      startPhoneSound(candidates, wanted)
+    }
+    // Remembered before it starts: a start that fails at once reports back before start() returns.
+    val first = castRinger(alarm, deviceId, source, candidates, wanted, retry = false)
+    castRinger = first
+    first.start()
+  }
+
+  /**
+   * One attempt to play on the cast device. If the first one fails, the phone rings in full and
+   * Wakora keeps looking for the device; as soon as it plays again, the phone goes back to being
+   * silent or quiet, as set. Failed retries change nothing on the phone.
+   */
+  private fun castRinger(alarm: Alarm, deviceId: String, source: Uri, candidates: List<Uri>, wanted: String?, retry: Boolean): CastRinger =
+    CastRinger(
+      context = this,
+      deviceId = deviceId,
+      source = source,
+      title = alarm.label.ifBlank { getString(R.string.app_name) },
+      volume = alarm.castVolume / 100.0,
+      crescendoSeconds = crescendoSeconds,
+      rampStartedAt = ringStartedAt,
+      fallbackSound = candidates.firstOrNull(),
+      listener = object : CastRinger.Listener {
+        override fun onPlaying() {
+          Log.i(TAG, "Playing on cast device")
+          if (retry) phoneBackBehindCast(alarm.phoneDuringCast)
+        }
+        override fun onFailed(reason: String) {
+          castRinger = null
+          if (!retry) {
+            notifyCastFailed(alarm.castDeviceName)
+            ringPhone(candidates, wanted)
+          } else if (player == null && stream == null && toneGenerator == null) {
+            // The device had come back and is gone again: the phone takes over once more.
+            ringPhone(candidates, wanted)
+          }
+          handler.postDelayed({
+            if (_state.value != null && castRinger == null) {
+              val again = castRinger(alarm, deviceId, source, candidates, wanted, retry = true)
+              castRinger = again
+              again.start()
+            }
+          }, CAST_RETRY_MS)
+        }
+        override fun onFallbackOnDevice() = notifyStreamFailed()
+        override fun onSnoozedOnDevice() {
+          castRinger = null
+          if (!tryingOut) notifySnoozedOnDevice(alarm)
+          snoozeAndStop()
+        }
+        override fun onStoppedOnDevice() {
+          castRinger = null
+          dismissAndStop()
+        }
+      },
+    )
+
+  /** The cast device plays again: the phone stops ringing in full and goes back to silent or quiet. */
+  private fun phoneBackBehindCast(mode: PhoneDuringCast) {
+    handler.removeCallbacksAndMessages(RAMP)
+    if (mode == PhoneDuringCast.QUIET) {
+      volume = QUIET_VOLUME
+      player?.setVolume(volume, volume)
+      stream?.volume = volume
+    } else {
+      try { player?.stop() } catch (_: IllegalStateException) { }
+      player?.release()
+      player = null
+      stream?.release()
+      stream = null
+      toneGenerator?.release()
+      toneGenerator = null
+    }
+  }
+
+  /** Ended by the user (not by the ring timing out): automations set for dismissing fire. */
+  private fun dismissAndStop() {
+    _state.value?.let { fireAutomations(it.alarm, AutomationTrigger.DISMISS) }
+    stopRinging()
+  }
+
+  /**
+   * Starts the automations of [alarm] set for [trigger], each once for this moment. Not when only
+   * trying the alarm out, and not before the phone has been unlocked (background work needs that).
+   */
+  private fun fireAutomations(alarm: Alarm, trigger: AutomationTrigger) {
+    if (tryingOut || alarm.id == AlarmScheduler.TIMER_ALARM_ID || !DeviceStorage.isUnlocked(this)) return
+    val now = System.currentTimeMillis()
+    alarm.automations.take(Alarm.MAX_AUTOMATIONS).forEachIndexed { index, automation ->
+      if (automation.enabled && automation.type == AutomationType.WEBHOOK && trigger in automation.triggers) {
+        AutomationWorker.enqueue(this, alarm.id, index, now, trigger)
+      }
+    }
+  }
+
+  private fun snoozeAndStop() {
+    val current = _state.value
+    current?.let { fireAutomations(it.alarm, AutomationTrigger.SNOOZE) }
+    // Trying an alarm out leaves the real one as it is: snoozing just ends the try.
+    if (current != null && current.alarm.id != AlarmScheduler.TIMER_ALARM_ID && !tryingOut) {
+      // App scope: the service stops right below, its own scope would cancel the work.
+      val alarm = current.alarm
+      wakora.appScope.launch { wakora.controller.snooze(alarm.id, alarm.snoozeMinutes) }
+    }
+    stopRinging()
+  }
+
+  /** Snoozed with pause on the cast device: says so, and when the alarm rings again. */
+  private fun notifySnoozedOnDevice(alarm: Alarm) {
+    val again = java.time.LocalTime.now().plusMinutes(alarm.snoozeMinutes.toLong())
+    val text = getString(
+      R.string.cast_snoozed_text,
+      alarm.castDeviceName.ifBlank { getString(R.string.cast_device) },
+      "%02d:%02d".format(again.hour, again.minute),
+    )
+    getSystemService(NotificationManager::class.java).notify(
+      Notifications.ID_SOUND_MISSING,
+      NotificationCompat.Builder(this, Notifications.CHANNEL_INFO)
+        .setSmallIcon(R.drawable.ic_stat_alarm)
+        .setContentTitle(getString(R.string.cast_snoozed_title))
+        .setContentText(text)
+        .setAutoCancel(true)
+        .build(),
+    )
+  }
+
+  private fun notifyCastFailed(device: String) {
+    val text = getString(R.string.cast_failed_text, device.ifBlank { getString(R.string.cast_device) })
+    getSystemService(NotificationManager::class.java).notify(
+      Notifications.ID_SOUND_MISSING,
+      NotificationCompat.Builder(this, Notifications.CHANNEL_INFO)
+        .setSmallIcon(R.drawable.ic_stat_alarm)
+        .setContentTitle(getString(R.string.cast_failed_title))
+        .setContentText(text)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+        .setAutoCancel(true)
+        .build(),
+    )
+  }
+
+  private fun startLocal(candidates: List<Uri>, wanted: String?) {
+    val played = candidates.firstOrNull { uri -> startPlayer(uri) }
+    if (played == null) startGeneratedTone()
+    if (wanted != null && played?.toString() != wanted) notifySoundMissing()
+    player?.setVolume(volume, volume)
+  }
+
+  /**
+   * Plays the radio stream at [url] and watches it: if it has not sounded for [STREAM_GRACE_MS] (no
+   * network, still buffering, broken off or just silent), [fallback] takes over.
+   */
+  private fun startStream(url: String, fallback: List<Uri>) {
+    val s = StreamPlayer(this) { handler.post { streamFailed(fallback) } }
+    stream = s
+    s.volume = volume
+    s.start(url)
+    var soundedAt = SystemClock.elapsedRealtime()
+    val watch = object : Runnable {
+      override fun run() {
+        if (stream !== s) return
+        val now = SystemClock.elapsedRealtime()
+        if (s.isAudible(now)) soundedAt = now
+        if (now - soundedAt > STREAM_GRACE_MS) streamFailed(fallback) else handler.postDelayed(this, 1_000L)
+      }
+    }
+    handler.postDelayed(watch, 1_000L)
+  }
+
+  private fun streamFailed(fallback: List<Uri>) {
+    val s = stream ?: return
+    stream = null
+    s.release()
+    Log.w(TAG, "Radio stream silent or unreachable, falling back")
+    startLocal(fallback, wanted = null)
+    notifyStreamFailed()
+  }
+
+  private fun notifyStreamFailed() {
+    getSystemService(NotificationManager::class.java).notify(
+      Notifications.ID_SOUND_MISSING,
+      NotificationCompat.Builder(this, Notifications.CHANNEL_INFO)
+        .setSmallIcon(R.drawable.ic_stat_alarm)
+        .setContentTitle(getString(R.string.stream_failed_title))
+        .setContentText(getString(R.string.stream_failed_text))
+        .setStyle(NotificationCompat.BigTextStyle().bigText(getString(R.string.stream_failed_text)))
+        .setAutoCancel(true)
+        .build(),
+    )
+  }
+
+  private fun startPlayer(uri: Uri): Boolean {
+    val mp = MediaPlayer()
+    return try {
+      mp.setAudioAttributes(
+        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+      )
+      mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
+      mp.setDataSource(this, uri)
+      mp.isLooping = true
+      mp.prepare()
+      mp.start()
+      player = mp
+      true
+    } catch (e: Exception) {
+      Log.w(TAG, "Cannot play $uri", e)
+      mp.release()
+      false
+    }
+  }
+
+  /** Last resort: beeps from the tone generator on the alarm stream. */
+  private fun startGeneratedTone() {
+    val generator = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME) }.getOrNull() ?: return
+    toneGenerator = generator
+    val beep = object : Runnable {
+      override fun run() {
+        toneGenerator?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 900)
+        handler.postDelayed(this, 1_500L)
+      }
+    }
+    handler.post(beep)
+  }
+
+  /** An alarm at volume zero is useless: raise it to about a third and put it back afterwards. */
+  private fun ensureAudible() {
+    val audio = getSystemService(AudioManager::class.java)
+    val current = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+    if (current > 0) return
+    val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+    val target = ((max + 2) / 3).coerceAtLeast(1)
+    try {
+      audio.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
+      restoreAlarmVolume = current
+    } catch (e: SecurityException) {
+      Log.w(TAG, "Cannot raise alarm volume", e)
+    }
+  }
+
+  private fun notifySoundMissing() {
+    getSystemService(NotificationManager::class.java).notify(
+      Notifications.ID_SOUND_MISSING,
+      NotificationCompat.Builder(this, Notifications.CHANNEL_INFO)
+        .setSmallIcon(R.drawable.ic_stat_alarm)
+        .setContentTitle(getString(R.string.sound_missing_title))
+        .setContentText(getString(R.string.sound_missing_text))
+        .setStyle(NotificationCompat.BigTextStyle().bigText(getString(R.string.sound_missing_text)))
+        .setAutoCancel(true)
+        .build(),
+    )
+  }
+
+  private fun rampVolume(from: Float, to: Float, durationMs: Long) {
+    // A new ramp (e.g. when the phone takes over from a cast device) replaces the one before.
+    handler.removeCallbacksAndMessages(RAMP)
+    val steps = 60
+    val stepMs = durationMs / steps
+    for (i in 0..steps) {
+      HandlerCompat.postDelayed(handler, {
+        volume = from + (to - from) * i / steps
+        player?.setVolume(volume, volume)
+        stream?.volume = volume
+      }, RAMP, i * stepMs)
+    }
+  }
+
+  private fun startVibration() {
+    val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      getSystemService(VibratorManager::class.java).defaultVibrator
+    } else {
+      @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
+    }
+    vibrator = v
+    v.vibrate(risingVibration(v.hasAmplitudeControl()))
+  }
+
+  /**
+   * 800 ms on, 600 ms off. Where the strength can be set, it grows over the first rounds from soft
+   * to full and then stays full; otherwise it is full from the start.
+   */
+  private fun risingVibration(amplitudeControl: Boolean): VibrationEffect {
+    if (!amplitudeControl) return VibrationEffect.createWaveform(longArrayOf(0, 800, 600), 0)
+    val rounds = VIBRATION_RAMP_ROUNDS
+    val timings = LongArray(rounds * 2) { if (it % 2 == 0) 800L else 600L }
+    val amplitudes = IntArray(rounds * 2) { i -> if (i % 2 == 0) 60 + (255 - 60) * (i / 2) / (rounds - 1) else 0 }
+    // Repeats the last, full-strength round.
+    return VibrationEffect.createWaveform(timings, amplitudes, (rounds - 1) * 2)
+  }
+
+  private fun onTimeout(alarm: Alarm) {
+    val text = getString(R.string.alarm_missed, "%02d:%02d".format(alarm.hour, alarm.minute))
+    getSystemService(NotificationManager::class.java).notify(
+      Notifications.ID_MISSED,
+      NotificationCompat.Builder(this, Notifications.CHANNEL_INFO)
+        .setSmallIcon(R.drawable.ic_stat_alarm)
+        .setContentTitle(getString(R.string.app_name))
+        .setContentText(text)
+        .setAutoCancel(true)
+        .build(),
+    )
+    stopRinging()
+  }
+
+  private fun stopRinging() {
+    releasePlayback()
+    _state.value = null
+    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+    stopSelf()
+  }
+
+  private fun releasePlayback() {
+    handler.removeCallbacksAndMessages(null)
+    try {
+      player?.stop()
+    } catch (_: IllegalStateException) {
+      // Player was never started; nothing to stop.
+    }
+    player?.release()
+    player = null
+    castRinger?.stop()
+    castRinger = null
+    stream?.release()
+    stream = null
+    toneGenerator?.release()
+    toneGenerator = null
+    restoreAlarmVolume?.let { volume ->
+      // Some phones refuse volume changes (e.g. in do not disturb); the alarm is over anyway.
+      try {
+        getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, volume, 0)
+      } catch (_: SecurityException) {
+      }
+    }
+    restoreAlarmVolume = null
+    vibrator?.cancel()
+    vibrator = null
+  }
+
+  private fun placeholderNotification(mode: Mode): Notification =
+    NotificationCompat.Builder(this, if (mode == Mode.RING) Notifications.CHANNEL_ALARM else Notifications.CHANNEL_GENTLE_WAKE)
+      .setSmallIcon(R.drawable.ic_stat_alarm)
+      .setContentTitle(getString(R.string.app_name))
+      .build()
+
+  private fun buildNotification(alarm: Alarm, mode: Mode): Notification {
+    val time = "%02d:%02d".format(alarm.hour, alarm.minute)
+    val title = alarm.label.ifBlank { getString(R.string.app_name) }
+    val ringIntent = PendingIntent.getActivity(
+      this, 0, Intent(this, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+    val builder = NotificationCompat.Builder(this, if (mode == Mode.RING) Notifications.CHANNEL_ALARM else Notifications.CHANNEL_GENTLE_WAKE)
+      .setSmallIcon(R.drawable.ic_stat_alarm)
+      .setContentTitle(title)
+      .setContentText(if (mode == Mode.RING) time else getString(R.string.gentle_wake_running, time))
+      .setOngoing(true)
+      .setContentIntent(ringIntent)
+      // With a challenge, "dismiss" opens the alarm screen instead of stopping the sound.
+      .addAction(0, getString(R.string.dismiss), if (mode == Mode.RING && alarm.challenge != Challenge.NONE) ringIntent else serviceIntent(ACTION_DISMISS))
+    if (mode == Mode.RING) {
+      if (alarm.id != AlarmScheduler.TIMER_ALARM_ID) builder.addAction(0, getString(R.string.snooze), serviceIntent(ACTION_SNOOZE))
+      builder.setCategory(NotificationCompat.CATEGORY_ALARM)
+        .setPriority(NotificationCompat.PRIORITY_MAX)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .setFullScreenIntent(ringIntent, true)
+    }
+    return builder.build()
+  }
+
+  private fun serviceIntent(action: String): PendingIntent =
+    PendingIntent.getService(this, action.hashCode(), Intent(this, AlarmRingService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
+
+  companion object {
+    private const val TAG = "AlarmRingService"
+    private const val EXTRA_ALARM_ID = "alarm_id"
+    private const val EXTRA_MODE = "mode"
+    private const val EXTRA_TRY_OUT = "try_out"
+    private const val EXTRA_AFTER_SNOOZE = "after_snooze"
+    /** Rounds until the alarm vibration reaches full strength (about 11 s). */
+    private const val VIBRATION_RAMP_ROUNDS = 8
+    private const val ACTION_DISMISS = "app.wakora.ring.DISMISS"
+    private const val ACTION_SNOOZE = "app.wakora.ring.SNOOZE"
+    /** Stop ringing after ten minutes nobody reacted. */
+    private const val RING_TIMEOUT_MS = 10 * 60_000L
+    /** How long a radio stream may stay without sound before the fallback rings. */
+    private const val STREAM_GRACE_MS = 10_000L
+    /** Phone volume while the alarm plays on a cast device and the phone rings along quietly. */
+    /** While the phone rings instead of the cast device, how often it looks for the device again. */
+    private const val CAST_RETRY_MS = 10_000L
+    private const val QUIET_VOLUME = 0.12f
+    /** Token of the volume ramp's steps on the handler. */
+    private val RAMP = Any()
+
+    private val _state = MutableStateFlow<RingingState?>(null)
+    val state: StateFlow<RingingState?> = _state.asStateFlow()
+
+    /** [afterSnooze]: ringing again after a snooze, at full volume at once (the sleeper was awake already). */
+    fun start(context: Context, alarmId: Int, mode: Mode, afterSnooze: Boolean = false) {
+      ContextCompat.startForegroundService(
+        context,
+        Intent(context, AlarmRingService::class.java).putExtra(EXTRA_ALARM_ID, alarmId).putExtra(EXTRA_MODE, mode.name)
+          .putExtra(EXTRA_AFTER_SNOOZE, afterSnooze),
+      )
+    }
+
+    /** Rings [alarmId] now with all its settings, to try them out; snoozing it only ends it. */
+    fun tryOut(context: Context, alarmId: Int) {
+      ContextCompat.startForegroundService(
+        context,
+        Intent(context, AlarmRingService::class.java).putExtra(EXTRA_ALARM_ID, alarmId).putExtra(EXTRA_MODE, Mode.RING.name).putExtra(EXTRA_TRY_OUT, true),
+      )
+    }
+
+    fun dismiss(context: Context) {
+      context.startService(Intent(context, AlarmRingService::class.java).setAction(ACTION_DISMISS))
+    }
+
+    fun snooze(context: Context) {
+      context.startService(Intent(context, AlarmRingService::class.java).setAction(ACTION_SNOOZE))
+    }
+  }
+}

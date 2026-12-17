@@ -1,0 +1,299 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Notifications -->
+    <string name="channel_alarm">Wecker</string>
+    <string name="channel_gentle_wake">Sanftes Erwachen</string>
+    <string name="channel_info">Informationen</string>
+    <string name="alarm_missed">Verpasster Wecker um %1$s</string>
+    <string name="gentle_wake_running">Sanftes Erwachen bis %1$s</string>
+    <string name="automation_running">Wecker-Automation läuft</string>
+    <string name="timer_done">Timer abgelaufen</string>
+
+    <!-- Common actions -->
+    <string name="snooze">Schlummern</string>
+    <string name="dismiss">Beenden</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="delete">Löschen</string>
+    <string name="apply">Übernehmen</string>
+    <string name="undo">Rückgängig</string>
+    <string name="help">Hilfe</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="timer_step">%1$d Min.</string>
+    <plurals name="timer_less">
+        <item quantity="one">%1$d Minute weniger</item>
+        <item quantity="other">%1$d Minuten weniger</item>
+    </plurals>
+    <plurals name="timer_more">
+        <item quantity="one">%1$d Minute mehr</item>
+        <item quantity="other">%1$d Minuten mehr</item>
+    </plurals>
+
+    <!-- Pages -->
+    <string name="page_alarm">Wecker</string>
+    <string name="page_clock">Uhr</string>
+    <string name="page_stopwatch">Stoppuhr</string>
+    <string name="page_timer">Timer</string>
+    <string name="themes">Farbvorlagen</string>
+
+    <!-- Clock -->
+    <string name="clock_style">Uhr-Stil</string>
+    <string name="show_seconds">Sekunden anzeigen</string>
+
+    <!-- Stopwatch and timer -->
+    <string name="tap_to_start">Tippen zum Starten</string>
+    <string name="tap_to_pause">Tippen zum Anhalten</string>
+    <string name="lap">Runde</string>
+    <string name="lap_n">Runde %1$d</string>
+    <string name="timer_drag_hint">Ring ziehen zum Einstellen</string>
+
+    <!-- Alarm list -->
+    <string name="add_alarm">Wecker hinzufügen</string>
+    <string name="widget_name">Wakora-Uhr</string>
+    <string name="widget_section">Widget</string>
+    <string name="widget_section_summary">Die Uhrzeit auf dem Startbildschirm, auf Wunsch mit Datum und nächstem Wecker.</string>
+    <string name="widget_show_date">Datum anzeigen</string>
+    <string name="widget_show_alarm">Nächsten Wecker anzeigen</string>
+    <string name="widget_tap_opens">Tippen öffnet</string>
+    <string name="widget_description">Uhrzeit, Datum und nächster Wecker; Tippen öffnet die Wecker.</string>
+    <string name="widget_date_format">EEEE, d. MMMM</string>
+    <string name="widget_next_alarm">Nächster Wecker %1$s</string>
+    <string name="rings_in_minutes">in %1$d Min.</string>
+    <string name="rings_in_hours">in %1$d Std. %2$d Min.</string>
+    <string name="rings_in_days">in %1$d T. %2$d Std.</string>
+    <string name="delete_alarm">Wecker löschen</string>
+    <string name="set_time">Zeit stellen</string>
+    <string name="open_alarm_settings">Wecker-Einstellungen öffnen</string>
+    <string name="alarm_deleted">Wecker gelöscht</string>
+    <string name="days_once">Einmalig</string>
+    <string name="days_daily">Täglich</string>
+    <string name="days_weekdays">Werktags</string>
+    <string name="days_weekend">Wochenende</string>
+
+    <!-- Alarm editor -->
+    <string name="label">Bezeichnung</string>
+    <string name="gentle_wake">Sanftes Erwachen</string>
+    <string name="gentle_wake_summary">Leiser Klang, der vor dem Wecker langsam lauter wird</string>
+    <string name="gentle_wake_help" tools:ignore="PluralsCandidate">Ab %1$d Minuten vor dem Wecker spielt Wakora einen sehr leisen Klang, der langsam lauter wird. Bist du gerade in einer leichten Schlafphase, kann er dich sanft wecken, noch bevor der eigentliche Wecker klingelt.</string>
+    <string name="challenge">Aufwach-Aufgabe</string>
+    <string name="challenge_none">Keine</string>
+    <string name="challenge_shake">Handy schütteln</string>
+    <string name="challenge_math">Rechnung lösen</string>
+    <string name="challenge_pattern">Muster nachzeichnen</string>
+    <string name="challenge_match">Paare finden</string>
+    <string name="sound">Klang</string>
+    <string name="vibrate">Vibration</string>
+    <string name="snooze_minutes" tools:ignore="PluralsCandidate">Schlummern für %1$d Min.</string>
+
+    <!-- Automations -->
+    <string name="automations">Automationen</string>
+    <string name="automations_summary">Aktionen vor dem Wecken, beim Schlummern oder beim Beenden auslösen.</string>
+    <string name="add_webhook">+ Webhook</string>
+    <string name="webhook">Webhook</string>
+    <string name="offset_at_ring">Zur Weckzeit</string>
+    <string name="offset_before" tools:ignore="PluralsCandidate">%1$d Min. vor dem Wecker</string>
+    <string name="webhook_url">URL (https://…)</string>
+    <string name="webhook_https_only">Nur https://-Adressen sind erlaubt</string>
+    <string name="webhook_body">Inhalt (optional)</string>
+    <string name="webhook_body_hint">Leer sendet die Weckerdaten als JSON</string>
+
+    <!-- Themes -->
+    <string name="theme_custom">Eigenes</string>
+    <string name="custom_top">Oben</string>
+    <string name="custom_middle">Mitte</string>
+    <string name="custom_bottom">Unten</string>
+    <string name="theme_dawn">Morgenröte</string>
+    <string name="theme_glacier">Gletscher</string>
+    <string name="theme_lagoon">Lagune</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_forest">Wald</string>
+    <string name="theme_desert">Wüste</string>
+    <string name="theme_alpine">Alpen</string>
+    <string name="theme_nebula">Nebel</string>
+    <string name="theme_aurora">Polarlicht</string>
+    <string name="theme_mars">Mars</string>
+    <string name="theme_graphite">Graphit</string>
+    <string name="theme_midnight">Mitternacht</string>
+    <string name="theme_ember">Glut</string>
+
+    <!-- Challenges -->
+    <string name="back">Zurück</string>
+    <string name="challenge_shake_title">Schüttle dein Handy</string>
+    <string name="challenge_math_title">Rechnung %1$d von %2$d</string>
+    <string name="challenge_pattern_watch">Merke dir das Muster</string>
+    <string name="challenge_pattern_repeat">Jetzt in der Reihenfolge antippen</string>
+    <string name="challenge_try_again">Nicht ganz. Schau nochmals.</string>
+    <string name="challenge_match_title">Finde alle Paare</string>
+
+    <!-- Time scrubber -->
+    <string name="edit_hours">Stunden ändern</string>
+    <string name="edit_minutes">Minuten ändern</string>
+    <string name="keypad">Ziffern eingeben</string>
+    <string name="scrub_hint" tools:ignore="Typos">Nach oben oder unten ziehen. Mitte grob, aussen fein.</string>
+    <string name="zone_coarse">Grob</string>
+    <string name="zone_medium">Mittel</string>
+    <string name="zone_fine">Fein</string>
+    <string name="zone_step" tools:ignore="PluralsCandidate">%1$d Min.</string>
+
+    <!-- Snooze -->
+    <string name="channel_snooze">Schlummern</string>
+    <string name="snooze_until">Schlummert bis %1$s</string>
+    <string name="snooze_end">Schlummern beenden</string>
+    <string name="snooze_solve">Aufgabe lösen</string>
+
+    <!-- Settings and reliability -->
+    <string name="settings">Einstellungen</string>
+    <string name="open">Öffnen</string>
+    <string name="reliability">Zuverlässigkeit</string>
+    <string name="reliability_summary">Alles, was es braucht, damit Wecker pünktlich klingeln. Wakora prüft das bei jedem Öffnen.</string>
+    <string name="reliability_banner">Wecker könnten nicht zuverlässig klingeln. Tippen zum Prüfen.</string>
+    <string name="alarms_lost_banner">Android hatte Wecker entfernt. Wakora hat sie wiederhergestellt. Tippen, um das zu verhindern.</string>
+    <plurals name="alarms_lost_detail">
+        <item quantity="one">Android hatte %d Wecker entfernt, vermutlich weil Autostart oder Hintergrundaktivität blockiert sind. Wakora hat ihn neu eingeplant. Erlaube den Autostart, damit es nicht wieder passiert.</item>
+        <item quantity="other">Android hatte %d Wecker entfernt, vermutlich weil Autostart oder Hintergrundaktivität blockiert sind. Wakora hat sie neu eingeplant. Erlaube den Autostart, damit es nicht wieder passiert.</item>
+    </plurals>
+    <string name="status_ok">In Ordnung</string>
+    <string name="status_problem">Handlungsbedarf</string>
+    <string name="status_unknown">Bitte selbst prüfen</string>
+    <string name="check_notifications">Benachrichtigungen</string>
+    <string name="check_notifications_help">Nötig, um Wecker und Schlummern anzuzeigen.</string>
+    <string name="check_exact">Exakte Wecker</string>
+    <string name="check_exact_help">Damit Wecker auf die Minute genau klingeln.</string>
+    <string name="check_full_screen">Vollbild-Wecker</string>
+    <string name="check_full_screen_help">Zeigt den Wecker über dem Sperrbildschirm.</string>
+    <string name="check_battery">Akku-Optimierung aus</string>
+    <string name="check_battery_help">Verhindert, dass Android Wakora schlafen legt.</string>
+    <string name="check_background">Hintergrundaktivität erlaubt</string>
+    <string name="check_background_help">Eingeschränkte Hintergrundaktivität kann Wecker blockieren.</string>
+    <string name="check_volume">Wecker-Lautstärke</string>
+    <string name="check_volume_help">Bei Wecker-Lautstärke 0 bliebe der Wecker stumm.</string>
+    <string name="check_autostart">Autostart</string>
+    <string name="check_autostart_help">Manche Hersteller verhindern, dass Apps von selbst starten. Erlaube den Autostart für Wakora. Android kann diese Einstellung nicht melden, bitte selbst prüfen.</string>
+    <string name="check_unused">Berechtigungen behalten</string>
+    <string name="check_unused_help">Sonst entfernt Android die Berechtigungen von Wakora, wenn die App einige Monate nicht geöffnet wird. «Nicht verwendete Apps verwalten» ausschalten.</string>
+    <string name="check_battery_help_oplus">In der App-Info «Batterieverbrauch» öffnen und «Hintergrundaktivitäten zulassen» wählen. Das erlaubt auf diesem Gerät auch den Autostart.</string>
+    <string name="check_autostart_help_oplus">Auf diesem Gerät liegt die Einstellung in der App-Info unter «Batterieverbrauch»: «Hintergrundaktivitäten zulassen» wählen. Hat deine Version einen Schalter «Automatisch starten», auch diesen einschalten.</string>
+    <string name="sounds">Klänge</string>
+    <string name="start_page">Startseite</string>
+    <string name="page_order">Anzeige und Reihenfolge</string>
+    <string name="page_order_hint">Antippen blendet eine Seite ein oder aus. Gedrückt halten und schieben ändert die Reihenfolge.</string>
+    <string name="reliability_dialog_title">Wecker könnten nicht zuverlässig klingeln</string>
+    <string name="reliability_dialog_text">Das ist nicht in Ordnung:</string>
+    <string name="reliability_fix">Beheben</string>
+    <string name="later">Später</string>
+    <string name="start_page_last_short">Zuletzt</string>
+    <string name="app_haptics">Haptisches Feedback</string>
+    <string name="app_haptics_summary">Kurze Vibrationen beim Bedienen. Die Weckvibration stellst du pro Wecker ein.</string>
+    <string name="themes_summary">Farbverlauf für Wecker, Uhr, Stoppuhr und Timer, mit Live-Vorschau.</string>
+    <string name="default_sound">Weckerklang</string>
+    <string name="default_sound_summary">Für alle Wecker ohne eigenen Klang.</string>
+    <string name="timer_sound">Timerklang</string>
+    <string name="timer_sound_summary">Klingt, wenn ein Timer abläuft.</string>
+    <string name="sound_builtin">Wakora-Klang</string>
+    <string name="sound_standard">Standard (%1$s)</string>
+    <string name="sound_android">Android-Weckton (%1$s)</string>
+    <string name="sound_pick_alarm">Weckton des Systems …</string>
+    <string name="sound_pick_ringtone">Klingelton des Systems …</string>
+    <string name="sound_pick_file">Eigene Audiodatei …</string>
+    <string name="sound_preview">Anhören</string>
+    <string name="sound_stop">Stopp</string>
+    <string name="sound_not_found">Klang nicht gefunden. Es klingelt ein Ersatzton.</string>
+    <string name="sound_import_failed">Die Datei konnte nicht übernommen werden.</string>
+    <string name="sound_missing_title">Klang nicht gefunden</string>
+    <string name="sound_missing_text">Der gewählte Klang fehlt. Wakora hat einen Ersatzton gespielt. Wähle beim Wecker oder in den Einstellungen einen neuen Klang.</string>
+    <string name="use_dial">Zifferblatt</string>
+    <string name="use_scale">Schieber</string>
+    <string name="dial_hint" tools:ignore="Typos">Aussen Stunden, innen Minuten</string>
+    <string name="theme_cat_two">Zweifarbig</string>
+    <string name="theme_cat_three">Dreifarbig</string>
+    <string name="theme_cat_multi">Mehrfarbig</string>
+    <string name="theme_cat_dark">Dunkel</string>
+    <string name="theme_peach">Pfirsich</string>
+    <string name="theme_mint">Minze</string>
+    <string name="theme_lavender">Lavendel</string>
+    <string name="theme_ocean">Ozean</string>
+    <string name="theme_citrus">Zitrus</string>
+    <string name="theme_berry">Beere</string>
+    <string name="theme_rainbow">Regenbogen</string>
+    <string name="theme_tropics">Tropen</string>
+    <string name="theme_sunset">Abendrot</string>
+    <string name="theme_candy">Bonbon</string>
+    <string name="theme_galaxy">Galaxie</string>
+    <string name="theme_autumn">Herbst</string>
+    <string name="theme_deepsea">Tiefsee</string>
+    <string name="theme_aubergine">Aubergine</string>
+    <string name="animation">Animation</string>
+    <string name="animation_none">Keine</string>
+    <string name="animation_motes">Lichtblasen</string>
+    <string name="animation_stars">Sternenhimmel</string>
+    <string name="animation_snow">Schneefall</string>
+    <string name="animation_aurora">Polarlicht</string>
+    <string name="animation_fireflies">Glühwürmchen</string>
+    <string name="animation_glow">Aura</string>
+    <string name="section_sounds_summary">Klang für Wecker und Timer.</string>
+    <string name="section_look">Aussehen</string>
+    <string name="section_look_summary">Farben und Bewegung der Hintergründe.</string>
+    <string name="section_pages">Seiten</string>
+    <string name="section_pages_summary">Welche Seiten es gibt, in welcher Reihenfolge und mit welcher die App startet.</string>
+    <string name="section_use">Bedienung</string>
+    <string name="section_use_summary">Wie sich die App beim Bedienen anfühlt.</string>
+    <string name="sound_more">Weitere Klänge</string>
+    <string name="sound_android_signal">Android-Signal (%1$s)</string>
+    <string name="sound_delete">Löschen</string>
+    <string name="sound_delete_title">«%1$s» löschen?</string>
+    <string name="sound_delete_text">Wecker und Einstellungen, die diesen Klang nutzen, klingeln danach wieder mit ihrem Standardklang.</string>
+    <string name="sound_own_hint">Eigene Dateien und Radio-Streams stehen allen Weckern und dem Timer zur Verfügung.</string>
+    <string name="reliability_all_ok">Alles in Ordnung: Wecker klingeln zuverlässig</string>
+    <string name="reliability_show_checks">Einzelne Prüfungen anzeigen</string>
+    <string name="reliability_hide_checks">Einzelne Prüfungen ausblenden</string>
+    <string name="test">Testen</string>
+    <string name="test_running">Teste …</string>
+    <string name="test_ok">Gesendet: Antwort %1$d (OK)</string>
+    <string name="test_refused">Abgelehnt: Antwort %1$d. Adresse und Methode (GET oder POST) prüfen.</string>
+    <string name="test_failed">Nicht erreicht: %1$s</string>
+    <string name="test_invalid_url">Die Adresse muss mit https:// beginnen.</string>
+    <string name="sound_pick_stream">Radio-Stream …</string>
+    <string name="stream_add_title">Radio-Stream hinzufügen</string>
+    <string name="stream_url">Adresse des Streams</string>
+    <string name="stream_url_hint">Beginnt mit http:// oder https://, z. B. von der Webseite des Senders.</string>
+    <string name="stream_name">Name (optional)</string>
+    <string name="stream_failed_title">Radio nicht erreichbar</string>
+    <string name="stream_failed_text">Der Radio-Stream lief nicht oder blieb still. Wakora hat stattdessen einen Ersatzton gespielt.</string>
+    <string name="about_name_title">Warum «Wakora»?</string>
+    <string name="about_name_text">Wakora verbindet ‹wake› mit ‹Aurora›, der Morgenröte. Ein Wecker, der dich wie das erste Licht des Tages weckt.</string>
+    <string name="kind_stream">Radio-Stream (Weblink)</string>
+    <string name="kind_own_file">Eigene Datei</string>
+    <string name="kind_builtin">In Wakora enthalten</string>
+    <string name="kind_system">Klang des Handys</string>
+    <string name="sound_safety_title">Du wirst immer geweckt</string>
+    <string name="sound_safety_text">Ein Radio-Stream braucht Internet. Startet er nicht, bricht ab, puffert oder bleibt 10 Sekunden still, wechselt Wakora von selbst auf einen Ersatzton. Dasselbe gilt, wenn eine eigene Datei fehlt. Als Ersatz kommt der Standardklang, dann die Klänge des Handys, dann der Wakora-Klang und zuletzt ein Piepton. Eine Meldung informiert dich danach.</string>
+    <string name="crescendo">Lauter werden</string>
+    <string name="crescendo_summary">Wie lange ein Wecker von leise bis zur vollen Lautstärke braucht, auf dem Handy und auf Cast-Geräten.</string>
+    <string name="crescendo_off">Aus</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="cast_failed_title">Cast-Gerät nicht erreichbar</string>
+    <string name="cast_failed_text">%1$s war nicht erreichbar oder hat aufgehört zu spielen. Stattdessen hat das Handy geklingelt.</string>
+    <string name="cast_device">Das Cast-Gerät</string>
+    <string name="cast_target">Abspielen auf</string>
+    <string name="cast_this_phone">Dieses Handy</string>
+    <string name="cast_found">Im Heimnetz gefunden</string>
+    <string name="cast_not_found_now">Gerade nicht gefunden</string>
+    <string name="cast_searching">Suche Cast-Geräte im Heimnetz …</string>
+    <string name="cast_page_hint">Der Klang kommt vom Handy; Gerät und Handy müssen im selben WLAN sein.</string>
+    <string name="cast_volume">Lautstärke am Gerät: %1$d %%</string>
+    <string name="cast_phone">Das Handy dabei</string>
+    <string name="cast_phone_silent">Still</string>
+    <string name="cast_phone_quiet">Klingelt leise mit</string>
+    <string name="cast_safety">Fällt der Radio-Stream aus, spielt das Gerät deinen Standardklang vom Handy. Ist das Gerät nicht erreichbar, spielt nicht innert 15 Sekunden oder verstummt, klingelt das Handy. Zum Schlummern am Gerät: bei Radio einmal Pause, bei Klängen vom Handy zweimal (der erste Druck startet den Klang zur Sicherheit neu). «Hey Google, stopp» beendet den Wecker.</string>
+    <string name="cast_needs_permission">Ohne Zugriff auf Geräte im Heimnetz findet Wakora keine Cast-Geräte. Du kannst ihn in den Android-Einstellungen der App erlauben.</string>
+    <string name="check_local_network">Geräte im Heimnetz</string>
+    <string name="check_local_network_help">Ein Wecker spielt auf einem Cast-Gerät. Dafür braucht Wakora Zugriff auf Geräte im Heimnetz; ohne ihn klingelt stattdessen das Handy.</string>
+    <string name="ringing_now">Ein Wecker klingelt</string>
+    <string name="try_out">Jetzt ausprobieren</string>
+    <string name="trigger_before_ring">Vor dem Wecken</string>
+    <string name="trigger_snooze">Schlummern</string>
+    <string name="trigger_dismiss">Beenden</string>
+    <string name="trigger_snooze_hint">Wird bei jedem Schlummern dieses Weckers ausgelöst, auch mit Pause auf einem Cast-Gerät.</string>
+    <string name="trigger_dismiss_hint">Wird ausgelöst, wenn du diesen Wecker beendest, auch nach einer Aufwach-Aufgabe oder mit «Hey Google, stopp». Nicht, wenn er unbeantwortet abklingelt.</string>
+    <string name="cast_snoozed_title">Geschlummert</string>
+    <string name="cast_snoozed_text">Geschlummert am %1$s, klingelt wieder um %2$s.</string>
+</resources>
