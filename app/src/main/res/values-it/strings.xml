@@ -263,6 +263,7 @@
     <string name="stream_failed_text">Lo stream radio non è partito o è rimasto muto. Wakora ha riprodotto invece un suono di riserva.</string>
     <string name="about_name_title">Perché «Wakora»?</string>
     <string name="about_name_text">Wakora unisce «wake» con «Aurora», l\'alba. Una sveglia che ti sveglia come la prima luce del giorno.</string>
+    <string name="privacy_policy">Informativa sulla privacy</string>
     <string name="kind_stream">Radio in streaming (link web)</string>
     <string name="kind_own_file">File personale</string>
     <string name="kind_builtin">Incluso in Wakora</string>

@@ -260,6 +260,7 @@
     <string name="stream_failed_text">Der Radio-Stream lief nicht oder blieb still. Wakora hat stattdessen einen Ersatzton gespielt.</string>
     <string name="about_name_title">Warum «Wakora»?</string>
     <string name="about_name_text">Wakora verbindet ‹wake› mit ‹Aurora›, der Morgenröte. Ein Wecker, der dich wie das erste Licht des Tages weckt.</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="kind_stream">Radio-Stream (Weblink)</string>
     <string name="kind_own_file">Eigene Datei</string>
     <string name="kind_builtin">In Wakora enthalten</string>

@@ -262,6 +262,7 @@
     <string name="stream_failed_text">The radio stream did not play or stayed silent. Wakora played a fallback sound instead.</string>
     <string name="about_name_title">Why “Wakora”?</string>
     <string name="about_name_text">Wakora joins “wake” with “Aurora”, the dawn. An alarm that wakes you like the first light of the day.</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="kind_stream">Radio stream (web link)</string>
     <string name="kind_own_file">Own file</string>
     <string name="kind_builtin">Built into Wakora</string>

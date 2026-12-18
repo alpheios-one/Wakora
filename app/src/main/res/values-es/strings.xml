@@ -263,6 +263,7 @@
     <string name="stream_failed_text">La emisora de radio no se reprodujo o se quedó en silencio. Wakora reprodujo un sonido de reserva.</string>
     <string name="about_name_title">¿Por qué «Wakora»?</string>
     <string name="about_name_text">Wakora une «wake» (despertar) con «Aurora», el amanecer. Una alarma que te despierta como la primera luz del día.</string>
+    <string name="privacy_policy">Política de privacidad</string>
     <string name="kind_stream">Emisora de radio (enlace web)</string>
     <string name="kind_own_file">Archivo propio</string>
     <string name="kind_builtin">Incluido en Wakora</string>
