@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -435,6 +436,7 @@ fun SettingsScreen(
 
     // Where the name comes from, at the very end.
     InfoBox(stringResource(R.string.about_name_title), stringResource(R.string.about_name_text), Modifier.padding(top = 32.dp))
+    PrivacyLink(Modifier.padding(top = 12.dp))
     Spacer(Modifier.height(48.dp))
   }
 
@@ -638,6 +640,26 @@ private fun SectionHeader(title: String, summary: String) {
   Text(title, color = Color.White, fontSize = 18.sp, modifier = Modifier.padding(top = 24.dp))
   Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
 }
+
+/** Opens the privacy policy on the web, as Google Play requires it to be reachable from the app. */
+@Composable
+private fun PrivacyLink(modifier: Modifier = Modifier) {
+  val uriHandler = LocalUriHandler.current
+  Row(
+    modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .background(Color.White.copy(alpha = 0.08f))
+      .clickable { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } }
+      .padding(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Image(painterResource(R.drawable.ic_help), null, Modifier.size(20.dp))
+    Text(stringResource(R.string.privacy_policy), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp).weight(1f))
+  }
+}
+
+private const val PRIVACY_POLICY_URL = "https://alpheios-one.github.io/Wakora/privacy/"
 
 /** A short explanation: only its title shows; a tap opens or closes the text. */
 @Composable

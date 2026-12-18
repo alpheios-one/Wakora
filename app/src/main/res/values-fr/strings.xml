@@ -264,6 +264,7 @@
     <string name="stream_failed_text">Le flux radio ne s\'est pas lancé ou est resté silencieux. Wakora a joué un son de secours à la place.</string>
     <string name="about_name_title">Pourquoi « Wakora » ?</string>
     <string name="about_name_text">Wakora associe « wake » (se réveiller) et « Aurora », l\'aube. Une alarme qui te réveille comme la première lumière du jour.</string>
+    <string name="privacy_policy">Politique de confidentialité</string>
     <string name="kind_stream">Flux radio (lien web)</string>
     <string name="kind_own_file">Fichier perso</string>
     <string name="kind_builtin">Intégré à Wakora</string>

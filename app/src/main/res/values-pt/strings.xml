@@ -263,6 +263,7 @@
     <string name="stream_failed_text">O stream de rádio não tocou ou ficou mudo. O Wakora tocou um som alternativo no lugar.</string>
     <string name="about_name_title">Por que “Wakora”?</string>
     <string name="about_name_text">Wakora junta “wake” (acordar) com “Aurora”, o amanhecer. Um alarme que acorda você como a primeira luz do dia.</string>
+    <string name="privacy_policy">Política de privacidade</string>
     <string name="kind_stream">Stream de rádio (link da web)</string>
     <string name="kind_own_file">Arquivo próprio</string>
     <string name="kind_builtin">Incluído no Wakora</string>
