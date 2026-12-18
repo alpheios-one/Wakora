@@ -5,6 +5,8 @@ your home network, with your own sounds or an internet radio station.
 
 Wakora has no account, no advertising and no tracking. Everything stays on your phone.
 
+<p><img src="docs/screenshots/1-alarms.png" width="180" alt="Alarm list"> <img src="docs/screenshots/2-alarm.png" width="180" alt="Alarm settings"> <img src="docs/screenshots/3-time.png" width="180" alt="Setting the time"> <img src="docs/screenshots/4-clock.png" width="180" alt="Clock"> <img src="docs/screenshots/6-timer.png" width="180" alt="Timer"> <img src="docs/screenshots/7-themes.png" width="180" alt="Themes"></p>
+
 ## Features
 
 **Alarms**
