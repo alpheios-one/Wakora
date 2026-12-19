@@ -71,6 +71,11 @@ outside the repository, for example in `~/.gradle/gradle.properties`:
 wakora.signing=/path/to/keystore.properties
 ```
 
+## Releases
+
+Every merge to `main` that changes the app is uploaded to Google Play automatically, with the
+release notes from the pull request. See [RELEASING.md](RELEASING.md) for the whole process.
+
 ## Privacy
 
 Wakora does not collect any data. See the [privacy policy](https://alpheios-one.github.io/Wakora/privacy/).
