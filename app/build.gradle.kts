@@ -23,9 +23,12 @@ android {
     applicationId = "app.wakora"
     minSdk = 26
     targetSdk = 37
-    versionCode = 1
-    versionName = "0.1.0"
+    versionCode = 2
+    versionName = "0.2.0"
   }
+  // Only used to strip the native libraries of dependencies and to pack their symbol table for
+  // Google Play (native-debug-symbols.zip next to the bundle); the app has no native code itself.
+  ndkVersion = "30.0.16248370"
 
   signingConfigs {
     if (releaseSigning != null) {
@@ -44,6 +47,7 @@ android {
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.findByName("upload")
+      ndk { debugSymbolLevel = "SYMBOL_TABLE" }
     }
     // The release build signed with the debug key: installs over the development app on a test
     // phone, so its alarms and settings stay, while the code is shrunk exactly as in a release.
