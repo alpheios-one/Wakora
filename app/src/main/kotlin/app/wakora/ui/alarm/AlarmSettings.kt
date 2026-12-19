@@ -72,7 +72,15 @@ import app.wakora.ui.components.stepTick
 import app.wakora.ui.scrubber.TimeScrubberScreen
 import app.wakora.ui.theme.GradientTheme
 import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.time.format.TextStyle
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
+import app.wakora.alarm.NextAlarmCalculator
 import kotlinx.coroutines.delay
 
 private val challengeNames = mapOf(
@@ -89,14 +97,14 @@ private const val SAVE_DELAY_MS = 400L
 private const val TRY_OUT_DELAY_MS = 600L
 
 private fun Alarm.sameSettings(other: Alarm) =
-  days == other.days && label == other.label && gentleWake == other.gentleWake && challenge == other.challenge &&
+  days == other.days && date == other.date && label == other.label && gentleWake == other.gentleWake && challenge == other.challenge &&
     ringtoneUri == other.ringtoneUri && vibrate == other.vibrate && snoozeMinutes == other.snoozeMinutes &&
     automations == other.automations && castDeviceId == other.castDeviceId && castDeviceName == other.castDeviceName &&
     castVolume == other.castVolume && phoneDuringCast == other.phoneDuringCast
 
 /** [this] with the settings edited in [AlarmSettingsPanel] taken from [draft]; time and switch stay. */
 private fun Alarm.withSettingsOf(draft: Alarm) = copy(
-  days = draft.days, label = draft.label, gentleWake = draft.gentleWake, challenge = draft.challenge,
+  days = draft.days, date = draft.date, label = draft.label, gentleWake = draft.gentleWake, challenge = draft.challenge,
   ringtoneUri = draft.ringtoneUri, vibrate = draft.vibrate, snoozeMinutes = draft.snoozeMinutes,
   automations = draft.automations, castDeviceId = draft.castDeviceId, castDeviceName = draft.castDeviceName,
   castVolume = draft.castVolume, phoneDuringCast = draft.phoneDuringCast,
@@ -125,6 +133,7 @@ fun AlarmSettingsPanel(alarm: Alarm, defaultSound: String?, onSave: (Alarm) -> U
   var showChallenges by rememberSaveable { mutableStateOf(false) }
   var showSounds by rememberSaveable { mutableStateOf(false) }
   var showCast by rememberSaveable { mutableStateOf(false) }
+  var showDatePicker by rememberSaveable { mutableStateOf(false) }
   val soundTitle = remember(draft.ringtoneUri, defaultSound) { soundSummary(context, draft.ringtoneUri, alarmMode = true, defaultSound) }
   val soundAvailable = remember(draft.ringtoneUri, defaultSound) {
     Sounds.isAvailable(context, draft.ringtoneUri) && (draft.ringtoneUri != null || Sounds.isAvailable(context, defaultSound))
@@ -142,13 +151,36 @@ fun AlarmSettingsPanel(alarm: Alarm, defaultSound: String?, onSave: (Alarm) -> U
             .background(Color.White.copy(alpha = if (selected) 0.35f else 0.08f))
             .clickable {
               view.stepTick()
-              draft = draft.copy(days = if (selected) draft.days - day.value else draft.days + day.value)
+              // Weekdays and a date exclude each other.
+              draft = draft.copy(days = if (selected) draft.days - day.value else draft.days + day.value, date = null)
             },
           contentAlignment = Alignment.Center,
         ) {
           Text(day.getDisplayName(TextStyle.NARROW, locale), color = Color.White, fontWeight = if (selected) FontWeight.Medium else FontWeight.Light)
         }
       }
+    }
+
+    // Date: rings once on that day, in place of the weekdays.
+    val draftDate = draft.localDate
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Box(
+        Modifier
+          .clip(RoundedCornerShape(10.dp))
+          .background(Color.White.copy(alpha = if (draftDate != null) 0.35f else 0.08f))
+          .clickable { view.impulse(); showDatePicker = true }
+          .padding(horizontal = 12.dp, vertical = 6.dp)
+      ) {
+        Text(draftDate?.let { formatAlarmDate(it, locale) } ?: stringResource(R.string.date_pick), color = Color.White, fontSize = 13.sp)
+      }
+      if (draftDate != null) {
+        IconButton(onClick = { view.impulse(); draft = draft.copy(date = null) }, modifier = Modifier.size(32.dp)) {
+          Image(painterResource(R.drawable.ic_close), stringResource(R.string.date_remove), Modifier.size(18.dp))
+        }
+      }
+    }
+    if (draftDate != null && NextAlarmCalculator.next(latest.copy(enabled = true, date = draft.date, days = emptySet()), ZonedDateTime.now()) == null) {
+      Text(stringResource(R.string.date_passed), color = SoundMissingColor, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
     }
 
     Section {
@@ -259,6 +291,16 @@ fun AlarmSettingsPanel(alarm: Alarm, defaultSound: String?, onSave: (Alarm) -> U
     }
   }
 
+  if (showDatePicker) {
+    AlarmDatePicker(
+      date = draft.localDate,
+      onPick = { picked ->
+        draft = draft.copy(date = picked.toString(), days = emptySet())
+        showDatePicker = false
+      },
+      onDismiss = { showDatePicker = false },
+    )
+  }
   if (showCast) {
     CastTargetPage(
       currentId = draft.castDeviceId,
@@ -350,6 +392,32 @@ fun TimeSetterDialog(
       )
     }
   }
+}
+
+private const val DAY_MILLIS = 86_400_000L
+
+/** Calendar to pick the day of a dated alarm; days before today cannot be picked. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AlarmDatePicker(date: LocalDate?, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+  val today = remember { LocalDate.now() }
+  // The picker counts in UTC midnights; a LocalDate maps to and from them without a time zone.
+  val state = rememberDatePickerState(
+    initialSelectedDateMillis = (date ?: today).toEpochDay() * DAY_MILLIS,
+    selectableDates = object : SelectableDates {
+      override fun isSelectableDate(utcTimeMillis: Long) = Math.floorDiv(utcTimeMillis, DAY_MILLIS) >= today.toEpochDay()
+      override fun isSelectableYear(year: Int) = year >= today.year
+    },
+  )
+  DatePickerDialog(
+    onDismissRequest = onDismiss,
+    confirmButton = {
+      TextButton(
+        onClick = { state.selectedDateMillis?.let { onPick(LocalDate.ofEpochDay(Math.floorDiv(it, DAY_MILLIS))) } ?: onDismiss() },
+      ) { Text(stringResource(R.string.ok)) }
+    },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+  ) { DatePicker(state) }
 }
 
 @Composable

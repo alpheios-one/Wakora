@@ -115,7 +115,10 @@ class AlarmController(
   }
 
   private suspend fun applySchedule(alarm: Alarm): ZonedDateTime? =
-    if (alarm.enabled) {
+    if (alarm.enabled && alarm.localDate != null && NextAlarmCalculator.next(alarm, ZonedDateTime.now()) == null) {
+      // A dated alarm whose moment has passed can never ring: it is switched off instead.
+      alarm.copy(enabled = false).also { repository.update(it) }.let { applySchedule(it) }
+    } else if (alarm.enabled) {
       scheduler.schedule(alarm)
     } else {
       // Switching an alarm off also ends its snooze.

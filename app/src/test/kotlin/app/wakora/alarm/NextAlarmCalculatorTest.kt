@@ -69,4 +69,57 @@ class NextAlarmCalculatorTest {
     assertEquals(2, result.hour)
     assertEquals(2 * 3600, result.offset.totalSeconds)
   }
+
+  @Test
+  fun dated_ringsOnThatDay() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 30, date = "2026-12-24")
+    assertEquals(at(2026, 12, 24, 7, 30), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 0)))
+  }
+
+  @Test
+  fun dated_moreThanAWeekAhead() {
+    val alarm = Alarm(id = 1, hour = 6, minute = 0, date = "2027-03-01")
+    assertEquals(at(2027, 3, 1, 6, 0), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 0)))
+  }
+
+  @Test
+  fun dated_todayLater() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 30, date = "2026-12-15")
+    assertEquals(at(2026, 12, 15, 7, 30), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 0)))
+  }
+
+  @Test
+  fun dated_passedToday_returnsNull() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 30, date = "2026-12-15")
+    assertNull(NextAlarmCalculator.next(alarm, at(2026, 12, 15, 7, 30)))
+  }
+
+  @Test
+  fun dated_pastDay_returnsNull() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 30, date = "2026-12-14")
+    assertNull(NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 0)))
+  }
+
+  @Test
+  fun dated_takesPrecedenceOverDays() {
+    // 2026-12-24 is a Thursday; Monday alone would ring on 2026-12-21.
+    val alarm = Alarm(id = 1, hour = 7, minute = 0, days = setOf(1), date = "2026-12-24")
+    assertEquals(at(2026, 12, 24, 7, 0), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 0)))
+    assertEquals(false, alarm.isRepeating)
+  }
+
+  @Test
+  fun dated_unreadableDate_actsAsOneTime() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 30, date = "not a date")
+    assertEquals(at(2026, 12, 16, 7, 30), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 8, 0)))
+  }
+
+  @Test
+  fun dated_springForwardGap_movesForward() {
+    // 2027-03-28 02:30 does not exist in Zurich; it rings at 03:30.
+    val alarm = Alarm(id = 1, hour = 2, minute = 30, date = "2027-03-28")
+    val result = NextAlarmCalculator.next(alarm, at(2027, 3, 27, 12, 0))!!
+    assertEquals(3, result.hour)
+    assertEquals(30, result.minute)
+  }
 }

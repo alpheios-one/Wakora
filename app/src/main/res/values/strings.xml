@@ -70,6 +70,9 @@
     <string name="days_daily">Every day</string>
     <string name="days_weekdays">Weekdays</string>
     <string name="days_weekend">Weekend</string>
+    <string name="date_pick">Date</string>
+    <string name="date_remove">Remove date</string>
+    <string name="date_passed">This date and time have passed, so the alarm stays off.</string>
 
     <!-- Alarm editor -->
     <string name="label">Label</string>
