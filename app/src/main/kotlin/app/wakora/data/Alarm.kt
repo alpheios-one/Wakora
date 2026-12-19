@@ -1,5 +1,6 @@
 package app.wakora.data
 
+import java.time.LocalDate
 import kotlinx.serialization.Serializable
 
 /** When an automation fires: before the ring (with its lead time), on snooze or on dismiss. */
@@ -53,6 +54,11 @@ data class Alarm(
   val enabled: Boolean = true,
   /** ISO day numbers (1 = Monday .. 7 = Sunday). Empty means a one-time alarm. */
   val days: Set<Int> = emptySet(),
+  /**
+   * Calendar date (ISO, e.g. 2026-12-24) on which a one-time alarm rings; null rings at the next
+   * occurrence of its time. A date takes precedence over [days], which the app keeps empty then.
+   */
+  val date: String? = null,
   val label: String = "",
   /** Sound URI (system tone, imported file or built-in); null uses the default from the settings. */
   val ringtoneUri: String? = null,
@@ -78,7 +84,10 @@ data class Alarm(
     require(days.all { it in 1..7 }) { "invalid day in $days" }
   }
 
-  val isRepeating: Boolean get() = days.isNotEmpty()
+  /** [date] as a calendar date, or null if there is none (or it cannot be read). */
+  val localDate: LocalDate? get() = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+  val isRepeating: Boolean get() = days.isNotEmpty() && localDate == null
 
   companion object {
     const val GENTLE_WAKE_MINUTES = 30

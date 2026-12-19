@@ -70,6 +70,9 @@
     <string name="days_daily">Todos los días</string>
     <string name="days_weekdays">Entre semana</string>
     <string name="days_weekend">Fin de semana</string>
+    <string name="date_pick">Fecha</string>
+    <string name="date_remove">Quitar fecha</string>
+    <string name="date_passed">Esa fecha y hora ya han pasado, la alarma sigue apagada.</string>
 
     <!-- Alarm editor -->
     <string name="label">Etiqueta</string>

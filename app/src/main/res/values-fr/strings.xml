@@ -71,6 +71,9 @@
     <string name="days_daily">Tous les jours</string>
     <string name="days_weekdays">En semaine</string>
     <string name="days_weekend">Week-end</string>
+    <string name="date_pick">Date</string>
+    <string name="date_remove">Supprimer la date</string>
+    <string name="date_passed">Cette date et cette heure sont passées, le réveil reste désactivé.</string>
 
     <!-- Alarm editor -->
     <string name="label">Libellé</string>

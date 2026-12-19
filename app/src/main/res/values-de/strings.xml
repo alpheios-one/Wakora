@@ -68,6 +68,9 @@
     <string name="days_daily">Täglich</string>
     <string name="days_weekdays">Werktags</string>
     <string name="days_weekend">Wochenende</string>
+    <string name="date_pick">Datum</string>
+    <string name="date_remove">Datum entfernen</string>
+    <string name="date_passed">Datum und Uhrzeit sind schon vorbei, der Wecker bleibt aus.</string>
 
     <!-- Alarm editor -->
     <string name="label">Bezeichnung</string>

@@ -70,6 +70,9 @@
     <string name="days_daily">Ogni giorno</string>
     <string name="days_weekdays">Giorni feriali</string>
     <string name="days_weekend">Fine settimana</string>
+    <string name="date_pick">Data</string>
+    <string name="date_remove">Rimuovi data</string>
+    <string name="date_passed">Data e ora sono già passate, la sveglia resta spenta.</string>
 
     <!-- Alarm editor -->
     <string name="label">Etichetta</string>

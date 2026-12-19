@@ -70,11 +70,25 @@ import app.wakora.R
 import app.wakora.ui.components.impulse
 import app.wakora.data.Alarm
 import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.util.Locale
 
 fun formatAlarmTime(hour: Int, minute: Int, is24h: Boolean): Pair<String, String?> =
   if (is24h) "%02d:%02d".format(hour, minute) to null
   else "%d:%02d".format((hour % 12).let { if (it == 0) 12 else it }, minute) to (if (hour < 12) "AM" else "PM")
+
+/** [date] short and in the user's language, e.g. "Thu, Dec 24"; with the year if it is not [today]'s. */
+fun formatAlarmDate(date: LocalDate, locale: Locale, today: LocalDate = LocalDate.now()): String {
+  val skeleton = if (date.year == today.year) "EEEMMMd" else "EEEMMMdyyyy"
+  return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
+}
+
+/** When [alarm] rings: its date if it has one, otherwise its days. */
+@Composable
+fun scheduleSummary(alarm: Alarm): String =
+  alarm.localDate?.let { formatAlarmDate(it, LocalConfiguration.current.locales[0]) } ?: daysSummary(alarm.days)
 
 @Composable
 fun daysSummary(days: Set<Int>): String = when {
@@ -193,7 +207,7 @@ fun AlarmListPage(
             stringResource(R.string.snooze_until, DateFormat.getTimeFormat(LocalContext.current).format(java.util.Date(it)))
           }
           val ringsIn = if (snoozeText == null && alarm.enabled) NextAlarmCalculator.next(alarm, now)?.let { ringsInText(now, it) } else null
-          val details = listOfNotNull(snoozeText, alarm.label.takeIf { it.isNotBlank() }, daysSummary(alarm.days), ringsIn).joinToString(" · ")
+          val details = listOfNotNull(snoozeText, alarm.label.takeIf { it.isNotBlank() }, scheduleSummary(alarm), ringsIn).joinToString(" · ")
           Text(details, color = Color.White.copy(alpha = 0.75f * alpha), fontSize = 14.sp, fontWeight = FontWeight.Light, modifier = Modifier.weight(1f))
           if (onOpen != null) {
             // Points right: the alarm opens in full.
