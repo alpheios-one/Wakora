@@ -1,0 +1,54 @@
+# Releasing Wakora
+
+Every merge to `main` that changes the app is released to Google Play automatically. Nobody
+uploads a bundle by hand.
+
+## The flow
+
+1. **Pull request.** Change the app on a branch and open a pull request against `main`.
+   - If the app changes (anything under `app/`, `gradle/` or the Gradle build files), update
+     the release notes in all six languages in [`distribution/whatsnew/`](distribution/whatsnew):
+     `whatsnew-en-US`, `whatsnew-de-DE`, `whatsnew-fr-FR`, `whatsnew-it-IT`, `whatsnew-es-ES`
+     and `whatsnew-pt-BR`. Testers see these texts in Google Play. At most 500 characters each.
+   - For a release that users notice, raise `versionName` in `app/build.gradle.kts`
+     (for example `0.2.1` to `0.3.0`). The version code is set automatically.
+   - Changes to documentation, the website in `docs/` or this file are not released.
+2. **Checks.** The [CI workflow](.github/workflows/ci.yml) runs the unit tests and lint, and fails
+   if the app changes but a release note file was not updated.
+3. **Merge.** After the merge the [release workflow](.github/workflows/release.yml):
+   - sets the version code to the number of commits on `main`, so it always grows;
+   - runs the unit tests and lint again and builds the signed release bundle, including the
+     R8 mapping file and the native debug symbols;
+   - uploads it to the closed test track on Google Play with the release notes and sends it to
+     Google for review;
+   - creates a GitHub release `v<versionName>-<versionCode>` with the notes and the uploaded
+     bundle attached, as the record of what was released.
+4. **Review.** Google usually reviews a closed test release within minutes to hours. Testers then
+   get the update from Google Play.
+
+The workflow can also be started by hand under *Actions → Release to Google Play → Run workflow*,
+for example to repeat a failed upload.
+
+## What the workflow needs
+
+The release job runs in the GitHub environment `google-play` and reads these secrets:
+
+| Secret | Content |
+| --- | --- |
+| `UPLOAD_KEYSTORE_BASE64` | The upload key store (`.jks`), base64 encoded |
+| `UPLOAD_STORE_PASSWORD` | Password of the key store |
+| `UPLOAD_KEY_PASSWORD` | Password of the key `upload` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | JSON key of the Google Cloud service account |
+
+The service account is invited in the Play Console under *Users and permissions* with access to
+Wakora only, and with the permission to release to testing tracks. Secrets are not passed to
+workflows that run for pull requests from forks.
+
+## When something fails
+
+- **Release notes check fails:** update the files in `distribution/whatsnew/` in the pull request.
+- **Upload fails:** the run log of the release workflow shows the answer from Google Play. Fix the
+  cause and run the workflow again by hand; it builds a new version code only if `main` has a new
+  commit, so a repeated run of the same commit reuses the code that failed to upload.
+- **Signing fails:** check the four secrets above. The upload key itself never changes; if it is
+  lost, Google Play support can reset it.
