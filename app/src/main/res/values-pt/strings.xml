@@ -9,6 +9,7 @@
     <string name="channel_upcoming">Próximo alarme</string>
     <string name="early_dismiss_title">Alarme às %1$s</string>
     <string name="early_dismiss_text">“Encerrar” cancela o alarme</string>
+    <string name="early_dismiss_cast_text">Pausar ou Parar cancela o alarme</string>
     <string name="automation_running">Automação do alarme em execução</string>
     <string name="timer_done">Timer concluído</string>
 
@@ -308,7 +309,7 @@
     <string name="trigger_snooze_hint">Dispara a cada soneca deste alarme, também com pausa em um dispositivo Cast.</string>
     <string name="trigger_dismiss_hint">Dispara quando você encerra este alarme, também após um desafio para acordar ou com “Hey Google, pare”. Não dispara se o alarme tocar até o fim sem resposta.</string>
     <string name="trigger_early_dismiss">Encerrado antes</string>
-    <string name="trigger_early_dismiss_hint">Dispara quando você encerra o alarme antes da hora. A partir do primeiro webhook “Antes de acordar”, o Wakora mostra o alarme com “Encerrar” na barra de status e na tela de bloqueio para isso. O alarme então não toca.</string>
+    <string name="trigger_early_dismiss_hint">Dispara quando você encerra o alarme antes da hora. A partir do primeiro webhook “Antes de acordar”, o Wakora mostra o alarme com “Encerrar” na barra de status e na tela de bloqueio para isso. O alarme então não toca. Se o alarme tocar em um dispositivo Cast, Pausar ou Parar nele também o encerra.</string>
     <string name="trigger_early_dismiss_missing">Também precisa de um webhook “Antes de acordar” com antecedência; senão não há janela para encerrar o alarme antes.</string>
     <string name="triggers_info_title">Como funcionam os gatilhos</string>
     <string name="triggers_info_text">“Antes de acordar” dispara na hora do alarme ou até 30 minutos antes.\n“Soneca” dispara a cada soneca.\n“Encerrar” dispara quando você encerra o alarme que está tocando.\n“Encerrado antes” dispara quando você encerra o alarme antes da hora. Ele então não toca.\nUm webhook pode reagir a vários gatilhos.\n\nExemplo: alarme às 07:00.\nWebhook 1, “Antes de acordar” 30 minutos: às 06:30 a luz começa a clarear devagar. A partir daí o Wakora mostra o alarme com “Encerrar” na barra de status e na tela de bloqueio.\nWebhook 2, “Encerrado antes”: se você acordar às 06:45 e tocar em “Encerrar”, ele acende a luz por completo. O alarme não toca mais.\nWebhook 3, “Encerrar”: se você continuar dormindo, o alarme toca às 07:00. Quando você o encerra, ele liga, por exemplo, o rádio da cozinha.</string>

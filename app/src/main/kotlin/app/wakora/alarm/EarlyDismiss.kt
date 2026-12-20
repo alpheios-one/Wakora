@@ -1,5 +1,6 @@
 package app.wakora.alarm
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -57,25 +58,29 @@ class EarlyDismissNotifier(private val context: Context) {
 
   private val manager get() = context.getSystemService(NotificationManager::class.java)
 
+  /** Shows the window; on a cast device the alarm can then be ended there too ([EarlyCastService]). */
   fun show(alarm: Alarm, ringAtMillis: Long) {
     if (ringAtMillis <= System.currentTimeMillis()) return
+    manager.notify(Notifications.ID_EARLY_DISMISS_BASE + alarm.id, build(alarm.id, alarm.label, ringAtMillis))
+    EarlyCastService.open(context, alarm, ringAtMillis)
+  }
+
+  /** The notification of the window, also used by [EarlyCastService] while it runs. */
+  fun build(alarmId: Int, label: String, ringAtMillis: Long): Notification {
     val time = DateFormat.getTimeFormat(context).format(Date(ringAtMillis))
     val open = PendingIntent.getActivity(
       context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE,
     )
     val dismiss = PendingIntent.getBroadcast(
       context,
-      Notifications.ID_EARLY_DISMISS_BASE + alarm.id,
-      Intent(context, EarlyDismissReceiver::class.java)
-        .setAction(EarlyDismissReceiver.ACTION_DISMISS)
-        .putExtra(EarlyDismissReceiver.EXTRA_ALARM_ID, alarm.id)
-        .putExtra(EarlyDismissReceiver.EXTRA_RING_AT, ringAtMillis),
+      Notifications.ID_EARLY_DISMISS_BASE + alarmId,
+      EarlyDismissReceiver.intent(context, alarmId, ringAtMillis),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
-    val notification = NotificationCompat.Builder(context, Notifications.CHANNEL_UPCOMING)
+    return NotificationCompat.Builder(context, Notifications.CHANNEL_UPCOMING)
       .setSmallIcon(R.drawable.ic_stat_alarm)
       .setContentTitle(context.getString(R.string.early_dismiss_title, time))
-      .setContentText(alarm.label.ifBlank { context.getString(R.string.early_dismiss_text) })
+      .setContentText(label.ifBlank { context.getString(R.string.early_dismiss_text) })
       .setOngoing(true)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -86,11 +91,11 @@ class EarlyDismissNotifier(private val context: Context) {
       .setContentIntent(open)
       .addAction(0, context.getString(R.string.dismiss), dismiss)
       .build()
-    manager.notify(Notifications.ID_EARLY_DISMISS_BASE + alarm.id, notification)
   }
 
   fun hide(alarmId: Int) {
     manager.cancel(Notifications.ID_EARLY_DISMISS_BASE + alarmId)
+    EarlyCastService.close(alarmId)
   }
 }
 
@@ -138,5 +143,12 @@ class EarlyDismissReceiver : BroadcastReceiver() {
     const val ACTION_DISMISS = "app.wakora.early.DISMISS"
     const val EXTRA_ALARM_ID = "alarm_id"
     const val EXTRA_RING_AT = "ring_at"
+
+    /** Ends the ring at [ringAtMillis] of [alarmId] early, as "Dismiss" in the notification does. */
+    fun intent(context: Context, alarmId: Int, ringAtMillis: Long): Intent =
+      Intent(context, EarlyDismissReceiver::class.java)
+        .setAction(ACTION_DISMISS)
+        .putExtra(EXTRA_ALARM_ID, alarmId)
+        .putExtra(EXTRA_RING_AT, ringAtMillis)
   }
 }

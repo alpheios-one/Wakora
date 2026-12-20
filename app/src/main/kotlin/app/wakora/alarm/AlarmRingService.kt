@@ -170,7 +170,10 @@ class AlarmRingService : Service() {
         ringStartedAt = SystemClock.elapsedRealtime() - if (afterSnooze) crescendoSeconds * 1_000L else 0L
         // On a cast device only once the phone has been unlocked since a reboot; else the phone rings at once.
         val castId = alarm.castDeviceId
-        if (castId != null && DeviceStorage.isUnlocked(this)) startCast(alarm, castId, candidates, wanted) else ringPhone(candidates, wanted)
+        val toCast = castId != null && DeviceStorage.isUnlocked(this)
+        // The early-dismiss window on the cast device ends: the alarm sound takes the place of its silence.
+        if (!tryingOut) EarlyCastService.ringing(alarm.id, toCast)
+        if (toCast) startCast(alarm, checkNotNull(castId), candidates, wanted) else ringPhone(candidates, wanted)
         if (alarm.vibrate) startVibration()
         handler.postDelayed({ onTimeout(alarm) }, RING_TIMEOUT_MS)
       }
