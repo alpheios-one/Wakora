@@ -91,6 +91,11 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.EarlyDismissReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.SystemEventReceiver"
             android:directBootAware="true"
             android:exported="true">

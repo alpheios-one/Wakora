@@ -134,7 +134,11 @@ private fun RingScreen(state: RingingState, theme: GradientTheme, onSnooze: () -
         onClick = onDismiss,
         modifier = Modifier.heightIn(min = 56.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = darkestColor(theme)),
-      ) { Text(stringResource(R.string.dismiss), fontSize = 18.sp, fontWeight = FontWeight.Medium) }
+      ) {
+        // Gentle Wake only skips the soft sound; the alarm still rings.
+        val label = if (state.mode == AlarmRingService.Mode.GENTLE_WAKE) R.string.gentle_wake_skip else R.string.dismiss
+        Text(stringResource(label), fontSize = 18.sp, fontWeight = FontWeight.Medium)
+      }
     }
   }
 }

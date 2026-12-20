@@ -3,9 +3,13 @@ package app.wakora.data
 import java.time.LocalDate
 import kotlinx.serialization.Serializable
 
-/** When an automation fires: before the ring (with its lead time), on snooze or on dismiss. */
+/**
+ * When an automation fires: before the ring (with its lead time), on snooze, on dismiss, or when
+ * the alarm is ended early, between its first webhook before the ring and the ring itself.
+ * Stored by name: keep the names.
+ */
 @Serializable
-enum class AutomationTrigger { BEFORE_RING, SNOOZE, DISMISS }
+enum class AutomationTrigger { BEFORE_RING, SNOOZE, DISMISS, EARLY_DISMISS }
 
 /** What the phone does while the alarm plays on a cast device. */
 @Serializable

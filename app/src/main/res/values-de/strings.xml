@@ -5,6 +5,10 @@
     <string name="channel_info">Informationen</string>
     <string name="alarm_missed">Verpasster Wecker um %1$s</string>
     <string name="gentle_wake_running">Sanftes Erwachen bis %1$s</string>
+    <string name="gentle_wake_skip">Überspringen</string>
+    <string name="channel_upcoming">Bevorstehender Wecker</string>
+    <string name="early_dismiss_title">Wecker um %1$s</string>
+    <string name="early_dismiss_text">«Beenden» sagt den Wecker ab</string>
     <string name="automation_running">Wecker-Automation läuft</string>
     <string name="timer_done">Timer abgelaufen</string>
 
@@ -298,6 +302,11 @@
     <string name="trigger_dismiss">Beenden</string>
     <string name="trigger_snooze_hint">Wird bei jedem Schlummern dieses Weckers ausgelöst, auch mit Pause auf einem Cast-Gerät.</string>
     <string name="trigger_dismiss_hint">Wird ausgelöst, wenn du diesen Wecker beendest, auch nach einer Aufwach-Aufgabe oder mit «Hey Google, stopp». Nicht, wenn er unbeantwortet abklingelt.</string>
+    <string name="trigger_early_dismiss">Vorzeitig beendet</string>
+    <string name="trigger_early_dismiss_hint">Wird ausgelöst, wenn du den Wecker vor der Weckzeit beendest. Ab dem ersten Webhook «Vor dem Wecken» zeigt Wakora dafür den Wecker mit «Beenden» in der Statusleiste und auf dem Sperrbildschirm. Der Wecker klingelt dann nicht.</string>
+    <string name="trigger_early_dismiss_missing">Braucht zusätzlich einen Webhook «Vor dem Wecken» mit Vorlauf, sonst gibt es kein Zeitfenster zum vorzeitigen Beenden.</string>
+    <string name="triggers_info_title">So funktionieren die Auslöser</string>
+    <string name="triggers_info_text">«Vor dem Wecken» feuert zur Weckzeit oder bis 30 Minuten vorher.\n«Schlummern» feuert bei jedem Schlummern.\n«Beenden» feuert, wenn du den klingelnden Wecker beendest.\n«Vorzeitig beendet» feuert, wenn du den Wecker vor der Weckzeit beendest. Er klingelt dann nicht.\nEin Webhook kann auf mehrere Auslöser reagieren.\n\nBeispiel: Wecker um 07:00.\nWebhook 1, «Vor dem Wecken» 30 Minuten: Um 06:30 beginnt das Licht langsam heller zu werden. Ab jetzt zeigt Wakora den Wecker mit «Beenden» in der Statusleiste und auf dem Sperrbildschirm.\nWebhook 2, «Vorzeitig beendet»: Wachst du um 06:45 auf und tippst dort auf «Beenden», schaltet er das Licht ganz ein. Der Wecker klingelt nicht mehr.\nWebhook 3, «Beenden»: Schläfst du durch, klingelt der Wecker um 07:00. Beendest du ihn, startet er zum Beispiel das Radio in der Küche.</string>
     <string name="cast_snoozed_title">Geschlummert</string>
     <string name="cast_snoozed_text">Geschlummert am %1$s, klingelt wieder um %2$s.</string>
 </resources>

@@ -49,6 +49,8 @@ import androidx.compose.ui.window.DialogProperties
 import app.wakora.R
 import androidx.compose.foundation.layout.FlowRow
 import app.wakora.data.AutomationTrigger
+import app.wakora.alarm.EarlyDismiss
+import app.wakora.ui.components.InfoBox
 import app.wakora.alarm.AlarmRingService
 import app.wakora.data.PhoneDuringCast
 import androidx.compose.runtime.rememberCoroutineScope
@@ -264,6 +266,8 @@ fun AlarmSettingsPanel(alarm: Alarm, defaultSound: String?, onSave: (Alarm) -> U
           }
         }
       }
+      // How the triggers work together, with an example.
+      InfoBox(stringResource(R.string.triggers_info_title), stringResource(R.string.triggers_info_text), Modifier.padding(top = 12.dp))
     }
 
     // Rings the alarm now with everything set here, e.g. to hear it on a cast device.
@@ -477,12 +481,13 @@ private fun AutomationEditor(alarm: Alarm, automation: Automation, onChange: (Au
       Switch(automation.enabled, { onChange(automation.copy(enabled = it)) })
       IconButton(onClick = onRemove) { Image(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }
     }
-    // When it fires: before the ring (with lead time), on snooze or on dismiss.
+    // When it fires: before the ring (with lead time), on snooze, on dismiss, or when ended early.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
       listOf(
         AutomationTrigger.BEFORE_RING to R.string.trigger_before_ring,
         AutomationTrigger.SNOOZE to R.string.trigger_snooze,
         AutomationTrigger.DISMISS to R.string.trigger_dismiss,
+        AutomationTrigger.EARLY_DISMISS to R.string.trigger_early_dismiss,
       ).forEach { (trigger, label) ->
         val sel = trigger in automation.triggers
         Box(
@@ -521,6 +526,13 @@ private fun AutomationEditor(alarm: Alarm, automation: Automation, onChange: (Au
     }
     if (AutomationTrigger.DISMISS in automation.triggers) {
       Text(stringResource(R.string.trigger_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+    if (AutomationTrigger.EARLY_DISMISS in automation.triggers) {
+      Text(stringResource(R.string.trigger_early_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+      // Without a webhook before the ring there is no window to end the alarm in.
+      if (automation.enabled && EarlyDismiss.leadMinutes(alarm) == null) {
+        Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+      }
     }
     when (automation.type) {
       AutomationType.WEBHOOK -> {

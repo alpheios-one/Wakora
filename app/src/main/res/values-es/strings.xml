@@ -5,6 +5,10 @@
     <string name="channel_info">Información</string>
     <string name="alarm_missed">Alarma perdida a las %1$s</string>
     <string name="gentle_wake_running">Despertar suave hasta las %1$s</string>
+    <string name="gentle_wake_skip">Omitir</string>
+    <string name="channel_upcoming">Próxima alarma</string>
+    <string name="early_dismiss_title">Alarma a las %1$s</string>
+    <string name="early_dismiss_text">«Detener» cancela la alarma</string>
     <string name="automation_running">Ejecutando la automatización de la alarma</string>
     <string name="timer_done">Temporizador terminado</string>
 
@@ -301,6 +305,11 @@
     <string name="trigger_dismiss">Detener</string>
     <string name="trigger_snooze_hint">Se activa cada vez que pospones esta alarma, también con la pausa en un dispositivo Cast.</string>
     <string name="trigger_dismiss_hint">Se activa cuando terminas esta alarma, también tras un reto para despertar o con «Hey Google, para». No cuando suena hasta el final sin respuesta.</string>
+    <string name="trigger_early_dismiss">Detenida antes</string>
+    <string name="trigger_early_dismiss_hint">Se activa cuando detienes la alarma antes de su hora. Desde el primer webhook «Antes de despertar», Wakora muestra para ello la alarma con «Detener» en la barra de estado y en la pantalla de bloqueo. La alarma entonces no suena.</string>
+    <string name="trigger_early_dismiss_missing">También necesita un webhook «Antes de despertar» con antelación; si no, no hay margen para detener la alarma antes.</string>
+    <string name="triggers_info_title">Cómo funcionan los activadores</string>
+    <string name="triggers_info_text">«Antes de despertar» se activa a la hora de la alarma o hasta 30 minutos antes.\n«Posponer» se activa cada vez que pospones.\n«Detener» se activa cuando detienes la alarma que suena.\n«Detenida antes» se activa cuando detienes la alarma antes de su hora. Entonces no suena.\nUn webhook puede reaccionar a varios activadores.\n\nEjemplo: alarma a las 07:00.\nWebhook 1, «Antes de despertar» 30 minutos: a las 06:30 la luz empieza a encenderse poco a poco. Desde ese momento Wakora muestra la alarma con «Detener» en la barra de estado y en la pantalla de bloqueo.\nWebhook 2, «Detenida antes»: si te despiertas a las 06:45 y tocas «Detener», enciende la luz del todo. La alarma ya no suena.\nWebhook 3, «Detener»: si sigues durmiendo, la alarma suena a las 07:00. Cuando la detienes, enciende por ejemplo la radio de la cocina.</string>
     <string name="cast_snoozed_title">Pospuesta</string>
     <string name="cast_snoozed_text">Pospuesta en %1$s, vuelve a sonar a las %2$s.</string>
 </resources>

@@ -10,6 +10,7 @@ object Notifications {
   const val CHANNEL_GENTLE_WAKE = "gentle_wake"
   const val CHANNEL_INFO = "info"
   const val CHANNEL_SNOOZE = "snooze"
+  const val CHANNEL_UPCOMING = "upcoming"
 
   const val ID_RINGING = 1
   const val ID_MISSED = 2
@@ -17,6 +18,8 @@ object Notifications {
   const val ID_SOUND_MISSING = 4
   /** Snooze notifications use this plus the alarm id. */
   const val ID_SNOOZE_BASE = 1000
+  /** The early-dismiss window of an alarm uses this plus the alarm id. */
+  const val ID_EARLY_DISMISS_BASE = 2000
 
   fun createChannels(context: Context) {
     val manager = context.getSystemService(NotificationManager::class.java)
@@ -31,6 +34,9 @@ object Notifications {
         NotificationChannel(CHANNEL_GENTLE_WAKE, context.getString(R.string.channel_gentle_wake), NotificationManager.IMPORTANCE_LOW),
         NotificationChannel(CHANNEL_INFO, context.getString(R.string.channel_info), NotificationManager.IMPORTANCE_DEFAULT),
         NotificationChannel(CHANNEL_SNOOZE, context.getString(R.string.channel_snooze), NotificationManager.IMPORTANCE_LOW).apply {
+          lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        },
+        NotificationChannel(CHANNEL_UPCOMING, context.getString(R.string.channel_upcoming), NotificationManager.IMPORTANCE_LOW).apply {
           lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         },
       )

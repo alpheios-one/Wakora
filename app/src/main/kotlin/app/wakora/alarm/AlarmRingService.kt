@@ -272,7 +272,8 @@ class AlarmRingService : Service() {
 
   /** Ended by the user (not by the ring timing out): automations set for dismissing fire. */
   private fun dismissAndStop() {
-    _state.value?.let { fireAutomations(it.alarm, AutomationTrigger.DISMISS) }
+    // Ending Gentle Wake only skips the soft sound: the alarm still rings, so it is not dismissed yet.
+    _state.value?.takeIf { it.mode == Mode.RING }?.let { fireAutomations(it.alarm, AutomationTrigger.DISMISS) }
     stopRinging()
   }
 
@@ -551,7 +552,12 @@ class AlarmRingService : Service() {
       .setOngoing(true)
       .setContentIntent(ringIntent)
       // With a challenge, "dismiss" opens the alarm screen instead of stopping the sound.
-      .addAction(0, getString(R.string.dismiss), if (mode == Mode.RING && alarm.challenge != Challenge.NONE) ringIntent else serviceIntent(ACTION_DISMISS))
+      // Gentle Wake offers "skip": it ends the soft sound, the alarm still rings.
+      .addAction(
+        0,
+        getString(if (mode == Mode.RING) R.string.dismiss else R.string.gentle_wake_skip),
+        if (mode == Mode.RING && alarm.challenge != Challenge.NONE) ringIntent else serviceIntent(ACTION_DISMISS),
+      )
     if (mode == Mode.RING) {
       if (alarm.id != AlarmScheduler.TIMER_ALARM_ID) builder.addAction(0, getString(R.string.snooze), serviceIntent(ACTION_SNOOZE))
       // A colorized foreground notification in the color of the alarm's theme: the system picks

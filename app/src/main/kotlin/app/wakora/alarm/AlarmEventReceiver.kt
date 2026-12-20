@@ -68,7 +68,19 @@ class AlarmEventReceiver : BroadcastReceiver() {
       AlarmEvent.AUTOMATION -> {
         val index = intent.getIntExtra(AlarmScheduler.EXTRA_AUTOMATION_INDEX, -1)
         // Background work is only available once the phone has been unlocked after a reboot.
-        if (index >= 0 && DeviceStorage.isUnlocked(context)) AutomationWorker.enqueue(context, alarmId, index, ringAt)
+        if (index >= 0 && DeviceStorage.isUnlocked(context)) {
+          AutomationWorker.enqueue(context, alarmId, index, ringAt)
+          // The earliest webhook before the ring opens the early-dismiss window, if the alarm has one.
+          val pending = goAsync()
+          scope.launch {
+            try {
+              val alarm = context.wakora.repository.get(alarmId)
+              if (alarm != null && EarlyDismiss.opensWindow(alarm, index)) EarlyDismissNotifier(context).show(alarm, ringAt)
+            } finally {
+              pending.finish()
+            }
+          }
+        }
         else if (index >= 0) Log.w(TAG, "Phone not unlocked since reboot, automation $index of alarm $alarmId skipped")
       }
     }
