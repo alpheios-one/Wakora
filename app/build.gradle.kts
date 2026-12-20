@@ -43,6 +43,10 @@ android {
   }
 
   buildTypes {
+    // A separate app id, so the debug build installs next to the Play version on the same phone.
+    debug {
+      applicationIdSuffix = ".debug"
+    }
     release {
       isMinifyEnabled = true
       isShrinkResources = true
