@@ -17,6 +17,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +41,8 @@ import androidx.compose.ui.unit.sp
 import app.wakora.R
 import app.wakora.challenge.ChallengeScreen
 import app.wakora.data.Challenge
+import app.wakora.ui.theme.GradientTheme
+import app.wakora.wakora
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -61,9 +67,14 @@ class RingActivity : ComponentActivity() {
       // Back must not silently dismiss an alarm.
       BackHandler {}
       var solving by rememberSaveable { mutableStateOf(false) }
-      state?.let { ringing ->
+      // The screen takes the theme of the alarm's page; nothing is drawn until the settings are read.
+      val settings by wakora.settings.settings.collectAsState(initial = null)
+      val appSettings = settings
+      val ringing = state
+      if (appSettings != null && ringing != null) {
+        val theme = ringTheme(appSettings, ringing.alarm.id)
         if (solving && ringing.mode == AlarmRingService.Mode.RING) {
-          RingBackground {
+          RingBackground(theme) {
             ChallengeScreen(
               challenge = ringing.alarm.challenge,
               onSolved = { AlarmRingService.dismiss(this) },
@@ -73,6 +84,7 @@ class RingActivity : ComponentActivity() {
         } else {
           RingScreen(
             ringing,
+            theme,
             onSnooze = { AlarmRingService.snooze(this) },
             onDismiss = {
               // Gentle Wake can always be stopped; the real alarm may require a challenge.
@@ -87,17 +99,17 @@ class RingActivity : ComponentActivity() {
 }
 
 @Composable
-private fun RingBackground(content: @Composable () -> Unit) {
+private fun RingBackground(theme: GradientTheme, content: @Composable () -> Unit) {
   Box(
     Modifier
       .fillMaxSize()
-      .background(Brush.verticalGradient(listOf(Color(0xFF3B1E6B), Color(0xFFE2531F), Color(0xFFF7A43A))))
+      .background(Brush.verticalGradient(theme.colors))
       .safeDrawingPadding()
   ) { content() }
 }
 
 @Composable
-private fun RingScreen(state: RingingState, onSnooze: () -> Unit, onDismiss: () -> Unit) = RingBackground {
+private fun RingScreen(state: RingingState, theme: GradientTheme, onSnooze: () -> Unit, onDismiss: () -> Unit) = RingBackground(theme) {
   val now = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
   Column(
     modifier = Modifier
@@ -111,9 +123,18 @@ private fun RingScreen(state: RingingState, onSnooze: () -> Unit, onDismiss: () 
     Spacer(Modifier.height(64.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
       if (state.mode == AlarmRingService.Mode.RING && state.alarm.id != AlarmScheduler.TIMER_ALARM_ID) {
-        OutlinedButton(onClick = onSnooze) { Text(stringResource(R.string.snooze), color = Color.White) }
+        OutlinedButton(
+          onClick = onSnooze,
+          modifier = Modifier.heightIn(min = 56.dp),
+          border = BorderStroke(2.dp, Color.White),
+          colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0x66000000), contentColor = Color.White),
+        ) { Text(stringResource(R.string.snooze), fontSize = 18.sp) }
       }
-      OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss), color = Color.White) }
+      Button(
+        onClick = onDismiss,
+        modifier = Modifier.heightIn(min = 56.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = darkestColor(theme)),
+      ) { Text(stringResource(R.string.dismiss), fontSize = 18.sp, fontWeight = FontWeight.Medium) }
     }
   }
 }

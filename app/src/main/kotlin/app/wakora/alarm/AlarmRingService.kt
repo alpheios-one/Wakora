@@ -77,6 +77,8 @@ class AlarmRingService : Service() {
   private var afterSnooze = false
   /** From the settings: how long the alarm takes to reach its full volume. */
   private var crescendoSeconds = 30
+  /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
+  private var notificationColor: Int? = null
   private var vibrator: Vibrator? = null
   private var toneGenerator: ToneGenerator? = null
   /** Alarm volume to put back when ringing ends, if we had to raise it from zero. */
@@ -114,9 +116,10 @@ class AlarmRingService : Service() {
       } else {
         wakora.repository.get(alarmId) ?: Alarm(id = alarmId, hour = 0, minute = 0)
       }
+      val settings = wakora.settings.settings.first()
+      notificationColor = ringNotificationColor(ringTheme(settings, alarmId))
       _state.value = RingingState(alarm, mode)
       startForeground(buildNotification(alarm, mode))
-      val settings = wakora.settings.settings.first()
       crescendoSeconds = settings.crescendoSeconds
       // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
       val defaultSound = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) null else settings.defaultSound
@@ -551,6 +554,9 @@ class AlarmRingService : Service() {
       .addAction(0, getString(R.string.dismiss), if (mode == Mode.RING && alarm.challenge != Challenge.NONE) ringIntent else serviceIntent(ACTION_DISMISS))
     if (mode == Mode.RING) {
       if (alarm.id != AlarmScheduler.TIMER_ALARM_ID) builder.addAction(0, getString(R.string.snooze), serviceIntent(ACTION_SNOOZE))
+      // A colorized foreground notification in the color of the alarm's theme: the system picks
+      // contrasting colors for the text and the action buttons, so they stand out from it.
+      notificationColor?.let { builder.setColor(it).setColorized(true) }
       builder.setCategory(NotificationCompat.CATEGORY_ALARM)
         .setPriority(NotificationCompat.PRIORITY_MAX)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

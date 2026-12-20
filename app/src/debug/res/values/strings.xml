@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tells the debug build apart from the Play version in the launcher. -->
+    <string name="app_name" translatable="false">Wakora Test</string>
+</resources>
