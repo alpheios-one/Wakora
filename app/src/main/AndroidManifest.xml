@@ -72,6 +72,11 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <service
+            android:name=".alarm.EarlyCastService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- WorkManager runs expedited work as a foreground service on Android 11 and older. -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

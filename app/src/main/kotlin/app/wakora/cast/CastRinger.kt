@@ -67,6 +67,8 @@ class CastRinger(
   private var lastStatusAt = 0L
   /** When the device last reported playing or buffering (elapsed realtime). */
   private var soundingAt = 0L
+  /** Address of what was loaded last; a status about anything else (e.g. what played before) is not ours. */
+  private var loadedUrl: String? = null
 
   private val routerCallback = object : MediaRouter.Callback() {
     override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) = pickRoute()
@@ -94,6 +96,8 @@ class CastRinger(
       val c = client ?: return
       Log.i(TAG, "Device status: player ${c.playerState}, idle reason ${c.idleReason}")
       lastStatusAt = SystemClock.elapsedRealtime()
+      // Taking over a session (e.g. from the silence of the early-dismiss window): its old item is not ours.
+      if (c.mediaInfo?.contentId?.let { it != loadedUrl } == true) return
       // Only playing counts: a device that keeps loading is as good as silent.
       if (c.playerState == MediaStatus.PLAYER_STATE_PLAYING) soundingAt = SystemClock.elapsedRealtime()
       when (c.playerState) {
@@ -106,7 +110,11 @@ class CastRinger(
         MediaStatus.PLAYER_STATE_PAUSED -> if (playing) end { listener.onSnoozedOnDevice() }
         MediaStatus.PLAYER_STATE_IDLE -> when (c.idleReason) {
           MediaStatus.IDLE_REASON_CANCELED -> if (playing) end { listener.onStoppedOnDevice() } else fail("cancelled before playing")
-          MediaStatus.IDLE_REASON_ERROR, MediaStatus.IDLE_REASON_INTERRUPTED ->
+          // Before it plays, an interruption is the item it replaces; not playing in time is caught by the start timeout.
+          MediaStatus.IDLE_REASON_INTERRUPTED -> if (playing) {
+            if (!streaming) restartOnDevice("device reported ${c.idleReason}") else streamTrouble("device reported ${c.idleReason}")
+          }
+          MediaStatus.IDLE_REASON_ERROR ->
             if (!streaming) restartOnDevice("device reported ${c.idleReason}") else streamTrouble("device reported ${c.idleReason}")
           // The sound comes as an endless stream; should it end anyway, it starts again a few times.
           MediaStatus.IDLE_REASON_FINISHED -> if (reloads++ < MAX_RELOADS) loadMedia() else streamTrouble("sound ended")
@@ -180,6 +188,7 @@ class CastRinger(
     val c = client ?: return
     val url = if (streaming) source.toString() else server?.url ?: return fail("no server")
     val type = if (streaming) "audio/mpeg" else server?.contentType ?: "audio/mpeg"
+    loadedUrl = url
     val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK).apply { putString(MediaMetadata.KEY_TITLE, title) }
     val info = MediaInfo.Builder(url)
       .setContentType(type)

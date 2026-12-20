@@ -1,0 +1,204 @@
+package app.wakora.cast
+
+import android.content.ContentResolver
+import android.content.Context
+import androidx.core.net.toUri
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.mediarouter.media.MediaRouter
+import app.wakora.R
+import com.google.android.gms.cast.MediaInfo
+import com.google.android.gms.cast.MediaLoadRequestData
+import com.google.android.gms.cast.MediaMetadata
+import com.google.android.gms.cast.MediaStatus
+import com.google.android.gms.cast.framework.CastContext
+import com.google.android.gms.cast.framework.CastSession
+import com.google.android.gms.cast.framework.SessionManagerListener
+import com.google.android.gms.cast.framework.media.RemoteMediaClient
+
+/**
+ * Plays silence on a cast device while an alarm can still be ended early, so the device shows it
+ * with pause and stop: either one there reports [Listener.onEndedOnDevice]. Anything else only ends
+ * it through [Listener.onGone], and the alarm rings as usual: device not found, connection lost,
+ * the silence breaking off, or something else played on the device. Use on the main thread.
+ */
+class CastPlaceholder(
+  private val context: Context,
+  private val deviceId: String,
+  private val title: String,
+  private val subtitle: String,
+  private val listener: Listener,
+) {
+  interface Listener {
+    fun onEndedOnDevice()
+    fun onGone(reason: String)
+  }
+
+  private val handler = Handler(Looper.getMainLooper())
+  private var server: LocalAudioServer? = null
+  private var castContext: CastContext? = null
+  private var router: MediaRouter? = null
+  private var client: RemoteMediaClient? = null
+  private var routeSelected = false
+  private var playing = false
+  private var finished = false
+  private var reloads = 0
+
+  private val routerCallback = object : MediaRouter.Callback() {
+    override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) = pickRoute()
+    override fun onRouteChanged(router: MediaRouter, route: MediaRouter.RouteInfo) = pickRoute()
+  }
+
+  private val sessionListener = object : SessionManagerListener<CastSession> {
+    override fun onSessionStarted(session: CastSession, sessionId: String) = load(session)
+    override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = load(session)
+    override fun onSessionStartFailed(session: CastSession, error: Int) = gone("session start failed ($error)")
+    override fun onSessionResumeFailed(session: CastSession, error: Int) = gone("session resume failed ($error)")
+    override fun onSessionSuspended(session: CastSession, reason: Int) = gone("connection lost ($reason)")
+    // Not taken as ending the alarm: another app on the device ends the session the same way.
+    override fun onSessionEnded(session: CastSession, error: Int) = gone("session ended ($error)")
+    override fun onSessionStarting(session: CastSession) = Unit
+    override fun onSessionEnding(session: CastSession) = Unit
+    override fun onSessionResuming(session: CastSession, sessionId: String) = Unit
+  }
+
+  private val clientCallback = object : RemoteMediaClient.Callback() {
+    override fun onStatusUpdated() {
+      val c = client ?: return
+      // Only the silence counts; a status about anything else on the device is not ours.
+      if (c.mediaInfo?.contentId?.let { it != server?.url } == true) return gone("something else plays on the device")
+      Log.i(TAG, "Device status: player ${c.playerState}, idle reason ${c.idleReason}")
+      when (c.playerState) {
+        MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
+          playing = true
+          Log.i(TAG, "Silence plays on the device")
+        }
+        MediaStatus.PLAYER_STATE_PAUSED -> if (playing) ended()
+        MediaStatus.PLAYER_STATE_IDLE -> when (c.idleReason) {
+          MediaStatus.IDLE_REASON_CANCELED -> if (playing) ended() else gone("cancelled before playing")
+          MediaStatus.IDLE_REASON_INTERRUPTED -> gone("replaced on the device")
+          MediaStatus.IDLE_REASON_ERROR, MediaStatus.IDLE_REASON_FINISHED ->
+            if (reloads++ < MAX_RELOADS) loadMedia() else gone("silence broke off (${c.idleReason})")
+          else -> Unit
+        }
+        else -> Unit
+      }
+    }
+  }
+
+  fun start() {
+    val silence = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.wakora_silence}".toUri()
+    server = LocalAudioServer.start(context, silence) ?: return gone("not in a home network")
+    handler.postDelayed({ if (!playing) gone("not playing after ${START_TIMEOUT_MS / 1000} s") }, START_TIMEOUT_MS)
+    val task = try {
+      CastContext.getSharedInstance(context.applicationContext, ContextCompat.getMainExecutor(context))
+    } catch (e: Exception) {
+      return gone("cast not available: ${e.message}")
+    }
+    task.addOnSuccessListener { cc ->
+      if (finished) return@addOnSuccessListener
+      castContext = cc
+      cc.sessionManager.addSessionManagerListener(sessionListener, CastSession::class.java)
+      val current = cc.sessionManager.currentCastSession
+      if (current != null && current.isConnected && current.castDevice?.deviceId == deviceId) {
+        load(current)
+      } else {
+        if (current != null) cc.sessionManager.endCurrentSession(true)
+        val r = MediaRouter.getInstance(context)
+        router = r
+        r.addCallback(CastDevices.selector, routerCallback, MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
+        pickRoute()
+      }
+    }.addOnFailureListener { gone("cast not available: ${it.message}") }
+  }
+
+  private fun pickRoute() {
+    val r = router ?: return
+    if (routeSelected || finished) return
+    val route = r.routes.firstOrNull { !it.isDefault && it.matchesSelector(CastDevices.selector) && CastDevices.targetOf(it)?.id == deviceId } ?: return
+    routeSelected = true
+    r.selectRoute(route)
+  }
+
+  private fun load(session: CastSession) {
+    if (finished || client != null) return
+    val c = session.remoteMediaClient ?: return gone("no media control")
+    client = c
+    c.registerCallback(clientCallback)
+    loadMedia()
+  }
+
+  /** The silence as an endless live stream, with the alarm as title, so the device shows what pause and stop do. */
+  private fun loadMedia() {
+    val c = client ?: return
+    val s = server ?: return gone("no server")
+    val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK).apply {
+      putString(MediaMetadata.KEY_TITLE, title)
+      putString(MediaMetadata.KEY_SUBTITLE, subtitle)
+    }
+    val info = MediaInfo.Builder(s.url)
+      .setContentType(s.contentType)
+      .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
+      .setMetadata(metadata)
+      .build()
+    c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
+  }
+
+  private fun ended() {
+    if (finished) return
+    Log.i(TAG, "Ended on the device")
+    release(closeServerAfterMs = 0L)
+    listener.onEndedOnDevice()
+  }
+
+  private fun gone(reason: String) {
+    if (finished) return
+    Log.w(TAG, "Placeholder gone: $reason")
+    // Whatever now plays on the device is left alone.
+    release(closeServerAfterMs = 0L)
+    listener.onGone(reason)
+  }
+
+  /**
+   * The ring takes over: stops watching, but leaves the session and the silence on the device, so the
+   * alarm sound replaces it there without the device closing and opening again. Reports nothing.
+   */
+  fun handOver() {
+    if (finished) return
+    Log.i(TAG, "Handing the device over to the ring")
+    release(closeServerAfterMs = HAND_OVER_MS)
+  }
+
+  /** Stops the silence on the device and closes the session, if the silence still plays there. Reports nothing. */
+  fun stop() {
+    if (finished) return
+    val c = client
+    val ours = c != null && c.mediaInfo?.contentId == server?.url
+    release(closeServerAfterMs = 0L)
+    if (ours) {
+      try { c?.stop() } catch (_: Exception) { }
+      castContext?.sessionManager?.endCurrentSession(true)
+    }
+  }
+
+  private fun release(closeServerAfterMs: Long) {
+    finished = true
+    handler.removeCallbacksAndMessages(null)
+    client?.unregisterCallback(clientCallback)
+    castContext?.sessionManager?.removeSessionManagerListener(sessionListener, CastSession::class.java)
+    router?.removeCallback(routerCallback)
+    val s = server
+    if (closeServerAfterMs <= 0L) s?.close() else handler.postDelayed({ s?.close() }, closeServerAfterMs)
+  }
+
+  private companion object {
+    const val TAG = "CastPlaceholder"
+    /** From the start until the device plays: finding it, connecting and loading. */
+    const val START_TIMEOUT_MS = 20_000L
+    const val MAX_RELOADS = 3
+    /** The silence stays served this long after a hand-over, until the alarm sound has replaced it. */
+    const val HAND_OVER_MS = 30_000L
+  }
+}
