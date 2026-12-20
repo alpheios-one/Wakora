@@ -1,1 +1,6 @@
-Pequeñas mejoras internas.
+Novedades de la versión 0.3.0:
+• La alarma suena con los colores de tu página de alarmas. «Detener» y «Posponer» se ven mejor, también en la notificación.
+• Nuevo activador de webhook «Detenida antes»: antes de la hora, Wakora muestra la alarma con «Detener», por ejemplo mientras la luz ya se enciende.
+• El despertar suave y los webhooks antes de despertar empiezan al segundo.
+• El despertar suave se puede omitir.
+• Los podcasts y la música se pausan durante la alarma y luego siguen.
