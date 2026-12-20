@@ -18,9 +18,13 @@ import java.time.ZonedDateTime
 enum class AlarmEvent { RING, GENTLE_WAKE, AUTOMATION, SNOOZE, TIMER }
 
 /**
- * Schedules the exact system alarms for a Wakora alarm:
- * the ring itself (setAlarmClock, shown in the status bar and on the lock screen),
- * the optional Gentle Wake start and one trigger per automation.
+ * Schedules the exact system alarms for a Wakora alarm: the ring itself, the optional Gentle Wake
+ * start and one trigger per automation. All of them are alarm clocks (setAlarmClock): only those
+ * fire on the second on every phone. Plain exact alarms may be put off by the system, the more the
+ * further ahead they are set (measured: almost a minute 22 minutes ahead, over eight minutes 32
+ * minutes ahead), which would start Gentle Wake or a light meant to brighten before the alarm late.
+ * The price: Android shows the earliest of them as the next alarm in the status bar and on the
+ * lock screen.
  *
  * Each alarm owns [SLOTS] PendingIntent request codes starting at id * SLOTS:
  * 0 = ring, 1 = gentle wake, 2..(2+MAX_AUTOMATIONS-1) = automations, last = snooze.
@@ -53,21 +57,18 @@ class AlarmScheduler(private val context: Context) {
     val ringMillis = ringAt.toInstant().toEpochMilli()
     val nowMillis = now.toInstant().toEpochMilli()
 
-    alarmManager.setAlarmClock(
-      AlarmManager.AlarmClockInfo(ringMillis, showIntent()),
-      eventIntent(alarm.id, AlarmEvent.RING, ringMillis),
-    )
+    setAlarmClock(ringMillis, eventIntent(alarm.id, AlarmEvent.RING, ringMillis))
 
     if (alarm.gentleWake) {
       val startMillis = ringMillis - Alarm.GENTLE_WAKE_MINUTES * 60_000L
-      if (startMillis > nowMillis) setExact(startMillis, eventIntent(alarm.id, AlarmEvent.GENTLE_WAKE, ringMillis))
+      if (startMillis > nowMillis) setAlarmClock(startMillis, eventIntent(alarm.id, AlarmEvent.GENTLE_WAKE, ringMillis))
     }
 
     alarm.automations.take(Alarm.MAX_AUTOMATIONS).forEachIndexed { index, automation ->
       if (!automation.enabled || automation.type != AutomationType.WEBHOOK || AutomationTrigger.BEFORE_RING !in automation.triggers) return@forEachIndexed
       val fireMillis = ringMillis - automation.offsetMinutes * 60_000L
       if (fireMillis > nowMillis) {
-        setExact(fireMillis, eventIntent(alarm.id, AlarmEvent.AUTOMATION, ringMillis, index))
+        setAlarmClock(fireMillis, eventIntent(alarm.id, AlarmEvent.AUTOMATION, ringMillis, index))
       } else if (DeviceStorage.isUnlocked(context)) {
         // Set within the lead time: what it prepares should still happen, so it starts right away.
         // The worker remembers what it sent, so planning again (app start, reboot) sends nothing twice.
@@ -148,8 +149,8 @@ class AlarmScheduler(private val context: Context) {
     }
   }
 
-  private fun setExact(atMillis: Long, pi: PendingIntent) {
-    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
+  private fun setAlarmClock(atMillis: Long, pi: PendingIntent) {
+    alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(atMillis, showIntent()), pi)
   }
 
   private fun eventIntent(alarmId: Int, event: AlarmEvent, ringMillis: Long, automationIndex: Int = -1): PendingIntent {
