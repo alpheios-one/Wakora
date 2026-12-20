@@ -12,6 +12,7 @@ import app.wakora.R
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.Alarm
 import app.wakora.data.AutomationTrigger
+import app.wakora.data.Challenge
 import app.wakora.data.AutomationType
 import app.wakora.data.DeviceStorage
 import app.wakora.widget.ClockWidget
@@ -93,7 +94,11 @@ class EarlyDismissNotifier(private val context: Context) {
   }
 }
 
-/** "Dismiss" in the window of [EarlyDismiss]: fires the early-dismiss webhooks and skips this ring. */
+/**
+ * "Dismiss" in the window of [EarlyDismiss]: fires the early-dismiss webhooks and skips this ring.
+ * With a wake-up challenge the alarm rings right away instead, as when ending a snooze, so the
+ * challenge cannot be skipped from the lock screen; the early-dismiss webhooks fire once it is solved.
+ */
 class EarlyDismissReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action != ACTION_DISMISS) return
@@ -104,20 +109,25 @@ class EarlyDismissReceiver : BroadcastReceiver() {
     context.wakora.appScope.launch {
       try {
         EarlyDismissNotifier(context).hide(alarmId)
-        // Too late: the alarm has rung already and is dismissed on its own screen.
-        if (ringAt <= System.currentTimeMillis()) return@launch
+        // Too late if it rings already: it is dismissed on its own screen then.
+        val ringing = AlarmRingService.state.value
+        if (ringing != null && ringing.alarm.id == alarmId && ringing.mode == AlarmRingService.Mode.RING) return@launch
         val alarm = context.wakora.repository.get(alarmId) ?: return@launch
+        // Cancels the ring and skips it, unless it is due within seconds.
+        if (!context.wakora.controller.dismissEarly(alarmId, ringAt)) return@launch
+        ClockWidget.refresh(context)
+        if (alarm.challenge != Challenge.NONE) {
+          // Rings now (taking over from Gentle Wake); solving the challenge counts as dismissed early.
+          AlarmRingService.start(context, alarmId, AlarmRingService.Mode.RING, earlyRingAt = ringAt)
+          return@launch
+        }
         if (DeviceStorage.isUnlocked(context)) {
           EarlyDismiss.earlyDismissWebhooks(alarm).forEach { index ->
             AutomationWorker.enqueue(context, alarmId, index, ringAt, AutomationTrigger.EARLY_DISMISS)
           }
         }
         // Gentle Wake may already be playing for this ring: it ends too.
-        AlarmRingService.state.value?.takeIf { it.alarm.id == alarmId && it.mode == AlarmRingService.Mode.GENTLE_WAKE }
-          ?.let { AlarmRingService.dismiss(context) }
-        // The ring is skipped as if it had rung: a one-time alarm switches off, a repeating one moves on.
-        context.wakora.controller.onRang(alarmId, ringAt)
-        ClockWidget.refresh(context)
+        if (ringing != null && ringing.alarm.id == alarmId) AlarmRingService.dismiss(context)
       } finally {
         pending.finish()
       }

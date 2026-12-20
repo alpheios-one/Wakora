@@ -122,4 +122,22 @@ class NextAlarmCalculatorTest {
     assertEquals(3, result.hour)
     assertEquals(30, result.minute)
   }
+
+  @Test
+  fun skippedRing_repeating_movesToNextDay() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 0, days = (1..7).toSet(), skippedRingAt = at(2026, 12, 15, 7, 0).toInstant().toEpochMilli())
+    assertEquals(at(2026, 12, 16, 7, 0), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 45)))
+  }
+
+  @Test
+  fun skippedRing_onlyOneWeekday_movesToNextWeek() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 0, days = setOf(2), skippedRingAt = at(2026, 12, 15, 7, 0).toInstant().toEpochMilli())
+    assertEquals(at(2026, 12, 22, 7, 0), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 45)))
+  }
+
+  @Test
+  fun skippedRing_inThePast_changesNothing() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 0, days = (1..7).toSet(), skippedRingAt = at(2026, 12, 14, 7, 0).toInstant().toEpochMilli())
+    assertEquals(at(2026, 12, 15, 7, 0), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 45)))
+  }
 }

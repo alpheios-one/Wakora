@@ -81,6 +81,8 @@ data class Alarm(
   val phoneDuringCast: PhoneDuringCast = PhoneDuringCast.SILENT,
   /** While snoozed: wall-clock millis of the next ring, otherwise null. */
   val snoozedUntil: Long? = null,
+  /** Wall-clock millis of a ring that was dismissed early and must not ring after all; see [app.wakora.alarm.EarlyDismiss]. */
+  val skippedRingAt: Long? = null,
 ) {
   init {
     require(hour in 0..23) { "hour out of range: $hour" }

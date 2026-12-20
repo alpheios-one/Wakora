@@ -114,6 +114,26 @@ class AlarmController(
     }
   }
 
+  /**
+   * Ends [id] before its ring at [ringAtMillis] (see [EarlyDismiss]): the ring is cancelled first,
+   * then a one-time alarm switches off and a repeating one remembers the skipped ring, so planning
+   * again (app start, reboot, an edit) does not bring it back. Returns false when it is too late:
+   * the ring is due within [EARLY_DISMISS_MARGIN_MS], and dismissing early would race it.
+   */
+  suspend fun dismissEarly(id: Int, ringAtMillis: Long): Boolean = mutex.withLock {
+    if (System.currentTimeMillis() > ringAtMillis - EARLY_DISMISS_MARGIN_MS) return@withLock false
+    val alarm = repository.get(id) ?: return@withLock false
+    scheduler.cancel(id, keepSnooze = true)
+    if (!alarm.isRepeating) {
+      repository.update(alarm.copy(enabled = false))
+    } else {
+      val skipping = alarm.copy(skippedRingAt = ringAtMillis)
+      repository.update(skipping)
+      scheduler.schedule(skipping)
+    }
+    true
+  }
+
   private suspend fun applySchedule(alarm: Alarm): ZonedDateTime? =
     if (alarm.enabled && alarm.localDate != null && NextAlarmCalculator.next(alarm, ZonedDateTime.now()) == null) {
       // A dated alarm whose moment has passed can never ring: it is switched off instead.
@@ -127,3 +147,6 @@ class AlarmController(
       null
     }
 }
+
+/** Dismissing early stops this long before the ring, so it never races the ring itself. */
+const val EARLY_DISMISS_MARGIN_MS = 5_000L
