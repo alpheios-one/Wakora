@@ -272,7 +272,7 @@
     <string name="kind_builtin">Incluido en Wakora</string>
     <string name="kind_system">Sonido del teléfono</string>
     <string name="sound_safety_title">Siempre te despiertas</string>
-    <string name="sound_safety_text">Una emisora de radio necesita internet. Si no arranca, se corta, se queda cargando o permanece en silencio durante 10 segundos, Wakora cambia solo a un sonido de reserva. Lo mismo ocurre si falta un archivo propio. El sonido de reserva es primero el predeterminado, luego los sonidos del teléfono, después el sonido de Wakora y, por último, un pitido. Después te lo avisa una notificación.</string>
+    <string name="sound_safety_text">Si el sonido elegido no puede sonar, Wakora cambia solo a un sonido de reserva. Pasa cuando falta un archivo propio o cuando una emisora de radio no arranca, se corta o permanece en silencio durante 10 segundos, por ejemplo sin internet.\nComo reserva, Wakora prueba en este orden:\n1. tu sonido de alarma de los ajustes, si no es una radio\n2. el sonido de alarma, el tono de llamada o el de notificación del teléfono\n3. el tono de Wakora\n4. un pitido\nDespués, una notificación te cuenta qué ha pasado.</string>
     <string name="crescendo">Subir el volumen</string>
     <string name="crescendo_summary">Cuánto tarda una alarma en pasar de suave a volumen máximo, en el teléfono y en dispositivos Cast.</string>
     <string name="crescendo_off">Desactivado</string>

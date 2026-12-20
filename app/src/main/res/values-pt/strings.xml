@@ -272,7 +272,7 @@
     <string name="kind_builtin">Incluído no Wakora</string>
     <string name="kind_system">Som do celular</string>
     <string name="sound_safety_title">Você sempre acorda</string>
-    <string name="sound_safety_text">Um stream de rádio precisa de internet. Se ele não iniciar, cair, ficar carregando ou ficar mudo por 10 segundos, o Wakora troca sozinho para um som alternativo. O mesmo acontece se um arquivo próprio estiver faltando. O som alternativo é o som padrão, depois os sons do celular, depois o som do Wakora e, por fim, um bipe. Um aviso informa você depois.</string>
+    <string name="sound_safety_text">Se o som escolhido não puder tocar, o Wakora troca sozinho para um som alternativo. Isso acontece quando um arquivo próprio está faltando ou quando um stream de rádio não inicia, cai ou fica mudo por 10 segundos, por exemplo sem internet.\nComo alternativa, o Wakora tenta nesta ordem:\n1. o seu som do alarme das configurações, se não for uma rádio\n2. o som de alarme, o toque ou o som de notificação do celular\n3. o som do Wakora\n4. um bipe\nDepois, um aviso conta o que aconteceu.</string>
     <string name="crescendo">Aumentar o volume</string>
     <string name="crescendo_summary">Quanto tempo um alarme leva do volume baixo até o volume máximo, no celular e em dispositivos Cast.</string>
     <string name="crescendo_off">Desativado</string>
