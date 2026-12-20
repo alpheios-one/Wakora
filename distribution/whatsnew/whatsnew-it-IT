@@ -1,1 +1,6 @@
-Piccoli miglioramenti dietro le quinte.
+Novità nella versione 0.3.0:
+• La sveglia suona nei colori della tua pagina Sveglie. «Spegni» e «Posticipa» si vedono meglio, anche nella notifica.
+• Nuovo attivatore webhook «Spegnimento anticipato»: prima dell'orario Wakora mostra la sveglia con «Spegni», per esempio mentre la luce si accende.
+• Risveglio dolce e webhook prima del risveglio partono al secondo.
+• Il risveglio dolce si può saltare.
+• Podcast e musica si mettono in pausa durante la sveglia e poi riprendono.

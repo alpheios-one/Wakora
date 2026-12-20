@@ -1,1 +1,6 @@
-Petites améliorations en coulisses.
+Nouveau dans la version 0.3.0 :
+• L'alarme sonne aux couleurs de ta page Alarmes. « Arrêter » et « Répéter » se voient mieux, aussi dans la notification.
+• Nouveau déclencheur de webhook « Arrêt anticipé » : avant l'heure, Wakora affiche l'alarme avec « Arrêter », p. ex. pendant que la lumière s'allume.
+• Le réveil en douceur et les webhooks avant le réveil démarrent à la seconde.
+• Le réveil en douceur peut être passé.
+• Podcasts et musique font une pause pendant l'alarme, puis reprennent.

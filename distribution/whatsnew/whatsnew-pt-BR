@@ -1,1 +1,6 @@
-Pequenas melhorias nos bastidores.
+Novidades na versão 0.3.0:
+• O alarme toca nas cores da sua página de alarmes. “Encerrar” e “Soneca” ficam mais visíveis, também na notificação.
+• Novo gatilho de webhook “Encerrado antes”: antes da hora, o Wakora mostra o alarme com “Encerrar”, por exemplo enquanto a luz já clareia.
+• O despertar suave e os webhooks antes de acordar começam no segundo exato.
+• O despertar suave pode ser pulado.
+• Podcasts e música pausam durante o alarme e depois continuam.

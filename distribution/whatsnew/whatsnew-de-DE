@@ -1,1 +1,6 @@
-Kleine Verbesserungen im Hintergrund.
+Neu in Version 0.3.0:
+• Der Wecker klingelt in den Farben deiner Weckerseite. «Beenden» und «Schlummern» sind besser zu sehen, auch in der Benachrichtigung.
+• Neuer Webhook-Auslöser «Vorzeitig beendet»: Vor der Weckzeit zeigt Wakora den Wecker mit «Beenden», etwa während das Licht schon heller wird.
+• Sanftes Erwachen und Webhooks vor dem Wecken starten auf die Sekunde.
+• Sanftes Erwachen lässt sich überspringen.
+• Podcasts und Musik pausieren während des Weckers und laufen danach weiter.
