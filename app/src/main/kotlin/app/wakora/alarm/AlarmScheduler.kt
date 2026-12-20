@@ -28,6 +28,7 @@ enum class AlarmEvent { RING, GENTLE_WAKE, AUTOMATION, SNOOZE, TIMER }
 class AlarmScheduler(private val context: Context) {
 
   private val alarmManager = context.getSystemService(AlarmManager::class.java)
+  private val earlyDismissNotifier = EarlyDismissNotifier(context)
 
   /** True if Android still holds the ring alarm of [alarmId] (it drops all alarms on "force stop"). */
   fun isScheduled(alarmId: Int): Boolean =
@@ -71,6 +72,8 @@ class AlarmScheduler(private val context: Context) {
         // Set within the lead time: what it prepares should still happen, so it starts right away.
         // The worker remembers what it sent, so planning again (app start, reboot) sends nothing twice.
         AutomationWorker.enqueue(context, alarm.id, index, ringMillis)
+        // Its early-dismiss window is open already: show it (again, after a reboot or an edit).
+        if (EarlyDismiss.opensWindow(alarm, index)) earlyDismissNotifier.show(alarm, ringMillis)
       }
     }
     return ringAt
@@ -126,7 +129,9 @@ class AlarmScheduler(private val context: Context) {
       flag or PendingIntent.FLAG_IMMUTABLE,
     )
 
+  /** Cancels the system alarms of [alarmId] and ends its early-dismiss window. */
   fun cancel(alarmId: Int, keepSnooze: Boolean = false) {
+    earlyDismissNotifier.hide(alarmId)
     for (slot in 0 until SLOTS) {
       if (keepSnooze && slot == SNOOZE_SLOT) continue
       // PendingIntents match on action + component, so rebuild the same action per slot.

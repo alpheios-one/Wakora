@@ -7,6 +7,10 @@
     <string name="channel_info">Information</string>
     <string name="alarm_missed">Missed alarm at %1$s</string>
     <string name="gentle_wake_running">Gentle Wake until %1$s</string>
+    <string name="gentle_wake_skip">Skip</string>
+    <string name="channel_upcoming">Upcoming alarm</string>
+    <string name="early_dismiss_title">Alarm at %1$s</string>
+    <string name="early_dismiss_text">“Dismiss” cancels the alarm</string>
     <string name="automation_running">Running alarm automation</string>
     <string name="timer_done">Timer finished</string>
 
@@ -300,6 +304,11 @@
     <string name="trigger_dismiss">Dismiss</string>
     <string name="trigger_snooze_hint">Fires each time you snooze this alarm, also with pause on a cast device.</string>
     <string name="trigger_dismiss_hint">Fires when you end this alarm, also after a wake-up challenge or with “Hey Google, stop”. Not when it rings out unanswered.</string>
+    <string name="trigger_early_dismiss">Dismissed early</string>
+    <string name="trigger_early_dismiss_hint">Fires when you end the alarm before its time. From the first “Before waking” webhook on, Wakora shows the alarm with “Dismiss” in the status bar and on the lock screen for this. The alarm then does not ring.</string>
+    <string name="trigger_early_dismiss_missing">Also needs a “Before waking” webhook with lead time, otherwise there is no window to end the alarm early.</string>
+    <string name="triggers_info_title">How the triggers work</string>
+    <string name="triggers_info_text">“Before waking” fires at the alarm time or up to 30 minutes before.\n“Snooze” fires each time you snooze.\n“Dismiss” fires when you end the ringing alarm.\n“Dismissed early” fires when you end the alarm before its time. It then does not ring.\nOne webhook can react to several triggers.\n\nExample: alarm at 07:00.\nWebhook 1, “Before waking” 30 minutes: at 06:30 the light slowly starts to brighten. From now on Wakora shows the alarm with “Dismiss” in the status bar and on the lock screen.\nWebhook 2, “Dismissed early”: if you wake up at 06:45 and tap “Dismiss” there, it turns the light fully on. The alarm no longer rings.\nWebhook 3, “Dismiss”: if you sleep on, the alarm rings at 07:00. When you end it, it starts the kitchen radio, for example.</string>
     <string name="cast_snoozed_title">Snoozed</string>
     <string name="cast_snoozed_text">Snoozed on %1$s, rings again at %2$s.</string>
 </resources>

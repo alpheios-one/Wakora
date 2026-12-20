@@ -5,6 +5,10 @@
     <string name="channel_info">Informazioni</string>
     <string name="alarm_missed">Sveglia persa alle %1$s</string>
     <string name="gentle_wake_running">Risveglio dolce fino alle %1$s</string>
+    <string name="gentle_wake_skip">Salta</string>
+    <string name="channel_upcoming">Sveglia in arrivo</string>
+    <string name="early_dismiss_title">Sveglia alle %1$s</string>
+    <string name="early_dismiss_text">«Spegni» annulla la sveglia</string>
     <string name="automation_running">Automazione della sveglia in corso</string>
     <string name="timer_done">Timer terminato</string>
 
@@ -301,6 +305,11 @@
     <string name="trigger_dismiss">Spegnimento</string>
     <string name="trigger_snooze_hint">Scatta a ogni posticipo di questa sveglia, anche con la pausa su un dispositivo Cast.</string>
     <string name="trigger_dismiss_hint">Scatta quando termini questa sveglia, anche dopo una sfida di risveglio o con «Hey Google, stop». Non quando suona fino alla fine senza risposta.</string>
+    <string name="trigger_early_dismiss">Spegnimento anticipato</string>
+    <string name="trigger_early_dismiss_hint">Scatta quando spegni la sveglia prima dell\'orario. Dal primo webhook «Prima del risveglio» Wakora mostra per questo la sveglia con «Spegni» nella barra di stato e sulla schermata di blocco. La sveglia poi non suona.</string>
+    <string name="trigger_early_dismiss_missing">Serve anche un webhook «Prima del risveglio» con anticipo, altrimenti non c\'è una finestra per spegnere la sveglia in anticipo.</string>
+    <string name="triggers_info_title">Come funzionano gli attivatori</string>
+    <string name="triggers_info_text">«Prima del risveglio» scatta all\'orario della sveglia o fino a 30 minuti prima.\n«Posticipo» scatta a ogni posticipo.\n«Spegnimento» scatta quando spegni la sveglia che suona.\n«Spegnimento anticipato» scatta quando spegni la sveglia prima dell\'orario. Poi non suona.\nUn webhook può reagire a più attivatori.\n\nEsempio: sveglia alle 07:00.\nWebhook 1, «Prima del risveglio» 30 minuti: alle 06:30 la luce comincia lentamente ad accendersi. Da quel momento Wakora mostra la sveglia con «Spegni» nella barra di stato e sulla schermata di blocco.\nWebhook 2, «Spegnimento anticipato»: se ti svegli alle 06:45 e tocchi «Spegni», accende la luce al massimo. La sveglia non suona più.\nWebhook 3, «Spegnimento»: se continui a dormire, la sveglia suona alle 07:00. Quando la spegni, accende per esempio la radio in cucina.</string>
     <string name="cast_snoozed_title">Posticipata</string>
     <string name="cast_snoozed_text">Posticipata su %1$s, suona di nuovo alle %2$s.</string>
 </resources>

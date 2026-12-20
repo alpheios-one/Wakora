@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.wakora.R
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.rotate
+import app.wakora.ui.components.InfoBox
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
@@ -661,24 +662,3 @@ private fun PrivacyLink(modifier: Modifier = Modifier) {
 
 private const val PRIVACY_POLICY_URL = "https://alpheios-one.github.io/Wakora/privacy/"
 
-/** A short explanation: only its title shows; a tap opens or closes the text. */
-@Composable
-private fun InfoBox(title: String, text: String, modifier: Modifier = Modifier) {
-  var open by rememberSaveable(title) { mutableStateOf(false) }
-  Column(
-    modifier
-      .fillMaxWidth()
-      .clip(RoundedCornerShape(16.dp))
-      .background(Color.White.copy(alpha = 0.08f))
-      .clickable { open = !open }
-      .padding(16.dp)
-      .animateContentSize()
-  ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Image(painterResource(R.drawable.ic_help), null, Modifier.size(20.dp))
-      Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(start = 8.dp).weight(1f))
-      Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(22.dp).rotate(if (open) 180f else 0f))
-    }
-    if (open) Text(text, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
-  }
-}
