@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
@@ -79,6 +80,8 @@ class AlarmRingService : Service() {
   private var crescendoSeconds = 30
   /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
   private var notificationColor: Int? = null
+  /** Held while the alarm sounds, so other playback pauses; see [holdAudioFocus]. */
+  private var audioFocus: AudioFocusRequest? = null
   private var vibrator: Vibrator? = null
   private var toneGenerator: ToneGenerator? = null
   /** Alarm volume to put back when ringing ends, if we had to raise it from zero. */
@@ -133,6 +136,7 @@ class AlarmRingService : Service() {
 
   override fun onDestroy() {
     releasePlayback()
+    releaseAudioFocus()
     handler.removeCallbacksAndMessages(null)
     scope.cancel()
     _state.value = null
@@ -151,6 +155,7 @@ class AlarmRingService : Service() {
   private fun play(alarm: Alarm, mode: Mode, candidates: List<Uri>, wanted: String?) {
     releasePlayback()
     ensureAudible()
+    holdAudioFocus()
     when (mode) {
       Mode.GENTLE_WAKE -> {
         volume = 0.02f
@@ -500,9 +505,31 @@ class AlarmRingService : Service() {
 
   private fun stopRinging() {
     releasePlayback()
+    releaseAudioFocus()
     _state.value = null
     ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     stopSelf()
+  }
+
+  /**
+   * Takes the audio focus for as long as the alarm sounds: a podcast or music playing (on the
+   * phone or on headphones) pauses and goes on where it was once the alarm ends, instead of
+   * playing on, muted or over the alarm. Kept from Gentle Wake into the ring, so nothing resumes
+   * in between. The alarm keeps sounding whatever other apps then do with the focus.
+   */
+  private fun holdAudioFocus() {
+    if (audioFocus != null) return
+    val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+      .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+      .setOnAudioFocusChangeListener { }
+      .build()
+    getSystemService(AudioManager::class.java).requestAudioFocus(request)
+    audioFocus = request
+  }
+
+  private fun releaseAudioFocus() {
+    audioFocus?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
+    audioFocus = null
   }
 
   private fun releasePlayback() {
