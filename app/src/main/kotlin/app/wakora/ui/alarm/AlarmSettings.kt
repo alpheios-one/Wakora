@@ -118,7 +118,14 @@ private fun Alarm.withSettingsOf(draft: Alarm) = copy(
  * on/off switch changed meanwhile are kept.
  */
 @Composable
-fun AlarmSettingsPanel(alarm: Alarm, defaultSound: String?, onSave: (Alarm) -> Unit, onDelete: () -> Unit, pageColors: List<Color>? = null) {
+fun AlarmSettingsPanel(
+  alarm: Alarm,
+  defaultSound: String?,
+  onSave: (Alarm) -> Unit,
+  onDelete: () -> Unit,
+  pageColors: List<Color>? = null,
+  onDuplicate: ((Alarm) -> Unit)? = null,
+) {
   val context = LocalContext.current
   val locale = LocalConfiguration.current.locales[0]
   val view = LocalView.current
@@ -282,6 +289,22 @@ fun AlarmSettingsPanel(alarm: Alarm, defaultSound: String?, onSave: (Alarm) -> U
       },
       modifier = Modifier.padding(top = 16.dp).align(Alignment.CenterHorizontally),
     ) { Text(stringResource(R.string.try_out), color = Color.White) }
+
+    // Copies the alarm with everything set here, including what was edited just now.
+    if (onDuplicate != null) {
+      OutlinedButton(
+        onClick = {
+          view.impulse()
+          val current = latest.withSettingsOf(draft)
+          if (!draft.sameSettings(latest)) save(current)
+          onDuplicate(current)
+        },
+        modifier = Modifier.padding(top = 16.dp).align(Alignment.CenterHorizontally),
+      ) {
+        Image(painterResource(R.drawable.ic_copy), null, Modifier.size(20.dp))
+        Text(stringResource(R.string.duplicate_alarm), color = Color.White, modifier = Modifier.padding(start = 8.dp))
+      }
+    }
 
     OutlinedButton(
       onClick = {

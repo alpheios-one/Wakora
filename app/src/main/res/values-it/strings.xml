@@ -70,6 +70,8 @@
     <string name="set_time">Imposta l\'ora</string>
     <string name="open_alarm_settings">Apri le impostazioni della sveglia</string>
     <string name="alarm_deleted">Sveglia eliminata</string>
+    <string name="duplicate_alarm">Duplica sveglia</string>
+    <string name="alarm_duplicated">Copia creata, per ora disattivata</string>
     <string name="days_once">Una volta</string>
     <string name="days_daily">Ogni giorno</string>
     <string name="days_weekdays">Giorni feriali</string>

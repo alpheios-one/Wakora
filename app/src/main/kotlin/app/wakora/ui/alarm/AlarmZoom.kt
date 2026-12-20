@@ -73,6 +73,7 @@ fun AlarmZoom(
   onEditTime: () -> Unit,
   onSave: (Alarm) -> Unit,
   onDelete: () -> Unit,
+  onDuplicate: (Alarm) -> Unit,
   onClosed: () -> Unit,
 ) {
   val view = LocalView.current
@@ -157,7 +158,7 @@ fun AlarmZoom(
         if (suffix != null) Text(suffix, color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp))
       }
       Spacer(Modifier.height(8.dp))
-      AlarmSettingsPanel(alarm, defaultSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors)
+      AlarmSettingsPanel(alarm, defaultSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors, onDuplicate = onDuplicate)
       Spacer(Modifier.height(32.dp))
     }
   }

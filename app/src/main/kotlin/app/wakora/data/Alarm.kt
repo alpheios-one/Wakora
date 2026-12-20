@@ -95,6 +95,13 @@ data class Alarm(
 
   val isRepeating: Boolean get() = days.isNotEmpty() && localDate == null
 
+  /**
+   * A copy with all settings and webhooks, switched off so that it does not ring (and fire its
+   * webhooks) together with this alarm. A pending snooze or early dismiss stays with this alarm.
+   * The id is assigned when the copy is stored.
+   */
+  fun duplicate(): Alarm = copy(enabled = false, snoozedUntil = null, skippedRingAt = null)
+
   companion object {
     const val GENTLE_WAKE_MINUTES = 30
     /** Per alarm the scheduler reserves this many PendingIntent slots for automations. */

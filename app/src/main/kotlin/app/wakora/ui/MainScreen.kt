@@ -1,5 +1,6 @@
 package app.wakora.ui
 
+import android.widget.Toast
 import android.Manifest
 import kotlinx.coroutines.flow.drop
 import app.wakora.ui.components.rememberEdgeHaptics
@@ -32,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -235,7 +237,8 @@ fun MainScreen(
       LaunchedEffect(id) { openAlarm = null }
       return@let
     }
-    AlarmZoom(
+    // A new id (e.g. the copy just made) builds the view anew, scrolled to the top.
+    key(id) { AlarmZoom(
       alarm = alarm,
       from = zoomFrom,
       theme = themeFor(Page.ALARM),
@@ -244,11 +247,19 @@ fun MainScreen(
       onEditTime = { editTimeOf = alarm.id },
       onSave = vm::update,
       onDelete = { vm.delete(alarm.id) },
+      onDuplicate = { current ->
+        vm.duplicate(current) { copyId ->
+          // The copy opens in place of the alarm, without zooming in from a card.
+          zoomFrom = null
+          openAlarm = copyId
+          Toast.makeText(context, R.string.alarm_duplicated, Toast.LENGTH_SHORT).show()
+        }
+      },
       onClosed = {
         openAlarm = null
         zoomFrom = null
       },
-    )
+    ) }
   }
 
   editTimeOf?.let { id ->

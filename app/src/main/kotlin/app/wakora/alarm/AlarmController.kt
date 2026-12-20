@@ -36,6 +36,11 @@ class AlarmController(
     return@withLock applySchedule(stored)
   }
 
+  /** Stores a switched-off copy of [alarm] (see [Alarm.duplicate]) under a new id and returns it. */
+  suspend fun duplicate(alarm: Alarm): Alarm = mutex.withLock {
+    repository.add { id -> alarm.duplicate().copy(id = id) }
+  }
+
   suspend fun setEnabled(id: Int, enabled: Boolean): ZonedDateTime? = mutex.withLock {
     val alarm = repository.get(id) ?: return@withLock null
     val updated = alarm.copy(enabled = enabled)
