@@ -76,6 +76,8 @@ class AlarmRingService : Service() {
   private var tryingOut = false
   /** Rings again after a snooze: no growing louder, full volume at once. */
   private var afterSnooze = false
+  /** Rung early from the early-dismiss window (alarm with a challenge): the skipped ring time, else null. */
+  private var earlyRingAt: Long? = null
   /** From the settings: how long the alarm takes to reach its full volume. */
   private var crescendoSeconds = 30
   /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
@@ -101,6 +103,7 @@ class AlarmRingService : Service() {
     }
     tryingOut = intent?.getBooleanExtra(EXTRA_TRY_OUT, false) == true
     afterSnooze = intent?.getBooleanExtra(EXTRA_AFTER_SNOOZE, false) == true
+    earlyRingAt = intent?.getLongExtra(EXTRA_EARLY_RING_AT, -1L)?.takeIf { it > 0 }
     val mode = intent?.getStringExtra(EXTRA_MODE)?.let { runCatching { Mode.valueOf(it) }.getOrNull() } ?: Mode.RING
 
     val current = _state.value
@@ -278,7 +281,12 @@ class AlarmRingService : Service() {
   /** Ended by the user (not by the ring timing out): automations set for dismissing fire. */
   private fun dismissAndStop() {
     // Ending Gentle Wake only skips the soft sound: the alarm still rings, so it is not dismissed yet.
-    _state.value?.takeIf { it.mode == Mode.RING }?.let { fireAutomations(it.alarm, AutomationTrigger.DISMISS) }
+    // A ring started from the early-dismiss window counts as dismissed early, for its skipped ring.
+    _state.value?.takeIf { it.mode == Mode.RING }?.let { ringing ->
+      val early = earlyRingAt
+      if (early != null) fireAutomations(ringing.alarm, AutomationTrigger.EARLY_DISMISS, early)
+      else fireAutomations(ringing.alarm, AutomationTrigger.DISMISS)
+    }
     stopRinging()
   }
 
@@ -286,9 +294,9 @@ class AlarmRingService : Service() {
    * Starts the automations of [alarm] set for [trigger], each once for this moment. Not when only
    * trying the alarm out, and not before the phone has been unlocked (background work needs that).
    */
-  private fun fireAutomations(alarm: Alarm, trigger: AutomationTrigger) {
+  private fun fireAutomations(alarm: Alarm, trigger: AutomationTrigger, ringAt: Long = System.currentTimeMillis()) {
     if (tryingOut || alarm.id == AlarmScheduler.TIMER_ALARM_ID || !DeviceStorage.isUnlocked(this)) return
-    val now = System.currentTimeMillis()
+    val now = ringAt
     alarm.automations.take(Alarm.MAX_AUTOMATIONS).forEachIndexed { index, automation ->
       if (automation.enabled && automation.type == AutomationType.WEBHOOK && trigger in automation.triggers) {
         AutomationWorker.enqueue(this, alarm.id, index, now, trigger)
@@ -607,6 +615,7 @@ class AlarmRingService : Service() {
     private const val EXTRA_MODE = "mode"
     private const val EXTRA_TRY_OUT = "try_out"
     private const val EXTRA_AFTER_SNOOZE = "after_snooze"
+    private const val EXTRA_EARLY_RING_AT = "early_ring_at"
     /** Rounds until the alarm vibration reaches full strength (about 11 s). */
     private const val VIBRATION_RAMP_ROUNDS = 8
     private const val ACTION_DISMISS = "app.wakora.ring.DISMISS"
@@ -626,11 +635,11 @@ class AlarmRingService : Service() {
     val state: StateFlow<RingingState?> = _state.asStateFlow()
 
     /** [afterSnooze]: ringing again after a snooze, at full volume at once (the sleeper was awake already). */
-    fun start(context: Context, alarmId: Int, mode: Mode, afterSnooze: Boolean = false) {
+    fun start(context: Context, alarmId: Int, mode: Mode, afterSnooze: Boolean = false, earlyRingAt: Long? = null) {
       ContextCompat.startForegroundService(
         context,
         Intent(context, AlarmRingService::class.java).putExtra(EXTRA_ALARM_ID, alarmId).putExtra(EXTRA_MODE, mode.name)
-          .putExtra(EXTRA_AFTER_SNOOZE, afterSnooze),
+          .putExtra(EXTRA_AFTER_SNOOZE, afterSnooze).putExtra(EXTRA_EARLY_RING_AT, earlyRingAt ?: -1L),
       )
     }
 
