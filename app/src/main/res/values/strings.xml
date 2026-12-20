@@ -271,7 +271,7 @@
     <string name="kind_builtin">Built into Wakora</string>
     <string name="kind_system">Sound of the phone</string>
     <string name="sound_safety_title">You are always woken</string>
-    <string name="sound_safety_text">A radio stream needs the internet. If it does not start, breaks off, buffers or stays silent for 10 seconds, Wakora switches to a fallback sound by itself. The same happens if an own file is missing. The fallback is the default sound, then the sounds of the phone, then the Wakora sound and finally a beep. A notice tells you afterwards.</string>
+    <string name="sound_safety_text">If the chosen sound cannot play, Wakora switches to a fallback sound by itself. This happens when an own file is missing, or when a radio stream does not start, breaks off or stays silent for 10 seconds, for example without internet.\nAs a fallback, Wakora tries in this order:\n1. your alarm sound from the settings, unless it is a radio stream\n2. the alarm, ringtone or notification sound of the phone\n3. the Wakora sound\n4. a beep\nAfterwards a notice tells you what happened.</string>
     <string name="crescendo">Grow louder</string>
     <string name="crescendo_summary">How long an alarm takes from soft to full volume, on the phone and on cast devices.</string>
     <string name="crescendo_off">Off</string>

@@ -273,7 +273,7 @@
     <string name="kind_builtin">Intégré à Wakora</string>
     <string name="kind_system">Son du téléphone</string>
     <string name="sound_safety_title">Tu te réveilles toujours</string>
-    <string name="sound_safety_text">Un flux radio a besoin d\'internet. S\'il ne démarre pas, s\'interrompt, se met en mémoire tampon ou reste silencieux pendant 10 secondes, Wakora passe tout seul à un son de secours. C\'est la même chose si un fichier perso est manquant. Le son de secours est d\'abord le son par défaut, puis les sons du téléphone, puis le son Wakora et enfin un bip. Une notification t\'en informe ensuite.</string>
+    <string name="sound_safety_text">Si le son choisi ne peut pas être joué, Wakora passe tout seul à un son de secours. Cela arrive quand un fichier perso est manquant, ou quand un flux radio ne démarre pas, s\'interrompt ou reste silencieux pendant 10 secondes, par exemple sans internet.\nComme secours, Wakora essaie dans cet ordre :\n1. ton son d\'alarme des réglages, sauf si c\'est une radio\n2. le son d\'alarme, la sonnerie ou le son de notification du téléphone\n3. la sonnerie Wakora\n4. un bip\nEnsuite, une notification t\'explique ce qui s\'est passé.</string>
     <string name="crescendo">Volume croissant</string>
     <string name="crescendo_summary">Le temps que met une alarme pour passer du volume doux au volume maximal, sur le téléphone et sur les appareils Cast.</string>
     <string name="crescendo_off">Désactivé</string>

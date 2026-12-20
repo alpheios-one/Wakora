@@ -272,7 +272,7 @@
     <string name="kind_builtin">Incluso in Wakora</string>
     <string name="kind_system">Suono del telefono</string>
     <string name="sound_safety_title">Ti svegli sempre</string>
-    <string name="sound_safety_text">Una radio in streaming ha bisogno di internet. Se non parte, si interrompe, va in buffering o resta muta per 10 secondi, Wakora passa da sola a un suono di riserva. Lo stesso vale se manca un file personale. Come riserva c\'è il suono predefinito, poi i suoni del telefono, poi il tono Wakora e infine un bip. Dopo, un avviso ti informa.</string>
+    <string name="sound_safety_text">Se il suono scelto non può essere riprodotto, Wakora passa da sola a un suono di riserva. Succede quando manca un file personale o quando una radio in streaming non parte, si interrompe o resta muta per 10 secondi, per esempio senza internet.\nCome riserva, Wakora prova in quest\'ordine:\n1. il tuo suono della sveglia dalle impostazioni, se non è una radio\n2. il suono della sveglia, la suoneria o il suono di notifica del telefono\n3. il tono Wakora\n4. un bip\nDopo, un avviso ti dice cosa è successo.</string>
     <string name="crescendo">Volume crescente</string>
     <string name="crescendo_summary">Quanto tempo impiega una sveglia a passare da piano al volume massimo, sul telefono e sui dispositivi Cast.</string>
     <string name="crescendo_off">Disattivo</string>

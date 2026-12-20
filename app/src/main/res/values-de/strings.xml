@@ -269,7 +269,7 @@
     <string name="kind_builtin">In Wakora enthalten</string>
     <string name="kind_system">Klang des Handys</string>
     <string name="sound_safety_title">Du wirst immer geweckt</string>
-    <string name="sound_safety_text">Ein Radio-Stream braucht Internet. Startet er nicht, bricht ab, puffert oder bleibt 10 Sekunden still, wechselt Wakora von selbst auf einen Ersatzton. Dasselbe gilt, wenn eine eigene Datei fehlt. Als Ersatz kommt der Standardklang, dann die Klänge des Handys, dann der Wakora-Klang und zuletzt ein Piepton. Eine Meldung informiert dich danach.</string>
+    <string name="sound_safety_text">Kann der gewählte Klang nicht spielen, springt Wakora von selbst auf einen Ersatzklang. Das passiert, wenn eine eigene Datei fehlt oder ein Radio-Stream nicht startet, abbricht oder 10 Sekunden still bleibt, etwa ohne Internet.\nAls Ersatz versucht Wakora der Reihe nach:\n1. deinen Weckerklang aus den Einstellungen, sofern er kein Radio ist\n2. den Wecker-, Klingel- oder Benachrichtigungston des Handys\n3. den Wakora-Klang\n4. einen Piepton\nDanach sagt dir eine Meldung, was passiert ist.</string>
     <string name="crescendo">Lauter werden</string>
     <string name="crescendo_summary">Wie lange ein Wecker von leise bis zur vollen Lautstärke braucht, auf dem Handy und auf Cast-Geräten.</string>
     <string name="crescendo_off">Aus</string>
