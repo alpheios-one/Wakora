@@ -90,6 +90,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     wakora.controller.delete(id)?.let { _events.send(UiEvent.AlarmDeleted(it)) }
   }
 
+  /**
+   * Stores a switched-off copy of [alarm] and hands its id to [onCreated] once the copy is in
+   * [alarms], so it can be opened right away.
+   */
+  fun duplicate(alarm: Alarm, onCreated: (Int) -> Unit) = viewModelScope.launch {
+    val copy = wakora.controller.duplicate(alarm)
+    alarms.first { list -> list.orEmpty().any { it.id == copy.id } }
+    onCreated(copy.id)
+  }
+
   fun undoDelete(alarm: Alarm) = viewModelScope.launch { wakora.controller.restore(alarm) }
 
   fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch { wakora.settings.update(transform) }

@@ -70,6 +70,8 @@
     <string name="set_time">Definir hora</string>
     <string name="open_alarm_settings">Abrir configurações do alarme</string>
     <string name="alarm_deleted">Alarme excluído</string>
+    <string name="duplicate_alarm">Duplicar alarme</string>
+    <string name="alarm_duplicated">Cópia criada, desativada por enquanto</string>
     <string name="days_once">Uma vez</string>
     <string name="days_daily">Todos os dias</string>
     <string name="days_weekdays">Dias úteis</string>

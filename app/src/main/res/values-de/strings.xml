@@ -68,6 +68,8 @@
     <string name="set_time">Zeit stellen</string>
     <string name="open_alarm_settings">Wecker-Einstellungen öffnen</string>
     <string name="alarm_deleted">Wecker gelöscht</string>
+    <string name="duplicate_alarm">Wecker duplizieren</string>
+    <string name="alarm_duplicated">Kopie erstellt, noch ausgeschaltet</string>
     <string name="days_once">Einmalig</string>
     <string name="days_daily">Täglich</string>
     <string name="days_weekdays">Werktags</string>

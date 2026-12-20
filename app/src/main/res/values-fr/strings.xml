@@ -71,6 +71,8 @@
     <string name="set_time">Régler l\'heure</string>
     <string name="open_alarm_settings">Ouvrir les réglages de l\'alarme</string>
     <string name="alarm_deleted">Alarme supprimée</string>
+    <string name="duplicate_alarm">Dupliquer l\'alarme</string>
+    <string name="alarm_duplicated">Copie créée, désactivée pour l\'instant</string>
     <string name="days_once">Une fois</string>
     <string name="days_daily">Tous les jours</string>
     <string name="days_weekdays">En semaine</string>

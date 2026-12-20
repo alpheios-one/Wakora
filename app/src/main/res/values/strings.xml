@@ -70,6 +70,8 @@
     <string name="set_time">Set time</string>
     <string name="open_alarm_settings">Open alarm settings</string>
     <string name="alarm_deleted">Alarm deleted</string>
+    <string name="duplicate_alarm">Duplicate alarm</string>
+    <string name="alarm_duplicated">Copy created, switched off for now</string>
     <string name="days_once">Once</string>
     <string name="days_daily">Every day</string>
     <string name="days_weekdays">Weekdays</string>
