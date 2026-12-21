@@ -1,3 +1,6 @@
+## 0.4.3 | 2026-12-21
+- Se um dispositivo Cast como um Nest Hub falhar na hora do alarme, o celular toca no volume máximo e vibra, mesmo que normalmente deva ficar mudo ou não vibrar.
+
 ## 0.4.2 | 2026-12-21
 - Nas configurações, «Novidades» lista as mudanças de todas as versões até agora.
 - Após uma atualização, o Wakora mostra uma vez o que há de novo.

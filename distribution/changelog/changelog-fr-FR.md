@@ -1,3 +1,6 @@
+## 0.4.3 | 2026-12-21
+- Si un appareil Cast comme un Nest Hub échoue au moment de l'alarme, le téléphone sonne à plein volume et vibre, même s'il doit sinon rester silencieux ou ne pas vibrer.
+
 ## 0.4.2 | 2026-12-21
 - Dans les réglages, « Nouveautés » liste les changements de toutes les versions jusqu’ici.
 - Après une mise à jour, Wakora affiche une fois ce qui est nouveau.

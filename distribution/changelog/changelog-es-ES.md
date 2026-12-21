@@ -1,3 +1,6 @@
+## 0.4.3 | 2026-12-21
+- Si un dispositivo Cast como un Nest Hub falla al sonar la alarma, el teléfono suena a todo volumen y vibra, aunque normalmente deba quedarse en silencio o no vibrar.
+
 ## 0.4.2 | 2026-12-21
 - En los ajustes, «Novedades» muestra los cambios de todas las versiones hasta ahora.
 - Después de una actualización, Wakora muestra una vez qué hay de nuevo.

@@ -1,3 +1,6 @@
+## 0.4.3 | 2026-12-21
+- Fällt ein Cast-Gerät wie ein Nest Hub beim Wecken aus, klingelt das Handy mit voller Lautstärke und vibriert, auch wenn es sonst still bleiben oder nicht vibrieren soll.
+
 ## 0.4.2 | 2026-12-21
 - Unter Einstellungen zeigt «Was ist neu» alle Änderungen der bisherigen Versionen.
 - Nach einem Update zeigt Wakora einmal an, was neu ist.
