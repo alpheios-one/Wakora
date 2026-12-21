@@ -1,3 +1,6 @@
+## 0.4.3 | 2026-12-21
+- Se un dispositivo Cast come un Nest Hub non funziona al momento della sveglia, il telefono suona al volume massimo e vibra, anche se di solito deve restare muto o non vibrare.
+
 ## 0.4.2 | 2026-12-21
 - Nelle impostazioni, «Novità» elenca le modifiche di tutte le versioni finora.
 - Dopo un aggiornamento, Wakora mostra una volta cosa c’è di nuovo.

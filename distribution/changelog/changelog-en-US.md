@@ -1,3 +1,6 @@
+## 0.4.3 | 2026-12-21
+- If a cast device such as a Nest Hub fails when the alarm goes off, the phone rings at full volume and vibrates, even if it is otherwise set to stay silent or not to vibrate.
+
 ## 0.4.2 | 2026-12-21
 - In the settings, “What’s new” lists the changes of all versions so far.
 - After an update, Wakora shows once what is new.
