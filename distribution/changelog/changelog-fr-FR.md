@@ -1,3 +1,7 @@
+## 0.4.6 | 2026-12-21
+- Widget : l’heure, la date et la prochaine alarme sont toujours affichées et s’adaptent à la taille. Dans les petits widgets, tout devient plus petit et la date plus courte, au lieu qu’une ligne disparaisse.
+- Pendant la répétition d’une alarme, le widget affiche l’heure de la répétition.
+
 ## 0.4.5 | 2026-12-21
 - Sauvegarder et restaurer les alarmes : toutes les alarmes, les réglages, les stations de radio et les services peuvent être enregistrés dans un fichier et relus, par exemple en changeant de téléphone.
 

@@ -1,3 +1,7 @@
+## 0.4.6 | 2026-12-21
+- Widget: ora, data e prossima sveglia sono sempre visibili e si adattano alla dimensione. Nei widget piccoli tutto diventa più piccolo e la data più corta, invece di far sparire una riga.
+- Mentre una sveglia è posticipata, il widget mostra l’ora del posticipo.
+
 ## 0.4.5 | 2026-12-21
 - Salva e ripristina le sveglie: tutte le sveglie, le impostazioni, le stazioni radio e i servizi si possono salvare in un file e ricaricare, ad esempio quando cambi telefono.
 

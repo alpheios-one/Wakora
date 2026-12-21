@@ -1,3 +1,7 @@
+## 0.4.6 | 2026-12-21
+- Widget: Uhrzeit, Datum und nächster Wecker werden immer angezeigt und passen sich der Grösse an. Bei kleinen Widgets wird alles kleiner und das Datum kürzer, statt dass eine Zeile verschwindet.
+- Schlummert ein Wecker, zeigt das Widget die Schlummerzeit.
+
 ## 0.4.5 | 2026-12-21
 - Wecker sichern und wiederherstellen: Alle Wecker, Einstellungen, Radiosender und Dienste lassen sich in einer Datei speichern und wieder einlesen, etwa beim Handywechsel.
 

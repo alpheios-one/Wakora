@@ -1,3 +1,7 @@
+## 0.4.6 | 2026-12-21
+- Widget: la hora, la fecha y la próxima alarma se muestran siempre y se adaptan al tamaño. En widgets pequeños todo se hace más pequeño y la fecha más corta, en lugar de desaparecer una línea.
+- Mientras una alarma está pospuesta, el widget muestra cuándo vuelve a sonar.
+
 ## 0.4.5 | 2026-12-21
 - Guardar y restaurar alarmas: todas las alarmas, ajustes, emisoras de radio y servicios se pueden guardar en un archivo y volver a cargar, por ejemplo al cambiar de teléfono.
 
