@@ -1,3 +1,3 @@
-Novedades de la versión 0.4.0:
-• Las alarmas ahora suenan sin límite de tiempo hasta que reacciones. En los ajustes o en cada alarma puedes fijar una duración del sonido. Después la alarma se silencia y se indica como perdida.
-• Nuevo activador de webhook «Perdida».
+Novedades de la versión 0.4.1:
+• Webhooks a dispositivos de la red doméstica, como una central domótica con su propio certificado: nuevo ajuste «Confiar en dispositivos de la red doméstica».
+• Si un webhook apunta a la red doméstica, Wakora pide el acceso necesario.

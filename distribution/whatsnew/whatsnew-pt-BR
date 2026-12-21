@@ -1,3 +1,3 @@
-Novidades na versão 0.4.0:
-• Os alarmes agora tocam sem limite de tempo até você reagir. Nas configurações ou em cada alarme, você pode definir uma duração do toque. Depois o alarme silencia e aparece como perdido.
-• Novo gatilho de webhook «Perdido».
+Novidades na versão 0.4.1:
+• Webhooks para dispositivos da rede doméstica, como uma central de casa inteligente com certificado próprio: nova configuração «Confiar em dispositivos da rede doméstica».
+• Se um webhook aponta para a rede doméstica, o Wakora pede o acesso necessário.
