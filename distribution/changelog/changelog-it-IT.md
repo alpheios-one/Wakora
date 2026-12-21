@@ -1,3 +1,6 @@
+## 0.4.5 | 2026-12-21
+- Salva e ripristina le sveglie: tutte le sveglie, le impostazioni, le stazioni radio e i servizi si possono salvare in un file e ricaricare, ad esempio quando cambi telefono.
+
 ## 0.4.4 | 2026-12-21
 - Servizi per i webhook: configura una sola volta nelle impostazioni un servizio come la tua centrale domotica, con il suo indirizzo di base. In una sveglia lo scegli e inserisci solo l'evento. I webhook esistenti corrispondenti vengono collegati da soli.
 - Nei campi indirizzo la tastiera non mette più maiuscole e non corregge più.
