@@ -1,3 +1,6 @@
+## 0.4.7 | 2026-12-21
+- When editing an alarm, choosing a sound or choosing a cast target, a short vibration now tells you when you reach the top or bottom of the page.
+
 ## 0.4.6 | 2026-12-21
 - Widget: the time, the date and the next alarm are always shown and adapt to the size. In small widgets everything gets smaller and the date shorter, instead of a line disappearing.
 - While an alarm is snoozed, the widget shows the snooze time.

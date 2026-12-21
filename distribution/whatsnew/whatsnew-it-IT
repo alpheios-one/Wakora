@@ -1,3 +1,2 @@
-Novità nella versione 0.4.6:
-• Widget: ora, data e prossima sveglia sono sempre visibili e si adattano alla dimensione. Nei widget piccoli tutto diventa più piccolo e la data più corta, invece di far sparire una riga.
-• Mentre una sveglia è posticipata, il widget mostra l’ora del posticipo.
+Novità nella versione 0.4.7:
+• Quando modifichi una sveglia, scegli un suono o un dispositivo di trasmissione, una breve vibrazione ti avvisa ora quando arrivi in cima o in fondo alla pagina.

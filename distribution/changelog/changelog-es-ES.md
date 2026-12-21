@@ -1,3 +1,6 @@
+## 0.4.7 | 2026-12-21
+- Al editar una alarma, elegir un sonido o elegir un dispositivo de transmisión, ahora una breve vibración avisa cuando llegas al principio o al final de la página.
+
 ## 0.4.6 | 2026-12-21
 - Widget: la hora, la fecha y la próxima alarma se muestran siempre y se adaptan al tamaño. En widgets pequeños todo se hace más pequeño y la fecha más corta, en lugar de desaparecer una línea.
 - Mientras una alarma está pospuesta, el widget muestra cuándo vuelve a sonar.

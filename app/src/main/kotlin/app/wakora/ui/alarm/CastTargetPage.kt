@@ -1,5 +1,7 @@
 package app.wakora.ui.alarm
 
+import app.wakora.ui.components.rememberEdgeHaptics
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -78,7 +80,7 @@ fun CastTargetPage(
       AuroraBackground(colors = { colors }, motes = false)
       Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Text(stringResource(R.string.cast_target), color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Column(Modifier.weight(1f).nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
           Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.2f)).padding(vertical = 6.dp)) {
             TargetRow(stringResource(R.string.cast_this_phone), null, selectedId == null) { selectedId = null }
             devices.forEach { d ->

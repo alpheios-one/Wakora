@@ -1,5 +1,7 @@
 package app.wakora.ui.sound
 
+import app.wakora.ui.components.rememberEdgeHaptics
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -272,7 +274,7 @@ fun SoundPickerDialog(
       AuroraBackground(colors = { colors }, motes = false)
       Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Text(title, color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Column(Modifier.weight(1f).nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
           // Keep the earlier choice listed while trying others.
           val stationUrls = stations.map { it.url }
           val options = (listOf(null, builtIn) + own + stationUrls + listOfNotNull(current, selected)).distinct().filterNot { it in deleted }
@@ -352,7 +354,7 @@ private fun StreamPage(colors: List<Color>, onDismiss: () -> Unit, onAdd: (Radio
       AuroraBackground(colors = { colors }, motes = false)
       Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
         Text(stringResource(R.string.stream_add_title), color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+        Column(Modifier.weight(1f).nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
           OutlinedTextField(
             value = url,
             onValueChange = { url = it.trim() },

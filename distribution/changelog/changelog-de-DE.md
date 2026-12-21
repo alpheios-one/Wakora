@@ -1,3 +1,6 @@
+## 0.4.7 | 2026-12-21
+- Beim Bearbeiten eines Weckers, bei der Klangauswahl und beim Cast-Ziel gibt es jetzt am oberen und unteren Ende der Seite ein kurzes haptisches Feedback.
+
 ## 0.4.6 | 2026-12-21
 - Widget: Uhrzeit, Datum und nächster Wecker werden immer angezeigt und passen sich der Grösse an. Bei kleinen Widgets wird alles kleiner und das Datum kürzer, statt dass eine Zeile verschwindet.
 - Schlummert ein Wecker, zeigt das Widget die Schlummerzeit.
