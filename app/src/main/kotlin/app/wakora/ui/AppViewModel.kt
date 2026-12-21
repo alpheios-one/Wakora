@@ -6,6 +6,10 @@ import androidx.lifecycle.viewModelScope
 import app.wakora.alarm.NextAlarmCalculator
 import app.wakora.data.Alarm
 import app.wakora.data.AppSettings
+import app.wakora.data.Changelog
+import app.wakora.data.ChangelogEntry
+import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
 import app.wakora.sound.Sounds
 import app.wakora.wakora
 import java.time.ZonedDateTime
@@ -50,6 +54,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   /** Enabled alarms Android had dropped (e.g. blocked autostart, force stop). */
   val lostAlarms: StateFlow<Int> = wakora.controller.lostAlarms
+
+  /** The news since the version last seen, to show once after an update; empty when there is nothing to show. */
+  private val _whatsNew = MutableStateFlow<List<ChangelogEntry>>(emptyList())
+  val whatsNew: StateFlow<List<ChangelogEntry>> = _whatsNew
+
+  private val currentVersion = Changelog.currentVersion(app)
+
+  init {
+    viewModelScope.launch {
+      val seen = wakora.settings.settings.first().lastSeenVersion
+      if (seen == currentVersion) return@launch
+      // A new installation has nothing to catch up on; only an update shows the news.
+      if (seen == null && wakora.repository.all().isEmpty()) return@launch markWhatsNewSeen()
+      val news = Changelog.newerThan(Changelog.load(app, Locale.getDefault()), seen ?: "0.0.0", currentVersion)
+      if (news.isEmpty()) markWhatsNewSeen() else _whatsNew.value = news
+    }
+  }
+
+  /** The news were shown: do not show them again for this version. */
+  fun markWhatsNewSeen() {
+    _whatsNew.value = emptyList()
+    viewModelScope.launch { wakora.settings.update { it.copy(lastSeenVersion = currentVersion) } }
+  }
 
   init {
     // Opening the app re-plans all alarms. This restores them if Android dropped them,

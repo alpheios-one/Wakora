@@ -1,0 +1,23 @@
+## 0.4.2 | 2026-12-21
+- Dans les réglages, « Nouveautés » liste les changements de toutes les versions jusqu’ici.
+- Après une mise à jour, Wakora affiche une fois ce qui est nouveau.
+
+## 0.4.1 | 2026-12-21
+- Webhooks vers des appareils du réseau domestique, comme une centrale domotique avec son propre certificat : nouveau réglage « Faire confiance aux appareils du réseau domestique ».
+- Si un webhook pointe vers le réseau domestique, Wakora demande l'accès nécessaire.
+
+## 0.4.0 | 2026-12-21
+- Les alarmes sonnent désormais sans limite de temps jusqu'à ce que tu réagisses. Dans les réglages ou pour chaque alarme, tu peux fixer une durée de sonnerie. L'alarme se tait ensuite et est signalée comme manquée.
+- Nouveau déclencheur de webhook « Manquée ».
+
+## 0.3.2 | 2026-12-21
+- Si l'alarme joue sur un appareil Cast comme un Nest Hub, l'appareil l'affiche avant l'heure dès qu'un webhook « Arrêt anticipé » est configuré. « Hey Google, stop » l'arrête alors en avance, sans sonnerie.
+- « Hey Google, stop » pendant la sonnerie arrête l'alarme. Le téléphone ne sonne plus fort ensuite.
+- Dupliquer une alarme : la copie reprend tous les réglages et webhooks et reste désactivée.
+
+## 0.3.0 | 2026-12-20
+- L'alarme sonne aux couleurs de ta page Alarmes. « Arrêter » et « Répéter » se voient mieux, aussi dans la notification.
+- Nouveau déclencheur de webhook « Arrêt anticipé » : avant l'heure, Wakora affiche l'alarme avec « Arrêter », p. ex. pendant que la lumière s'allume.
+- Le réveil en douceur et les webhooks avant le réveil démarrent à la seconde.
+- Le réveil en douceur peut être passé.
+- Podcasts et musique font une pause pendant l'alarme, puis reprennent.

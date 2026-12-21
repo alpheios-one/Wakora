@@ -1,0 +1,23 @@
+## 0.4.2 | 2026-12-21
+- Nelle impostazioni, «Novità» elenca le modifiche di tutte le versioni finora.
+- Dopo un aggiornamento, Wakora mostra una volta cosa c’è di nuovo.
+
+## 0.4.1 | 2026-12-21
+- Webhook verso dispositivi della rete domestica, come una centrale domotica con un proprio certificato: nuova impostazione «Fidati dei dispositivi della rete domestica».
+- Se un webhook punta alla rete domestica, Wakora chiede l'accesso necessario.
+
+## 0.4.0 | 2026-12-21
+- Le sveglie ora suonano senza limite di tempo finché non reagisci. Nelle impostazioni o per ogni sveglia puoi fissare una durata della suoneria. Poi la sveglia si zittisce e viene segnalata come persa.
+- Nuovo attivatore webhook «Persa».
+
+## 0.3.2 | 2026-12-21
+- Se la sveglia suona su un dispositivo Cast come un Nest Hub, il dispositivo la mostra prima dell'orario appena è impostato un webhook «Spegnimento anticipato». «Hey Google, stop» la termina allora in anticipo e non suona.
+- «Hey Google, stop» mentre suona termina la sveglia. Il telefono non suona più forte dopo.
+- Duplica una sveglia: la copia mantiene impostazioni e webhook e resta disattivata.
+
+## 0.3.0 | 2026-12-20
+- La sveglia suona nei colori della tua pagina Sveglie. «Spegni» e «Posticipa» si vedono meglio, anche nella notifica.
+- Nuovo attivatore webhook «Spegnimento anticipato»: prima dell'orario Wakora mostra la sveglia con «Spegni», per esempio mentre la luce si accende.
+- Risveglio dolce e webhook prima del risveglio partono al secondo.
+- Il risveglio dolce si può saltare.
+- Podcast e musica si mettono in pausa durante la sveglia e poi riprendono.

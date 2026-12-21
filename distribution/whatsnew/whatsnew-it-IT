@@ -1,3 +1,3 @@
-Novità nella versione 0.4.1:
-• Webhook verso dispositivi della rete domestica, come una centrale domotica con un proprio certificato: nuova impostazione «Fidati dei dispositivi della rete domestica».
-• Se un webhook punta alla rete domestica, Wakora chiede l'accesso necessario.
+Novità nella versione 0.4.2:
+• Nelle impostazioni, «Novità» elenca le modifiche di tutte le versioni finora.
+• Dopo un aggiornamento, Wakora mostra una volta cosa c’è di nuovo.

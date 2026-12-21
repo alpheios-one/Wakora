@@ -80,6 +80,7 @@ import app.wakora.ui.pageTitle
 import app.wakora.data.Page
 import app.wakora.ui.components.rememberEdgeHaptics
 import app.wakora.data.AppSettings
+import app.wakora.data.Changelog
 import app.wakora.sound.Sounds
 import app.wakora.ui.sound.SoundMissingColor
 import app.wakora.ui.sound.SoundPickerDialog
@@ -164,6 +165,7 @@ fun SettingsScreen(
   onAnimation: (BackgroundAnimation) -> Unit,
   lostAlarms: Int,
   onDismissLost: () -> Unit,
+  onChangelog: () -> Unit,
   onBack: () -> Unit,
 ) {
   val context = LocalContext.current
@@ -522,8 +524,28 @@ fun SettingsScreen(
 
     if (!failing) ReliabilitySection()
 
-    // Where the name comes from, at the very end.
-    InfoBox(stringResource(R.string.about_name_title), stringResource(R.string.about_name_text), Modifier.padding(top = 32.dp))
+    // The history of the versions, then where the name comes from, at the very end.
+    Row(
+      Modifier
+        .padding(top = 32.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.White.copy(alpha = 0.08f))
+        .clickable(onClick = onChangelog)
+        .padding(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(Modifier.weight(1f)) {
+        Text(stringResource(R.string.changelog_title), color = Color.White, fontSize = 16.sp)
+        Text(
+          stringResource(R.string.changelog_version, Changelog.currentVersion(context)) + " · " + stringResource(R.string.changelog_summary),
+          color = Color.White.copy(alpha = 0.75f),
+          fontSize = 13.sp,
+        )
+      }
+      Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(22.dp).rotate(-90f))
+    }
+    InfoBox(stringResource(R.string.about_name_title), stringResource(R.string.about_name_text), Modifier.padding(top = 12.dp))
     PrivacyLink(Modifier.padding(top = 12.dp))
     Spacer(Modifier.height(48.dp))
   }

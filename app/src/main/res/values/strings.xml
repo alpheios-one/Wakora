@@ -343,4 +343,12 @@
     <string name="triggers_info_text">“Before waking” fires at the alarm time or up to 30 minutes before.\n“Snooze” fires each time you snooze.\n“Dismiss” fires when you end the ringing alarm.\n“Dismissed early” fires when you end the alarm before its time. It then does not ring.\n“Missed” fires when an alarm with a ring duration falls silent unanswered. The button only appears for such alarms.\nOne webhook can react to several triggers.\n\nExample: alarm at 07:00.\nWebhook 1, “Before waking” 30 minutes: at 06:30 the light slowly starts to brighten. From now on Wakora shows the alarm with “Dismiss” in the status bar and on the lock screen.\nWebhook 2, “Dismissed early”: if you wake up at 06:45 and tap “Dismiss” there, it turns the light fully on. The alarm no longer rings.\nWebhook 3, “Dismiss”: if you sleep on, the alarm rings at 07:00. When you end it, it starts the kitchen radio, for example.</string>
     <string name="cast_snoozed_title">Snoozed</string>
     <string name="cast_snoozed_text">Snoozed on %1$s, rings again at %2$s.</string>
+    <string name="changelog_title">What’s new</string>
+    <string name="changelog_summary">All changes of the versions so far</string>
+    <string name="changelog_version">Version %1$s</string>
+    <string name="changelog_current">current</string>
+    <string name="changelog_empty">The history could not be loaded.</string>
+    <string name="whats_new_title">New in version %1$s</string>
+    <string name="whats_new_title_many">New since your last update</string>
+    <string name="whats_new_history">History</string>
 </resources>

@@ -344,4 +344,12 @@
     <string name="triggers_info_text">“Antes de acordar” dispara na hora do alarme ou até 30 minutos antes.\n“Soneca” dispara a cada soneca.\n“Encerrar” dispara quando você encerra o alarme que está tocando.\n“Encerrado antes” dispara quando você encerra o alarme antes da hora. Ele então não toca.\n«Perdido» dispara quando um alarme com duração do toque silencia sem resposta. O botão só aparece nesses alarmes.\nUm webhook pode reagir a vários gatilhos.\n\nExemplo: alarme às 07:00.\nWebhook 1, “Antes de acordar” 30 minutos: às 06:30 a luz começa a clarear devagar. A partir daí o Wakora mostra o alarme com “Encerrar” na barra de status e na tela de bloqueio.\nWebhook 2, “Encerrado antes”: se você acordar às 06:45 e tocar em “Encerrar”, ele acende a luz por completo. O alarme não toca mais.\nWebhook 3, “Encerrar”: se você continuar dormindo, o alarme toca às 07:00. Quando você o encerra, ele liga, por exemplo, o rádio da cozinha.</string>
     <string name="cast_snoozed_title">Em soneca</string>
     <string name="cast_snoozed_text">Soneca em %1$s, toca de novo às %2$s.</string>
+    <string name="changelog_title">Novidades</string>
+    <string name="changelog_summary">Todas as mudanças das versões até agora</string>
+    <string name="changelog_version">Versão %1$s</string>
+    <string name="changelog_current">atual</string>
+    <string name="changelog_empty">Não foi possível carregar o histórico.</string>
+    <string name="whats_new_title">Novidades na versão %1$s</string>
+    <string name="whats_new_title_many">Novidades desde a última atualização</string>
+    <string name="whats_new_history">Histórico</string>
 </resources>

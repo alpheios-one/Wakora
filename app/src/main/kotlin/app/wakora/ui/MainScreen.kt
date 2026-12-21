@@ -66,6 +66,7 @@ import app.wakora.ui.alarm.TimeSetterDialog
 import app.wakora.ui.clock.ClockPage
 import app.wakora.ui.settings.ReliabilityBanner
 import app.wakora.ui.settings.ReliabilityDialog
+import app.wakora.ui.settings.WhatsNewDialog
 import app.wakora.ui.settings.rememberReliability
 import app.wakora.reliability.Status
 import app.wakora.ui.components.edgeBump
@@ -88,6 +89,7 @@ private const val NEW_ALARM = 0
 fun MainScreen(
   vm: AppViewModel,
   onSettings: (Page) -> Unit,
+  onChangelog: () -> Unit,
   pageRequest: Pair<Page, Long>? = null,
   stopwatchVm: StopwatchViewModel = viewModel(),
   timerVm: TimerViewModel = viewModel(),
@@ -147,6 +149,18 @@ fun MainScreen(
         onSettings(pages[pagerState.currentPage])
       },
       onLater = { showReliability = false },
+    )
+  }
+  // The news after an update, once; not on top of the reliability dialog.
+  val whatsNew by vm.whatsNew.collectAsStateWithLifecycle()
+  if (whatsNew.isNotEmpty() && !(showReliability && failing.isNotEmpty())) {
+    WhatsNewDialog(
+      entries = whatsNew,
+      onHistory = {
+        vm.markWhatsNewSeen()
+        onChangelog()
+      },
+      onOk = vm::markWhatsNewSeen,
     )
   }
 

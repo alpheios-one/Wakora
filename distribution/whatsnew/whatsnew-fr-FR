@@ -1,3 +1,3 @@
-Nouveau dans la version 0.4.1 :
-• Webhooks vers des appareils du réseau domestique, comme une centrale domotique avec son propre certificat : nouveau réglage « Faire confiance aux appareils du réseau domestique ».
-• Si un webhook pointe vers le réseau domestique, Wakora demande l'accès nécessaire.
+Nouveau dans la version 0.4.2 :
+• Dans les réglages, « Nouveautés » liste les changements de toutes les versions jusqu’ici.
+• Après une mise à jour, Wakora affiche une fois ce qui est nouveau.

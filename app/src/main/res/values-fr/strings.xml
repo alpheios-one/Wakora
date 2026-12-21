@@ -345,4 +345,12 @@
     <string name="triggers_info_text">« Avant le réveil » se déclenche à l\'heure de l\'alarme ou jusqu\'à 30 minutes avant.\n« Répétition » se déclenche à chaque répétition.\n« Arrêt » se déclenche quand tu arrêtes l\'alarme qui sonne.\n« Arrêt anticipé » se déclenche quand tu arrêtes l\'alarme avant l\'heure. Elle ne sonne alors pas.\n« Manquée » se déclenche quand une alarme avec durée de sonnerie se tait sans réponse. Le bouton n\'apparaît que pour ces alarmes.\nUn webhook peut réagir à plusieurs déclencheurs.\n\nExemple : alarme à 07:00.\nWebhook 1, « Avant le réveil » 30 minutes : à 06:30, la lumière commence à s\'allumer doucement. Dès lors, Wakora affiche l\'alarme avec « Arrêter » dans la barre d\'état et sur l\'écran de verrouillage.\nWebhook 2, « Arrêt anticipé » : si tu te réveilles à 06:45 et touches « Arrêter », il allume la lumière en grand. L\'alarme ne sonne plus.\nWebhook 3, « Arrêt » : si tu dors encore, l\'alarme sonne à 07:00. Quand tu l\'arrêtes, il allume par exemple la radio de la cuisine.</string>
     <string name="cast_snoozed_title">Répétition activée</string>
     <string name="cast_snoozed_text">Répétition sur %1$s, nouvelle sonnerie à %2$s.</string>
+    <string name="changelog_title">Nouveautés</string>
+    <string name="changelog_summary">Tous les changements des versions jusqu’ici</string>
+    <string name="changelog_version">Version %1$s</string>
+    <string name="changelog_current">actuelle</string>
+    <string name="changelog_empty">L’historique n’a pas pu être chargé.</string>
+    <string name="whats_new_title">Nouveau dans la version %1$s</string>
+    <string name="whats_new_title_many">Nouveautés depuis ta dernière mise à jour</string>
+    <string name="whats_new_history">Historique</string>
 </resources>
