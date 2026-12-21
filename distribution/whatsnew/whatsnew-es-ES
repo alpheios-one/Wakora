@@ -1,4 +1,3 @@
-Novedades de la versión 0.3.2:
-• Si la alarma suena en un dispositivo Cast como un Nest Hub, el dispositivo la muestra antes de la hora en cuanto hay un webhook «Detenida antes» configurado. «Hey Google, para» la termina entonces antes y no suena.
-• «Hey Google, para» mientras suena termina la alarma. El teléfono ya no suena fuerte después.
-• Duplicar una alarma: la copia conserva ajustes y webhooks y queda desactivada.
+Novedades de la versión 0.4.0:
+• Las alarmas ahora suenan sin límite de tiempo hasta que reacciones. En los ajustes o en cada alarma puedes fijar una duración del sonido. Después la alarma se silencia y se indica como perdida.
+• Nuevo activador de webhook «Perdida».
