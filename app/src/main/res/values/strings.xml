@@ -278,7 +278,7 @@
     <string name="kind_builtin">Built into Wakora</string>
     <string name="kind_system">Sound of the phone</string>
     <string name="sound_safety_title">You are always woken</string>
-    <string name="sound_safety_text">If the chosen sound cannot play, Wakora switches to a fallback sound by itself. This happens when an own file is missing, or when a radio stream does not start, breaks off or stays silent for 10 seconds, for example without internet.\nAs a fallback, Wakora tries in this order:\n1. your alarm sound from the settings, unless it is a radio stream\n2. the alarm, ringtone or notification sound of the phone\n3. the Wakora sound\n4. a beep\nAfterwards a notice tells you what happened.</string>
+    <string name="sound_safety_text">If the chosen sound cannot play, Wakora switches to a fallback sound by itself. This happens when an own file is missing, or when a radio stream does not start, breaks off or stays silent for 10 seconds, for example without internet.\nAs a fallback, Wakora tries in this order:\n1. your alarm sound from the settings, unless it is a radio stream\n2. the alarm, ringtone or notification sound of the phone\n3. the Wakora sound\n4. a beep\nIf an alarm plays on a cast device that fails, the phone stands in at its maximum alarm volume and vibrates, whatever is set for normal days.\nAfterwards a notice tells you what happened.</string>
     <string name="crescendo">Grow louder</string>
     <string name="crescendo_summary">How long an alarm takes from soft to full volume, on the phone and on cast devices.</string>
     <string name="crescendo_off">Off</string>
@@ -323,7 +323,7 @@
     <string name="cast_phone">The phone meanwhile</string>
     <string name="cast_phone_silent">Silent</string>
     <string name="cast_phone_quiet">Rings quietly along</string>
-    <string name="cast_safety">If the radio stream fails, the device plays your default sound from the phone. If the device cannot be reached, does not play within 15 seconds or goes silent, the phone rings. To snooze on the device: with radio press pause once, with sounds from the phone twice (the first press restarts the sound to be safe). “Hey Google, stop” ends the alarm.</string>
+    <string name="cast_safety">If the radio stream fails, the device plays your default sound from the phone. If the device cannot be reached, does not play within 15 seconds or goes silent, the phone rings at full volume and vibrates, even if it is set to stay silent or not to vibrate. To snooze on the device: with radio press pause once, with sounds from the phone twice (the first press restarts the sound to be safe). “Hey Google, stop” ends the alarm.</string>
     <string name="cast_needs_permission">Without access to devices in the home network, Wakora cannot find any cast device. You can allow it in the app’s Android settings.</string>
     <string name="check_local_network">Devices in the home network</string>
     <string name="check_local_network_help">An alarm plays on a cast device or calls a webhook in the home network. For that, Wakora needs access to devices in the home network; without it the phone rings instead of the cast device, and webhooks in the home network fail.</string>
