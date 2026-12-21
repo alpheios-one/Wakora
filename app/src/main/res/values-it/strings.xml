@@ -306,6 +306,7 @@
     <string name="test_untrusted">Dispositivo non ancora fidato.</string>
     <string name="test_local_blocked">Certificato autoemesso. Attiva «Fidati dei dispositivi della rete domestica» nelle impostazioni.</string>
     <string name="test_trusted_now">Fidato. Prova di nuovo.</string>
+    <string name="test_no_local_network">Nessun accesso ai dispositivi della rete domestica. Consentilo a Wakora nelle impostazioni di Android.</string>
     <string name="trust_device_title">Fidarsi di questo dispositivo?</string>
     <string name="trust_device_text">%1$s usa un certificato emesso da sé.\n\nImpronta (SHA-256):\n%2$s\n\nSe ti fidi, d\'ora in poi Wakora chiamerà questo dispositivo con questo certificato.</string>
     <string name="trust_device">Fidati</string>
@@ -326,7 +327,7 @@
     <string name="cast_safety">Se lo stream radio non funziona, il dispositivo riproduce il tuo suono predefinito dal telefono. Se il dispositivo non è raggiungibile, non riproduce entro 15 secondi o ammutolisce, suona il telefono. Per posticipare sul dispositivo: con la radio premi una volta pausa, con i suoni del telefono due volte (la prima pressione riavvia il suono, per sicurezza). «Hey Google, stop» termina la sveglia.</string>
     <string name="cast_needs_permission">Senza accesso ai dispositivi nella rete domestica, Wakora non trova nessun dispositivo Cast. Puoi consentirlo nelle impostazioni Android dell\'app.</string>
     <string name="check_local_network">Dispositivi nella rete domestica</string>
-    <string name="check_local_network_help">Una sveglia suona su un dispositivo Cast. Per questo Wakora ha bisogno di accedere ai dispositivi nella rete domestica; senza, suona invece il telefono.</string>
+    <string name="check_local_network_help">Una sveglia suona su un dispositivo Cast o chiama un webhook nella rete domestica. Per questo Wakora ha bisogno di accedere ai dispositivi nella rete domestica; senza, suona il telefono al posto del dispositivo Cast e i webhook nella rete domestica non riescono.</string>
     <string name="ringing_now">Una sveglia sta suonando</string>
     <string name="try_out">Provala ora</string>
     <string name="trigger_before_ring">Prima del risveglio</string>

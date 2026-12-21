@@ -307,6 +307,7 @@
     <string name="test_untrusted">Appareil pas encore approuvé.</string>
     <string name="test_local_blocked">Certificat auto-émis. Active « Faire confiance aux appareils du réseau domestique » dans les réglages.</string>
     <string name="test_trusted_now">Approuvé. Teste à nouveau.</string>
+    <string name="test_no_local_network">Pas d\'accès aux appareils du réseau domestique. Autorise-le pour Wakora dans les réglages Android.</string>
     <string name="trust_device_title">Faire confiance à cet appareil ?</string>
     <string name="trust_device_text">%1$s utilise un certificat qu\'il a émis lui-même.\n\nEmpreinte (SHA-256) :\n%2$s\n\nSi tu lui fais confiance, Wakora appellera désormais cet appareil avec ce certificat.</string>
     <string name="trust_device">Faire confiance</string>
@@ -327,7 +328,7 @@
     <string name="cast_safety">Si le flux radio échoue, l\'appareil joue depuis le téléphone ton son par défaut. Si l\'appareil est injoignable, ne joue rien dans les 15 secondes ou devient silencieux, le téléphone sonne. Pour répéter sur l\'appareil : avec la radio, appuie une fois sur pause ; avec des sons du téléphone, deux fois (le premier appui relance le son par sécurité). « Hey Google, stop » met fin à l\'alarme.</string>
     <string name="cast_needs_permission">Sans accès aux appareils du réseau domestique, Wakora ne peut trouver aucun appareil Cast. Tu peux l\'autoriser dans les réglages Android de l\'appli.</string>
     <string name="check_local_network">Appareils du réseau domestique</string>
-    <string name="check_local_network_help">Une alarme est jouée sur un appareil Cast. Pour cela, Wakora a besoin d\'accéder aux appareils du réseau domestique ; sans cet accès, le téléphone sonne à la place.</string>
+    <string name="check_local_network_help">Une alarme est jouée sur un appareil Cast ou appelle un webhook du réseau domestique. Pour cela, Wakora a besoin d\'accéder aux appareils du réseau domestique ; sans cet accès, le téléphone sonne à la place de l\'appareil Cast et les webhooks du réseau domestique échouent.</string>
     <string name="ringing_now">Une alarme sonne</string>
     <string name="try_out">Essayer maintenant</string>
     <string name="trigger_before_ring">Avant le réveil</string>

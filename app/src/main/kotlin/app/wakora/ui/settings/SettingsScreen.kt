@@ -51,6 +51,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import app.wakora.ui.components.AuroraBackground
 import app.wakora.data.LocalTrustMode
+import app.wakora.automation.LocalTrust
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import app.wakora.data.BackgroundAnimation
 import androidx.compose.ui.text.style.TextDecoration
 import app.wakora.ui.components.edgeBump
@@ -406,6 +409,7 @@ fun SettingsScreen(
     }
 
     SectionHeader(stringResource(R.string.section_webhooks), stringResource(R.string.section_webhooks_summary))
+    val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     // Devices in the home network with a certificate of their own (a smart home hub): never, after asking, or by themselves.
     Column(
       Modifier
@@ -434,6 +438,8 @@ fun SettingsScreen(
               .clickable {
                 view.impulse()
                 onLocalTrust(mode)
+                // Trusting devices in the home network is pointless without access to it (Android 17 and later).
+                if (mode != LocalTrustMode.OFF && !LocalTrust.permissionGranted(context)) askLocalNetwork.launch(LocalTrust.PERMISSION)
               }
               .padding(horizontal = 14.dp, vertical = 8.dp),
           )

@@ -306,6 +306,7 @@
     <string name="test_untrusted">Dispositivo ainda não confiável.</string>
     <string name="test_local_blocked">Certificado autoemitido. Ative «Confiar em dispositivos da rede doméstica» nas configurações.</string>
     <string name="test_trusted_now">Confiável. Teste de novo.</string>
+    <string name="test_no_local_network">Sem acesso aos dispositivos da rede doméstica. Permita-o para o Wakora nas configurações do Android.</string>
     <string name="trust_device_title">Confiar neste dispositivo?</string>
     <string name="trust_device_text">%1$s usa um certificado emitido por ele mesmo.\n\nImpressão digital (SHA-256):\n%2$s\n\nSe você confiar, o Wakora chamará este dispositivo com este certificado daqui em diante.</string>
     <string name="trust_device">Confiar</string>
@@ -326,7 +327,7 @@
     <string name="cast_safety">Se o stream de rádio falhar, o dispositivo toca o seu som padrão a partir do celular. Se o dispositivo não puder ser alcançado, não tocar em 15 segundos ou ficar mudo, o celular toca. Para a soneca no dispositivo: com rádio, pause uma vez; com sons do celular, duas vezes (o primeiro toque reinicia o som, por segurança). “Hey Google, pare” encerra o alarme.</string>
     <string name="cast_needs_permission">Sem acesso a dispositivos na rede doméstica, o Wakora não encontra nenhum dispositivo Cast. Você pode permitir isso nas configurações do Android para o app.</string>
     <string name="check_local_network">Dispositivos na rede doméstica</string>
-    <string name="check_local_network_help">Um alarme toca em um dispositivo Cast. Para isso, o Wakora precisa de acesso aos dispositivos na rede doméstica; sem ele, o celular toca no lugar.</string>
+    <string name="check_local_network_help">Um alarme toca em um dispositivo Cast ou chama um webhook na rede doméstica. Para isso, o Wakora precisa de acesso aos dispositivos na rede doméstica; sem ele, o telefone toca no lugar do dispositivo Cast e os webhooks na rede doméstica falham.</string>
     <string name="ringing_now">Um alarme está tocando</string>
     <string name="try_out">Experimentar agora</string>
     <string name="trigger_before_ring">Antes de acordar</string>

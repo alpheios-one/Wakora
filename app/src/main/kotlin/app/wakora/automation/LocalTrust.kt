@@ -1,5 +1,8 @@
 package app.wakora.automation
 
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import app.wakora.data.LocalTrustMode
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -41,6 +44,27 @@ object LocalTrust {
   fun isLocal(address: InetAddress): Boolean =
     address.isSiteLocalAddress || address.isLinkLocalAddress || address.isLoopbackAddress ||
       (address is Inet6Address && (address.address[0].toInt() and 0xFE) == 0xFC)
+
+  /**
+   * Whether [url] most likely points into the home network, judged from the address alone (no
+   * lookup): a local IP, a name without a dot, or a name ending like the home network's.
+   */
+  fun looksLocal(url: String): Boolean {
+    val host = runCatching { URL(url).host }.getOrNull()?.lowercase()?.removePrefix("[")?.removeSuffix("]")
+    if (host.isNullOrEmpty()) return false
+    val literal = host.all { it.isDigit() || it == '.' } || host.contains(':')
+    if (literal) return runCatching { isLocal(InetAddress.getByName(host)) }.getOrDefault(false)
+    return '.' !in host || LOCAL_SUFFIXES.any { host.endsWith(it) }
+  }
+
+  private val LOCAL_SUFFIXES = listOf(".local", ".lan", ".home", ".internal", ".home.arpa", ".fritz.box")
+
+  /** Android 17 and later: connections into the home network need this permission, asked for at use. */
+  const val PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
+  private const val PERMISSION_SINCE = 37
+
+  fun permissionGranted(context: Context): Boolean =
+    Build.VERSION.SDK_INT < PERMISSION_SINCE || context.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 
   /** The device a webhook calls, as host and port, e.g. "hub:7681"; trust is remembered per device. */
   fun deviceKey(url: URL): String = "${url.host.lowercase()}:${if (url.port > 0) url.port else url.defaultPort}"

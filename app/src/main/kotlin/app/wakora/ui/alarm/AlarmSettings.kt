@@ -56,6 +56,9 @@ import app.wakora.data.PhoneDuringCast
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import app.wakora.automation.WebhookOutcome
+import app.wakora.automation.LocalTrust
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import app.wakora.automation.AutomationWorker
 import app.wakora.ui.components.impulse
 import app.wakora.ui.components.edgeBump
@@ -502,6 +505,31 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
   var testing by remember { mutableStateOf(false) }
   // A device in the home network the user may trust now, after a test found it.
   var trustAsk by remember { mutableStateOf<WebhookOutcome.UntrustedDevice?>(null) }
+  // Calls the webhook now with what is entered, without waiting for the alarm.
+  val runTest: () -> Unit = {
+    testing = true
+    testResult = null
+    scope.launch {
+      val outcome = AutomationWorker.sendWebhook(context, alarm, automation, System.currentTimeMillis(), automation.triggers.first())
+      testResult = when (outcome) {
+        WebhookOutcome.InvalidUrl -> R.string.test_invalid_url to null
+        is WebhookOutcome.Failed ->
+          // Without access to the home network, Android stops the call before it leaves the phone.
+          if (LocalTrust.looksLocal(automation.url) && !LocalTrust.permissionGranted(context)) R.string.test_no_local_network to null
+          else R.string.test_failed to outcome.reason
+        is WebhookOutcome.Answered ->
+          if (outcome.code in 200..299) R.string.test_ok to outcome.code
+          else R.string.test_refused to outcome.code
+        is WebhookOutcome.UntrustedDevice -> {
+          if (outcome.canTrust) trustAsk = outcome
+          (if (outcome.canTrust) R.string.test_untrusted else R.string.test_local_blocked) to null
+        }
+      }
+      testing = false
+    }
+  }
+  // Android 17 and later: a call into the home network needs the user's permission first; the test runs either way.
+  val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { runTest() }
   Column(
     Modifier
       .padding(vertical = 6.dp)
@@ -624,25 +652,9 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
         onClick = {
           view.impulse()
           when (automation.type) {
-            AutomationType.WEBHOOK -> {
-              testing = true
-              testResult = null
-              scope.launch {
-                val outcome = AutomationWorker.sendWebhook(context, alarm, automation, System.currentTimeMillis(), automation.triggers.first())
-                testResult = when (outcome) {
-                  WebhookOutcome.InvalidUrl -> R.string.test_invalid_url to null
-                  is WebhookOutcome.Failed -> R.string.test_failed to outcome.reason
-                  is WebhookOutcome.Answered ->
-                    if (outcome.code in 200..299) R.string.test_ok to outcome.code
-                    else R.string.test_refused to outcome.code
-                  is WebhookOutcome.UntrustedDevice -> {
-                    if (outcome.canTrust) trustAsk = outcome
-                    (if (outcome.canTrust) R.string.test_untrusted else R.string.test_local_blocked) to null
-                  }
-                }
-                testing = false
-              }
-            }
+            AutomationType.WEBHOOK ->
+              if (LocalTrust.looksLocal(automation.url) && !LocalTrust.permissionGranted(context)) askLocalNetwork.launch(LocalTrust.PERMISSION)
+              else runTest()
             AutomationType.GEMINI -> Unit
           }
         },

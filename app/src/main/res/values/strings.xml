@@ -305,6 +305,7 @@
     <string name="test_untrusted">Device not trusted yet.</string>
     <string name="test_local_blocked">Self-issued certificate. Switch on “Trust devices in the home network” in the settings.</string>
     <string name="test_trusted_now">Trusted. Test again.</string>
+    <string name="test_no_local_network">No access to devices in the home network. Allow it for Wakora in the Android settings.</string>
     <string name="trust_device_title">Trust this device?</string>
     <string name="trust_device_text">%1$s uses a certificate it issued itself.\n\nFingerprint (SHA-256):\n%2$s\n\nIf you trust it, Wakora calls this device with this certificate from now on.</string>
     <string name="trust_device">Trust</string>
@@ -325,7 +326,7 @@
     <string name="cast_safety">If the radio stream fails, the device plays your default sound from the phone. If the device cannot be reached, does not play within 15 seconds or goes silent, the phone rings. To snooze on the device: with radio press pause once, with sounds from the phone twice (the first press restarts the sound to be safe). “Hey Google, stop” ends the alarm.</string>
     <string name="cast_needs_permission">Without access to devices in the home network, Wakora cannot find any cast device. You can allow it in the app’s Android settings.</string>
     <string name="check_local_network">Devices in the home network</string>
-    <string name="check_local_network_help">An alarm plays on a cast device. For that, Wakora needs access to devices in the home network; without it the phone rings instead.</string>
+    <string name="check_local_network_help">An alarm plays on a cast device or calls a webhook in the home network. For that, Wakora needs access to devices in the home network; without it the phone rings instead of the cast device, and webhooks in the home network fail.</string>
     <string name="ringing_now">An alarm is ringing</string>
     <string name="try_out">Try it now</string>
     <string name="trigger_before_ring">Before waking</string>

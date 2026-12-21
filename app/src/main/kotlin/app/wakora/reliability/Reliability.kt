@@ -43,6 +43,9 @@ object Reliability {
   /** Whether an alarm that is switched on plays on a cast device; kept current by the app. */
   @Volatile var castInUse = false
 
+  /** Whether an alarm that is switched on calls a webhook in the home network; kept current by the app. */
+  @Volatile var localWebhooksInUse = false
+
   /** Runs every check that applies to this device and Android version. */
   fun run(context: Context): List<CheckResult> = buildList {
     add(CheckResult(Check.NOTIFICATIONS, status(notificationsOk(context))))
@@ -61,8 +64,8 @@ object Reliability {
       add(CheckResult(Check.UNUSED_APPS, status(context.packageManager.isAutoRevokeWhitelisted)))
     }
     if (showAutostart(context)) add(CheckResult(Check.AUTOSTART, Status.UNKNOWN))
-    // Only asked for when an alarm plays on a cast device; otherwise the phone rings and needs no network.
-    if (Build.VERSION.SDK_INT >= LOCAL_NETWORK_SINCE && castInUse) {
+    // Only asked for when an alarm plays on a cast device or calls a device in the home network.
+    if (Build.VERSION.SDK_INT >= LOCAL_NETWORK_SINCE && (castInUse || localWebhooksInUse)) {
       add(CheckResult(Check.LOCAL_NETWORK, status(context.checkSelfPermission(LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED)))
     }
   }
