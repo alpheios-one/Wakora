@@ -64,7 +64,7 @@ class WidgetFitTest {
 
   @Test
   fun narrowWidgetShortensTheDateBeforeShrinkingIt() {
-    // 11 * 16 = 176 dp does not fit 150 * 0.94 = 141; 7.5 * 16 = 120 does.
+    // 11 * 16 = 176 dp does not fit 150 * 0.94 - 4 = 137; 7.5 * 16 = 120 does.
     val s = fit(150f, 300f)
     assertEquals(1, s.datePattern)
     assertEquals(16f, s.date, 0.01f)
@@ -72,7 +72,7 @@ class WidgetFitTest {
     val t = fit(60f, 300f)
     assertEquals(2, t.datePattern)
     assertTrue(t.date < 16f)
-    assertTrue(t.date * 5.5f <= 60f * WidgetFit.WIDTH_SHARE + 0.01f)
+    assertTrue(t.date * 5.5f <= 60f * WidgetFit.WIDTH_SHARE - 2 * WidgetFit.LINE_PADDING + 0.01f)
   }
 
   @Test
@@ -87,6 +87,15 @@ class WidgetFitTest {
   fun timeIsLimitedByWidth() {
     val s = fit(100f, 400f)
     assertEquals(100f * WidgetFit.WIDTH_SHARE / timeWidth, s.time, 0.01f)
+  }
+
+  @Test
+  fun narrowWidgetDropsTheAlarmIconBeforeTheTextGetsTiny() {
+    // 48 dp wide, as the smallest widget: beside the icon the text would be about 5 dp.
+    val s = fit(48f, 61f)
+    assertTrue(!s.alarmIcon)
+    assertTrue(s.alarm * alarmWidth <= 48f * WidgetFit.WIDTH_SHARE - 2 * WidgetFit.LINE_PADDING + 0.01f)
+    assertTrue(fit(249f, 125f).alarmIcon)
   }
 
   @Test

@@ -1,7 +1,7 @@
 package app.wakora.widget
 
 /** Text sizes of the widget's lines in dp, and which date pattern is used (an index into the candidates). */
-internal data class WidgetSizes(val time: Float, val date: Float, val datePattern: Int, val alarm: Float)
+internal data class WidgetSizes(val time: Float, val date: Float, val datePattern: Int, val alarm: Float, val alarmIcon: Boolean = true)
 
 /**
  * Fits the time, the date and the next alarm into the widget's size: everything that is switched on is
@@ -20,6 +20,10 @@ internal object WidgetFit {
   /** The alarm icon and its distance to the text, as in the layout. */
   const val ICON = 16f
   const val ICON_GAP = 6f
+  /** Below this size of the alarm text, the icon gives its room to the text. */
+  const val ICON_MIN_TEXT = 10f
+  /** Room the date and the alarm keep on either side, as in the layout, so no stroke is cut off at the edge. */
+  const val LINE_PADDING = 2f
   /** Share of the width the text may use, leaving a margin for the shadows and the launcher's rounding. */
   const val WIDTH_SHARE = 0.94f
   const val TIME_TO_LINE = 2f
@@ -44,31 +48,40 @@ internal object WidgetFit {
     alarmSize: Float,
   ): WidgetSizes {
     val room = width * WIDTH_SHARE
+    val lineRoom = room - 2 * LINE_PADDING
     // The date: the longest pattern that fits at full size, otherwise the shortest one, made smaller.
     var pattern = 0
     var date = 0f
     if (dateWidths.isNotEmpty()) {
-      pattern = dateWidths.indexOfFirst { it * dateSize <= room }.takeIf { it >= 0 } ?: dateWidths.lastIndex
-      date = minOf(dateSize, (room / dateWidths[pattern]).coerceAtLeast(MIN_TEXT))
+      pattern = dateWidths.indexOfFirst { it * dateSize <= lineRoom }.takeIf { it >= 0 } ?: dateWidths.lastIndex
+      date = minOf(dateSize, (lineRoom / dateWidths[pattern]).coerceAtLeast(MIN_TEXT))
     }
-    val alarm = if (alarmWidth == null) 0f else minOf(alarmSize, ((room - ICON - ICON_GAP) / alarmWidth).coerceAtLeast(MIN_TEXT))
+    // The alarm: next to its icon while that leaves it big enough, otherwise alone.
+    val besideIcon = if (alarmWidth == null) 0f else (lineRoom - ICON - ICON_GAP) / alarmWidth
+    val icon = besideIcon >= minOf(alarmSize, ICON_MIN_TEXT)
+    val alarm = when {
+      alarmWidth == null -> 0f
+      icon -> minOf(alarmSize, besideIcon)
+      else -> minOf(alarmSize, (lineRoom / alarmWidth).coerceAtLeast(MIN_TEXT))
+    }
     val gaps = (if (date > 0f) DATE_GAP else 0f) + (if (alarm > 0f) ALARM_GAP else 0f)
     val lines = (date + alarm) * lineHeight
     val timeByWidth = minOf(MAX_TIME, room / timeWidth)
     val timeByHeight = (height - gaps - lines) / timeHeight
     val biggestLine = maxOf(date, alarm)
     if (biggestLine <= 0f || timeByHeight >= minOf(timeByWidth, TIME_TO_LINE * biggestLine)) {
-      return sizes(minOf(timeByWidth, timeByHeight), date, pattern, alarm)
+      return sizes(minOf(timeByWidth, timeByHeight), date, pattern, alarm, icon)
     }
     // Too little height even so: everything shrinks together, the time staying twice the lines.
     val scale = ((height - gaps) / (TIME_TO_LINE * biggestLine * timeHeight + lines)).coerceIn(0f, 1f)
-    return sizes(minOf(timeByWidth, TIME_TO_LINE * biggestLine * scale), date * scale, pattern, alarm * scale)
+    return sizes(minOf(timeByWidth, TIME_TO_LINE * biggestLine * scale), date * scale, pattern, alarm * scale, icon)
   }
 
-  private fun sizes(time: Float, date: Float, pattern: Int, alarm: Float) = WidgetSizes(
+  private fun sizes(time: Float, date: Float, pattern: Int, alarm: Float, icon: Boolean) = WidgetSizes(
     time = time.coerceAtLeast(MIN_TEXT),
     date = if (date > 0f) date.coerceAtLeast(MIN_TEXT) else 0f,
     datePattern = pattern,
     alarm = if (alarm > 0f) alarm.coerceAtLeast(MIN_TEXT) else 0f,
+    alarmIcon = icon,
   )
 }
