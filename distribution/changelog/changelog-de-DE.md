@@ -1,3 +1,7 @@
+## 0.4.4 | 2026-12-21
+- Dienste für Webhooks: Lege in den Einstellungen einen Dienst wie deine Smart-Home-Zentrale einmal mit seiner Grundadresse an. Im Wecker wählst du ihn aus und gibst nur noch das Ereignis ein. Passende bestehende Webhooks werden automatisch verknüpft.
+- In Adressfeldern schreibt die Tastatur nicht mehr gross und korrigiert nichts mehr.
+
 ## 0.4.3 | 2026-12-21
 - Fällt ein Cast-Gerät wie ein Nest Hub beim Wecken aus, klingelt das Handy mit voller Lautstärke und vibriert, auch wenn es sonst still bleiben oder nicht vibrieren soll.
 

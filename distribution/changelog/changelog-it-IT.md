@@ -1,3 +1,7 @@
+## 0.4.4 | 2026-12-21
+- Servizi per i webhook: configura una sola volta nelle impostazioni un servizio come la tua centrale domotica, con il suo indirizzo di base. In una sveglia lo scegli e inserisci solo l'evento. I webhook esistenti corrispondenti vengono collegati da soli.
+- Nei campi indirizzo la tastiera non mette più maiuscole e non corregge più.
+
 ## 0.4.3 | 2026-12-21
 - Se un dispositivo Cast come un Nest Hub non funziona al momento della sveglia, il telefono suona al volume massimo e vibra, anche se di solito deve restare muto o non vibrare.
 
