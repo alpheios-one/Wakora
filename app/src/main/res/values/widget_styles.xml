@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The large time of the home screen widget; both layers use it so they line up exactly. -->
+    <!-- The large time of the home screen widget; all layers use it so they line up exactly. Its size is set by the widget to fit. -->
     <style name="WidgetTime">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:autoSizeMaxTextSize">72sp</item>
-        <item name="android:autoSizeMinTextSize">8sp</item>
-        <item name="android:autoSizeStepGranularity">1sp</item>
-        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:format12Hour">h:mm</item>
         <item name="android:format24Hour">HH:mm</item>
@@ -15,6 +11,7 @@
         <item name="android:includeFontPadding">false</item>
         <item name="android:maxLines">1</item>
         <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textSize">72sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 </resources>

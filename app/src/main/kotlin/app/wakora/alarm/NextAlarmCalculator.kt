@@ -1,6 +1,7 @@
 package app.wakora.alarm
 
 import app.wakora.data.Alarm
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
@@ -26,6 +27,15 @@ object NextAlarmCalculator {
       if (candidate.isAfter(now) && !alarm.skips(candidate)) return candidate
     }
     return null
+  }
+
+  /** The next moment any of [alarms] rings: its next ring, or the end of a snooze that is running. */
+  fun nextRing(alarms: List<Alarm>, now: ZonedDateTime): ZonedDateTime? {
+    val nowMillis = now.toInstant().toEpochMilli()
+    val snoozes = alarms.mapNotNull { alarm ->
+      alarm.snoozedUntil?.takeIf { it > nowMillis }?.let { ZonedDateTime.ofInstant(Instant.ofEpochMilli(it), now.zone) }
+    }
+    return (alarms.mapNotNull { next(it, now) } + snoozes).minOrNull()
   }
 
   private fun Alarm.skips(at: ZonedDateTime) = skippedRingAt == at.toInstant().toEpochMilli()
