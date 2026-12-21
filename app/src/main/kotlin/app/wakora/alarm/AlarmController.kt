@@ -54,6 +54,18 @@ class AlarmController(
     return@withLock repository.delete(id)?.copy(snoozedUntil = null)
   }
 
+  /**
+   * Replaces all alarms (from a backup): the old ones are cancelled with their snooze, the new
+   * ones stored. Plan them with [rescheduleAll] afterwards.
+   */
+  suspend fun replaceAll(alarms: List<Alarm>, nextId: Int) = mutex.withLock {
+    repository.all().forEach {
+      scheduler.cancel(it.id)
+      snoozeNotifier.hide(it.id)
+    }
+    repository.replaceAll(alarms, nextId)
+  }
+
   /** Snoozes the ringing alarm [id] for [minutes]: schedules the next ring and shows it. */
   suspend fun snooze(id: Int, minutes: Int) = mutex.withLock {
     val alarm = repository.get(id) ?: return@withLock

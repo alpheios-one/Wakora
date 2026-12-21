@@ -323,6 +323,19 @@
     <string name="webhook_event">Event</string>
     <string name="webhook_event_preview">Calls %1$s … %2$s</string>
     <string name="save">Save</string>
+    <string name="section_backup">Back up</string>
+    <string name="section_backup_summary">Save alarms and settings in a file and restore them.</string>
+    <string name="backup_title">Back up alarms</string>
+    <string name="backup_text">Saves all alarms, settings, radio stations and services in a file. The file also contains your webhook addresses with their keys. Only pass it on if you want to.</string>
+    <string name="backup_save">Back up</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_save_failed">The backup could not be saved</string>
+    <string name="backup_invalid">This file is not a valid Wakora backup.</string>
+    <string name="restore_title">Restore the backup?</string>
+    <string name="restore_text" tools:ignore="PluralsCandidate">All alarms and settings on this phone are replaced by the backup from %1$s (%2$d alarms). This cannot be undone.</string>
+    <string name="restore_confirm">Replace</string>
+    <string name="restored">Backup restored</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast device not reachable</string>
     <string name="cast_failed_text">%1$s could not be reached or stopped playing. The phone rang instead.</string>

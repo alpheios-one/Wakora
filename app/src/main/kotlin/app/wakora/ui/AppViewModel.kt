@@ -10,6 +10,11 @@ import app.wakora.data.Changelog
 import app.wakora.data.ChangelogEntry
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import app.wakora.data.Backups
+import app.wakora.data.Backup
+import android.net.Uri
 import app.wakora.data.WebhookServices
 import app.wakora.data.WebhookService
 import app.wakora.sound.Sounds
@@ -144,6 +149,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
       s.copy(webhookServices = if (at < 0) others + service else others.toMutableList().apply { add(at, service) })
     }
     onLinked(wakora.repository.updateAutomations { WebhookServices.link(it, service).first })
+  }
+
+  /** Writes a backup of all alarms and settings to [uri]; [onDone] tells whether it worked. */
+  fun saveBackup(uri: Uri, onDone: (Boolean) -> Unit) = viewModelScope.launch {
+    val app = getApplication<Application>()
+    val ok = runCatching {
+      val version = app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
+      val backup = Backups.create(wakora.repository.all(), wakora.repository.nextId(), wakora.settings.settings.first(), version)
+      withContext(Dispatchers.IO) {
+        app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(Backups.encode(backup).encodeToByteArray()) } ?: error("no stream")
+      }
+    }.isSuccess
+    onDone(ok)
+  }
+
+  /** Reads the backup in [uri] for the user to confirm; null if it is none. */
+  fun readBackup(uri: Uri, onRead: (Backup?) -> Unit) = viewModelScope.launch {
+    val app = getApplication<Application>()
+    val text = withContext(Dispatchers.IO) {
+      runCatching { app.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+    }
+    onRead(text?.let { Backups.decode(it) })
+  }
+
+  /** Replaces all alarms and settings by [backup] and plans the alarms again. */
+  fun restoreBackup(backup: Backup, onDone: () -> Unit) = viewModelScope.launch {
+    val current = wakora.settings.settings.first()
+    wakora.settings.update { Backups.restoredSettings(backup, current) }
+    wakora.controller.replaceAll(backup.alarms, Backups.nextId(backup))
+    wakora.controller.rescheduleAll(reportLost = false)
+    onDone()
   }
 
   /** Removes a webhook service; its webhooks keep calling the same address, now as their own. */

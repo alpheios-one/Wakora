@@ -321,6 +321,19 @@
     <string name="webhook_event">Ereignis</string>
     <string name="webhook_event_preview">Ruft auf: %1$s … %2$s</string>
     <string name="save">Speichern</string>
+    <string name="section_backup">Sichern</string>
+    <string name="section_backup_summary">Wecker und Einstellungen in einer Datei sichern und wiederherstellen.</string>
+    <string name="backup_title">Wecker sichern</string>
+    <string name="backup_text">Speichert alle Wecker, Einstellungen, Radiosender und Dienste in einer Datei. Die Datei enthält auch deine Webhook-Adressen samt Schlüsseln. Gib sie nur weiter, wenn du das willst.</string>
+    <string name="backup_save">Sichern</string>
+    <string name="backup_restore">Wiederherstellen</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_save_failed">Die Sicherung konnte nicht gespeichert werden</string>
+    <string name="backup_invalid">Diese Datei ist keine gültige Wakora-Sicherung.</string>
+    <string name="restore_title">Sicherung wiederherstellen?</string>
+    <string name="restore_text" tools:ignore="PluralsCandidate">Alle Wecker und Einstellungen auf diesem Handy werden durch die Sicherung vom %1$s ersetzt (%2$d Wecker). Das lässt sich nicht rückgängig machen.</string>
+    <string name="restore_confirm">Ersetzen</string>
+    <string name="restored">Sicherung wiederhergestellt</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast-Gerät nicht erreichbar</string>
     <string name="cast_failed_text">%1$s war nicht erreichbar oder hat aufgehört zu spielen. Stattdessen hat das Handy geklingelt.</string>

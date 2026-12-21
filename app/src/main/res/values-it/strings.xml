@@ -324,6 +324,19 @@
     <string name="webhook_event">Evento</string>
     <string name="webhook_event_preview">Chiama %1$s … %2$s</string>
     <string name="save">Salva</string>
+    <string name="section_backup">Backup</string>
+    <string name="section_backup_summary">Salva sveglie e impostazioni in un file e ripristinale.</string>
+    <string name="backup_title">Salva le sveglie</string>
+    <string name="backup_text">Salva tutte le sveglie, le impostazioni, le stazioni radio e i servizi in un file. Il file contiene anche i tuoi indirizzi webhook con le chiavi. Condividilo solo se lo vuoi.</string>
+    <string name="backup_save">Salva</string>
+    <string name="backup_restore">Ripristina</string>
+    <string name="backup_saved">Backup salvato</string>
+    <string name="backup_save_failed">Impossibile salvare il backup</string>
+    <string name="backup_invalid">Questo file non è un backup valido di Wakora.</string>
+    <string name="restore_title">Ripristinare il backup?</string>
+    <string name="restore_text" tools:ignore="PluralsCandidate">Tutte le sveglie e le impostazioni di questo telefono verranno sostituite dal backup del %1$s (%2$d sveglie). Non si può annullare.</string>
+    <string name="restore_confirm">Sostituisci</string>
+    <string name="restored">Backup ripristinato</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Dispositivo Cast non raggiungibile</string>
     <string name="cast_failed_text">%1$s non era raggiungibile o ha smesso di riprodurre. Ha suonato invece il telefono.</string>
