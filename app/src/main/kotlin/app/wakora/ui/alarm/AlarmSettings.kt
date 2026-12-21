@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -663,6 +664,8 @@ private fun AutomationEditor(
             onValueChange = { onChange(automation.copy(event = it)) },
             label = { Text(stringResource(R.string.webhook_event)) },
             singleLine = true,
+            // Events are names the service knows: no corrections by the keyboard.
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             supportingText = {
               Text(stringResource(R.string.webhook_event_preview, WebhookServices.host(service.baseUrl), WebhookServices.encodeEvent(automation.event)))
             },
@@ -671,14 +674,14 @@ private fun AutomationEditor(
         } else {
           OutlinedTextField(
             value = automation.url,
-            onValueChange = { onChange(automation.copy(url = it.trim())) },
+            onValueChange = { onChange(automation.copy(url = WebhookServices.normalizeUrl(it))) },
             label = { Text(stringResource(R.string.webhook_url)) },
             singleLine = true,
             isError = automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url),
             supportingText = if (automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url)) {
               { Text(stringResource(R.string.webhook_https_only)) }
             } else null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth(),
           )
         }

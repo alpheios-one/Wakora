@@ -1,6 +1,7 @@
 package app.wakora.ui.settings
 
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -818,11 +819,11 @@ private fun ServiceDialog(service: WebhookService, isNew: Boolean, onSave: (Webh
         )
         OutlinedTextField(
           value = base,
-          onValueChange = { base = it.trim() },
+          onValueChange = { base = WebhookServices.normalizeUrl(it) },
           label = { Text(stringResource(R.string.webhook_service_base)) },
           isError = base.isNotEmpty() && !baseOk,
           supportingText = { Text(stringResource(if (base.isNotEmpty() && !baseOk) R.string.webhook_https_only else R.string.webhook_service_base_hint)) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
           modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         )
       }

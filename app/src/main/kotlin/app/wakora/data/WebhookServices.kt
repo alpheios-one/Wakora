@@ -47,6 +47,16 @@ object WebhookServices {
       if (a.serviceId == service.id) a.copy(serviceId = null, url = a.targetUrl(listOf(service)), event = "") else a
     }
 
+  /**
+   * [input] as an address: trimmed, with the scheme in lower case, so that a keyboard writing
+   * "Http://" at the start of a field does not make a valid address invalid.
+   */
+  fun normalizeUrl(input: String): String {
+    val trimmed = input.trim()
+    val colon = trimmed.indexOf("://")
+    return if (colon > 0 && trimmed.substring(0, colon).all { it.isLetter() }) trimmed.substring(0, colon).lowercase() + trimmed.substring(colon) else trimmed
+  }
+
   /** The host of [baseUrl] for showing, without the key or the path. */
   fun host(baseUrl: String): String =
     runCatching { java.net.URL(baseUrl).let { if (it.port > 0) "${it.host}:${it.port}" else it.host } }.getOrDefault(baseUrl)
