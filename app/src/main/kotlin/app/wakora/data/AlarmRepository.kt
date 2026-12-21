@@ -13,6 +13,9 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
 
   suspend fun all(): List<Alarm> = store.data.first().alarms
 
+  /** Id the next new alarm gets. */
+  suspend fun nextId(): Int = store.data.first().nextId
+
   suspend fun get(id: Int): Alarm? = all().firstOrNull { it.id == id }
 
   /** Inserts a new alarm and returns it with its assigned id. */
@@ -64,7 +67,12 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
     return changed
   }
 
-    /** Re-inserts a previously deleted alarm (undo). */
+    /** Replaces all alarms, e.g. from a backup. */
+  suspend fun replaceAll(alarms: List<Alarm>, nextId: Int) {
+    store.updateData { AlarmStore(alarms = alarms, nextId = nextId) }
+  }
+
+  /** Re-inserts a previously deleted alarm (undo). */
   suspend fun restore(alarm: Alarm) {
     store.updateData { s ->
       if (s.alarms.any { it.id == alarm.id }) s else s.copy(alarms = s.alarms + alarm)

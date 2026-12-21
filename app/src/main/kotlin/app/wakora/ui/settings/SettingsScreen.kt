@@ -1,5 +1,12 @@
 package app.wakora.ui.settings
 
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
+import java.time.ZoneId
+import java.time.LocalDate
+import java.time.Instant
+import app.wakora.data.Backup
+import android.net.Uri
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -170,6 +177,9 @@ fun SettingsScreen(
   onForgetDevice: (String) -> Unit,
   onSaveService: (WebhookService, onLinked: (Int) -> Unit) -> Unit,
   onDeleteService: (WebhookService) -> Unit,
+  onSaveBackup: (Uri, onDone: (Boolean) -> Unit) -> Unit,
+  onReadBackup: (Uri, onRead: (Backup?) -> Unit) -> Unit,
+  onRestoreBackup: (Backup, onDone: () -> Unit) -> Unit,
   onStartPage: (Page?) -> Unit,
   onPageOrder: (List<Page>) -> Unit,
   onHiddenPages: (Set<Page>) -> Unit,
@@ -522,6 +532,55 @@ fun SettingsScreen(
         },
         onDelete = { editService = null; onDeleteService(service) },
         onDismiss = { editService = null },
+      )
+    }
+
+    SectionHeader(stringResource(R.string.section_backup), stringResource(R.string.section_backup_summary))
+    // A file with all alarms and settings: written where the user picks, read back after asking.
+    var restoreAsk by remember { mutableStateOf<Backup?>(null) }
+    val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+      if (uri != null) onSaveBackup(uri) { ok ->
+        Toast.makeText(context, resources.getString(if (ok) R.string.backup_saved else R.string.backup_save_failed), Toast.LENGTH_SHORT).show()
+      }
+    }
+    val readFrom = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+      if (uri != null) onReadBackup(uri) { backup ->
+        if (backup == null) Toast.makeText(context, resources.getString(R.string.backup_invalid), Toast.LENGTH_LONG).show()
+        else restoreAsk = backup
+      }
+    }
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.backup_title), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.backup_text), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 10.dp)) {
+        OutlinedButton(onClick = { view.impulse(); saveTo.launch("Wakora-${LocalDate.now()}.json") }) { Text(stringResource(R.string.backup_save), color = Color.White) }
+        OutlinedButton(onClick = { view.impulse(); readFrom.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }) {
+          Text(stringResource(R.string.backup_restore), color = Color.White)
+        }
+      }
+    }
+    restoreAsk?.let { backup ->
+      val made = runCatching {
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(Instant.parse(backup.createdAt).atZone(ZoneId.systemDefault()))
+      }.getOrDefault(backup.createdAt)
+      AlertDialog(
+        onDismissRequest = { restoreAsk = null },
+        title = { Text(stringResource(R.string.restore_title)) },
+        text = { Text(stringResource(R.string.restore_text, made, backup.alarms.size)) },
+        confirmButton = {
+          TextButton(onClick = {
+            restoreAsk = null
+            onRestoreBackup(backup) { Toast.makeText(context, resources.getString(R.string.restored), Toast.LENGTH_SHORT).show() }
+          }) { Text(stringResource(R.string.restore_confirm)) }
+        },
+        dismissButton = { TextButton(onClick = { restoreAsk = null }) { Text(stringResource(R.string.cancel)) } },
       )
     }
 
