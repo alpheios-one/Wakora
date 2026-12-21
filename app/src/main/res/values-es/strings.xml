@@ -306,6 +306,7 @@
     <string name="test_untrusted">Dispositivo aún no es de confianza.</string>
     <string name="test_local_blocked">Certificado autoemitido. Activa «Confiar en dispositivos de la red doméstica» en los ajustes.</string>
     <string name="test_trusted_now">De confianza. Prueba otra vez.</string>
+    <string name="test_no_local_network">Sin acceso a los dispositivos de la red doméstica. Permítelo para Wakora en los ajustes de Android.</string>
     <string name="trust_device_title">¿Confiar en este dispositivo?</string>
     <string name="trust_device_text">%1$s usa un certificado emitido por sí mismo.\n\nHuella (SHA-256):\n%2$s\n\nSi confías en él, Wakora llamará a este dispositivo con este certificado a partir de ahora.</string>
     <string name="trust_device">Confiar</string>
@@ -326,7 +327,7 @@
     <string name="cast_safety">Si falla la emisora de radio, el dispositivo reproduce tu sonido predeterminado desde el teléfono. Si no se puede conectar con el dispositivo, no reproduce nada en 15 segundos o se queda en silencio, suena el teléfono. Para posponer en el dispositivo: con radio pulsa pausa una vez, con sonidos del teléfono dos veces (la primera pulsación reinicia el sonido por seguridad). «Hey Google, para» detiene la alarma.</string>
     <string name="cast_needs_permission">Sin acceso a los dispositivos de la red doméstica, Wakora no puede encontrar ningún dispositivo Cast. Puedes permitirlo en los ajustes de Android de la app.</string>
     <string name="check_local_network">Dispositivos de la red doméstica</string>
-    <string name="check_local_network_help">Una alarma suena en un dispositivo Cast. Para eso, Wakora necesita acceso a los dispositivos de la red doméstica; sin él, suena el teléfono.</string>
+    <string name="check_local_network_help">Una alarma suena en un dispositivo Cast o llama a un webhook de la red doméstica. Para eso, Wakora necesita acceso a los dispositivos de la red doméstica; sin él, suena el teléfono en lugar del dispositivo Cast y los webhooks de la red doméstica fallan.</string>
     <string name="ringing_now">Está sonando una alarma</string>
     <string name="try_out">Probar ahora</string>
     <string name="trigger_before_ring">Antes de despertar</string>

@@ -66,4 +66,14 @@ class LocalTrustTest {
     assertEquals(LocalTrustMode.OFF, AppSettings().localTrust)
     assertTrue(AppSettings().trustedDevices.isEmpty())
   }
+
+  @Test
+  fun addressesThatLookLocal() {
+    listOf(
+      "https://192.168.1.20:7681/x", "https://hub:7681/x", "https://hub-1.local/x", "https://nas.fritz.box/x",
+      "https://[fd12:3456:789a::1]:8443/x", "https://box.home.arpa/x",
+    ).forEach { assertTrue(it, LocalTrust.looksLocal(it)) }
+    listOf("https://example.org/x", "https://8.8.8.8/x", "https://hub.proxy.example.com/x", "not a url")
+      .forEach { assertFalse(it, LocalTrust.looksLocal(it)) }
+  }
 }

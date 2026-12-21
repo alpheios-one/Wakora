@@ -1,5 +1,7 @@
 package app.wakora
 
+import app.wakora.automation.LocalTrust
+import app.wakora.data.AutomationType
 import android.app.Application
 import android.content.Context
 import app.wakora.alarm.AlarmController
@@ -55,6 +57,9 @@ class WakoraApp : Application() {
       combine(repository.alarms, settings.settings) { alarms, s -> alarms to s }
         .collect { (alarms, s) ->
           Reliability.castInUse = alarms.any { it.enabled && it.castDeviceId != null }
+          Reliability.localWebhooksInUse = alarms.any { alarm ->
+            alarm.enabled && alarm.automations.any { it.enabled && it.type == AutomationType.WEBHOOK && LocalTrust.looksLocal(it.url) }
+          }
           ClockWidget.update(this@WakoraApp, alarms, s)
         }
     }

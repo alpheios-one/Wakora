@@ -303,6 +303,7 @@
     <string name="test_untrusted">Gerät noch nicht vertraut.</string>
     <string name="test_local_blocked">Selbst ausgestelltes Zertifikat. Schalte in den Einstellungen «Geräten im Heimnetz vertrauen» ein.</string>
     <string name="test_trusted_now">Vertraut. Teste nochmals.</string>
+    <string name="test_no_local_network">Kein Zugriff auf Geräte im Heimnetz. Erlaube ihn für Wakora in den Android-Einstellungen.</string>
     <string name="trust_device_title">Diesem Gerät vertrauen?</string>
     <string name="trust_device_text">%1$s verwendet ein selbst ausgestelltes Zertifikat.\n\nFingerabdruck (SHA-256):\n%2$s\n\nVertraust du ihm, ruft Wakora dieses Gerät künftig mit diesem Zertifikat auf.</string>
     <string name="trust_device">Vertrauen</string>
@@ -323,7 +324,7 @@
     <string name="cast_safety">Fällt der Radio-Stream aus, spielt das Gerät deinen Standardklang vom Handy. Ist das Gerät nicht erreichbar, spielt nicht innert 15 Sekunden oder verstummt, klingelt das Handy. Zum Schlummern am Gerät: bei Radio einmal Pause, bei Klängen vom Handy zweimal (der erste Druck startet den Klang zur Sicherheit neu). «Hey Google, stopp» beendet den Wecker.</string>
     <string name="cast_needs_permission">Ohne Zugriff auf Geräte im Heimnetz findet Wakora keine Cast-Geräte. Du kannst ihn in den Android-Einstellungen der App erlauben.</string>
     <string name="check_local_network">Geräte im Heimnetz</string>
-    <string name="check_local_network_help">Ein Wecker spielt auf einem Cast-Gerät. Dafür braucht Wakora Zugriff auf Geräte im Heimnetz; ohne ihn klingelt stattdessen das Handy.</string>
+    <string name="check_local_network_help">Ein Wecker spielt auf einem Cast-Gerät oder ruft einen Webhook im Heimnetz auf. Dafür braucht Wakora Zugriff auf Geräte im Heimnetz; ohne ihn klingelt das Handy statt des Cast-Geräts, und Webhooks im Heimnetz schlagen fehl.</string>
     <string name="ringing_now">Ein Wecker klingelt</string>
     <string name="try_out">Jetzt ausprobieren</string>
     <string name="trigger_before_ring">Vor dem Wecken</string>
