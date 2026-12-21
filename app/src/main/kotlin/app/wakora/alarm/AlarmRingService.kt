@@ -90,6 +90,12 @@ class AlarmRingService : Service() {
   private var toneGenerator: ToneGenerator? = null
   /** Alarm volume to put back when ringing ends, if we had to raise it from zero. */
   private var restoreAlarmVolume: Int? = null
+  /**
+   * While the phone stands in for a failed cast device: the alarm volume before it was raised to
+   * the maximum, and whether the vibration runs only because of that (the alarm has it off).
+   */
+  private var levelBeforeTakeover: Int? = null
+  private var takeoverVibration = false
   private var loadJob: Job? = null
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -177,7 +183,11 @@ class AlarmRingService : Service() {
         // The early-dismiss window on the cast device ends: the alarm sound takes the place of its silence.
         if (!tryingOut) EarlyCastService.ringing(alarm.id, toCast)
         if (toCast) startCast(alarm, checkNotNull(castId), candidates, wanted) else ringPhone(candidates, wanted)
-        if (alarm.vibrate) startVibration()
+        // A cast device that failed at once may have started the vibration already; with vibration on it simply stays.
+        if (alarm.vibrate) {
+          if (vibrator == null) startVibration()
+          takeoverVibration = false
+        }
         if (ringLimitMinutes > 0) handler.postDelayed({ onTimeout(alarm) }, ringLimitMinutes * 60_000L)
       }
     }
@@ -240,9 +250,11 @@ class AlarmRingService : Service() {
           castRinger = null
           if (!retry) {
             notifyCastFailed(alarm.castDeviceName)
+            phoneTakesOver()
             ringPhone(candidates, wanted)
           } else if (player == null && stream == null && toneGenerator == null) {
             // The device had come back and is gone again: the phone takes over once more.
+            phoneTakesOver()
             ringPhone(candidates, wanted)
           }
           handler.postDelayed({
@@ -266,9 +278,48 @@ class AlarmRingService : Service() {
       },
     )
 
+  /**
+   * The cast device failed, an exceptional case: the phone must wake the user whatever is set for
+   * normal days. Its alarm volume goes to the maximum and it vibrates, also if the alarm has
+   * vibration off. Growing louder still applies, now up to the maximum.
+   */
+  private fun phoneTakesOver() {
+    val audio = getSystemService(AudioManager::class.java)
+    val current = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+    val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+    if (levelBeforeTakeover == null && current < max) {
+      try {
+        audio.setStreamVolume(AudioManager.STREAM_ALARM, max, 0)
+        levelBeforeTakeover = current
+        // Put back after the alarm to what the user had, unless an earlier raise already remembers that.
+        if (restoreAlarmVolume == null) restoreAlarmVolume = current
+      } catch (e: SecurityException) {
+        // Some phones refuse volume changes (e.g. in do not disturb); it rings as loud as allowed.
+        Log.w(TAG, "Cannot raise alarm volume for the takeover", e)
+      }
+    }
+    if (vibrator == null) {
+      startVibration()
+      takeoverVibration = true
+    }
+  }
+
   /** The cast device plays again: the phone stops ringing in full and goes back to silent or quiet. */
   private fun phoneBackBehindCast(mode: PhoneDuringCast) {
     handler.removeCallbacksAndMessages(RAMP)
+    // The exceptional case is over: the volume and the vibration go back to how the alarm is set.
+    levelBeforeTakeover?.let { level ->
+      try {
+        getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, level, 0)
+      } catch (_: SecurityException) {
+      }
+    }
+    levelBeforeTakeover = null
+    if (takeoverVibration) {
+      vibrator?.cancel()
+      vibrator = null
+      takeoverVibration = false
+    }
     if (mode == PhoneDuringCast.QUIET) {
       volume = QUIET_VOLUME
       player?.setVolume(volume, volume)
@@ -571,6 +622,8 @@ class AlarmRingService : Service() {
       }
     }
     restoreAlarmVolume = null
+    levelBeforeTakeover = null
+    takeoverVibration = false
     vibrator?.cancel()
     vibrator = null
   }

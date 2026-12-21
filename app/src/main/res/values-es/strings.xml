@@ -279,7 +279,7 @@
     <string name="kind_builtin">Incluido en Wakora</string>
     <string name="kind_system">Sonido del teléfono</string>
     <string name="sound_safety_title">Siempre te despiertas</string>
-    <string name="sound_safety_text">Si el sonido elegido no puede sonar, Wakora cambia solo a un sonido de reserva. Pasa cuando falta un archivo propio o cuando una emisora de radio no arranca, se corta o permanece en silencio durante 10 segundos, por ejemplo sin internet.\nComo reserva, Wakora prueba en este orden:\n1. tu sonido de alarma de los ajustes, si no es una radio\n2. el sonido de alarma, el tono de llamada o el de notificación del teléfono\n3. el tono de Wakora\n4. un pitido\nDespués, una notificación te cuenta qué ha pasado.</string>
+    <string name="sound_safety_text">Si el sonido elegido no puede sonar, Wakora cambia solo a un sonido de reserva. Pasa cuando falta un archivo propio o cuando una emisora de radio no arranca, se corta o permanece en silencio durante 10 segundos, por ejemplo sin internet.\nComo reserva, Wakora prueba en este orden:\n1. tu sonido de alarma de los ajustes, si no es una radio\n2. el sonido de alarma, el tono de llamada o el de notificación del teléfono\n3. el tono de Wakora\n4. un pitido\nSi una alarma suena en un dispositivo Cast que falla, el teléfono la sustituye con el volumen de alarma al máximo y vibrando, sea cual sea la configuración habitual.\nDespués, una notificación te cuenta qué ha pasado.</string>
     <string name="crescendo">Subir el volumen</string>
     <string name="crescendo_summary">Cuánto tarda una alarma en pasar de suave a volumen máximo, en el teléfono y en dispositivos Cast.</string>
     <string name="crescendo_off">Desactivado</string>
@@ -324,7 +324,7 @@
     <string name="cast_phone">Mientras tanto, el teléfono</string>
     <string name="cast_phone_silent">En silencio</string>
     <string name="cast_phone_quiet">Suena bajito a la vez</string>
-    <string name="cast_safety">Si falla la emisora de radio, el dispositivo reproduce tu sonido predeterminado desde el teléfono. Si no se puede conectar con el dispositivo, no reproduce nada en 15 segundos o se queda en silencio, suena el teléfono. Para posponer en el dispositivo: con radio pulsa pausa una vez, con sonidos del teléfono dos veces (la primera pulsación reinicia el sonido por seguridad). «Hey Google, para» detiene la alarma.</string>
+    <string name="cast_safety">Si falla la emisora de radio, el dispositivo reproduce tu sonido predeterminado desde el teléfono. Si no se puede conectar con el dispositivo, no reproduce nada en 15 segundos o se queda en silencio, suena el teléfono a todo volumen y vibra, aunque normalmente deba quedarse en silencio o no vibrar. Para posponer en el dispositivo: con radio pulsa pausa una vez, con sonidos del teléfono dos veces (la primera pulsación reinicia el sonido por seguridad). «Hey Google, para» detiene la alarma.</string>
     <string name="cast_needs_permission">Sin acceso a los dispositivos de la red doméstica, Wakora no puede encontrar ningún dispositivo Cast. Puedes permitirlo en los ajustes de Android de la app.</string>
     <string name="check_local_network">Dispositivos de la red doméstica</string>
     <string name="check_local_network_help">Una alarma suena en un dispositivo Cast o llama a un webhook de la red doméstica. Para eso, Wakora necesita acceso a los dispositivos de la red doméstica; sin él, suena el teléfono en lugar del dispositivo Cast y los webhooks de la red doméstica fallan.</string>

@@ -279,7 +279,7 @@
     <string name="kind_builtin">Incluso in Wakora</string>
     <string name="kind_system">Suono del telefono</string>
     <string name="sound_safety_title">Ti svegli sempre</string>
-    <string name="sound_safety_text">Se il suono scelto non può essere riprodotto, Wakora passa da sola a un suono di riserva. Succede quando manca un file personale o quando una radio in streaming non parte, si interrompe o resta muta per 10 secondi, per esempio senza internet.\nCome riserva, Wakora prova in quest\'ordine:\n1. il tuo suono della sveglia dalle impostazioni, se non è una radio\n2. il suono della sveglia, la suoneria o il suono di notifica del telefono\n3. il tono Wakora\n4. un bip\nDopo, un avviso ti dice cosa è successo.</string>
+    <string name="sound_safety_text">Se il suono scelto non può essere riprodotto, Wakora passa da sola a un suono di riserva. Succede quando manca un file personale o quando una radio in streaming non parte, si interrompe o resta muta per 10 secondi, per esempio senza internet.\nCome riserva, Wakora prova in quest\'ordine:\n1. il tuo suono della sveglia dalle impostazioni, se non è una radio\n2. il suono della sveglia, la suoneria o il suono di notifica del telefono\n3. il tono Wakora\n4. un bip\nSe una sveglia suona su un dispositivo Cast che non funziona, il telefono subentra al volume massimo della sveglia e vibra, qualunque sia l\'impostazione per i giorni normali.\nDopo, un avviso ti dice cosa è successo.</string>
     <string name="crescendo">Volume crescente</string>
     <string name="crescendo_summary">Quanto tempo impiega una sveglia a passare da piano al volume massimo, sul telefono e sui dispositivi Cast.</string>
     <string name="crescendo_off">Disattivo</string>
@@ -324,7 +324,7 @@
     <string name="cast_phone">Nel frattempo il telefono</string>
     <string name="cast_phone_silent">Muto</string>
     <string name="cast_phone_quiet">Suona piano insieme</string>
-    <string name="cast_safety">Se lo stream radio non funziona, il dispositivo riproduce il tuo suono predefinito dal telefono. Se il dispositivo non è raggiungibile, non riproduce entro 15 secondi o ammutolisce, suona il telefono. Per posticipare sul dispositivo: con la radio premi una volta pausa, con i suoni del telefono due volte (la prima pressione riavvia il suono, per sicurezza). «Hey Google, stop» termina la sveglia.</string>
+    <string name="cast_safety">Se lo stream radio non funziona, il dispositivo riproduce il tuo suono predefinito dal telefono. Se il dispositivo non è raggiungibile, non riproduce entro 15 secondi o ammutolisce, suona il telefono al volume massimo e con vibrazione, anche se di solito deve restare muto o non vibrare. Per posticipare sul dispositivo: con la radio premi una volta pausa, con i suoni del telefono due volte (la prima pressione riavvia il suono, per sicurezza). «Hey Google, stop» termina la sveglia.</string>
     <string name="cast_needs_permission">Senza accesso ai dispositivi nella rete domestica, Wakora non trova nessun dispositivo Cast. Puoi consentirlo nelle impostazioni Android dell\'app.</string>
     <string name="check_local_network">Dispositivi nella rete domestica</string>
     <string name="check_local_network_help">Una sveglia suona su un dispositivo Cast o chiama un webhook nella rete domestica. Per questo Wakora ha bisogno di accedere ai dispositivi nella rete domestica; senza, suona il telefono al posto del dispositivo Cast e i webhook nella rete domestica non riescono.</string>

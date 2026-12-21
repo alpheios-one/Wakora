@@ -280,7 +280,7 @@
     <string name="kind_builtin">Intégré à Wakora</string>
     <string name="kind_system">Son du téléphone</string>
     <string name="sound_safety_title">Tu te réveilles toujours</string>
-    <string name="sound_safety_text">Si le son choisi ne peut pas être joué, Wakora passe tout seul à un son de secours. Cela arrive quand un fichier perso est manquant, ou quand un flux radio ne démarre pas, s\'interrompt ou reste silencieux pendant 10 secondes, par exemple sans internet.\nComme secours, Wakora essaie dans cet ordre :\n1. ton son d\'alarme des réglages, sauf si c\'est une radio\n2. le son d\'alarme, la sonnerie ou le son de notification du téléphone\n3. la sonnerie Wakora\n4. un bip\nEnsuite, une notification t\'explique ce qui s\'est passé.</string>
+    <string name="sound_safety_text">Si le son choisi ne peut pas être joué, Wakora passe tout seul à un son de secours. Cela arrive quand un fichier perso est manquant, ou quand un flux radio ne démarre pas, s\'interrompt ou reste silencieux pendant 10 secondes, par exemple sans internet.\nComme secours, Wakora essaie dans cet ordre :\n1. ton son d\'alarme des réglages, sauf si c\'est une radio\n2. le son d\'alarme, la sonnerie ou le son de notification du téléphone\n3. la sonnerie Wakora\n4. un bip\nSi une alarme est jouée sur un appareil Cast qui échoue, le téléphone prend le relais au volume d\'alarme maximal et vibre, quels que soient les réglages habituels.\nEnsuite, une notification t\'explique ce qui s\'est passé.</string>
     <string name="crescendo">Volume croissant</string>
     <string name="crescendo_summary">Le temps que met une alarme pour passer du volume doux au volume maximal, sur le téléphone et sur les appareils Cast.</string>
     <string name="crescendo_off">Désactivé</string>
@@ -325,7 +325,7 @@
     <string name="cast_phone">Le téléphone entre-temps</string>
     <string name="cast_phone_silent">Silencieux</string>
     <string name="cast_phone_quiet">Sonne doucement en même temps</string>
-    <string name="cast_safety">Si le flux radio échoue, l\'appareil joue depuis le téléphone ton son par défaut. Si l\'appareil est injoignable, ne joue rien dans les 15 secondes ou devient silencieux, le téléphone sonne. Pour répéter sur l\'appareil : avec la radio, appuie une fois sur pause ; avec des sons du téléphone, deux fois (le premier appui relance le son par sécurité). « Hey Google, stop » met fin à l\'alarme.</string>
+    <string name="cast_safety">Si le flux radio échoue, l\'appareil joue depuis le téléphone ton son par défaut. Si l\'appareil est injoignable, ne joue rien dans les 15 secondes ou devient silencieux, le téléphone sonne à plein volume et vibre, même s\'il doit sinon rester silencieux ou ne pas vibrer. Pour répéter sur l\'appareil : avec la radio, appuie une fois sur pause ; avec des sons du téléphone, deux fois (le premier appui relance le son par sécurité). « Hey Google, stop » met fin à l\'alarme.</string>
     <string name="cast_needs_permission">Sans accès aux appareils du réseau domestique, Wakora ne peut trouver aucun appareil Cast. Tu peux l\'autoriser dans les réglages Android de l\'appli.</string>
     <string name="check_local_network">Appareils du réseau domestique</string>
     <string name="check_local_network_help">Une alarme est jouée sur un appareil Cast ou appelle un webhook du réseau domestique. Pour cela, Wakora a besoin d\'accéder aux appareils du réseau domestique ; sans cet accès, le téléphone sonne à la place de l\'appareil Cast et les webhooks du réseau domestique échouent.</string>

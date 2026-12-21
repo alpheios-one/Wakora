@@ -276,7 +276,7 @@
     <string name="kind_builtin">In Wakora enthalten</string>
     <string name="kind_system">Klang des Handys</string>
     <string name="sound_safety_title">Du wirst immer geweckt</string>
-    <string name="sound_safety_text">Kann der gewählte Klang nicht spielen, springt Wakora von selbst auf einen Ersatzklang. Das passiert, wenn eine eigene Datei fehlt oder ein Radio-Stream nicht startet, abbricht oder 10 Sekunden still bleibt, etwa ohne Internet.\nAls Ersatz versucht Wakora der Reihe nach:\n1. deinen Weckerklang aus den Einstellungen, sofern er kein Radio ist\n2. den Wecker-, Klingel- oder Benachrichtigungston des Handys\n3. den Wakora-Klang\n4. einen Piepton\nDanach sagt dir eine Meldung, was passiert ist.</string>
+    <string name="sound_safety_text">Kann der gewählte Klang nicht spielen, springt Wakora von selbst auf einen Ersatzklang. Das passiert, wenn eine eigene Datei fehlt oder ein Radio-Stream nicht startet, abbricht oder 10 Sekunden still bleibt, etwa ohne Internet.\nAls Ersatz versucht Wakora der Reihe nach:\n1. deinen Weckerklang aus den Einstellungen, sofern er kein Radio ist\n2. den Wecker-, Klingel- oder Benachrichtigungston des Handys\n3. den Wakora-Klang\n4. einen Piepton\nSpielt ein Wecker auf einem Cast-Gerät und fällt dieses aus, springt das Handy ein: mit maximaler Weckerlautstärke und Vibration, egal was für normale Tage eingestellt ist.\nDanach sagt dir eine Meldung, was passiert ist.</string>
     <string name="crescendo">Lauter werden</string>
     <string name="crescendo_summary">Wie lange ein Wecker von leise bis zur vollen Lautstärke braucht, auf dem Handy und auf Cast-Geräten.</string>
     <string name="crescendo_off">Aus</string>
@@ -321,7 +321,7 @@
     <string name="cast_phone">Das Handy dabei</string>
     <string name="cast_phone_silent">Still</string>
     <string name="cast_phone_quiet">Klingelt leise mit</string>
-    <string name="cast_safety">Fällt der Radio-Stream aus, spielt das Gerät deinen Standardklang vom Handy. Ist das Gerät nicht erreichbar, spielt nicht innert 15 Sekunden oder verstummt, klingelt das Handy. Zum Schlummern am Gerät: bei Radio einmal Pause, bei Klängen vom Handy zweimal (der erste Druck startet den Klang zur Sicherheit neu). «Hey Google, stopp» beendet den Wecker.</string>
+    <string name="cast_safety">Fällt der Radio-Stream aus, spielt das Gerät deinen Standardklang vom Handy. Ist das Gerät nicht erreichbar, spielt nicht innert 15 Sekunden oder verstummt, klingelt das Handy mit voller Lautstärke und Vibration, auch wenn es sonst still bleiben oder nicht vibrieren soll. Zum Schlummern am Gerät: bei Radio einmal Pause, bei Klängen vom Handy zweimal (der erste Druck startet den Klang zur Sicherheit neu). «Hey Google, stopp» beendet den Wecker.</string>
     <string name="cast_needs_permission">Ohne Zugriff auf Geräte im Heimnetz findet Wakora keine Cast-Geräte. Du kannst ihn in den Android-Einstellungen der App erlauben.</string>
     <string name="check_local_network">Geräte im Heimnetz</string>
     <string name="check_local_network_help">Ein Wecker spielt auf einem Cast-Gerät oder ruft einen Webhook im Heimnetz auf. Dafür braucht Wakora Zugriff auf Geräte im Heimnetz; ohne ihn klingelt das Handy statt des Cast-Geräts, und Webhooks im Heimnetz schlagen fehl.</string>

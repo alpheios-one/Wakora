@@ -279,7 +279,7 @@
     <string name="kind_builtin">Incluído no Wakora</string>
     <string name="kind_system">Som do celular</string>
     <string name="sound_safety_title">Você sempre acorda</string>
-    <string name="sound_safety_text">Se o som escolhido não puder tocar, o Wakora troca sozinho para um som alternativo. Isso acontece quando um arquivo próprio está faltando ou quando um stream de rádio não inicia, cai ou fica mudo por 10 segundos, por exemplo sem internet.\nComo alternativa, o Wakora tenta nesta ordem:\n1. o seu som do alarme das configurações, se não for uma rádio\n2. o som de alarme, o toque ou o som de notificação do celular\n3. o som do Wakora\n4. um bipe\nDepois, um aviso conta o que aconteceu.</string>
+    <string name="sound_safety_text">Se o som escolhido não puder tocar, o Wakora troca sozinho para um som alternativo. Isso acontece quando um arquivo próprio está faltando ou quando um stream de rádio não inicia, cai ou fica mudo por 10 segundos, por exemplo sem internet.\nComo alternativa, o Wakora tenta nesta ordem:\n1. o seu som do alarme das configurações, se não for uma rádio\n2. o som de alarme, o toque ou o som de notificação do celular\n3. o som do Wakora\n4. um bipe\nSe um alarme toca em um dispositivo Cast que falha, o celular assume com o volume de alarme no máximo e vibrando, seja qual for a configuração para os dias normais.\nDepois, um aviso conta o que aconteceu.</string>
     <string name="crescendo">Aumentar o volume</string>
     <string name="crescendo_summary">Quanto tempo um alarme leva do volume baixo até o volume máximo, no celular e em dispositivos Cast.</string>
     <string name="crescendo_off">Desativado</string>
@@ -324,7 +324,7 @@
     <string name="cast_phone">O celular enquanto isso</string>
     <string name="cast_phone_silent">Mudo</string>
     <string name="cast_phone_quiet">Toca baixinho junto</string>
-    <string name="cast_safety">Se o stream de rádio falhar, o dispositivo toca o seu som padrão a partir do celular. Se o dispositivo não puder ser alcançado, não tocar em 15 segundos ou ficar mudo, o celular toca. Para a soneca no dispositivo: com rádio, pause uma vez; com sons do celular, duas vezes (o primeiro toque reinicia o som, por segurança). “Hey Google, pare” encerra o alarme.</string>
+    <string name="cast_safety">Se o stream de rádio falhar, o dispositivo toca o seu som padrão a partir do celular. Se o dispositivo não puder ser alcançado, não tocar em 15 segundos ou ficar mudo, o celular toca no volume máximo e vibra, mesmo que normalmente deva ficar mudo ou não vibrar. Para a soneca no dispositivo: com rádio, pause uma vez; com sons do celular, duas vezes (o primeiro toque reinicia o som, por segurança). “Hey Google, pare” encerra o alarme.</string>
     <string name="cast_needs_permission">Sem acesso a dispositivos na rede doméstica, o Wakora não encontra nenhum dispositivo Cast. Você pode permitir isso nas configurações do Android para o app.</string>
     <string name="check_local_network">Dispositivos na rede doméstica</string>
     <string name="check_local_network_help">Um alarme toca em um dispositivo Cast ou chama um webhook na rede doméstica. Para isso, o Wakora precisa de acesso aos dispositivos na rede doméstica; sem ele, o telefone toca no lugar do dispositivo Cast e os webhooks na rede doméstica falham.</string>
