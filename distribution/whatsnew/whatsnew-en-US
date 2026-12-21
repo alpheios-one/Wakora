@@ -1,6 +1,2 @@
-New in version 0.3.0:
-• The alarm rings in the colors of your alarm page. “Dismiss” and “Snooze” are easier to see, also in the notification.
-• New webhook trigger “Dismissed early”: before the alarm time, Wakora shows the alarm with “Dismiss”, for example while the light is already brightening.
-• Gentle Wake and webhooks before waking start on the second.
-• Gentle Wake can be skipped.
-• Podcasts and music pause while the alarm sounds and go on afterwards.
+New in version 0.3.1:
+• Duplicate an alarm: the copy keeps all settings and webhooks. It stays switched off until you adjust it and switch it on.
