@@ -344,4 +344,12 @@
     <string name="triggers_info_text">«Antes de despertar» se activa a la hora de la alarma o hasta 30 minutos antes.\n«Posponer» se activa cada vez que pospones.\n«Detener» se activa cuando detienes la alarma que suena.\n«Detenida antes» se activa cuando detienes la alarma antes de su hora. Entonces no suena.\n«Perdida» se activa cuando una alarma con duración del sonido se silencia sin respuesta. El botón solo aparece en esas alarmas.\nUn webhook puede reaccionar a varios activadores.\n\nEjemplo: alarma a las 07:00.\nWebhook 1, «Antes de despertar» 30 minutos: a las 06:30 la luz empieza a encenderse poco a poco. Desde ese momento Wakora muestra la alarma con «Detener» en la barra de estado y en la pantalla de bloqueo.\nWebhook 2, «Detenida antes»: si te despiertas a las 06:45 y tocas «Detener», enciende la luz del todo. La alarma ya no suena.\nWebhook 3, «Detener»: si sigues durmiendo, la alarma suena a las 07:00. Cuando la detienes, enciende por ejemplo la radio de la cocina.</string>
     <string name="cast_snoozed_title">Pospuesta</string>
     <string name="cast_snoozed_text">Pospuesta en %1$s, vuelve a sonar a las %2$s.</string>
+    <string name="changelog_title">Novedades</string>
+    <string name="changelog_summary">Todos los cambios de las versiones hasta ahora</string>
+    <string name="changelog_version">Versión %1$s</string>
+    <string name="changelog_current">actual</string>
+    <string name="changelog_empty">No se pudo cargar el historial.</string>
+    <string name="whats_new_title">Novedades de la versión %1$s</string>
+    <string name="whats_new_title_many">Novedades desde tu última actualización</string>
+    <string name="whats_new_history">Historial</string>
 </resources>

@@ -1,0 +1,23 @@
+## 0.4.2 | 2026-12-21
+- Unter Einstellungen zeigt «Was ist neu» alle Änderungen der bisherigen Versionen.
+- Nach einem Update zeigt Wakora einmal an, was neu ist.
+
+## 0.4.1 | 2026-12-21
+- Webhooks an Geräte im Heimnetz, etwa eine Smart-Home-Zentrale mit eigenem Zertifikat: neue Einstellung «Geräten im Heimnetz vertrauen».
+- Zeigt ein Webhook ins Heimnetz, fragt Wakora nach dem nötigen Zugriff.
+
+## 0.4.0 | 2026-12-21
+- Wecker klingeln jetzt ohne Zeitbegrenzung, bis du reagierst. In den Einstellungen oder pro Wecker kannst du eine Klingeldauer festlegen. Danach verstummt der Wecker und wird als verpasst gemeldet.
+- Neuer Webhook-Auslöser «Verpasst».
+
+## 0.3.2 | 2026-12-21
+- Spielt der Wecker auf einem Cast-Gerät wie einem Nest Hub, zeigt das Gerät ihn schon vor der Weckzeit an, sobald ein Webhook «Vorzeitig beendet» eingerichtet ist. «Hey Google, stopp» beendet ihn dann vorzeitig, und er klingelt nicht.
+- «Hey Google, stopp» während des Weckens beendet den Wecker. Das Handy klingelt danach nicht mehr laut weiter.
+- Wecker duplizieren: Die Kopie übernimmt alle Einstellungen und Webhooks und bleibt ausgeschaltet.
+
+## 0.3.0 | 2026-12-20
+- Der Wecker klingelt in den Farben deiner Weckerseite. «Beenden» und «Schlummern» sind besser zu sehen, auch in der Benachrichtigung.
+- Neuer Webhook-Auslöser «Vorzeitig beendet»: Vor der Weckzeit zeigt Wakora den Wecker mit «Beenden», etwa während das Licht schon heller wird.
+- Sanftes Erwachen und Webhooks vor dem Wecken starten auf die Sekunde.
+- Sanftes Erwachen lässt sich überspringen.
+- Podcasts und Musik pausieren während des Weckers und laufen danach weiter.

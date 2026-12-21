@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,7 +27,10 @@ import app.wakora.ui.timer.TimerPage
 import app.wakora.ui.timer.TimerState
 import app.wakora.ui.components.AuroraBackground
 import app.wakora.ui.theme.GradientThemes
+import app.wakora.ui.settings.ChangelogScreen
 import app.wakora.ui.settings.SettingsScreen
+import androidx.compose.ui.platform.LocalContext
+import app.wakora.data.Changelog
 import app.wakora.ui.theme.ThemePickerScreen
 
 @Composable
@@ -51,7 +55,20 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
             themePage = page
             backStack.add(SettingsKey)
           },
+          onChangelog = { backStack.add(ChangelogKey) },
         )
+      }
+      entry<ChangelogKey> {
+        val context = LocalContext.current
+        val theme = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme)
+        Box(Modifier.fillMaxSize()) {
+          AuroraBackground(theme, motes = false)
+          ChangelogScreen(
+            entries = remember { Changelog.load(context) },
+            currentVersion = remember { Changelog.currentVersion(context) },
+            onBack = { backStack.removeLastOrNull() },
+          )
+        }
       }
       entry<SettingsKey> {
         val lost by vm.lostAlarms.collectAsStateWithLifecycle()
@@ -75,6 +92,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
             onAnimation = { a -> vm.updateSettings { it.copy(animation = a) } },
             lostAlarms = lost,
             onDismissLost = vm::dismissLostAlarms,
+            onChangelog = { backStack.add(ChangelogKey) },
             onBack = { backStack.removeLastOrNull() },
           )
         }

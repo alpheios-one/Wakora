@@ -38,6 +38,9 @@ jobs:
             echo "No app change: nothing is uploaded after the merge, release notes are not needed."
           fi
 
+      - name: Release notes are the newest history entry
+        run: python3 tools/whatsnew.py --check
+
       - name: Release notes fit Google Play
         run: |
           for f in distribution/whatsnew/whatsnew-*; do

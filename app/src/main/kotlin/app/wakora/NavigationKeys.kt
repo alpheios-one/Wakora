@@ -9,3 +9,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class Themes(val page: Page) : NavKey
 
 @Serializable data object SettingsKey : NavKey
+
+@Serializable data object ChangelogKey : NavKey

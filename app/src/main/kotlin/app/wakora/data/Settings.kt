@@ -88,6 +88,8 @@ data class AppSettings(
   val hiddenPages: Set<Page> = emptySet(),
   /** Order of the pages, set by the user; see [pages]. */
   val pageOrder: List<Page> = Page.entries.toList(),
+  /** Version of the app whose news were shown last; null before the first start of a version that tracks it. */
+  val lastSeenVersion: String? = null,
 )
 
 class SettingsRepository(private val store: DataStore<AppSettings>) {

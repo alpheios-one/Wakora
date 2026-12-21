@@ -344,4 +344,12 @@
     <string name="triggers_info_text">«Prima del risveglio» scatta all\'orario della sveglia o fino a 30 minuti prima.\n«Posticipo» scatta a ogni posticipo.\n«Spegnimento» scatta quando spegni la sveglia che suona.\n«Spegnimento anticipato» scatta quando spegni la sveglia prima dell\'orario. Poi non suona.\n«Persa» scatta quando una sveglia con durata della suoneria si zittisce senza risposta. Il pulsante appare solo per queste sveglie.\nUn webhook può reagire a più attivatori.\n\nEsempio: sveglia alle 07:00.\nWebhook 1, «Prima del risveglio» 30 minuti: alle 06:30 la luce comincia lentamente ad accendersi. Da quel momento Wakora mostra la sveglia con «Spegni» nella barra di stato e sulla schermata di blocco.\nWebhook 2, «Spegnimento anticipato»: se ti svegli alle 06:45 e tocchi «Spegni», accende la luce al massimo. La sveglia non suona più.\nWebhook 3, «Spegnimento»: se continui a dormire, la sveglia suona alle 07:00. Quando la spegni, accende per esempio la radio in cucina.</string>
     <string name="cast_snoozed_title">Posticipata</string>
     <string name="cast_snoozed_text">Posticipata su %1$s, suona di nuovo alle %2$s.</string>
+    <string name="changelog_title">Novità</string>
+    <string name="changelog_summary">Tutte le modifiche delle versioni finora</string>
+    <string name="changelog_version">Versione %1$s</string>
+    <string name="changelog_current">attuale</string>
+    <string name="changelog_empty">Impossibile caricare la cronologia.</string>
+    <string name="whats_new_title">Novità nella versione %1$s</string>
+    <string name="whats_new_title_many">Novità dall’ultimo aggiornamento</string>
+    <string name="whats_new_history">Cronologia</string>
 </resources>

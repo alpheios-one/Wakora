@@ -1,0 +1,23 @@
+## 0.4.2 | 2026-12-21
+- Nas configurações, «Novidades» lista as mudanças de todas as versões até agora.
+- Após uma atualização, o Wakora mostra uma vez o que há de novo.
+
+## 0.4.1 | 2026-12-21
+- Webhooks para dispositivos da rede doméstica, como uma central de casa inteligente com certificado próprio: nova configuração «Confiar em dispositivos da rede doméstica».
+- Se um webhook aponta para a rede doméstica, o Wakora pede o acesso necessário.
+
+## 0.4.0 | 2026-12-21
+- Os alarmes agora tocam sem limite de tempo até você reagir. Nas configurações ou em cada alarme, você pode definir uma duração do toque. Depois o alarme silencia e aparece como perdido.
+- Novo gatilho de webhook «Perdido».
+
+## 0.3.2 | 2026-12-21
+- Se o alarme tocar em um dispositivo Cast como um Nest Hub, o dispositivo o mostra antes do horário assim que houver um webhook «Encerrado antes» configurado. «Ok Google, parar» o encerra antes, e ele não toca.
+- «Ok Google, parar» enquanto toca encerra o alarme. O telefone não toca mais alto depois.
+- Duplicar um alarme: a cópia mantém configurações e webhooks e fica desativada.
+
+## 0.3.0 | 2026-12-20
+- O alarme toca nas cores da sua página de alarmes. “Encerrar” e “Soneca” ficam mais visíveis, também na notificação.
+- Novo gatilho de webhook “Encerrado antes”: antes da hora, o Wakora mostra o alarme com “Encerrar”, por exemplo enquanto a luz já clareia.
+- O despertar suave e os webhooks antes de acordar começam no segundo exato.
+- O despertar suave pode ser pulado.
+- Podcasts e música pausam durante o alarme e depois continuam.

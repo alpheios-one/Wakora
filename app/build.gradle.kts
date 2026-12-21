@@ -25,7 +25,7 @@ android {
     targetSdk = 37
     // The release workflow passes the number of commits on main, so every upload counts up.
     versionCode = (findProperty("wakora.versionCode") as String?)?.toInt() ?: 2
-    versionName = "0.4.1"
+    versionName = "0.4.2"
   }
   // Only used to strip the native libraries of dependencies and to pack their symbol table for
   // Google Play (native-debug-symbols.zip next to the bundle); the app has no native code itself.
@@ -66,6 +66,8 @@ android {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
   }
+  // The version history is kept outside the app module, next to the release notes made from it.
+  sourceSets.getByName("main").assets.srcDir("../distribution/changelog")
   buildFeatures {
     compose = true
     aidl = false

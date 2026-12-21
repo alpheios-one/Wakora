@@ -6,15 +6,19 @@ uploads a bundle by hand.
 ## The flow
 
 1. **Pull request.** Change the app on a branch and open a pull request against `main`.
-   - If the app changes (anything under `app/`, `gradle/` or the Gradle build files), update
-     the release notes in all six languages in [`distribution/whatsnew/`](distribution/whatsnew):
-     `whatsnew-en-US`, `whatsnew-de-DE`, `whatsnew-fr-FR`, `whatsnew-it-IT`, `whatsnew-es-ES`
-     and `whatsnew-pt-BR`. Testers see these texts in Google Play. At most 500 characters each.
+   - If the app changes (anything under `app/`, `gradle/` or the Gradle build files), add an entry
+     for the new version at the top of the version history in all six languages, in
+     [`distribution/changelog/`](distribution/changelog): `## <version> | <date>` and one `- ` line
+     per change, written for users. The app shows this history under Settings, What's new, and
+     once after an update. Then run `python3 tools/whatsnew.py`: it writes the release notes for
+     Google Play, [`distribution/whatsnew/`](distribution/whatsnew), from the newest entry (at most
+     500 characters each). Never edit those files by hand.
    - For a release that users notice, raise `versionName` in `app/build.gradle.kts`
      (for example `0.2.1` to `0.3.0`). The version code is set automatically.
    - Changes to documentation, the website in `docs/` or this file are not released.
 2. **Checks.** The [CI workflow](.github/workflows/ci.yml) runs the unit tests and lint, and fails
-   if the app changes but a release note file was not updated.
+   if the app changes but a release note file was not updated, or if the release notes do not
+   match the newest history entry and `versionName`.
 3. **Merge.** After the merge the [release workflow](.github/workflows/release.yml):
    - sets the version code to the number of commits on `main`, so it always grows;
    - runs the unit tests and lint again and builds the signed release bundle, including the

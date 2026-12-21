@@ -1,0 +1,23 @@
+## 0.4.2 | 2026-12-21
+- In the settings, “What’s new” lists the changes of all versions so far.
+- After an update, Wakora shows once what is new.
+
+## 0.4.1 | 2026-12-21
+- Webhooks to devices in the home network, such as a smart home hub with its own certificate: new setting "Trust devices in the home network".
+- If a webhook points into the home network, Wakora asks for the access it needs.
+
+## 0.4.0 | 2026-12-21
+- Alarms now ring without a time limit until you react. In the settings or per alarm you can set a ring duration. The alarm then falls silent and shows as missed.
+- New webhook trigger "Missed".
+
+## 0.3.2 | 2026-12-21
+- If the alarm plays on a cast device such as a Nest Hub, the device shows it before the alarm time as soon as a "Dismissed early" webhook is set up. "Hey Google, stop" then ends it early, and it does not ring.
+- "Hey Google, stop" while the alarm sounds ends it. The phone no longer rings loudly afterwards.
+- Duplicate an alarm: the copy keeps all settings and webhooks and stays switched off.
+
+## 0.3.0 | 2026-12-20
+- The alarm rings in the colors of your alarm page. “Dismiss” and “Snooze” are easier to see, also in the notification.
+- New webhook trigger “Dismissed early”: before the alarm time, Wakora shows the alarm with “Dismiss”, for example while the light is already brightening.
+- Gentle Wake and webhooks before waking start on the second.
+- Gentle Wake can be skipped.
+- Podcasts and music pause while the alarm sounds and go on afterwards.
