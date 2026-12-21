@@ -282,6 +282,14 @@
     <string name="crescendo">Grow louder</string>
     <string name="crescendo_summary">How long an alarm takes from soft to full volume, on the phone and on cast devices.</string>
     <string name="crescendo_off">Off</string>
+    <string name="ring_duration">Ring duration</string>
+    <string name="ring_duration_summary">How long an alarm rings when nobody reacts. Afterwards it falls silent and shows as missed. Applies to all alarms set to “Default” and to the timer.</string>
+    <string name="ring_unlimited">Without a limit</string>
+    <string name="ring_minutes_short" tools:ignore="PluralsCandidate">%1$d min</string>
+    <string name="ring_default">Default (%1$s)</string>
+    <string name="ring_own">Own duration</string>
+    <string name="ring_limit" tools:ignore="PluralsCandidate">Falls silent after %1$d min</string>
+    <string name="ring_duration_alarm_hint">How long this alarm rings when nobody reacts. “Default” follows the ring duration in the settings. With a duration, the alarm then falls silent, shows as missed and fires its webhooks set to “Missed”.</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast device not reachable</string>
     <string name="cast_failed_text">%1$s could not be reached or stopped playing. The phone rang instead.</string>
@@ -310,8 +318,10 @@
     <string name="trigger_early_dismiss">Dismissed early</string>
     <string name="trigger_early_dismiss_hint">Fires when you end the alarm before its time. From the first “Before waking” webhook on, Wakora shows the alarm with “Dismiss” in the status bar and on the lock screen for this. The alarm then does not ring. If the alarm plays on a cast device, pause or stop there ends it too.</string>
     <string name="trigger_early_dismiss_missing">Also needs a “Before waking” webhook with lead time, otherwise there is no window to end the alarm early.</string>
+    <string name="trigger_missed">Missed</string>
+    <string name="trigger_missed_hint">Fires when the alarm falls silent unanswered after its ring duration and shows as missed. Not when you end it yourself.</string>
     <string name="triggers_info_title">How the triggers work</string>
-    <string name="triggers_info_text">“Before waking” fires at the alarm time or up to 30 minutes before.\n“Snooze” fires each time you snooze.\n“Dismiss” fires when you end the ringing alarm.\n“Dismissed early” fires when you end the alarm before its time. It then does not ring.\nOne webhook can react to several triggers.\n\nExample: alarm at 07:00.\nWebhook 1, “Before waking” 30 minutes: at 06:30 the light slowly starts to brighten. From now on Wakora shows the alarm with “Dismiss” in the status bar and on the lock screen.\nWebhook 2, “Dismissed early”: if you wake up at 06:45 and tap “Dismiss” there, it turns the light fully on. The alarm no longer rings.\nWebhook 3, “Dismiss”: if you sleep on, the alarm rings at 07:00. When you end it, it starts the kitchen radio, for example.</string>
+    <string name="triggers_info_text">“Before waking” fires at the alarm time or up to 30 minutes before.\n“Snooze” fires each time you snooze.\n“Dismiss” fires when you end the ringing alarm.\n“Dismissed early” fires when you end the alarm before its time. It then does not ring.\n“Missed” fires when an alarm with a ring duration falls silent unanswered. The button only appears for such alarms.\nOne webhook can react to several triggers.\n\nExample: alarm at 07:00.\nWebhook 1, “Before waking” 30 minutes: at 06:30 the light slowly starts to brighten. From now on Wakora shows the alarm with “Dismiss” in the status bar and on the lock screen.\nWebhook 2, “Dismissed early”: if you wake up at 06:45 and tap “Dismiss” there, it turns the light fully on. The alarm no longer rings.\nWebhook 3, “Dismiss”: if you sleep on, the alarm rings at 07:00. When you end it, it starts the kitchen radio, for example.</string>
     <string name="cast_snoozed_title">Snoozed</string>
     <string name="cast_snoozed_text">Snoozed on %1$s, rings again at %2$s.</string>
 </resources>

@@ -283,6 +283,14 @@
     <string name="crescendo">Subir el volumen</string>
     <string name="crescendo_summary">Cuánto tarda una alarma en pasar de suave a volumen máximo, en el teléfono y en dispositivos Cast.</string>
     <string name="crescendo_off">Desactivado</string>
+    <string name="ring_duration">Duración del sonido</string>
+    <string name="ring_duration_summary">Cuánto tiempo suena una alarma si nadie reacciona. Después se silencia y se indica como perdida. Se aplica a todas las alarmas con «Predeterminada» y al temporizador.</string>
+    <string name="ring_unlimited">Sin límite</string>
+    <string name="ring_minutes_short" tools:ignore="PluralsCandidate">%1$d min</string>
+    <string name="ring_default">Predeterminada (%1$s)</string>
+    <string name="ring_own">Duración propia</string>
+    <string name="ring_limit" tools:ignore="PluralsCandidate">Se silencia tras %1$d min</string>
+    <string name="ring_duration_alarm_hint">Cuánto tiempo suena esta alarma si nadie reacciona. «Predeterminada» sigue la duración del sonido de los ajustes. Con una duración, la alarma luego se silencia, se indica como perdida y activa sus webhooks con «Perdida».</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Dispositivo Cast no disponible</string>
     <string name="cast_failed_text">No se pudo conectar con %1$s o dejó de reproducir. Sonó el teléfono en su lugar.</string>
@@ -311,8 +319,10 @@
     <string name="trigger_early_dismiss">Detenida antes</string>
     <string name="trigger_early_dismiss_hint">Se activa cuando detienes la alarma antes de su hora. Desde el primer webhook «Antes de despertar», Wakora muestra para ello la alarma con «Detener» en la barra de estado y en la pantalla de bloqueo. La alarma entonces no suena. Si la alarma suena en un dispositivo Cast, Pausa o Detener en él también la termina.</string>
     <string name="trigger_early_dismiss_missing">También necesita un webhook «Antes de despertar» con antelación; si no, no hay margen para detener la alarma antes.</string>
+    <string name="trigger_missed">Perdida</string>
+    <string name="trigger_missed_hint">Se activa cuando la alarma se silencia sin respuesta tras su duración y se indica como perdida. No cuando la terminas tú.</string>
     <string name="triggers_info_title">Cómo funcionan los activadores</string>
-    <string name="triggers_info_text">«Antes de despertar» se activa a la hora de la alarma o hasta 30 minutos antes.\n«Posponer» se activa cada vez que pospones.\n«Detener» se activa cuando detienes la alarma que suena.\n«Detenida antes» se activa cuando detienes la alarma antes de su hora. Entonces no suena.\nUn webhook puede reaccionar a varios activadores.\n\nEjemplo: alarma a las 07:00.\nWebhook 1, «Antes de despertar» 30 minutos: a las 06:30 la luz empieza a encenderse poco a poco. Desde ese momento Wakora muestra la alarma con «Detener» en la barra de estado y en la pantalla de bloqueo.\nWebhook 2, «Detenida antes»: si te despiertas a las 06:45 y tocas «Detener», enciende la luz del todo. La alarma ya no suena.\nWebhook 3, «Detener»: si sigues durmiendo, la alarma suena a las 07:00. Cuando la detienes, enciende por ejemplo la radio de la cocina.</string>
+    <string name="triggers_info_text">«Antes de despertar» se activa a la hora de la alarma o hasta 30 minutos antes.\n«Posponer» se activa cada vez que pospones.\n«Detener» se activa cuando detienes la alarma que suena.\n«Detenida antes» se activa cuando detienes la alarma antes de su hora. Entonces no suena.\n«Perdida» se activa cuando una alarma con duración del sonido se silencia sin respuesta. El botón solo aparece en esas alarmas.\nUn webhook puede reaccionar a varios activadores.\n\nEjemplo: alarma a las 07:00.\nWebhook 1, «Antes de despertar» 30 minutos: a las 06:30 la luz empieza a encenderse poco a poco. Desde ese momento Wakora muestra la alarma con «Detener» en la barra de estado y en la pantalla de bloqueo.\nWebhook 2, «Detenida antes»: si te despiertas a las 06:45 y tocas «Detener», enciende la luz del todo. La alarma ya no suena.\nWebhook 3, «Detener»: si sigues durmiendo, la alarma suena a las 07:00. Cuando la detienes, enciende por ejemplo la radio de la cocina.</string>
     <string name="cast_snoozed_title">Pospuesta</string>
     <string name="cast_snoozed_text">Pospuesta en %1$s, vuelve a sonar a las %2$s.</string>
 </resources>

@@ -283,6 +283,14 @@
     <string name="crescendo">Aumentar o volume</string>
     <string name="crescendo_summary">Quanto tempo um alarme leva do volume baixo até o volume máximo, no celular e em dispositivos Cast.</string>
     <string name="crescendo_off">Desativado</string>
+    <string name="ring_duration">Duração do toque</string>
+    <string name="ring_duration_summary">Por quanto tempo um alarme toca se ninguém reagir. Depois ele silencia e aparece como perdido. Vale para todos os alarmes em «Padrão» e para o timer.</string>
+    <string name="ring_unlimited">Sem limite</string>
+    <string name="ring_minutes_short" tools:ignore="PluralsCandidate">%1$d min</string>
+    <string name="ring_default">Padrão (%1$s)</string>
+    <string name="ring_own">Duração própria</string>
+    <string name="ring_limit" tools:ignore="PluralsCandidate">Silencia após %1$d min</string>
+    <string name="ring_duration_alarm_hint">Por quanto tempo este alarme toca se ninguém reagir. «Padrão» segue a duração do toque nas configurações. Com uma duração, o alarme depois silencia, aparece como perdido e dispara seus webhooks com «Perdido».</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Dispositivo Cast inacessível</string>
     <string name="cast_failed_text">Não foi possível alcançar %1$s ou ele parou de tocar. O celular tocou no lugar.</string>
@@ -311,8 +319,10 @@
     <string name="trigger_early_dismiss">Encerrado antes</string>
     <string name="trigger_early_dismiss_hint">Dispara quando você encerra o alarme antes da hora. A partir do primeiro webhook “Antes de acordar”, o Wakora mostra o alarme com “Encerrar” na barra de status e na tela de bloqueio para isso. O alarme então não toca. Se o alarme tocar em um dispositivo Cast, Pausar ou Parar nele também o encerra.</string>
     <string name="trigger_early_dismiss_missing">Também precisa de um webhook “Antes de acordar” com antecedência; senão não há janela para encerrar o alarme antes.</string>
+    <string name="trigger_missed">Perdido</string>
+    <string name="trigger_missed_hint">Dispara quando o alarme silencia sem resposta após a duração do toque e aparece como perdido. Não quando você mesmo o encerra.</string>
     <string name="triggers_info_title">Como funcionam os gatilhos</string>
-    <string name="triggers_info_text">“Antes de acordar” dispara na hora do alarme ou até 30 minutos antes.\n“Soneca” dispara a cada soneca.\n“Encerrar” dispara quando você encerra o alarme que está tocando.\n“Encerrado antes” dispara quando você encerra o alarme antes da hora. Ele então não toca.\nUm webhook pode reagir a vários gatilhos.\n\nExemplo: alarme às 07:00.\nWebhook 1, “Antes de acordar” 30 minutos: às 06:30 a luz começa a clarear devagar. A partir daí o Wakora mostra o alarme com “Encerrar” na barra de status e na tela de bloqueio.\nWebhook 2, “Encerrado antes”: se você acordar às 06:45 e tocar em “Encerrar”, ele acende a luz por completo. O alarme não toca mais.\nWebhook 3, “Encerrar”: se você continuar dormindo, o alarme toca às 07:00. Quando você o encerra, ele liga, por exemplo, o rádio da cozinha.</string>
+    <string name="triggers_info_text">“Antes de acordar” dispara na hora do alarme ou até 30 minutos antes.\n“Soneca” dispara a cada soneca.\n“Encerrar” dispara quando você encerra o alarme que está tocando.\n“Encerrado antes” dispara quando você encerra o alarme antes da hora. Ele então não toca.\n«Perdido» dispara quando um alarme com duração do toque silencia sem resposta. O botão só aparece nesses alarmes.\nUm webhook pode reagir a vários gatilhos.\n\nExemplo: alarme às 07:00.\nWebhook 1, “Antes de acordar” 30 minutos: às 06:30 a luz começa a clarear devagar. A partir daí o Wakora mostra o alarme com “Encerrar” na barra de status e na tela de bloqueio.\nWebhook 2, “Encerrado antes”: se você acordar às 06:45 e tocar em “Encerrar”, ele acende a luz por completo. O alarme não toca mais.\nWebhook 3, “Encerrar”: se você continuar dormindo, o alarme toca às 07:00. Quando você o encerra, ele liga, por exemplo, o rádio da cozinha.</string>
     <string name="cast_snoozed_title">Em soneca</string>
     <string name="cast_snoozed_text">Soneca em %1$s, toca de novo às %2$s.</string>
 </resources>

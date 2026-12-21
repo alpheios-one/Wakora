@@ -5,11 +5,15 @@ import kotlinx.serialization.Serializable
 
 /**
  * When an automation fires: before the ring (with its lead time), on snooze, on dismiss, or when
- * the alarm is ended early, between its first webhook before the ring and the ring itself.
- * Stored by name: keep the names.
+ * the alarm is ended early, between its first webhook before the ring and the ring itself, or when
+ * it falls silent unanswered. Stored by name: keep the names.
  */
 @Serializable
-enum class AutomationTrigger { BEFORE_RING, SNOOZE, DISMISS, EARLY_DISMISS }
+enum class AutomationTrigger {
+  BEFORE_RING, SNOOZE, DISMISS, EARLY_DISMISS,
+  /** The alarm fell silent unanswered after its ring duration ([Alarm.ringMinutes]). */
+  MISSED,
+}
 
 /** What the phone does while the alarm plays on a cast device. */
 @Serializable
@@ -71,6 +75,11 @@ data class Alarm(
   val gentleWake: Boolean = false,
   val challenge: Challenge = Challenge.NONE,
   val snoozeMinutes: Int = 10,
+  /**
+   * How long the alarm rings when nobody reacts: null follows [AppSettings.ringMinutes], 0 rings
+   * without a limit, otherwise minutes (1..[MAX_RING_MINUTES]).
+   */
+  val ringMinutes: Int? = null,
   val automations: List<Automation> = emptyList(),
   /** Cast device the alarm plays on (its Cast device id); null plays on the phone. */
   val castDeviceId: String? = null,
@@ -102,8 +111,13 @@ data class Alarm(
    */
   fun duplicate(): Alarm = copy(enabled = false, snoozedUntil = null, skippedRingAt = null)
 
+  /** Minutes this alarm rings when nobody reacts, with [defaultMinutes] from the settings; 0 = without a limit. */
+  fun ringLimitMinutes(defaultMinutes: Int): Int = (ringMinutes ?: defaultMinutes).coerceIn(0, MAX_RING_MINUTES)
+
   companion object {
     const val GENTLE_WAKE_MINUTES = 30
+    /** Longest ring duration that can be set; 0 (without a limit) is the default. */
+    const val MAX_RING_MINUTES = 120
     /** Per alarm the scheduler reserves this many PendingIntent slots for automations. */
     const val MAX_AUTOMATIONS = 6
   }

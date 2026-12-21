@@ -243,6 +243,7 @@ fun MainScreen(
       from = zoomFrom,
       theme = themeFor(Page.ALARM),
       defaultSound = settings.defaultSound,
+      defaultRingMinutes = settings.ringMinutes,
       onToggle = { on -> vm.setEnabled(alarm.id, on) },
       onEditTime = { editTimeOf = alarm.id },
       onSave = vm::update,

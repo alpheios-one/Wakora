@@ -280,6 +280,14 @@
     <string name="crescendo">Lauter werden</string>
     <string name="crescendo_summary">Wie lange ein Wecker von leise bis zur vollen Lautstärke braucht, auf dem Handy und auf Cast-Geräten.</string>
     <string name="crescendo_off">Aus</string>
+    <string name="ring_duration">Klingeldauer</string>
+    <string name="ring_duration_summary">Wie lange ein Wecker klingelt, wenn niemand reagiert. Danach verstummt er und wird als verpasst gemeldet. Gilt für alle Wecker mit «Standard» und für den Timer.</string>
+    <string name="ring_unlimited">Ohne Begrenzung</string>
+    <string name="ring_minutes_short" tools:ignore="PluralsCandidate">%1$d Min.</string>
+    <string name="ring_default">Standard (%1$s)</string>
+    <string name="ring_own">Eigene Dauer</string>
+    <string name="ring_limit" tools:ignore="PluralsCandidate">Verstummt nach %1$d Min.</string>
+    <string name="ring_duration_alarm_hint">Wie lange dieser Wecker klingelt, wenn niemand reagiert. «Standard» folgt der Klingeldauer in den Einstellungen. Mit einer Dauer verstummt der Wecker danach, wird als verpasst gemeldet und löst seine Webhooks mit «Verpasst» aus.</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast-Gerät nicht erreichbar</string>
     <string name="cast_failed_text">%1$s war nicht erreichbar oder hat aufgehört zu spielen. Stattdessen hat das Handy geklingelt.</string>
@@ -308,8 +316,10 @@
     <string name="trigger_early_dismiss">Vorzeitig beendet</string>
     <string name="trigger_early_dismiss_hint">Wird ausgelöst, wenn du den Wecker vor der Weckzeit beendest. Ab dem ersten Webhook «Vor dem Wecken» zeigt Wakora dafür den Wecker mit «Beenden» in der Statusleiste und auf dem Sperrbildschirm. Der Wecker klingelt dann nicht. Spielt der Wecker auf einem Cast-Gerät, kannst du ihn dort auch mit Pause oder Stopp beenden.</string>
     <string name="trigger_early_dismiss_missing">Braucht zusätzlich einen Webhook «Vor dem Wecken» mit Vorlauf, sonst gibt es kein Zeitfenster zum vorzeitigen Beenden.</string>
+    <string name="trigger_missed">Verpasst</string>
+    <string name="trigger_missed_hint">Feuert, wenn der Wecker nach seiner Klingeldauer unbeantwortet verstummt und als verpasst gemeldet wird. Nicht, wenn du ihn selbst beendest.</string>
     <string name="triggers_info_title">So funktionieren die Auslöser</string>
-    <string name="triggers_info_text">«Vor dem Wecken» feuert zur Weckzeit oder bis 30 Minuten vorher.\n«Schlummern» feuert bei jedem Schlummern.\n«Beenden» feuert, wenn du den klingelnden Wecker beendest.\n«Vorzeitig beendet» feuert, wenn du den Wecker vor der Weckzeit beendest. Er klingelt dann nicht.\nEin Webhook kann auf mehrere Auslöser reagieren.\n\nBeispiel: Wecker um 07:00.\nWebhook 1, «Vor dem Wecken» 30 Minuten: Um 06:30 beginnt das Licht langsam heller zu werden. Ab jetzt zeigt Wakora den Wecker mit «Beenden» in der Statusleiste und auf dem Sperrbildschirm.\nWebhook 2, «Vorzeitig beendet»: Wachst du um 06:45 auf und tippst dort auf «Beenden», schaltet er das Licht ganz ein. Der Wecker klingelt nicht mehr.\nWebhook 3, «Beenden»: Schläfst du durch, klingelt der Wecker um 07:00. Beendest du ihn, startet er zum Beispiel das Radio in der Küche.</string>
+    <string name="triggers_info_text">«Vor dem Wecken» feuert zur Weckzeit oder bis 30 Minuten vorher.\n«Schlummern» feuert bei jedem Schlummern.\n«Beenden» feuert, wenn du den klingelnden Wecker beendest.\n«Vorzeitig beendet» feuert, wenn du den Wecker vor der Weckzeit beendest. Er klingelt dann nicht.\n«Verpasst» feuert, wenn ein Wecker mit Klingeldauer unbeantwortet verstummt. Der Knopf erscheint nur bei solchen Weckern.\nEin Webhook kann auf mehrere Auslöser reagieren.\n\nBeispiel: Wecker um 07:00.\nWebhook 1, «Vor dem Wecken» 30 Minuten: Um 06:30 beginnt das Licht langsam heller zu werden. Ab jetzt zeigt Wakora den Wecker mit «Beenden» in der Statusleiste und auf dem Sperrbildschirm.\nWebhook 2, «Vorzeitig beendet»: Wachst du um 06:45 auf und tippst dort auf «Beenden», schaltet er das Licht ganz ein. Der Wecker klingelt nicht mehr.\nWebhook 3, «Beenden»: Schläfst du durch, klingelt der Wecker um 07:00. Beendest du ihn, startet er zum Beispiel das Radio in der Küche.</string>
     <string name="cast_snoozed_title">Geschlummert</string>
     <string name="cast_snoozed_text">Geschlummert am %1$s, klingelt wieder um %2$s.</string>
 </resources>
