@@ -69,6 +69,7 @@ import app.wakora.ui.sound.SoundMissingColor
 import app.wakora.ui.sound.SoundPickerDialog
 import app.wakora.ui.sound.soundSummary
 import app.wakora.ui.components.AuroraBackground
+import app.wakora.ui.components.RingDurationChooser
 import app.wakora.ui.components.ValueSlider
 import app.wakora.ui.components.stepTick
 import app.wakora.ui.scrubber.TimeScrubberScreen
@@ -100,14 +101,14 @@ private const val TRY_OUT_DELAY_MS = 600L
 
 private fun Alarm.sameSettings(other: Alarm) =
   days == other.days && date == other.date && label == other.label && gentleWake == other.gentleWake && challenge == other.challenge &&
-    ringtoneUri == other.ringtoneUri && vibrate == other.vibrate && snoozeMinutes == other.snoozeMinutes &&
+    ringtoneUri == other.ringtoneUri && vibrate == other.vibrate && snoozeMinutes == other.snoozeMinutes && ringMinutes == other.ringMinutes &&
     automations == other.automations && castDeviceId == other.castDeviceId && castDeviceName == other.castDeviceName &&
     castVolume == other.castVolume && phoneDuringCast == other.phoneDuringCast
 
 /** [this] with the settings edited in [AlarmSettingsPanel] taken from [draft]; time and switch stay. */
 private fun Alarm.withSettingsOf(draft: Alarm) = copy(
   days = draft.days, date = draft.date, label = draft.label, gentleWake = draft.gentleWake, challenge = draft.challenge,
-  ringtoneUri = draft.ringtoneUri, vibrate = draft.vibrate, snoozeMinutes = draft.snoozeMinutes,
+  ringtoneUri = draft.ringtoneUri, vibrate = draft.vibrate, snoozeMinutes = draft.snoozeMinutes, ringMinutes = draft.ringMinutes,
   automations = draft.automations, castDeviceId = draft.castDeviceId, castDeviceName = draft.castDeviceName,
   castVolume = draft.castVolume, phoneDuringCast = draft.phoneDuringCast,
 )
@@ -125,6 +126,8 @@ fun AlarmSettingsPanel(
   onDelete: () -> Unit,
   pageColors: List<Color>? = null,
   onDuplicate: ((Alarm) -> Unit)? = null,
+  /** Ring duration from the settings, for alarms set to the default; 0 = without a limit. */
+  defaultRingMinutes: Int = 0,
 ) {
   val context = LocalContext.current
   val locale = LocalConfiguration.current.locales[0]
@@ -253,6 +256,14 @@ fun AlarmSettingsPanel(
         valueRange = 1f..30f,
         steps = 28,
       )
+      Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
+      RingDurationChooser(
+        minutes = draft.ringMinutes,
+        onMinutes = { draft = draft.copy(ringMinutes = it) },
+        defaultMinutes = defaultRingMinutes,
+        modifier = Modifier.padding(top = 6.dp),
+      )
+      Text(stringResource(R.string.ring_duration_alarm_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
     }
 
     Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary)) {
@@ -261,6 +272,7 @@ fun AlarmSettingsPanel(
         if (automation.type != AutomationType.WEBHOOK) return@forEachIndexed
         AutomationEditor(
           alarm = draft,
+          ringLimited = draft.ringLimitMinutes(defaultRingMinutes) > 0,
           automation = automation,
           onChange = { changed -> draft = draft.copy(automations = draft.automations.toMutableList().also { it[index] = changed }) },
           onRemove = { draft = draft.copy(automations = draft.automations.filterIndexed { i, _ -> i != index }) },
@@ -481,7 +493,7 @@ private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)? = n
 }
 
 @Composable
-private fun AutomationEditor(alarm: Alarm, automation: Automation, onChange: (Automation) -> Unit, onRemove: () -> Unit) {
+private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Automation, onChange: (Automation) -> Unit, onRemove: () -> Unit) {
   val view = LocalView.current
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
@@ -511,7 +523,11 @@ private fun AutomationEditor(alarm: Alarm, automation: Automation, onChange: (Au
         AutomationTrigger.SNOOZE to R.string.trigger_snooze,
         AutomationTrigger.DISMISS to R.string.trigger_dismiss,
         AutomationTrigger.EARLY_DISMISS to R.string.trigger_early_dismiss,
-      ).forEach { (trigger, label) ->
+        AutomationTrigger.MISSED to R.string.trigger_missed,
+      ).filter { (trigger, _) ->
+        // "Missed" only where the alarm can fall silent; still shown while chosen, so it can be taken off.
+        trigger != AutomationTrigger.MISSED || ringLimited || trigger in automation.triggers
+      }.forEach { (trigger, label) ->
         val sel = trigger in automation.triggers
         Box(
           Modifier
@@ -549,6 +565,9 @@ private fun AutomationEditor(alarm: Alarm, automation: Automation, onChange: (Au
     }
     if (AutomationTrigger.DISMISS in automation.triggers) {
       Text(stringResource(R.string.trigger_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+    if (AutomationTrigger.MISSED in automation.triggers) {
+      Text(stringResource(R.string.trigger_missed_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
     }
     if (AutomationTrigger.EARLY_DISMISS in automation.triggers) {
       Text(stringResource(R.string.trigger_early_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))

@@ -80,6 +80,8 @@ class AlarmRingService : Service() {
   private var earlyRingAt: Long? = null
   /** From the settings: how long the alarm takes to reach its full volume. */
   private var crescendoSeconds = 30
+  /** From the alarm or the settings: minutes it rings when nobody reacts; 0 = without a limit. */
+  private var ringLimitMinutes = 0
   /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
   private var notificationColor: Int? = null
   /** Held while the alarm sounds, so other playback pauses; see [holdAudioFocus]. */
@@ -127,6 +129,7 @@ class AlarmRingService : Service() {
       _state.value = RingingState(alarm, mode)
       startForeground(buildNotification(alarm, mode))
       crescendoSeconds = settings.crescendoSeconds
+      ringLimitMinutes = alarm.ringLimitMinutes(settings.ringMinutes)
       // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
       val defaultSound = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) null else settings.defaultSound
       // The timer has a sound of its own if one is chosen; like an alarm without one it falls back to the default.
@@ -175,7 +178,7 @@ class AlarmRingService : Service() {
         if (!tryingOut) EarlyCastService.ringing(alarm.id, toCast)
         if (toCast) startCast(alarm, checkNotNull(castId), candidates, wanted) else ringPhone(candidates, wanted)
         if (alarm.vibrate) startVibration()
-        handler.postDelayed({ onTimeout(alarm) }, RING_TIMEOUT_MS)
+        if (ringLimitMinutes > 0) handler.postDelayed({ onTimeout(alarm) }, ringLimitMinutes * 60_000L)
       }
     }
   }
@@ -500,7 +503,9 @@ class AlarmRingService : Service() {
     return VibrationEffect.createWaveform(timings, amplitudes, (rounds - 1) * 2)
   }
 
+  /** Nobody reacted within the ring duration: falls silent, shows as missed and fires the automations set for that. */
   private fun onTimeout(alarm: Alarm) {
+    fireAutomations(alarm, AutomationTrigger.MISSED)
     val text = getString(R.string.alarm_missed, "%02d:%02d".format(alarm.hour, alarm.minute))
     getSystemService(NotificationManager::class.java).notify(
       Notifications.ID_MISSED,
@@ -623,8 +628,6 @@ class AlarmRingService : Service() {
     private const val VIBRATION_RAMP_ROUNDS = 8
     private const val ACTION_DISMISS = "app.wakora.ring.DISMISS"
     private const val ACTION_SNOOZE = "app.wakora.ring.SNOOZE"
-    /** Stop ringing after ten minutes nobody reacted. */
-    private const val RING_TIMEOUT_MS = 10 * 60_000L
     /** How long a radio stream may stay without sound before the fallback rings. */
     private const val STREAM_GRACE_MS = 10_000L
     /** Phone volume while the alarm plays on a cast device and the phone rings along quietly. */

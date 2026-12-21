@@ -57,6 +57,11 @@ data class AppSettings(
   val appHaptics: Boolean = true,
   /** Seconds over which an alarm grows from soft to its full volume, on the phone and on cast devices; 0 = full at once. */
   val crescendoSeconds: Int = 30,
+  /**
+   * How long an alarm rings when nobody reacts, for alarms that use the default; 0 = without a
+   * limit, otherwise minutes. The timer follows it too.
+   */
+  val ringMinutes: Int = 0,
   /** Page the app opens on; null opens [lastPage]. */
   val startPage: Page? = null,
   /** Page shown last, kept for the next start. */

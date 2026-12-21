@@ -45,6 +45,7 @@ import app.wakora.R
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.rotate
 import app.wakora.ui.components.InfoBox
+import app.wakora.ui.components.RingDurationChooser
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
@@ -149,6 +150,7 @@ fun SettingsScreen(
   onThemes: () -> Unit,
   onAppHaptics: (Boolean) -> Unit,
   onCrescendo: (Int) -> Unit,
+  onRingMinutes: (Int) -> Unit,
   onStartPage: (Page?) -> Unit,
   onPageOrder: (List<Page>) -> Unit,
   onHiddenPages: (Set<Page>) -> Unit,
@@ -277,6 +279,23 @@ fun SettingsScreen(
           )
         }
       }
+    }
+    // How long alarms ring when nobody reacts: without a limit by default, or a duration chosen freely.
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.ring_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      RingDurationChooser(
+        minutes = settings.ringMinutes,
+        onMinutes = { onRingMinutes(it ?: 0) },
+        modifier = Modifier.padding(top = 6.dp),
+      )
     }
     // How alarms stay safe with web links and own files: there is always a sound.
     InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 12.dp))

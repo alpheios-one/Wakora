@@ -284,6 +284,14 @@
     <string name="crescendo">Volume croissant</string>
     <string name="crescendo_summary">Le temps que met une alarme pour passer du volume doux au volume maximal, sur le téléphone et sur les appareils Cast.</string>
     <string name="crescendo_off">Désactivé</string>
+    <string name="ring_duration">Durée de sonnerie</string>
+    <string name="ring_duration_summary">Durée pendant laquelle une alarme sonne si personne ne réagit. Ensuite, elle se tait et est signalée comme manquée. S\'applique à toutes les alarmes réglées sur « Par défaut » et au minuteur.</string>
+    <string name="ring_unlimited">Sans limite</string>
+    <string name="ring_minutes_short" tools:ignore="PluralsCandidate">%1$d min</string>
+    <string name="ring_default">Par défaut (%1$s)</string>
+    <string name="ring_own">Durée personnalisée</string>
+    <string name="ring_limit" tools:ignore="PluralsCandidate">Se tait après %1$d min</string>
+    <string name="ring_duration_alarm_hint">Durée pendant laquelle cette alarme sonne si personne ne réagit. « Par défaut » suit la durée de sonnerie des réglages. Avec une durée, l\'alarme se tait ensuite, est signalée comme manquée et déclenche ses webhooks réglés sur « Manquée ».</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Appareil Cast non joignable</string>
     <string name="cast_failed_text">%1$s n\'a pas pu être joint ou a cessé de jouer. Le téléphone a sonné à la place.</string>
@@ -312,8 +320,10 @@
     <string name="trigger_early_dismiss">Arrêt anticipé</string>
     <string name="trigger_early_dismiss_hint">Se déclenche quand tu arrêtes l\'alarme avant l\'heure. Dès le premier webhook « Avant le réveil », Wakora affiche pour cela l\'alarme avec « Arrêter » dans la barre d\'état et sur l\'écran de verrouillage. L\'alarme ne sonne alors pas. Si l\'alarme joue sur un appareil Cast, Pause ou Arrêt sur celui-ci la termine aussi.</string>
     <string name="trigger_early_dismiss_missing">Il faut aussi un webhook « Avant le réveil » avec une avance, sinon il n\'y a pas de créneau pour arrêter l\'alarme en avance.</string>
+    <string name="trigger_missed">Manquée</string>
+    <string name="trigger_missed_hint">Se déclenche quand l\'alarme se tait sans réponse après sa durée de sonnerie et est signalée comme manquée. Pas quand tu l\'arrêtes toi-même.</string>
     <string name="triggers_info_title">Comment fonctionnent les déclencheurs</string>
-    <string name="triggers_info_text">« Avant le réveil » se déclenche à l\'heure de l\'alarme ou jusqu\'à 30 minutes avant.\n« Répétition » se déclenche à chaque répétition.\n« Arrêt » se déclenche quand tu arrêtes l\'alarme qui sonne.\n« Arrêt anticipé » se déclenche quand tu arrêtes l\'alarme avant l\'heure. Elle ne sonne alors pas.\nUn webhook peut réagir à plusieurs déclencheurs.\n\nExemple : alarme à 07:00.\nWebhook 1, « Avant le réveil » 30 minutes : à 06:30, la lumière commence à s\'allumer doucement. Dès lors, Wakora affiche l\'alarme avec « Arrêter » dans la barre d\'état et sur l\'écran de verrouillage.\nWebhook 2, « Arrêt anticipé » : si tu te réveilles à 06:45 et touches « Arrêter », il allume la lumière en grand. L\'alarme ne sonne plus.\nWebhook 3, « Arrêt » : si tu dors encore, l\'alarme sonne à 07:00. Quand tu l\'arrêtes, il allume par exemple la radio de la cuisine.</string>
+    <string name="triggers_info_text">« Avant le réveil » se déclenche à l\'heure de l\'alarme ou jusqu\'à 30 minutes avant.\n« Répétition » se déclenche à chaque répétition.\n« Arrêt » se déclenche quand tu arrêtes l\'alarme qui sonne.\n« Arrêt anticipé » se déclenche quand tu arrêtes l\'alarme avant l\'heure. Elle ne sonne alors pas.\n« Manquée » se déclenche quand une alarme avec durée de sonnerie se tait sans réponse. Le bouton n\'apparaît que pour ces alarmes.\nUn webhook peut réagir à plusieurs déclencheurs.\n\nExemple : alarme à 07:00.\nWebhook 1, « Avant le réveil » 30 minutes : à 06:30, la lumière commence à s\'allumer doucement. Dès lors, Wakora affiche l\'alarme avec « Arrêter » dans la barre d\'état et sur l\'écran de verrouillage.\nWebhook 2, « Arrêt anticipé » : si tu te réveilles à 06:45 et touches « Arrêter », il allume la lumière en grand. L\'alarme ne sonne plus.\nWebhook 3, « Arrêt » : si tu dors encore, l\'alarme sonne à 07:00. Quand tu l\'arrêtes, il allume par exemple la radio de la cuisine.</string>
     <string name="cast_snoozed_title">Répétition activée</string>
     <string name="cast_snoozed_text">Répétition sur %1$s, nouvelle sonnerie à %2$s.</string>
 </resources>

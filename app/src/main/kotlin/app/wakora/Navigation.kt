@@ -65,6 +65,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
             onThemes = { backStack.add(Themes(themePage)) },
             onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
             onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
+            onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
             onStartPage = { page -> vm.updateSettings { it.copy(startPage = page) } },
             onPageOrder = { order -> vm.updateSettings { it.copy(pageOrder = order) } },
             onHiddenPages = { hidden -> vm.updateSettings { it.copy(hiddenPages = hidden) } },
