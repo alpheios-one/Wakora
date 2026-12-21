@@ -1,3 +1,7 @@
+## 0.4.6 | 2026-12-21
+- Widget: the time, the date and the next alarm are always shown and adapt to the size. In small widgets everything gets smaller and the date shorter, instead of a line disappearing.
+- While an alarm is snoozed, the widget shows the snooze time.
+
 ## 0.4.5 | 2026-12-21
 - Back up and restore alarms: all alarms, settings, radio stations and services can be saved to a file and read back, for example when you change phones.
 

@@ -1,3 +1,7 @@
+## 0.4.6 | 2026-12-21
+- Widget: a hora, a data e o próximo alarme são sempre exibidos e se ajustam ao tamanho. Em widgets pequenos tudo fica menor e a data mais curta, em vez de uma linha sumir.
+- Enquanto um alarme está em soneca, o widget mostra o horário da soneca.
+
 ## 0.4.5 | 2026-12-21
 - Salvar e restaurar alarmes: todos os alarmes, configurações, estações de rádio e serviços podem ser salvos em um arquivo e lidos de volta, por exemplo ao trocar de celular.
 
