@@ -1,3 +1,6 @@
+## 0.4.7 | 2026-12-21
+- Lors de la modification d’une alarme, du choix d’un son ou d’un appareil de diffusion, une courte vibration signale désormais que tu atteins le haut ou le bas de la page.
+
 ## 0.4.6 | 2026-12-21
 - Widget : l’heure, la date et la prochaine alarme sont toujours affichées et s’adaptent à la taille. Dans les petits widgets, tout devient plus petit et la date plus courte, au lieu qu’une ligne disparaisse.
 - Pendant la répétition d’une alarme, le widget affiche l’heure de la répétition.

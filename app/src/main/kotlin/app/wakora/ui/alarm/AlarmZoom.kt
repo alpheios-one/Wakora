@@ -1,5 +1,7 @@
 package app.wakora.ui.alarm
 
+import app.wakora.ui.components.rememberEdgeHaptics
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -136,6 +138,7 @@ fun AlarmZoom(
         .fillMaxSize()
         .graphicsLayer { alpha = ((progress.value - 0.55f) / 0.45f).coerceIn(0f, 1f) }
         .safeDrawingPadding()
+        .nestedScroll(rememberEdgeHaptics())
         .verticalScroll(rememberScrollState())
         .padding(horizontal = 20.dp)
     ) {

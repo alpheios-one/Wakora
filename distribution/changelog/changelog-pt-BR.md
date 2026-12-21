@@ -1,3 +1,6 @@
+## 0.4.7 | 2026-12-21
+- Ao editar um alarme, escolher um som ou escolher um dispositivo de transmissão, uma vibração curta agora avisa quando você chega ao topo ou ao fim da página.
+
 ## 0.4.6 | 2026-12-21
 - Widget: a hora, a data e o próximo alarme são sempre exibidos e se ajustam ao tamanho. Em widgets pequenos tudo fica menor e a data mais curta, em vez de uma linha sumir.
 - Enquanto um alarme está em soneca, o widget mostra o horário da soneca.
