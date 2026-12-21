@@ -67,4 +67,11 @@ class WebhookServicesTest {
     assertNull(read.serviceId)
     assertEquals("", read.event)
   }
+
+  @Test
+  fun addressSchemeIsWrittenInLowerCase() {
+    assertEquals("https://Hub.example/A?b=C", WebhookServices.normalizeUrl("  Https://Hub.example/A?b=C "))
+    assertEquals("http://127.0.0.1:8787/x", WebhookServices.normalizeUrl("HTTP://127.0.0.1:8787/x"))
+    assertEquals("not an address", WebhookServices.normalizeUrl("not an address"))
+  }
 }
