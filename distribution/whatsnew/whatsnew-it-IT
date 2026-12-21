@@ -1,4 +1,3 @@
-Novità nella versione 0.3.2:
-• Se la sveglia suona su un dispositivo Cast come un Nest Hub, il dispositivo la mostra prima dell'orario appena è impostato un webhook «Spegnimento anticipato». «Hey Google, stop» la termina allora in anticipo e non suona.
-• «Hey Google, stop» mentre suona termina la sveglia. Il telefono non suona più forte dopo.
-• Duplica una sveglia: la copia mantiene impostazioni e webhook e resta disattivata.
+Novità nella versione 0.4.0:
+• Le sveglie ora suonano senza limite di tempo finché non reagisci. Nelle impostazioni o per ogni sveglia puoi fissare una durata della suoneria. Poi la sveglia si zittisce e viene segnalata come persa.
+• Nuovo attivatore webhook «Persa».

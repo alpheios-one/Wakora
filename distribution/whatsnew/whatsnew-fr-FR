@@ -1,4 +1,3 @@
-Nouveau dans la version 0.3.2 :
-• Si l'alarme joue sur un appareil Cast comme un Nest Hub, l'appareil l'affiche avant l'heure dès qu'un webhook « Arrêt anticipé » est configuré. « Hey Google, stop » l'arrête alors en avance, sans sonnerie.
-• « Hey Google, stop » pendant la sonnerie arrête l'alarme. Le téléphone ne sonne plus fort ensuite.
-• Dupliquer une alarme : la copie reprend tous les réglages et webhooks et reste désactivée.
+Nouveau dans la version 0.4.0 :
+• Les alarmes sonnent désormais sans limite de temps jusqu'à ce que tu réagisses. Dans les réglages ou pour chaque alarme, tu peux fixer une durée de sonnerie. L'alarme se tait ensuite et est signalée comme manquée.
+• Nouveau déclencheur de webhook « Manquée ».
