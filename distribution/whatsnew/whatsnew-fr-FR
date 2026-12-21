@@ -1,2 +1,4 @@
-Nouveau dans la version 0.3.1 :
-• Dupliquer une alarme : la copie reprend tous les réglages et webhooks. Elle reste désactivée jusqu'à ce que tu l'ajustes et l'actives.
+Nouveau dans la version 0.3.2 :
+• Si l'alarme joue sur un appareil Cast comme un Nest Hub, l'appareil l'affiche avant l'heure dès qu'un webhook « Arrêt anticipé » est configuré. « Hey Google, stop » l'arrête alors en avance, sans sonnerie.
+• « Hey Google, stop » pendant la sonnerie arrête l'alarme. Le téléphone ne sonne plus fort ensuite.
+• Dupliquer une alarme : la copie reprend tous les réglages et webhooks et reste désactivée.

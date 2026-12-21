@@ -1,2 +1,4 @@
-Neu in Version 0.3.1:
-• Wecker duplizieren: Die Kopie übernimmt alle Einstellungen und Webhooks. Sie bleibt ausgeschaltet, bis du sie anpasst und einschaltest.
+Neu in Version 0.3.2:
+• Spielt der Wecker auf einem Cast-Gerät wie einem Nest Hub, zeigt das Gerät ihn schon vor der Weckzeit an, sobald ein Webhook «Vorzeitig beendet» eingerichtet ist. «Hey Google, stopp» beendet ihn dann vorzeitig, und er klingelt nicht.
+• «Hey Google, stopp» während des Weckens beendet den Wecker. Das Handy klingelt danach nicht mehr laut weiter.
+• Wecker duplizieren: Die Kopie übernimmt alle Einstellungen und Webhooks und bleibt ausgeschaltet.

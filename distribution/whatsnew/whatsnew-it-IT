@@ -1,2 +1,4 @@
-Novità nella versione 0.3.1:
-• Duplica una sveglia: la copia mantiene tutte le impostazioni e i webhook. Resta disattivata finché non la modifichi e la attivi.
+Novità nella versione 0.3.2:
+• Se la sveglia suona su un dispositivo Cast come un Nest Hub, il dispositivo la mostra prima dell'orario appena è impostato un webhook «Spegnimento anticipato». «Hey Google, stop» la termina allora in anticipo e non suona.
+• «Hey Google, stop» mentre suona termina la sveglia. Il telefono non suona più forte dopo.
+• Duplica una sveglia: la copia mantiene impostazioni e webhook e resta disattivata.

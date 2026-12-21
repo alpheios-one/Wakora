@@ -1,2 +1,4 @@
-Novidades na versão 0.3.1:
-• Duplicar um alarme: a cópia mantém todas as configurações e webhooks. Ela fica desativada até você ajustá-la e ativá-la.
+Novidades na versão 0.3.2:
+• Se o alarme tocar em um dispositivo Cast como um Nest Hub, o dispositivo o mostra antes do horário assim que houver um webhook «Encerrado antes» configurado. «Ok Google, parar» o encerra antes, e ele não toca.
+• «Ok Google, parar» enquanto toca encerra o alarme. O telefone não toca mais alto depois.
+• Duplicar um alarme: a cópia mantém configurações e webhooks e fica desativada.
