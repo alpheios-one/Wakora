@@ -82,9 +82,10 @@ class CastRinger(
     override fun onSessionResumeFailed(session: CastSession, error: Int) = fail("session resume failed ($error)")
     override fun onSessionSuspended(session: CastSession, reason: Int) = fail("connection lost ($reason)")
     override fun onSessionEnded(session: CastSession, error: Int) {
-      // Ended from the device or by the user there while it played: like stop. Anything else is a failure.
+      // Ended from the device or by the user there (also by voice) while it played: like stop. Anything else is a failure.
       if (finished) return
-      if (playing && error == 0) end { listener.onStoppedOnDevice() } else fail("session ended ($error)")
+      val byUser = error == 0 || error == CastDevices.STOPPED_BY_VOICE
+      if (playing && byUser) end { listener.onStoppedOnDevice() } else fail("session ended ($error)")
     }
     override fun onSessionStarting(session: CastSession) = Unit
     override fun onSessionEnding(session: CastSession) = Unit
