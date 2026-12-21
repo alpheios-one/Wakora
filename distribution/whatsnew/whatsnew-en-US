@@ -1,2 +1,4 @@
-New in version 0.3.1:
-• Duplicate an alarm: the copy keeps all settings and webhooks. It stays switched off until you adjust it and switch it on.
+New in version 0.3.2:
+• If the alarm plays on a cast device such as a Nest Hub, the device shows it before the alarm time as soon as a "Dismissed early" webhook is set up. "Hey Google, stop" then ends it early, and it does not ring.
+• "Hey Google, stop" while the alarm sounds ends it. The phone no longer rings loudly afterwards.
+• Duplicate an alarm: the copy keeps all settings and webhooks and stays switched off.

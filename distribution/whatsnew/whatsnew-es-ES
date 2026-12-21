@@ -1,2 +1,4 @@
-Novedades de la versión 0.3.1:
-• Duplicar una alarma: la copia conserva todos los ajustes y webhooks. Queda desactivada hasta que la ajustes y la actives.
+Novedades de la versión 0.3.2:
+• Si la alarma suena en un dispositivo Cast como un Nest Hub, el dispositivo la muestra antes de la hora en cuanto hay un webhook «Detenida antes» configurado. «Hey Google, para» la termina entonces antes y no suena.
+• «Hey Google, para» mientras suena termina la alarma. El teléfono ya no suena fuerte después.
+• Duplicar una alarma: la copia conserva ajustes y webhooks y queda desactivada.
