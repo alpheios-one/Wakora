@@ -290,6 +290,24 @@
     <string name="ring_own">Own duration</string>
     <string name="ring_limit" tools:ignore="PluralsCandidate">Falls silent after %1$d min</string>
     <string name="ring_duration_alarm_hint">How long this alarm rings when nobody reacts. “Default” follows the ring duration in the settings. With a duration, the alarm then falls silent, shows as missed and fires its webhooks set to “Missed”.</string>
+    <string name="section_webhooks">Webhooks</string>
+    <string name="section_webhooks_summary">How Wakora calls addresses in your home network.</string>
+    <string name="local_trust">Trust devices in the home network</string>
+    <string name="local_trust_summary">Devices such as a smart home hub often have a certificate they issued themselves. Android refuses such connections. Here you choose whether Wakora trusts them anyway. Only for addresses in your home network and only for encrypted https connections; addresses on the internet are always fully checked.</string>
+    <string name="local_trust_off">Off</string>
+    <string name="local_trust_ask">Ask</string>
+    <string name="local_trust_auto">Automatic</string>
+    <string name="local_trust_off_hint">Only certificates from a public certificate authority.</string>
+    <string name="local_trust_ask_hint">When you test a webhook, Wakora asks once whether to trust the device. If its certificate changes later, you confirm again.</string>
+    <string name="local_trust_auto_hint">Wakora trusts devices in the home network by itself and quietly accepts a renewed certificate too.</string>
+    <string name="trusted_devices">Trusted devices</string>
+    <string name="trusted_device_remove">Remove</string>
+    <string name="test_untrusted">Device not trusted yet.</string>
+    <string name="test_local_blocked">Self-issued certificate. Switch on “Trust devices in the home network” in the settings.</string>
+    <string name="test_trusted_now">Trusted. Test again.</string>
+    <string name="trust_device_title">Trust this device?</string>
+    <string name="trust_device_text">%1$s uses a certificate it issued itself.\n\nFingerprint (SHA-256):\n%2$s\n\nIf you trust it, Wakora calls this device with this certificate from now on.</string>
+    <string name="trust_device">Trust</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast device not reachable</string>
     <string name="cast_failed_text">%1$s could not be reached or stopped playing. The phone rang instead.</string>

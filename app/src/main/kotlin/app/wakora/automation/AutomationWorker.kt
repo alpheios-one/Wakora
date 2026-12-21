@@ -24,14 +24,22 @@ import app.wakora.data.Alarm
 import app.wakora.data.Automation
 import app.wakora.data.AutomationTrigger
 import app.wakora.data.AutomationType
+import app.wakora.data.LocalTrustMode
 import app.wakora.wakora
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.MalformedURLException
 import java.net.URL
+import java.security.KeyStore
 import java.time.Instant
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -78,6 +86,11 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         Result.failure()
       }
       is WebhookOutcome.Failed -> Result.retry()
+      // Waits for the user to trust the device, or it is not trusted at all: trying again changes nothing.
+      is WebhookOutcome.UntrustedDevice -> {
+        Log.w(TAG, "Webhook for alarm ${alarm.id}: device ${outcome.device} not trusted")
+        Result.failure()
+      }
       is WebhookOutcome.Answered -> when (outcome.code) {
         in 200..299 -> Result.success()
         408, 429, in 500..599 -> Result.retry()
@@ -138,8 +151,13 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
       if (url == null || !webhookUrlAllowed(context, automation.url)) return@withContext WebhookOutcome.InvalidUrl
       val method = automation.method.uppercase().takeIf { it in setOf("GET", "POST", "PUT") } ?: "POST"
       val body = automation.body.ifBlank { defaultPayload(alarm, automation, ringAt, trigger) }
+      val settingsRepo = context.wakora.settings
+      val settings = settingsRepo.settings.first()
+      val device = LocalTrust.deviceKey(url)
+      var trust: LocalTrustManager? = null
       try {
         val conn = url.openConnection() as HttpURLConnection
+        if (conn is HttpsURLConnection) trust = trustLocalDevices(conn, settings.localTrust, settings.trustedDevices[device])
         try {
           conn.requestMethod = method
           conn.connectTimeout = 15_000
@@ -151,14 +169,48 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
           }
           val code = conn.responseCode
           Log.i(TAG, "Webhook for alarm ${alarm.id} answered $code")
+          // Automatic trust: the certificate is remembered, a renewed one replaces the old without a word.
+          val seen = trust?.localFingerprint
+          if (trust?.acceptedAsLocal == true && seen != null && settings.trustedDevices[device] != seen) {
+            settingsRepo.update { it.copy(trustedDevices = it.trustedDevices + (device to seen)) }
+          }
           WebhookOutcome.Answered(code)
         } finally {
           conn.disconnect()
         }
       } catch (e: IOException) {
         Log.w(TAG, "Webhook for alarm ${alarm.id} failed", e)
-        WebhookOutcome.Failed(e.message ?: e.javaClass.simpleName)
+        // A device in the home network that only the user's trust would let through.
+        val refused = trust?.localFingerprint
+        if (refused != null && trust?.acceptedAsLocal == false) {
+          WebhookOutcome.UntrustedDevice(device, refused, canTrust = settings.localTrust == LocalTrustMode.ASK)
+        } else {
+          WebhookOutcome.Failed(e.message ?: e.javaClass.simpleName)
+        }
       }
+    }
+
+    /** Remembers [fingerprint] as the trusted certificate of [device], after the user confirmed it. */
+    suspend fun trustDevice(context: Context, device: String, fingerprint: String) {
+      context.wakora.settings.update { it.copy(trustedDevices = it.trustedDevices + (device to fingerprint)) }
+    }
+
+    /**
+     * Lets [conn] also accept a device in the home network with a certificate no public authority
+     * signed, as [mode] allows; [trusted] is the fingerprint remembered for it. The usual check runs first.
+     */
+    private fun trustLocalDevices(conn: HttpsURLConnection, mode: LocalTrustMode, trusted: String?): LocalTrustManager? {
+      val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+      factory.init(null as KeyStore?)
+      val default = factory.trustManagers.filterIsInstance<X509TrustManager>().firstOrNull() ?: return null
+      val manager = LocalTrustManager(default, mode, trusted)
+      val tls = SSLContext.getInstance("TLS")
+      tls.init(null, arrayOf(manager), null)
+      conn.sslSocketFactory = tls.socketFactory
+      // Such certificates often name the device differently than the address used; the trust is in the certificate itself.
+      val usual = conn.hostnameVerifier
+      conn.hostnameVerifier = HostnameVerifier { host, session -> usual.verify(host, session) || manager.acceptedAsLocal }
+      return manager
     }
 
     fun enqueue(context: Context, alarmId: Int, index: Int, ringAt: Long, trigger: AutomationTrigger = AutomationTrigger.BEFORE_RING) {
@@ -178,4 +230,9 @@ sealed interface WebhookOutcome {
   data object InvalidUrl : WebhookOutcome
   data class Answered(val code: Int) : WebhookOutcome
   data class Failed(val reason: String) : WebhookOutcome
+  /**
+   * A device in the home network with a certificate no public authority signed, not trusted:
+   * [canTrust] when the settings let the user trust it now (with [fingerprint]).
+   */
+  data class UntrustedDevice(val device: String, val fingerprint: String, val canTrust: Boolean) : WebhookOutcome
 }

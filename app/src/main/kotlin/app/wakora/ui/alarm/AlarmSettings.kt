@@ -500,6 +500,8 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
   // Result of the last test: null = none yet; testing shows while a call runs.
   var testResult by remember(automation.url, automation.method, automation.body) { mutableStateOf<Pair<Int, Any?>?>(null) }
   var testing by remember { mutableStateOf(false) }
+  // A device in the home network the user may trust now, after a test found it.
+  var trustAsk by remember { mutableStateOf<WebhookOutcome.UntrustedDevice?>(null) }
   Column(
     Modifier
       .padding(vertical = 6.dp)
@@ -633,6 +635,10 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
                   is WebhookOutcome.Answered ->
                     if (outcome.code in 200..299) R.string.test_ok to outcome.code
                     else R.string.test_refused to outcome.code
+                  is WebhookOutcome.UntrustedDevice -> {
+                    if (outcome.canTrust) trustAsk = outcome
+                    (if (outcome.canTrust) R.string.test_untrusted else R.string.test_local_blocked) to null
+                  }
                 }
                 testing = false
               }
@@ -644,6 +650,23 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
       testResult?.let { (res, arg) ->
         Text(if (arg == null) stringResource(res) else stringResource(res, arg), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(start = 12.dp).weight(1f))
       }
+    }
+    trustAsk?.let { ask ->
+      AlertDialog(
+        onDismissRequest = { trustAsk = null },
+        title = { Text(stringResource(R.string.trust_device_title)) },
+        text = { Text(stringResource(R.string.trust_device_text, ask.device, ask.fingerprint)) },
+        confirmButton = {
+          TextButton(onClick = {
+            trustAsk = null
+            scope.launch {
+              AutomationWorker.trustDevice(context, ask.device, ask.fingerprint)
+              testResult = R.string.test_trusted_now to null
+            }
+          }) { Text(stringResource(R.string.trust_device)) }
+        },
+        dismissButton = { TextButton(onClick = { trustAsk = null }) { Text(stringResource(R.string.cancel)) } },
+      )
     }
   }
 }

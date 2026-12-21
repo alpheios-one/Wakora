@@ -20,6 +20,15 @@ enum class BackgroundAnimation { NONE, MOTES, STARS, SNOW, AURORA, GLOW, FIREFLI
 @Serializable
 enum class TimeInput { SCALE, DIAL, KEYPAD }
 
+/**
+ * Whether webhooks may call devices in the home network whose certificate no public authority
+ * signed (a smart home hub, say): [OFF] never, [ASK] once confirmed for that device (its
+ * certificate is remembered), [AUTO] by themselves, also when the certificate is renewed.
+ * Only for https and only when the address is in the home network.
+ */
+@Serializable
+enum class LocalTrustMode { OFF, ASK, AUTO }
+
 /** A user-defined gradient, colors as ARGB. */
 /** An internet radio station the user added; usable as the sound of any alarm and the timer. */
 @Serializable
@@ -62,6 +71,10 @@ data class AppSettings(
    * limit, otherwise minutes. The timer follows it too.
    */
   val ringMinutes: Int = 0,
+  /** See [LocalTrustMode]. */
+  val localTrust: LocalTrustMode = LocalTrustMode.OFF,
+  /** Devices in the home network trusted so far ("host:port"), each with its certificate's SHA-256 fingerprint. */
+  val trustedDevices: Map<String, String> = emptyMap(),
   /** Page the app opens on; null opens [lastPage]. */
   val startPage: Page? = null,
   /** Page shown last, kept for the next start. */

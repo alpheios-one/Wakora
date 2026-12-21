@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import app.wakora.ui.components.AuroraBackground
+import app.wakora.data.LocalTrustMode
 import app.wakora.data.BackgroundAnimation
 import androidx.compose.ui.text.style.TextDecoration
 import app.wakora.ui.components.edgeBump
@@ -151,6 +152,8 @@ fun SettingsScreen(
   onAppHaptics: (Boolean) -> Unit,
   onCrescendo: (Int) -> Unit,
   onRingMinutes: (Int) -> Unit,
+  onLocalTrust: (LocalTrustMode) -> Unit,
+  onForgetDevice: (String) -> Unit,
   onStartPage: (Page?) -> Unit,
   onPageOrder: (List<Page>) -> Unit,
   onHiddenPages: (Set<Page>) -> Unit,
@@ -397,6 +400,65 @@ fun SettingsScreen(
           ) {
             view.impulse()
             onStartPage(page)
+          }
+        }
+      }
+    }
+
+    SectionHeader(stringResource(R.string.section_webhooks), stringResource(R.string.section_webhooks_summary))
+    // Devices in the home network with a certificate of their own (a smart home hub): never, after asking, or by themselves.
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.local_trust), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.local_trust_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+        listOf(
+          LocalTrustMode.OFF to R.string.local_trust_off,
+          LocalTrustMode.ASK to R.string.local_trust_ask,
+          LocalTrustMode.AUTO to R.string.local_trust_auto,
+        ).forEach { (mode, label) ->
+          val chosen = settings.localTrust == mode
+          Text(
+            stringResource(label),
+            color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
+            fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+            modifier = Modifier
+              .clip(RoundedCornerShape(18.dp))
+              .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
+              .clickable {
+                view.impulse()
+                onLocalTrust(mode)
+              }
+              .padding(horizontal = 14.dp, vertical = 8.dp),
+          )
+        }
+      }
+      Text(
+        stringResource(
+          when (settings.localTrust) {
+            LocalTrustMode.OFF -> R.string.local_trust_off_hint
+            LocalTrustMode.ASK -> R.string.local_trust_ask_hint
+            LocalTrustMode.AUTO -> R.string.local_trust_auto_hint
+          },
+        ),
+        color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp),
+      )
+      if (settings.trustedDevices.isNotEmpty()) {
+        Text(stringResource(R.string.trusted_devices), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+        settings.trustedDevices.keys.sorted().forEach { device ->
+          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(1f)) {
+              Text(device, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
+              // The start of the fingerprint is enough to tell certificates apart at a glance.
+              Text(settings.trustedDevices.getValue(device).take(23) + "…", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+            }
+            TextButton(onClick = { view.impulse(); onForgetDevice(device) }) { Text(stringResource(R.string.trusted_device_remove), color = Color.White) }
           }
         }
       }

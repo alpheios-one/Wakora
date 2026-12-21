@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # Wakora Privacy Policy
 
-Effective date: December 18, 2026
+Effective date: December 21, 2026
 
 Wakora is an alarm clock app for Android. It is made by one private developer and has no
 server of its own. This policy explains what happens with your data when you use Wakora.
@@ -43,8 +43,11 @@ your home network. Google Play services is provided by Google under its own priv
 **Webhooks.** You can let Wakora call web addresses you enter yourself, for example to switch
 on a light before an alarm rings. Each call goes only to the address you entered and contains
 the alarm's label, its ring time and what happened (before ringing, snooze or dismiss).
-Wakora only allows encrypted (HTTPS) addresses. What happens with this data is up to the
-service you call.
+Wakora only allows encrypted (HTTPS) addresses. If you switch on "Trust devices in the home
+network", Wakora also calls devices in your home network whose certificate they issued
+themselves, such as a smart home hub, and keeps the fingerprint of each such certificate on your
+phone. Addresses on the internet are always fully checked. What happens with this data is up to
+the service you call.
 
 ## Permissions
 
