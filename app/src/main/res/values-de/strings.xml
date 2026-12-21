@@ -307,6 +307,20 @@
     <string name="trust_device_title">Diesem Gerät vertrauen?</string>
     <string name="trust_device_text">%1$s verwendet ein selbst ausgestelltes Zertifikat.\n\nFingerabdruck (SHA-256):\n%2$s\n\nVertraust du ihm, ruft Wakora dieses Gerät künftig mit diesem Zertifikat auf.</string>
     <string name="trust_device">Vertrauen</string>
+    <string name="webhook_services">Dienste</string>
+    <string name="webhook_services_summary">Lege einen Dienst einmal mit seiner Grundadresse an. Im Wecker wählst du ihn dann aus und gibst nur noch das Ereignis ein. Änderst du die Adresse hier, gilt sie sofort für alle Wecker.</string>
+    <string name="webhook_service_add">+ Dienst</string>
+    <string name="webhook_service_edit">Bearbeiten</string>
+    <string name="webhook_service">Dienst</string>
+    <string name="webhook_service_name">Name</string>
+    <string name="webhook_service_base">Grundadresse</string>
+    <string name="webhook_service_base_hint">Die Adresse bis und mit dem Gleichheitszeichen vor dem Ereignis, z. B. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
+    <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d Webhooks mit %2$s verknüpft</string>
+    <string name="webhook_target">Ziel</string>
+    <string name="webhook_target_own">Eigene Adresse</string>
+    <string name="webhook_event">Ereignis</string>
+    <string name="webhook_event_preview">Ruft auf: %1$s … %2$s</string>
+    <string name="save">Speichern</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast-Gerät nicht erreichbar</string>
     <string name="cast_failed_text">%1$s war nicht erreichbar oder hat aufgehört zu spielen. Stattdessen hat das Handy geklingelt.</string>

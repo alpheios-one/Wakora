@@ -1,5 +1,14 @@
 package app.wakora.ui.settings
 
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import android.widget.Toast
+import java.util.UUID
+import app.wakora.automation.AutomationWorker
+import app.wakora.data.WebhookServices
+import app.wakora.data.WebhookService
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -158,6 +167,8 @@ fun SettingsScreen(
   onRingMinutes: (Int) -> Unit,
   onLocalTrust: (LocalTrustMode) -> Unit,
   onForgetDevice: (String) -> Unit,
+  onSaveService: (WebhookService, onLinked: (Int) -> Unit) -> Unit,
+  onDeleteService: (WebhookService) -> Unit,
   onStartPage: (Page?) -> Unit,
   onPageOrder: (List<Page>) -> Unit,
   onHiddenPages: (Set<Page>) -> Unit,
@@ -472,6 +483,47 @@ fun SettingsScreen(
       }
     }
 
+    // Services set up once (e.g. a smart home hub): alarms pick one and only add their event.
+    var editService by remember { mutableStateOf<WebhookService?>(null) }
+    val resources = LocalResources.current
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.webhook_services), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.webhook_services_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      settings.webhookServices.forEach { service ->
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+          Column(Modifier.weight(1f)) {
+            Text(service.name, color = Color.White.copy(alpha = 0.95f), fontSize = 14.sp)
+            Text(WebhookServices.host(service.baseUrl), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+          }
+          TextButton(onClick = { view.impulse(); editService = service }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
+        }
+      }
+      TextButton(onClick = { view.impulse(); editService = WebhookService(UUID.randomUUID().toString(), "", "") }, modifier = Modifier.padding(top = 4.dp)) {
+        Text(stringResource(R.string.webhook_service_add), color = Color.White)
+      }
+    }
+    editService?.let { service ->
+      ServiceDialog(
+        service = service,
+        isNew = settings.webhookServices.none { it.id == service.id },
+        onSave = { saved ->
+          editService = null
+          onSaveService(saved) { linked ->
+            if (linked > 0) Toast.makeText(context, resources.getString(R.string.webhook_services_linked, linked, saved.name), Toast.LENGTH_LONG).show()
+          }
+        },
+        onDelete = { editService = null; onDeleteService(service) },
+        onDismiss = { editService = null },
+      )
+    }
+
     SectionHeader(stringResource(R.string.section_use), stringResource(R.string.section_use_summary))
     Row(
       Modifier
@@ -745,6 +797,50 @@ private val animationNames = mapOf(
 )
 
 /** Title of a group of settings with a line saying what it holds. */
+/** Name and base address of a webhook service; the base address must be https. */
+@Composable
+private fun ServiceDialog(service: WebhookService, isNew: Boolean, onSave: (WebhookService) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+  val context = LocalContext.current
+  var name by remember { mutableStateOf(service.name) }
+  var base by remember { mutableStateOf(service.baseUrl) }
+  val baseOk = base.isNotBlank() && AutomationWorker.webhookUrlAllowed(context, base.trim())
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.webhook_service)) },
+    text = {
+      Column {
+        OutlinedTextField(
+          value = name,
+          onValueChange = { name = it },
+          label = { Text(stringResource(R.string.webhook_service_name)) },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+          value = base,
+          onValueChange = { base = it.trim() },
+          label = { Text(stringResource(R.string.webhook_service_base)) },
+          isError = base.isNotEmpty() && !baseOk,
+          supportingText = { Text(stringResource(if (base.isNotEmpty() && !baseOk) R.string.webhook_https_only else R.string.webhook_service_base_hint)) },
+          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+          modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        )
+      }
+    },
+    confirmButton = {
+      TextButton(enabled = name.isNotBlank() && baseOk, onClick = { onSave(service.copy(name = name.trim(), baseUrl = base.trim())) }) {
+        Text(stringResource(R.string.save))
+      }
+    },
+    dismissButton = {
+      Row {
+        if (!isNew) TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) }
+        TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+      }
+    },
+  )
+}
+
 @Composable
 private fun SectionHeader(title: String, summary: String) {
   Text(title, color = Color.White, fontSize = 18.sp, modifier = Modifier.padding(top = 24.dp))

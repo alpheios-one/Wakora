@@ -29,6 +29,14 @@ enum class TimeInput { SCALE, DIAL, KEYPAD }
 @Serializable
 enum class LocalTrustMode { OFF, ASK, AUTO }
 
+/**
+ * A webhook service set up once, e.g. a smart home hub: [baseUrl] is its address up to the event
+ * (key included, e.g. "https://hub/api/trigger?key=…&event="). Webhooks of alarms pick it and
+ * only add their event; see [Automation.targetUrl].
+ */
+@Serializable
+data class WebhookService(val id: String, val name: String, val baseUrl: String)
+
 /** A user-defined gradient, colors as ARGB. */
 /** An internet radio station the user added; usable as the sound of any alarm and the timer. */
 @Serializable
@@ -75,6 +83,8 @@ data class AppSettings(
   val localTrust: LocalTrustMode = LocalTrustMode.OFF,
   /** Devices in the home network trusted so far ("host:port"), each with its certificate's SHA-256 fingerprint. */
   val trustedDevices: Map<String, String> = emptyMap(),
+  /** Webhook services set up once, picked by webhooks of alarms; see [WebhookService]. */
+  val webhookServices: List<WebhookService> = emptyList(),
   /** Page the app opens on; null opens [lastPage]. */
   val startPage: Page? = null,
   /** Page shown last, kept for the next start. */

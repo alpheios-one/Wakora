@@ -50,7 +50,21 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
     return changed
   }
 
-  /** Re-inserts a previously deleted alarm (undo). */
+  /** Changes the automations of every alarm with [transform]; returns how many changed. */
+  suspend fun updateAutomations(transform: (List<Automation>) -> List<Automation>): Int {
+    var changed = 0
+    store.updateData { s ->
+      changed = 0
+      s.copy(alarms = s.alarms.map { a ->
+        val next = transform(a.automations)
+        changed += next.zip(a.automations).count { (n, o) -> n != o }
+        if (next == a.automations) a else a.copy(automations = next)
+      })
+    }
+    return changed
+  }
+
+    /** Re-inserts a previously deleted alarm (undo). */
   suspend fun restore(alarm: Alarm) {
     store.updateData { s ->
       if (s.alarms.any { it.id == alarm.id }) s else s.copy(alarms = s.alarms + alarm)

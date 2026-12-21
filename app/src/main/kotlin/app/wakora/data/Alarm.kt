@@ -42,8 +42,15 @@ data class Automation(
   val triggers: Set<AutomationTrigger> = setOf(AutomationTrigger.BEFORE_RING),
   /** Minutes before the alarm, 0..[MAX_OFFSET_MINUTES]. */
   val offsetMinutes: Int = 0,
-  /** Webhook target; ignored for other types. */
+  /** Webhook target; ignored for other types, and while [serviceId] names a service. */
   val url: String = "",
+  /**
+   * A webhook service from the settings ([AppSettings.webhookServices]): the call goes to its base
+   * address followed by [event]. Null uses [url] as it is.
+   */
+  val serviceId: String? = null,
+  /** With a [serviceId]: what to trigger there, as typed (encoded when called). */
+  val event: String = "",
   /** HTTP method for webhooks, e.g. POST or GET. */
   val method: String = "POST",
   /** Optional request body for webhooks; empty sends the default JSON payload. */

@@ -85,6 +85,8 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
             onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
             onLocalTrust = { mode -> vm.updateSettings { it.copy(localTrust = mode) } },
             onForgetDevice = { device -> vm.updateSettings { it.copy(trustedDevices = it.trustedDevices - device) } },
+            onSaveService = { service, onLinked -> vm.saveService(service, onLinked) },
+            onDeleteService = vm::deleteService,
             onStartPage = { page -> vm.updateSettings { it.copy(startPage = page) } },
             onPageOrder = { order -> vm.updateSettings { it.copy(pageOrder = order) } },
             onHiddenPages = { hidden -> vm.updateSettings { it.copy(hiddenPages = hidden) } },

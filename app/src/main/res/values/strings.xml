@@ -309,6 +309,20 @@
     <string name="trust_device_title">Trust this device?</string>
     <string name="trust_device_text">%1$s uses a certificate it issued itself.\n\nFingerprint (SHA-256):\n%2$s\n\nIf you trust it, Wakora calls this device with this certificate from now on.</string>
     <string name="trust_device">Trust</string>
+    <string name="webhook_services">Services</string>
+    <string name="webhook_services_summary">Set up a service once with its base address. In an alarm you then pick it and only enter the event. If you change the address here, it applies to all alarms at once.</string>
+    <string name="webhook_service_add">+ Service</string>
+    <string name="webhook_service_edit">Edit</string>
+    <string name="webhook_service">Service</string>
+    <string name="webhook_service_name">Name</string>
+    <string name="webhook_service_base">Base address</string>
+    <string name="webhook_service_base_hint">The address up to and including the equals sign before the event, e.g. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
+    <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhooks linked with %2$s</string>
+    <string name="webhook_target">Target</string>
+    <string name="webhook_target_own">Own address</string>
+    <string name="webhook_event">Event</string>
+    <string name="webhook_event_preview">Calls %1$s … %2$s</string>
+    <string name="save">Save</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast device not reachable</string>
     <string name="cast_failed_text">%1$s could not be reached or stopped playing. The phone rang instead.</string>

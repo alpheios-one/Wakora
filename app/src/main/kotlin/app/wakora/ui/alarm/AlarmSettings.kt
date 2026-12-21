@@ -63,6 +63,9 @@ import app.wakora.automation.AutomationWorker
 import app.wakora.ui.components.impulse
 import app.wakora.ui.components.edgeBump
 import app.wakora.data.Alarm
+import app.wakora.data.targetUrl
+import app.wakora.data.WebhookServices
+import app.wakora.data.WebhookService
 import app.wakora.data.TimeInput
 import app.wakora.data.Automation
 import app.wakora.data.AutomationType
@@ -131,6 +134,8 @@ fun AlarmSettingsPanel(
   onDuplicate: ((Alarm) -> Unit)? = null,
   /** Ring duration from the settings, for alarms set to the default; 0 = without a limit. */
   defaultRingMinutes: Int = 0,
+  /** Webhook services from the settings, for webhooks to pick. */
+  webhookServices: List<WebhookService> = emptyList(),
 ) {
   val context = LocalContext.current
   val locale = LocalConfiguration.current.locales[0]
@@ -276,6 +281,7 @@ fun AlarmSettingsPanel(
         AutomationEditor(
           alarm = draft,
           ringLimited = draft.ringLimitMinutes(defaultRingMinutes) > 0,
+          services = webhookServices,
           automation = automation,
           onChange = { changed -> draft = draft.copy(automations = draft.automations.toMutableList().also { it[index] = changed }) },
           onRemove = { draft = draft.copy(automations = draft.automations.filterIndexed { i, _ -> i != index }) },
@@ -496,12 +502,22 @@ private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)? = n
 }
 
 @Composable
-private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Automation, onChange: (Automation) -> Unit, onRemove: () -> Unit) {
+private fun AutomationEditor(
+  alarm: Alarm,
+  ringLimited: Boolean,
+  services: List<WebhookService>,
+  automation: Automation,
+  onChange: (Automation) -> Unit,
+  onRemove: () -> Unit,
+) {
+  // The address actually called: a service's base address with the event, or the own address.
+  val target = automation.targetUrl(services)
+  val service = automation.serviceId?.let { id -> services.firstOrNull { it.id == id } }
   val view = LocalView.current
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   // Result of the last test: null = none yet; testing shows while a call runs.
-  var testResult by remember(automation.url, automation.method, automation.body) { mutableStateOf<Pair<Int, Any?>?>(null) }
+  var testResult by remember(target, automation.method, automation.body) { mutableStateOf<Pair<Int, Any?>?>(null) }
   var testing by remember { mutableStateOf(false) }
   // A device in the home network the user may trust now, after a test found it.
   var trustAsk by remember { mutableStateOf<WebhookOutcome.UntrustedDevice?>(null) }
@@ -515,7 +531,7 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
         WebhookOutcome.InvalidUrl -> R.string.test_invalid_url to null
         is WebhookOutcome.Failed ->
           // Without access to the home network, Android stops the call before it leaves the phone.
-          if (LocalTrust.looksLocal(automation.url) && !LocalTrust.permissionGranted(context)) R.string.test_no_local_network to null
+          if (LocalTrust.looksLocal(target) && !LocalTrust.permissionGranted(context)) R.string.test_no_local_network to null
           else R.string.test_failed to outcome.reason
         is WebhookOutcome.Answered ->
           if (outcome.code in 200..299) R.string.test_ok to outcome.code
@@ -608,18 +624,64 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
     }
     when (automation.type) {
       AutomationType.WEBHOOK -> {
-        OutlinedTextField(
-          value = automation.url,
-          onValueChange = { onChange(automation.copy(url = it.trim())) },
-          label = { Text(stringResource(R.string.webhook_url)) },
-          singleLine = true,
-          isError = automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url),
-          supportingText = if (automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url)) {
-            { Text(stringResource(R.string.webhook_https_only)) }
-          } else null,
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-          modifier = Modifier.fillMaxWidth(),
-        )
+        // Where it goes: its own address, or one of the services set up in the settings.
+        if (services.isNotEmpty()) {
+          Text(stringResource(R.string.webhook_target), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)) {
+            val ownChosen = service == null
+            Box(
+              Modifier
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = if (ownChosen) 0.35f else 0.08f))
+                .clickable {
+                  // The own address starts as what was called so far.
+                  if (!ownChosen) onChange(automation.copy(serviceId = null, url = target, event = ""))
+                }
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) { Text(stringResource(R.string.webhook_target_own), color = Color.White, fontSize = 13.sp) }
+            services.forEach { s ->
+              val sel = service?.id == s.id
+              Box(
+                Modifier
+                  .clip(RoundedCornerShape(10.dp))
+                  .background(Color.White.copy(alpha = if (sel) 0.35f else 0.08f))
+                  .clickable {
+                    if (!sel) {
+                      // An own address of this service keeps its event.
+                      val event = if (target.startsWith(s.baseUrl)) WebhookServices.decodeEvent(target.removePrefix(s.baseUrl)) else automation.event
+                      onChange(automation.copy(serviceId = s.id, event = event, url = ""))
+                    }
+                  }
+                  .padding(horizontal = 10.dp, vertical = 6.dp)
+              ) { Text(s.name, color = Color.White, fontSize = 13.sp) }
+            }
+          }
+        }
+        if (service != null) {
+          OutlinedTextField(
+            value = automation.event,
+            onValueChange = { onChange(automation.copy(event = it)) },
+            label = { Text(stringResource(R.string.webhook_event)) },
+            singleLine = true,
+            supportingText = {
+              Text(stringResource(R.string.webhook_event_preview, WebhookServices.host(service.baseUrl), WebhookServices.encodeEvent(automation.event)))
+            },
+            modifier = Modifier.fillMaxWidth(),
+          )
+        } else {
+          OutlinedTextField(
+            value = automation.url,
+            onValueChange = { onChange(automation.copy(url = it.trim())) },
+            label = { Text(stringResource(R.string.webhook_url)) },
+            singleLine = true,
+            isError = automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url),
+            supportingText = if (automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url)) {
+              { Text(stringResource(R.string.webhook_https_only)) }
+            } else null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
           listOf("POST", "GET", "PUT").forEach { m ->
             val sel = automation.method == m
@@ -653,7 +715,7 @@ private fun AutomationEditor(alarm: Alarm, ringLimited: Boolean, automation: Aut
           view.impulse()
           when (automation.type) {
             AutomationType.WEBHOOK ->
-              if (LocalTrust.looksLocal(automation.url) && !LocalTrust.permissionGranted(context)) askLocalNetwork.launch(LocalTrust.PERMISSION)
+              if (LocalTrust.looksLocal(target) && !LocalTrust.permissionGranted(context)) askLocalNetwork.launch(LocalTrust.PERMISSION)
               else runTest()
             AutomationType.GEMINI -> Unit
           }

@@ -10,6 +10,8 @@ import app.wakora.data.Changelog
 import app.wakora.data.ChangelogEntry
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
+import app.wakora.data.WebhookServices
+import app.wakora.data.WebhookService
 import app.wakora.sound.Sounds
 import app.wakora.wakora
 import java.time.ZonedDateTime
@@ -130,4 +132,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
   fun undoDelete(alarm: Alarm) = viewModelScope.launch { wakora.controller.restore(alarm) }
 
   fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch { wakora.settings.update(transform) }
+
+  /**
+   * Adds or changes a webhook service, then links the webhooks whose own address starts with its
+   * base address; [onLinked] gets how many were linked.
+   */
+  fun saveService(service: WebhookService, onLinked: (Int) -> Unit) = viewModelScope.launch {
+    wakora.settings.update { s ->
+      val others = s.webhookServices.filterNot { it.id == service.id }
+      val at = s.webhookServices.indexOfFirst { it.id == service.id }
+      s.copy(webhookServices = if (at < 0) others + service else others.toMutableList().apply { add(at, service) })
+    }
+    onLinked(wakora.repository.updateAutomations { WebhookServices.link(it, service).first })
+  }
+
+  /** Removes a webhook service; its webhooks keep calling the same address, now as their own. */
+  fun deleteService(service: WebhookService) = viewModelScope.launch {
+    wakora.repository.updateAutomations { WebhookServices.unlink(it, service) }
+    wakora.settings.update { s -> s.copy(webhookServices = s.webhookServices.filterNot { it.id == service.id }) }
+  }
 }
