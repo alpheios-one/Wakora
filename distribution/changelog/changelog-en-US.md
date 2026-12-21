@@ -1,3 +1,7 @@
+## 0.4.4 | 2026-12-21
+- Services for webhooks: set up a service such as your smart home hub once in the settings, with its base address. In an alarm you pick it and only enter the event. Matching existing webhooks are linked automatically.
+- In address fields the keyboard no longer capitalizes or corrects.
+
 ## 0.4.3 | 2026-12-21
 - If a cast device such as a Nest Hub fails when the alarm goes off, the phone rings at full volume and vibrates, even if it is otherwise set to stay silent or not to vibrate.
 

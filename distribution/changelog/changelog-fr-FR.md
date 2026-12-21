@@ -1,3 +1,7 @@
+## 0.4.4 | 2026-12-21
+- Services pour les webhooks : configure une seule fois dans les réglages un service comme ta centrale domotique, avec son adresse de base. Dans une alarme, tu le choisis et saisis seulement l'événement. Les webhooks existants correspondants sont liés automatiquement.
+- Dans les champs d'adresse, le clavier ne met plus de majuscules et ne corrige plus.
+
 ## 0.4.3 | 2026-12-21
 - Si un appareil Cast comme un Nest Hub échoue au moment de l'alarme, le téléphone sonne à plein volume et vibre, même s'il doit sinon rester silencieux ou ne pas vibrer.
 
