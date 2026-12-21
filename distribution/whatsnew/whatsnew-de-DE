@@ -1,3 +1,2 @@
-Neu in Version 0.4.4:
-• Dienste für Webhooks: Lege in den Einstellungen einen Dienst wie deine Smart-Home-Zentrale einmal mit seiner Grundadresse an. Im Wecker wählst du ihn aus und gibst nur noch das Ereignis ein. Passende bestehende Webhooks werden automatisch verknüpft.
-• In Adressfeldern schreibt die Tastatur nicht mehr gross und korrigiert nichts mehr.
+Neu in Version 0.4.5:
+• Wecker sichern und wiederherstellen: Alle Wecker, Einstellungen, Radiosender und Dienste lassen sich in einer Datei speichern und wieder einlesen, etwa beim Handywechsel.

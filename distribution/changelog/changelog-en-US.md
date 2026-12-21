@@ -1,3 +1,6 @@
+## 0.4.5 | 2026-12-21
+- Back up and restore alarms: all alarms, settings, radio stations and services can be saved to a file and read back, for example when you change phones.
+
 ## 0.4.4 | 2026-12-21
 - Services for webhooks: set up a service such as your smart home hub once in the settings, with its base address. In an alarm you pick it and only enter the event. Matching existing webhooks are linked automatically.
 - In address fields the keyboard no longer capitalizes or corrects.

@@ -1,3 +1,6 @@
+## 0.4.5 | 2026-12-21
+- Guardar y restaurar alarmas: todas las alarmas, ajustes, emisoras de radio y servicios se pueden guardar en un archivo y volver a cargar, por ejemplo al cambiar de teléfono.
+
 ## 0.4.4 | 2026-12-21
 - Servicios para webhooks: configura una sola vez en los ajustes un servicio como tu central domótica, con su dirección base. En una alarma lo eliges y solo introduces el evento. Los webhooks existentes que coinciden se vinculan solos.
 - En los campos de dirección el teclado ya no pone mayúsculas ni corrige.

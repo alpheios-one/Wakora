@@ -1,3 +1,6 @@
+## 0.4.5 | 2026-12-21
+- Salvar e restaurar alarmes: todos os alarmes, configurações, estações de rádio e serviços podem ser salvos em um arquivo e lidos de volta, por exemplo ao trocar de celular.
+
 ## 0.4.4 | 2026-12-21
 - Serviços para webhooks: configure uma vez nas configurações um serviço como sua central de casa inteligente, com o endereço base. Em um alarme, você o escolhe e digita só o evento. Webhooks existentes que combinam são vinculados sozinhos.
 - Nos campos de endereço, o teclado não usa mais maiúsculas nem corrige.
