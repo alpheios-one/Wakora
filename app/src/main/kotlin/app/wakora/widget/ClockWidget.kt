@@ -175,7 +175,7 @@ class ClockWidget : AppWidgetProvider() {
           setViewVisibility(R.id.widget_next, View.VISIBLE)
           setTextViewText(R.id.widget_next, alarmText)
           setTextViewTextSize(R.id.widget_next, TypedValue.COMPLEX_UNIT_DIP, fit.alarm)
-          setTextViewCompoundDrawablesRelative(R.id.widget_next, R.drawable.ic_widget_alarm, 0, 0, 0)
+          setTextViewCompoundDrawablesRelative(R.id.widget_next, if (fit.alarmIcon) R.drawable.ic_widget_alarm else 0, 0, 0, 0)
           setContentDescription(R.id.widget_next, context.getString(R.string.widget_next_alarm, alarmText))
         }
       }
