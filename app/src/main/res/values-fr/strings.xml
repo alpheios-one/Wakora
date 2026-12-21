@@ -292,6 +292,24 @@
     <string name="ring_own">Durée personnalisée</string>
     <string name="ring_limit" tools:ignore="PluralsCandidate">Se tait après %1$d min</string>
     <string name="ring_duration_alarm_hint">Durée pendant laquelle cette alarme sonne si personne ne réagit. « Par défaut » suit la durée de sonnerie des réglages. Avec une durée, l\'alarme se tait ensuite, est signalée comme manquée et déclenche ses webhooks réglés sur « Manquée ».</string>
+    <string name="section_webhooks">Webhooks</string>
+    <string name="section_webhooks_summary">Comment Wakora appelle des adresses de ton réseau domestique.</string>
+    <string name="local_trust">Faire confiance aux appareils du réseau domestique</string>
+    <string name="local_trust_summary">Des appareils comme une centrale domotique ont souvent un certificat qu\'ils ont émis eux-mêmes. Android refuse ces connexions. Ici, tu choisis si Wakora leur fait quand même confiance. Uniquement pour les adresses de ton réseau domestique et les connexions https chiffrées ; les adresses sur Internet sont toujours entièrement vérifiées.</string>
+    <string name="local_trust_off">Désactivé</string>
+    <string name="local_trust_ask">Demander</string>
+    <string name="local_trust_auto">Automatique</string>
+    <string name="local_trust_off_hint">Uniquement les certificats d\'une autorité de certification officielle.</string>
+    <string name="local_trust_ask_hint">Quand tu testes un webhook, Wakora demande une fois si tu fais confiance à l\'appareil. Si son certificat change plus tard, tu confirmes à nouveau.</string>
+    <string name="local_trust_auto_hint">Wakora fait confiance aux appareils du réseau domestique de lui-même et accepte aussi sans rien dire un certificat renouvelé.</string>
+    <string name="trusted_devices">Appareils de confiance</string>
+    <string name="trusted_device_remove">Retirer</string>
+    <string name="test_untrusted">Appareil pas encore approuvé.</string>
+    <string name="test_local_blocked">Certificat auto-émis. Active « Faire confiance aux appareils du réseau domestique » dans les réglages.</string>
+    <string name="test_trusted_now">Approuvé. Teste à nouveau.</string>
+    <string name="trust_device_title">Faire confiance à cet appareil ?</string>
+    <string name="trust_device_text">%1$s utilise un certificat qu\'il a émis lui-même.\n\nEmpreinte (SHA-256) :\n%2$s\n\nSi tu lui fais confiance, Wakora appellera désormais cet appareil avec ce certificat.</string>
+    <string name="trust_device">Faire confiance</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Appareil Cast non joignable</string>
     <string name="cast_failed_text">%1$s n\'a pas pu être joint ou a cessé de jouer. Le téléphone a sonné à la place.</string>

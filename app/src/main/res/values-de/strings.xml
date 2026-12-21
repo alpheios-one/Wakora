@@ -288,6 +288,24 @@
     <string name="ring_own">Eigene Dauer</string>
     <string name="ring_limit" tools:ignore="PluralsCandidate">Verstummt nach %1$d Min.</string>
     <string name="ring_duration_alarm_hint">Wie lange dieser Wecker klingelt, wenn niemand reagiert. «Standard» folgt der Klingeldauer in den Einstellungen. Mit einer Dauer verstummt der Wecker danach, wird als verpasst gemeldet und löst seine Webhooks mit «Verpasst» aus.</string>
+    <string name="section_webhooks">Webhooks</string>
+    <string name="section_webhooks_summary">Wie Wakora Adressen in deinem Heimnetz aufruft.</string>
+    <string name="local_trust">Geräten im Heimnetz vertrauen</string>
+    <string name="local_trust_summary">Geräte wie eine Smart-Home-Zentrale haben oft ein selbst ausgestelltes Zertifikat. Android lehnt solche Verbindungen ab. Hier legst du fest, ob Wakora ihnen trotzdem vertraut. Gilt nur für Adressen in deinem Heimnetz und nur für verschlüsselte https-Verbindungen; Adressen im Internet werden immer voll geprüft.</string>
+    <string name="local_trust_off">Aus</string>
+    <string name="local_trust_ask">Nachfragen</string>
+    <string name="local_trust_auto">Automatisch</string>
+    <string name="local_trust_off_hint">Nur Zertifikate einer offiziellen Zertifizierungsstelle.</string>
+    <string name="local_trust_ask_hint">Testest du einen Webhook, fragt Wakora einmal nach, ob du dem Gerät vertraust. Ändert sich sein Zertifikat später, bestätigst du neu.</string>
+    <string name="local_trust_auto_hint">Wakora vertraut Geräten im Heimnetz von selbst und übernimmt auch ein erneuertes Zertifikat still.</string>
+    <string name="trusted_devices">Vertraute Geräte</string>
+    <string name="trusted_device_remove">Entfernen</string>
+    <string name="test_untrusted">Gerät noch nicht vertraut.</string>
+    <string name="test_local_blocked">Selbst ausgestelltes Zertifikat. Schalte in den Einstellungen «Geräten im Heimnetz vertrauen» ein.</string>
+    <string name="test_trusted_now">Vertraut. Teste nochmals.</string>
+    <string name="trust_device_title">Diesem Gerät vertrauen?</string>
+    <string name="trust_device_text">%1$s verwendet ein selbst ausgestelltes Zertifikat.\n\nFingerabdruck (SHA-256):\n%2$s\n\nVertraust du ihm, ruft Wakora dieses Gerät künftig mit diesem Zertifikat auf.</string>
+    <string name="trust_device">Vertrauen</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Cast-Gerät nicht erreichbar</string>
     <string name="cast_failed_text">%1$s war nicht erreichbar oder hat aufgehört zu spielen. Stattdessen hat das Handy geklingelt.</string>

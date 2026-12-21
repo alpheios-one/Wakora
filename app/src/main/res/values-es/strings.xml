@@ -291,6 +291,24 @@
     <string name="ring_own">Duración propia</string>
     <string name="ring_limit" tools:ignore="PluralsCandidate">Se silencia tras %1$d min</string>
     <string name="ring_duration_alarm_hint">Cuánto tiempo suena esta alarma si nadie reacciona. «Predeterminada» sigue la duración del sonido de los ajustes. Con una duración, la alarma luego se silencia, se indica como perdida y activa sus webhooks con «Perdida».</string>
+    <string name="section_webhooks">Webhooks</string>
+    <string name="section_webhooks_summary">Cómo llama Wakora a direcciones de tu red doméstica.</string>
+    <string name="local_trust">Confiar en dispositivos de la red doméstica</string>
+    <string name="local_trust_summary">Dispositivos como una central domótica suelen tener un certificado emitido por ellos mismos. Android rechaza esas conexiones. Aquí eliges si Wakora confía en ellos de todos modos. Solo para direcciones de tu red doméstica y solo para conexiones https cifradas; las direcciones de Internet siempre se comprueban por completo.</string>
+    <string name="local_trust_off">Desactivado</string>
+    <string name="local_trust_ask">Preguntar</string>
+    <string name="local_trust_auto">Automático</string>
+    <string name="local_trust_off_hint">Solo certificados de una autoridad de certificación oficial.</string>
+    <string name="local_trust_ask_hint">Al probar un webhook, Wakora pregunta una vez si confías en el dispositivo. Si su certificado cambia más tarde, vuelves a confirmar.</string>
+    <string name="local_trust_auto_hint">Wakora confía por sí misma en los dispositivos de la red doméstica y acepta en silencio también un certificado renovado.</string>
+    <string name="trusted_devices">Dispositivos de confianza</string>
+    <string name="trusted_device_remove">Quitar</string>
+    <string name="test_untrusted">Dispositivo aún no es de confianza.</string>
+    <string name="test_local_blocked">Certificado autoemitido. Activa «Confiar en dispositivos de la red doméstica» en los ajustes.</string>
+    <string name="test_trusted_now">De confianza. Prueba otra vez.</string>
+    <string name="trust_device_title">¿Confiar en este dispositivo?</string>
+    <string name="trust_device_text">%1$s usa un certificado emitido por sí mismo.\n\nHuella (SHA-256):\n%2$s\n\nSi confías en él, Wakora llamará a este dispositivo con este certificado a partir de ahora.</string>
+    <string name="trust_device">Confiar</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Dispositivo Cast no disponible</string>
     <string name="cast_failed_text">No se pudo conectar con %1$s o dejó de reproducir. Sonó el teléfono en su lugar.</string>
