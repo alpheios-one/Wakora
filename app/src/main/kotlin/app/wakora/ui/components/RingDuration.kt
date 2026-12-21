@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.wakora.R
 import app.wakora.data.Alarm
+import kotlin.math.roundToInt
 
 /** Minutes offered first when a duration is chosen instead of no limit. */
 private const val SUGGESTED_RING_MINUTES = 30
@@ -60,14 +61,14 @@ fun RingDurationChooser(
       ValueSlider(
         value = value.toFloat(),
         onValueChange = {
-          val chosen = it.toInt()
+          val chosen = it.roundToInt()
           if (chosen != value) {
             view.stepTick()
             onMinutes(chosen)
           }
         },
+        // Without steps: one per minute would draw a dense row of dots; the value is rounded instead.
         valueRange = 1f..Alarm.MAX_RING_MINUTES.toFloat(),
-        steps = Alarm.MAX_RING_MINUTES - 2,
       )
     }
   }
