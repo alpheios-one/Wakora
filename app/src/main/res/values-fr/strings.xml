@@ -311,6 +311,20 @@
     <string name="trust_device_title">Faire confiance à cet appareil ?</string>
     <string name="trust_device_text">%1$s utilise un certificat qu\'il a émis lui-même.\n\nEmpreinte (SHA-256) :\n%2$s\n\nSi tu lui fais confiance, Wakora appellera désormais cet appareil avec ce certificat.</string>
     <string name="trust_device">Faire confiance</string>
+    <string name="webhook_services">Services</string>
+    <string name="webhook_services_summary">Configure un service une seule fois avec son adresse de base. Dans une alarme, tu le choisis ensuite et tu saisis seulement l\'événement. Si tu modifies l\'adresse ici, elle s\'applique aussitôt à toutes les alarmes.</string>
+    <string name="webhook_service_add">+ Service</string>
+    <string name="webhook_service_edit">Modifier</string>
+    <string name="webhook_service">Service</string>
+    <string name="webhook_service_name">Nom</string>
+    <string name="webhook_service_base">Adresse de base</string>
+    <string name="webhook_service_base_hint">L\'adresse jusqu\'au signe égal avant l\'événement inclus, p. ex. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
+    <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhooks liés à %2$s</string>
+    <string name="webhook_target">Cible</string>
+    <string name="webhook_target_own">Adresse propre</string>
+    <string name="webhook_event">Événement</string>
+    <string name="webhook_event_preview">Appelle %1$s … %2$s</string>
+    <string name="save">Enregistrer</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Appareil Cast non joignable</string>
     <string name="cast_failed_text">%1$s n\'a pas pu être joint ou a cessé de jouer. Le téléphone a sonné à la place.</string>

@@ -258,6 +258,7 @@ fun MainScreen(
       theme = themeFor(Page.ALARM),
       defaultSound = settings.defaultSound,
       defaultRingMinutes = settings.ringMinutes,
+      webhookServices = settings.webhookServices,
       onToggle = { on -> vm.setEnabled(alarm.id, on) },
       onEditTime = { editTimeOf = alarm.id },
       onSave = vm::update,

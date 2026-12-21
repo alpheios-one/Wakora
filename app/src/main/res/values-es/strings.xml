@@ -310,6 +310,20 @@
     <string name="trust_device_title">¿Confiar en este dispositivo?</string>
     <string name="trust_device_text">%1$s usa un certificado emitido por sí mismo.\n\nHuella (SHA-256):\n%2$s\n\nSi confías en él, Wakora llamará a este dispositivo con este certificado a partir de ahora.</string>
     <string name="trust_device">Confiar</string>
+    <string name="webhook_services">Servicios</string>
+    <string name="webhook_services_summary">Configura un servicio una sola vez con su dirección base. En una alarma lo eliges y solo introduces el evento. Si cambias la dirección aquí, se aplica enseguida a todas las alarmas.</string>
+    <string name="webhook_service_add">+ Servicio</string>
+    <string name="webhook_service_edit">Editar</string>
+    <string name="webhook_service">Servicio</string>
+    <string name="webhook_service_name">Nombre</string>
+    <string name="webhook_service_base">Dirección base</string>
+    <string name="webhook_service_base_hint">La dirección hasta el signo igual antes del evento incluido, p. ej. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
+    <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhooks vinculados con %2$s</string>
+    <string name="webhook_target">Destino</string>
+    <string name="webhook_target_own">Dirección propia</string>
+    <string name="webhook_event">Evento</string>
+    <string name="webhook_event_preview">Llama a %1$s … %2$s</string>
+    <string name="save">Guardar</string>
     <string name="seconds_short">%1$d s</string>
     <string name="cast_failed_title">Dispositivo Cast no disponible</string>
     <string name="cast_failed_text">No se pudo conectar con %1$s o dejó de reproducir. Sonó el teléfono en su lugar.</string>

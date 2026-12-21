@@ -25,6 +25,7 @@ import app.wakora.data.Automation
 import app.wakora.data.AutomationTrigger
 import app.wakora.data.AutomationType
 import app.wakora.data.LocalTrustMode
+import app.wakora.data.targetUrl
 import app.wakora.wakora
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -147,12 +148,14 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
     }
 
     suspend fun sendWebhook(context: Context, alarm: Alarm, automation: Automation, ringAt: Long, trigger: AutomationTrigger): WebhookOutcome = withContext(Dispatchers.IO) {
-      val url = try { URL(automation.url) } catch (_: MalformedURLException) { null }
-      if (url == null || !webhookUrlAllowed(context, automation.url)) return@withContext WebhookOutcome.InvalidUrl
-      val method = automation.method.uppercase().takeIf { it in setOf("GET", "POST", "PUT") } ?: "POST"
-      val body = automation.body.ifBlank { defaultPayload(alarm, automation, ringAt, trigger) }
       val settingsRepo = context.wakora.settings
       val settings = settingsRepo.settings.first()
+      // A service from the settings gives the address, the webhook only its event.
+      val target = automation.targetUrl(settings.webhookServices)
+      val url = try { URL(target) } catch (_: MalformedURLException) { null }
+      if (url == null || !webhookUrlAllowed(context, target)) return@withContext WebhookOutcome.InvalidUrl
+      val method = automation.method.uppercase().takeIf { it in setOf("GET", "POST", "PUT") } ?: "POST"
+      val body = automation.body.ifBlank { defaultPayload(alarm, automation, ringAt, trigger) }
       val device = LocalTrust.deviceKey(url)
       var trust: LocalTrustManager? = null
       try {
