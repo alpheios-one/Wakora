@@ -20,7 +20,7 @@ import com.google.android.gms.cast.framework.media.RemoteMediaClient
 
 /**
  * Plays silence on a cast device while an alarm can still be ended early, so the device shows it
- * with pause and stop: either one there reports [Listener.onEndedOnDevice]. Anything else only ends
+ * with pause and stop: either one there, or stop by voice, reports [Listener.onEndedOnDevice]. Anything else only ends
  * it through [Listener.onGone], and the alarm rings as usual: device not found, connection lost,
  * the silence breaking off, or something else played on the device. Use on the main thread.
  */
@@ -57,8 +57,9 @@ class CastPlaceholder(
     override fun onSessionStartFailed(session: CastSession, error: Int) = gone("session start failed ($error)")
     override fun onSessionResumeFailed(session: CastSession, error: Int) = gone("session resume failed ($error)")
     override fun onSessionSuspended(session: CastSession, reason: Int) = gone("connection lost ($reason)")
-    // Not taken as ending the alarm: another app on the device ends the session the same way.
-    override fun onSessionEnded(session: CastSession, error: Int) = gone("session ended ($error)")
+    // Only a stop by voice ends the alarm; another app taking the device ends the session with other codes.
+    override fun onSessionEnded(session: CastSession, error: Int) =
+      if (playing && error == CastDevices.STOPPED_BY_VOICE) ended() else gone("session ended ($error)")
     override fun onSessionStarting(session: CastSession) = Unit
     override fun onSessionEnding(session: CastSession) = Unit
     override fun onSessionResuming(session: CastSession, sessionId: String) = Unit

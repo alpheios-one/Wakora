@@ -18,6 +18,12 @@ import com.google.android.gms.cast.framework.CastContext
 data class CastTarget(val id: String, val name: String)
 
 object CastDevices {
+  /**
+   * Session end code a device reports when the user stops it there by voice ("stop"). Not among the
+   * public status codes; seen on a smart display with Google's media receiver.
+   */
+  const val STOPPED_BY_VOICE = 2055
+
   val selector: MediaRouteSelector = MediaRouteSelector.Builder()
     .addControlCategory(CastMediaControlIntent.categoryForCast(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID))
     .build()
