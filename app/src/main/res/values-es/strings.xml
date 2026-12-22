@@ -387,4 +387,9 @@
     <string name="cast_success_custom">Duración propia (minutos)</string>
     <string name="cast_success_off_hint">0 = desactivado: tras cualquier fallo, el teléfono suena a todo volumen.</string>
     <string name="cast_left_home">Si la alarma ya ha sonado el tiempo suficiente en el dispositivo (ver ajustes) y luego se corta la conexión, por ejemplo porque sales de la red Wi-Fi, se termina y el teléfono no suena.</string>
+    <plurals name="reliability_problems">
+        <item quantity="one">%d punto no está en orden</item>
+        <item quantity="many">%d puntos no están en orden</item>
+        <item quantity="other">%d puntos no están en orden</item>
+    </plurals>
 </resources>

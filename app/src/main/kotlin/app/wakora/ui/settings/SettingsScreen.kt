@@ -72,6 +72,7 @@ import app.wakora.automation.LocalTrust
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import app.wakora.data.BackgroundAnimation
+import app.wakora.reliability.visibleChecks
 import app.wakora.data.MAX_CAST_SUCCESS_MINUTES
 import androidx.compose.ui.text.style.TextDecoration
 import app.wakora.ui.components.edgeBump
@@ -214,9 +215,11 @@ fun SettingsScreen(
         }
       }
 
-      // All green: nothing to do, so one line says so; the single checks open on a tap.
-      val allGreen = lostAlarms == 0 && results.isNotEmpty() && results.all { it.status == Status.OK }
-      if (allGreen) {
+      // A tile that folds: closed, only what is not in order shows (or one line that all is well); open, every check.
+      val notInOrder = results.count { it.status != Status.OK }
+      val allGreen = lostAlarms == 0 && results.isNotEmpty() && notInOrder == 0
+      if (results.isNotEmpty()) {
+        val accent = if (allGreen) okColor else problemColor
         Row(
           Modifier
             .padding(top = 12.dp)
@@ -227,17 +230,18 @@ fun SettingsScreen(
             .padding(14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Box(Modifier.size(12.dp).clip(CircleShape).background(okColor))
+          Box(Modifier.size(12.dp).clip(CircleShape).background(accent))
           Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(stringResource(R.string.reliability_all_ok), color = Color.White, fontSize = 16.sp)
-            Text(stringResource(if (checksOpen) R.string.reliability_hide_checks else R.string.reliability_show_checks), color = okColor, fontSize = 12.sp)
+            Text(
+              if (notInOrder == 0) stringResource(R.string.reliability_all_ok) else pluralStringResource(R.plurals.reliability_problems, notInOrder, notInOrder),
+              color = Color.White, fontSize = 16.sp,
+            )
+            Text(stringResource(if (checksOpen) R.string.reliability_hide_checks else R.string.reliability_show_checks), color = accent, fontSize = 12.sp)
           }
           Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(24.dp).rotate(if (checksOpen) 180f else 0f))
         }
       }
-      if (!allGreen || checksOpen) {
-        results.forEach { result -> CheckRow(result) { Reliability.openFix(context, result.check) } }
-      }
+      visibleChecks(results, checksOpen).forEach { result -> CheckRow(result) { Reliability.openFix(context, result.check) } }
   }
   Column(Modifier.fillMaxSize().safeDrawingPadding().nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {

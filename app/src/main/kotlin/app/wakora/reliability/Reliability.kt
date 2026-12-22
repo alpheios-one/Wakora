@@ -38,6 +38,10 @@ enum class Status { OK, PROBLEM, UNKNOWN }
 
 data class CheckResult(val check: Check, val status: Status)
 
+/** The checks to list in the settings: all while the tile is open, otherwise only those that are not in order. */
+fun visibleChecks(results: List<CheckResult>, open: Boolean): List<CheckResult> =
+  if (open) results else results.filter { it.status != Status.OK }
+
 object Reliability {
 
   /** Whether an alarm that is switched on plays on a cast device; kept current by the app. */

@@ -1,3 +1,6 @@
+## 0.4.11 | 2026-12-22
+- La carte de fiabilité des réglages se replie : repliée, elle n’affiche que ce qui n’est pas en ordre ; dépliée, toutes les vérifications.
+
 ## 0.4.10 | 2026-12-22
 - Si l’alarme a déjà joué assez longtemps sur l’appareil de diffusion (30 minutes par défaut, modifiable dans les réglages) et que la connexion se coupe ensuite parce que tu quittes le Wi-Fi (par exemple en quittant la maison), le téléphone ne sonne pas fort. L’alarme se termine à la place.
 

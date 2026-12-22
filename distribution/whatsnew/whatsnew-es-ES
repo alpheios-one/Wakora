@@ -1,2 +1,2 @@
-Novedades de la versión 0.4.10:
-• Si la alarma ya ha sonado el tiempo suficiente en el dispositivo de transmisión (30 minutos por defecto, se cambia en los ajustes) y luego se corta la conexión porque sales de la red Wi-Fi (por ejemplo, al salir de casa), el teléfono no suena a todo volumen. En su lugar, la alarma termina.
+Novedades de la versión 0.4.11:
+• La tarjeta de fiabilidad de los ajustes se puede plegar: plegada, muestra solo lo que no está en orden; desplegada, todas las comprobaciones.

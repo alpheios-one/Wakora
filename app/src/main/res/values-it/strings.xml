@@ -387,4 +387,9 @@
     <string name="cast_success_custom">Durata propria (minuti)</string>
     <string name="cast_success_off_hint">0 = disattivato: dopo ogni guasto il telefono suona a tutto volume.</string>
     <string name="cast_left_home">Se la sveglia ha già suonato abbastanza a lungo sul dispositivo (vedi impostazioni) e poi la connessione cade, ad esempio perché esci dal Wi-Fi, viene terminata e il telefono non suona.</string>
+    <plurals name="reliability_problems">
+        <item quantity="one">%d punto non è a posto</item>
+        <item quantity="many">%d punti non sono a posto</item>
+        <item quantity="other">%d punti non sono a posto</item>
+    </plurals>
 </resources>
