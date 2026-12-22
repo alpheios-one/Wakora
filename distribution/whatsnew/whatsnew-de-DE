@@ -1,2 +1,2 @@
-Neu in Version 0.4.7:
-• Beim Bearbeiten eines Weckers, bei der Klangauswahl und beim Cast-Ziel gibt es jetzt am oberen und unteren Ende der Seite ein kurzes haptisches Feedback.
+Neu in Version 0.4.8:
+• Webhooks lassen sich im Wecker einklappen und mit einem eigenen Namen versehen. Eingeklappt zeigen Symbole, wann ein Webhook auslöst.

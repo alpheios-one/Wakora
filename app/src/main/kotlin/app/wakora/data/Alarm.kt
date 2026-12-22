@@ -38,6 +38,8 @@ enum class AutomationType { WEBHOOK, GEMINI }
 data class Automation(
   val type: AutomationType,
   val enabled: Boolean = true,
+  /** A name the user gave it, to tell several apart; empty shows "Webhook". */
+  val label: String = "",
   /** When it fires; one webhook may fire on several of these. Never empty. */
   val triggers: Set<AutomationTrigger> = setOf(AutomationTrigger.BEFORE_RING),
   /** Minutes before the alarm, 0..[MAX_OFFSET_MINUTES]. */

@@ -378,4 +378,6 @@
     <string name="whats_new_title">New in version %1$s</string>
     <string name="whats_new_title_many">New since your last update</string>
     <string name="whats_new_history">History</string>
+    <string name="webhook_name">Name (optional)</string>
+    <string name="webhook_name_hint">e.g. Light on</string>
 </resources>

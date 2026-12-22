@@ -380,4 +380,6 @@
     <string name="whats_new_title">Nouveau dans la version %1$s</string>
     <string name="whats_new_title_many">Nouveautés depuis ta dernière mise à jour</string>
     <string name="whats_new_history">Historique</string>
+    <string name="webhook_name">Nom (facultatif)</string>
+    <string name="webhook_name_hint">p. ex. Lumière allumée</string>
 </resources>
