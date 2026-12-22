@@ -28,6 +28,7 @@ import app.wakora.ui.timer.TimerState
 import app.wakora.ui.components.AuroraBackground
 import app.wakora.ui.theme.GradientThemes
 import app.wakora.ui.settings.ChangelogScreen
+import app.wakora.ui.settings.SettingsPage
 import app.wakora.ui.settings.SettingsScreen
 import androidx.compose.ui.platform.LocalContext
 import app.wakora.data.Changelog
@@ -41,6 +42,43 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
   val nextAlarm by vm.nextAlarm.collectAsStateWithLifecycle()
   // The themes open on the page the settings were opened from.
   var themePage by rememberSaveable { mutableStateOf(Page.CLOCK) }
+
+  /** The settings: the overview (page null) or one of its pages; the same callbacks either way. */
+  val SettingsEntry: @Composable (SettingsPage?) -> Unit = { page ->
+    val lost by vm.lostAlarms.collectAsStateWithLifecycle()
+    val theme = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme)
+    Box(Modifier.fillMaxSize()) {
+      AuroraBackground(theme, motes = false)
+      SettingsScreen(
+        settings = settings,
+        onDefaultSound = vm::setDefaultSound,
+        onTimerSound = vm::setTimerSound,
+        onThemes = { backStack.add(Themes(themePage)) },
+        onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
+        onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
+        onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
+        onCastSuccess = { minutes -> vm.updateSettings { it.copy(castSuccessMinutes = minutes) } },
+        onLocalTrust = { mode -> vm.updateSettings { it.copy(localTrust = mode) } },
+        onForgetDevice = { device -> vm.updateSettings { it.copy(trustedDevices = it.trustedDevices - device) } },
+        onSaveService = { service, onLinked -> vm.saveService(service, onLinked) },
+        onDeleteService = vm::deleteService,
+        onSaveBackup = { uri, onDone -> vm.saveBackup(uri, onDone) },
+        onReadBackup = { uri, onRead -> vm.readBackup(uri, onRead) },
+        onRestoreBackup = { backup, onDone -> vm.restoreBackup(backup, onDone) },
+        onStartPage = { page -> vm.updateSettings { it.copy(startPage = page) } },
+        onPageOrder = { order -> vm.updateSettings { it.copy(pageOrder = order) } },
+        onHiddenPages = { hidden -> vm.updateSettings { it.copy(hiddenPages = hidden) } },
+        onWidget = { change -> vm.updateSettings(change) },
+        onAnimation = { a -> vm.updateSettings { it.copy(animation = a) } },
+        lostAlarms = lost,
+        onDismissLost = vm::dismissLostAlarms,
+        onChangelog = { backStack.add(ChangelogKey) },
+        onBack = { backStack.removeLastOrNull() },
+        page = page,
+        onOpenPage = { backStack.add(SettingsPageKey(it)) },
+      )
+    }
+  }
 
   CompositionLocalProvider(LocalBackgroundAnimation provides settings.animation) {
   NavDisplay(
@@ -70,39 +108,8 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
           )
         }
       }
-      entry<SettingsKey> {
-        val lost by vm.lostAlarms.collectAsStateWithLifecycle()
-        val theme = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme)
-        Box(Modifier.fillMaxSize()) {
-          AuroraBackground(theme, motes = false)
-          SettingsScreen(
-            settings = settings,
-            onDefaultSound = vm::setDefaultSound,
-            onTimerSound = vm::setTimerSound,
-            onThemes = { backStack.add(Themes(themePage)) },
-            onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
-            onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
-            onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
-            onCastSuccess = { minutes -> vm.updateSettings { it.copy(castSuccessMinutes = minutes) } },
-            onLocalTrust = { mode -> vm.updateSettings { it.copy(localTrust = mode) } },
-            onForgetDevice = { device -> vm.updateSettings { it.copy(trustedDevices = it.trustedDevices - device) } },
-            onSaveService = { service, onLinked -> vm.saveService(service, onLinked) },
-            onDeleteService = vm::deleteService,
-            onSaveBackup = { uri, onDone -> vm.saveBackup(uri, onDone) },
-            onReadBackup = { uri, onRead -> vm.readBackup(uri, onRead) },
-            onRestoreBackup = { backup, onDone -> vm.restoreBackup(backup, onDone) },
-            onStartPage = { page -> vm.updateSettings { it.copy(startPage = page) } },
-            onPageOrder = { order -> vm.updateSettings { it.copy(pageOrder = order) } },
-            onHiddenPages = { hidden -> vm.updateSettings { it.copy(hiddenPages = hidden) } },
-            onWidget = { change -> vm.updateSettings(change) },
-            onAnimation = { a -> vm.updateSettings { it.copy(animation = a) } },
-            lostAlarms = lost,
-            onDismissLost = vm::dismissLostAlarms,
-            onChangelog = { backStack.add(ChangelogKey) },
-            onBack = { backStack.removeLastOrNull() },
-          )
-        }
-      }
+      entry<SettingsKey> { SettingsEntry(null) }
+      entry<SettingsPageKey> { key -> SettingsEntry(key.page) }
       entry<Themes> { key ->
         ThemePickerScreen(
           settings = settings,
