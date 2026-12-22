@@ -1,21 +1,21 @@
 ## 0.4.8 | 2026-12-22
 - Os webhooks podem ser recolhidos no alarme e ganhar um nome próprio. Recolhidos, símbolos mostram quando um webhook é acionado.
 
-## 0.4.7 | 2026-12-21
+## 0.4.7 | 2026-12-22
 - Ao editar um alarme, escolher um som ou escolher um dispositivo de transmissão, uma vibração curta agora avisa quando você chega ao topo ou ao fim da página.
 
-## 0.4.6 | 2026-12-21
+## 0.4.6 | 2026-12-22
 - Widget: a hora, a data e o próximo alarme são sempre exibidos e se ajustam ao tamanho. Em widgets pequenos tudo fica menor e a data mais curta, em vez de uma linha sumir.
 - Enquanto um alarme está em soneca, o widget mostra o horário da soneca.
 
-## 0.4.5 | 2026-12-21
+## 0.4.5 | 2026-12-22
 - Salvar e restaurar alarmes: todos os alarmes, configurações, estações de rádio e serviços podem ser salvos em um arquivo e lidos de volta, por exemplo ao trocar de celular.
 
-## 0.4.4 | 2026-12-21
+## 0.4.4 | 2026-12-22
 - Serviços para webhooks: configure uma vez nas configurações um serviço como sua central de casa inteligente, com o endereço base. Em um alarme, você o escolhe e digita só o evento. Webhooks existentes que combinam são vinculados sozinhos.
 - Nos campos de endereço, o teclado não usa mais maiúsculas nem corrige.
 
-## 0.4.3 | 2026-12-21
+## 0.4.3 | 2026-12-22
 - Se um dispositivo Cast como um Nest Hub falhar na hora do alarme, o celular toca no volume máximo e vibra, mesmo que normalmente deva ficar mudo ou não vibrar.
 
 ## 0.4.2 | 2026-12-21

@@ -1,21 +1,21 @@
 ## 0.4.8 | 2026-12-22
 - Webhooks lassen sich im Wecker einklappen und mit einem eigenen Namen versehen. Eingeklappt zeigen Symbole, wann ein Webhook auslöst.
 
-## 0.4.7 | 2026-12-21
+## 0.4.7 | 2026-12-22
 - Beim Bearbeiten eines Weckers, bei der Klangauswahl und beim Cast-Ziel gibt es jetzt am oberen und unteren Ende der Seite ein kurzes haptisches Feedback.
 
-## 0.4.6 | 2026-12-21
+## 0.4.6 | 2026-12-22
 - Widget: Uhrzeit, Datum und nächster Wecker werden immer angezeigt und passen sich der Grösse an. Bei kleinen Widgets wird alles kleiner und das Datum kürzer, statt dass eine Zeile verschwindet.
 - Schlummert ein Wecker, zeigt das Widget die Schlummerzeit.
 
-## 0.4.5 | 2026-12-21
+## 0.4.5 | 2026-12-22
 - Wecker sichern und wiederherstellen: Alle Wecker, Einstellungen, Radiosender und Dienste lassen sich in einer Datei speichern und wieder einlesen, etwa beim Handywechsel.
 
-## 0.4.4 | 2026-12-21
+## 0.4.4 | 2026-12-22
 - Dienste für Webhooks: Lege in den Einstellungen einen Dienst wie deine Smart-Home-Zentrale einmal mit seiner Grundadresse an. Im Wecker wählst du ihn aus und gibst nur noch das Ereignis ein. Passende bestehende Webhooks werden automatisch verknüpft.
 - In Adressfeldern schreibt die Tastatur nicht mehr gross und korrigiert nichts mehr.
 
-## 0.4.3 | 2026-12-21
+## 0.4.3 | 2026-12-22
 - Fällt ein Cast-Gerät wie ein Nest Hub beim Wecken aus, klingelt das Handy mit voller Lautstärke und vibriert, auch wenn es sonst still bleiben oder nicht vibrieren soll.
 
 ## 0.4.2 | 2026-12-21
