@@ -1,5 +1,5 @@
 ## 0.4.13 | 2026-12-22
-- No alarme, a explicação de «O celular enquanto isso» agora fica atrás de um botão de informação, como no despertar suave.
+- No alarme, as explicações de «O celular enquanto isso» e da duração do toque agora ficam atrás de um botão de informação, como no despertar suave.
 
 ## 0.4.12 | 2026-12-22
 - Ao restaurar um backup, o Wakora mostra com qual versão ele foi criado. Backups mais antigos são adaptados à versão atual, e o que foi adicionado desde então recebe a configuração padrão.

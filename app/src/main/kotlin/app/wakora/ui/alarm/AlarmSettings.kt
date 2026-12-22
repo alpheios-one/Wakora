@@ -157,6 +157,7 @@ fun AlarmSettingsPanel(
   }
   var showGentleWakeHelp by rememberSaveable { mutableStateOf(false) }
   var showCastPhoneHelp by rememberSaveable { mutableStateOf(false) }
+  var showRingDurationHelp by rememberSaveable { mutableStateOf(false) }
   var showChallenges by rememberSaveable { mutableStateOf(false) }
   var showSounds by rememberSaveable { mutableStateOf(false) }
   var showCast by rememberSaveable { mutableStateOf(false) }
@@ -274,14 +275,17 @@ fun AlarmSettingsPanel(
         valueRange = 1f..30f,
         steps = 28,
       )
-      Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
+      // How long it rings, with the explanation behind an info button.
+      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+        Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp)
+        IconButton(onClick = { showRingDurationHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
+      }
       RingDurationChooser(
         minutes = draft.ringMinutes,
         onMinutes = { draft = draft.copy(ringMinutes = it) },
         defaultMinutes = defaultRingMinutes,
         modifier = Modifier.padding(top = 6.dp),
       )
-      Text(stringResource(R.string.ring_duration_alarm_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
     }
 
     Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary)) {
@@ -394,6 +398,15 @@ fun AlarmSettingsPanel(
       onDismiss = { showSounds = false },
       // The open alarm must not save a deleted sound back.
       onDeleted = { uri -> if (draft.ringtoneUri == uri) draft = draft.copy(ringtoneUri = null) },
+    )
+  }
+
+  if (showRingDurationHelp) {
+    AlertDialog(
+      onDismissRequest = { showRingDurationHelp = false },
+      confirmButton = { TextButton(onClick = { showRingDurationHelp = false }) { Text(stringResource(R.string.ok)) } },
+      title = { Text(stringResource(R.string.ring_duration)) },
+      text = { Text(stringResource(R.string.ring_duration_alarm_hint)) },
     )
   }
 

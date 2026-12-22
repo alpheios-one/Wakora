@@ -1,5 +1,5 @@
 ## 0.4.13 | 2026-12-22
-- In the alarm, the explanation of “The phone meanwhile” now sits behind an info button, as for Gentle Wake.
+- In the alarm, the explanations of “The phone meanwhile” and of the ring duration now sit behind an info button, as for Gentle Wake.
 
 ## 0.4.12 | 2026-12-22
 - When restoring a backup, Wakora shows which version made it. Older backups are brought up to the current version, and anything added since gets its default.

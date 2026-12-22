@@ -1,5 +1,5 @@
 ## 0.4.13 | 2026-12-22
-- Dans l’alarme, l’explication de « Le téléphone entre-temps » se trouve maintenant derrière un bouton d’information, comme pour le réveil en douceur.
+- Dans l’alarme, les explications de « Le téléphone entre-temps » et de la durée de sonnerie se trouvent maintenant derrière un bouton d’information, comme pour le réveil en douceur.
 
 ## 0.4.12 | 2026-12-22
 - Lors de la restauration d’une sauvegarde, Wakora indique avec quelle version elle a été créée. Les sauvegardes plus anciennes sont adaptées à la version actuelle, et ce qui a été ajouté depuis reçoit son réglage par défaut.

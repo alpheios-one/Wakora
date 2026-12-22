@@ -1,5 +1,5 @@
 ## 0.4.13 | 2026-12-22
-- Im Wecker steht die Erklärung zu «Das Handy dabei» jetzt hinter einem Info-Knopf, wie beim sanften Erwachen.
+- Im Wecker stehen die Erklärungen zu «Das Handy dabei» und zur Klingeldauer jetzt hinter einem Info-Knopf, wie beim sanften Erwachen.
 
 ## 0.4.12 | 2026-12-22
 - Beim Wiederherstellen einer Sicherung zeigt Wakora, mit welcher Version sie erstellt wurde. Ältere Sicherungen werden an die aktuelle Version angepasst, und was seither neu ist, bekommt seine Standardeinstellung.
