@@ -1,0 +1,38 @@
+{
+    "format": 1,
+    "createdAt": "2026-12-21T10:46:00Z",
+    "appVersion": "0.4.5",
+    "alarms": [
+        {
+            "id": 1,
+            "hour": 6,
+            "minute": 0,
+            "enabled": true,
+            "days": [1, 2, 3, 4, 5],
+            "label": "Weekday",
+            "castDeviceId": "device-1",
+            "castDeviceName": "Kitchen speaker",
+            "castVolume": 20,
+            "automations": [
+                {
+                    "type": "WEBHOOK",
+                    "enabled": true,
+                    "triggers": ["BEFORE_RING"],
+                    "offsetMinutes": 10,
+                    "serviceId": "s1",
+                    "event": "Light on",
+                    "method": "GET",
+                    "body": ""
+                }
+            ]
+        }
+    ],
+    "nextId": 2,
+    "settings": {
+        "crescendoSeconds": 60,
+        "ringMinutes": 15,
+        "webhookServices": [
+            { "id": "s1", "name": "Hub", "baseUrl": "https://hub.example/trigger?key=K&event=" }
+        ]
+    }
+}

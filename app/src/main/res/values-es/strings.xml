@@ -392,4 +392,7 @@
         <item quantity="many">%d puntos no están en orden</item>
         <item quantity="other">%d puntos no están en orden</item>
     </plurals>
+    <string name="restore_from_same">Creada con la versión %1$s.</string>
+    <string name="restore_from_older">Creada con la versión %1$s. Se adapta a esta versión; lo que se añadió desde entonces recibe su ajuste predeterminado.</string>
+    <string name="restore_from_newer">Creada con la versión más reciente %1$s. Lo que esta versión aún no conoce se omite. Actualiza Wakora para conservarlo todo.</string>
 </resources>

@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import app.wakora.data.Backups
 import app.wakora.data.Backup
+import app.wakora.data.ReadBackup
 import android.net.Uri
 import app.wakora.data.WebhookServices
 import app.wakora.data.WebhookService
@@ -164,13 +165,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     onDone(ok)
   }
 
-  /** Reads the backup in [uri] for the user to confirm; null if it is none. */
-  fun readBackup(uri: Uri, onRead: (Backup?) -> Unit) = viewModelScope.launch {
+  /** Reads the backup in [uri] for the user to confirm, brought up to this version; null if it is none. */
+  fun readBackup(uri: Uri, onRead: (ReadBackup?) -> Unit) = viewModelScope.launch {
     val app = getApplication<Application>()
     val text = withContext(Dispatchers.IO) {
       runCatching { app.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
     }
-    onRead(text?.let { Backups.decode(it) })
+    onRead(text?.let { Backups.read(it, Changelog.currentVersion(app)) })
   }
 
   /** Replaces all alarms and settings by [backup] and plans the alarms again. */

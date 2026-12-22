@@ -390,4 +390,7 @@
         <item quantity="one">%d check needs attention</item>
         <item quantity="other">%d checks need attention</item>
     </plurals>
+    <string name="restore_from_same">Made with version %1$s.</string>
+    <string name="restore_from_older">Made with version %1$s. It is brought up to this version; anything added since gets its default.</string>
+    <string name="restore_from_newer">Made with the newer version %1$s. Anything this version does not know yet is skipped. Update Wakora to take over everything.</string>
 </resources>

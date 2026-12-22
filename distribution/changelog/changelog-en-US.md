@@ -1,3 +1,6 @@
+## 0.4.12 | 2026-12-22
+- When restoring a backup, Wakora shows which version made it. Older backups are brought up to the current version, and anything added since gets its default.
+
 ## 0.4.11 | 2026-12-22
 - The reliability tile in the settings can be folded: folded, it shows only what is not in order; open, it shows all checks.
 
