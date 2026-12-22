@@ -1,5 +1,5 @@
 ## 0.4.10 | 2026-12-22
-- If the alarm has already played on the cast device long enough (30 minutes by default, changeable in the settings) and the connection then drops, for example because you leave the house, the phone does not ring loudly. The alarm ends instead.
+- If the alarm has already played on the cast device long enough (30 minutes by default, changeable in the settings) and the connection then drops because you leave the Wi-Fi (for example when you leave the house), the phone does not ring loudly. The alarm ends instead.
 
 ## 0.4.9 | 2026-12-22
 - A webhook can only be deleted while it is open, so none is lost by accident.

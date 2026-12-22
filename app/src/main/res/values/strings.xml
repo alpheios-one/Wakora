@@ -381,9 +381,9 @@
     <string name="webhook_name">Name (optional)</string>
     <string name="webhook_name_hint">e.g. Light on</string>
     <string name="cast_success_title">Playing on cast counts as successful after</string>
-    <string name="cast_success_summary">If the alarm has played on the cast device this long and the connection then drops (for example because you leave the house), the phone does not ring loudly. The alarm on the phone is ended instead.</string>
+    <string name="cast_success_summary">If the alarm has played on the cast device this long and the connection then drops because you leave the Wi-Fi (for example when you leave the house), the phone does not ring loudly. The alarm on the phone is ended instead.</string>
     <string name="cast_success_off">Off</string>
     <string name="cast_success_custom">Own duration (minutes)</string>
     <string name="cast_success_off_hint">0 = off: the phone rings loudly after any failure.</string>
-    <string name="cast_left_home">If the alarm has played on the device long enough (see the settings) and the connection then drops, it ends instead and the phone does not ring.</string>
+    <string name="cast_left_home">If the alarm has played on the device long enough (see the settings) and the connection then drops, for example because you leave the Wi-Fi, it ends instead and the phone does not ring.</string>
 </resources>

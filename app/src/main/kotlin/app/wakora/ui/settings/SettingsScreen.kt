@@ -929,6 +929,8 @@ private fun CastSuccessChooser(minutes: Int, onMinutes: (Int) -> Unit, modifier:
           if (value == 0) stringResource(R.string.cast_success_off) else stringResource(R.string.ring_minutes_short, value),
           color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
           fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+          maxLines = 1,
+          softWrap = false,
           modifier = Modifier
             .clip(RoundedCornerShape(18.dp))
             .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
@@ -937,7 +939,7 @@ private fun CastSuccessChooser(minutes: Int, onMinutes: (Int) -> Unit, modifier:
               text = value.toString()
               onMinutes(value)
             }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         )
       }
     }

@@ -1,2 +1,2 @@
 Novidades na versão 0.4.10:
-• Se o alarme já tocou tempo suficiente no dispositivo de transmissão (30 minutos por padrão, ajustável nas configurações) e depois a conexão cai, por exemplo porque você saiu de casa, o celular não toca alto. Em vez disso, o alarme termina.
+• Se o alarme já tocou tempo suficiente no dispositivo de transmissão (30 minutos por padrão, ajustável nas configurações) e depois a conexão cai porque você sai do Wi-Fi (por exemplo, ao sair de casa), o celular não toca alto. Em vez disso, o alarme termina.
