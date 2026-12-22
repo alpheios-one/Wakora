@@ -256,8 +256,6 @@
     <string name="sound_delete_text">Les alarmes et réglages qui utilisent ce son reprennent leur son par défaut.</string>
     <string name="sound_own_hint">Les fichiers perso et les flux radio sont disponibles pour chaque alarme et pour le minuteur.</string>
     <string name="reliability_all_ok">Tout est bon : les alarmes sonnent de façon fiable</string>
-    <string name="reliability_show_checks">Afficher les vérifications individuelles</string>
-    <string name="reliability_hide_checks">Masquer les vérifications individuelles</string>
     <string name="test">Tester</string>
     <string name="test_running">Test en cours …</string>
     <string name="test_ok">Envoyé : réponse %1$d (OK)</string>

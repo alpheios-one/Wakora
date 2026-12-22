@@ -255,8 +255,6 @@
     <string name="sound_delete_text">Alarmes e configurações que usam este som voltam a usar o som padrão.</string>
     <string name="sound_own_hint">Arquivos próprios e streams de rádio ficam disponíveis para todos os alarmes e para o timer.</string>
     <string name="reliability_all_ok">Tudo certo: os alarmes tocam de forma confiável</string>
-    <string name="reliability_show_checks">Mostrar as verificações individuais</string>
-    <string name="reliability_hide_checks">Ocultar as verificações individuais</string>
     <string name="test">Testar</string>
     <string name="test_running">Testando …</string>
     <string name="test_ok">Enviado: resposta %1$d (OK)</string>

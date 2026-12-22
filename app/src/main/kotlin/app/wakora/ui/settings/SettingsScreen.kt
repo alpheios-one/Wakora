@@ -203,50 +203,46 @@ fun SettingsScreen(
   val results = rememberReliability()
   var showSounds by rememberSaveable { mutableStateOf(false) }
   var showTimerSounds by rememberSaveable { mutableStateOf(false) }
-  var checksOpen by rememberSaveable { mutableStateOf(false) }
-  /** The checks of everything alarms need, with the fixes. */
-  val ReliabilitySection: @Composable () -> Unit = {
-    SectionHeader(stringResource(R.string.reliability), stringResource(R.string.reliability_summary))
+  /**
+   * The checks of everything alarms need, with their fixes. [all]: the reliability page, with one line
+   * that tells how it stands and every check below; otherwise (top of the overview) only what is not in order.
+   */
+  val ReliabilitySection: @Composable (all: Boolean) -> Unit = { all ->
+    if (all) PageIntro(stringResource(R.string.reliability_summary))
 
-      if (lostAlarms > 0) {
-        Column(
-          Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(problemColor.copy(alpha = 0.25f)).padding(14.dp)
-        ) {
-          Text(pluralStringResource(R.plurals.alarms_lost_detail, lostAlarms, lostAlarms), color = Color.White, fontSize = 14.sp)
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-            OutlinedButton(onClick = { Reliability.openFix(context, Check.AUTOSTART) }) { Text(stringResource(R.string.open), color = Color.White) }
-            OutlinedButton(onClick = onDismissLost) { Text(stringResource(R.string.ok), color = Color.White) }
-          }
+    if (lostAlarms > 0) {
+      Column(
+        Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(problemColor.copy(alpha = 0.25f)).padding(14.dp)
+      ) {
+        Text(pluralStringResource(R.plurals.alarms_lost_detail, lostAlarms, lostAlarms), color = Color.White, fontSize = 14.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+          OutlinedButton(onClick = { Reliability.openFix(context, Check.AUTOSTART) }) { Text(stringResource(R.string.open), color = Color.White) }
+          OutlinedButton(onClick = onDismissLost) { Text(stringResource(R.string.ok), color = Color.White) }
         }
       }
+    }
 
-      // A tile that folds: closed, only what is not in order shows (or one line that all is well); open, every check.
-      val notInOrder = results.count { it.status != Status.OK }
-      val allGreen = lostAlarms == 0 && results.isNotEmpty() && notInOrder == 0
-      if (results.isNotEmpty()) {
-        val accent = if (allGreen) okColor else problemColor
-        Row(
-          Modifier
-            .padding(top = 12.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.Black.copy(alpha = 0.2f))
-            .clickable { checksOpen = !checksOpen }
-            .padding(14.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Box(Modifier.size(12.dp).clip(CircleShape).background(accent))
-          Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(
-              if (notInOrder == 0) stringResource(R.string.reliability_all_ok) else pluralStringResource(R.plurals.reliability_problems, notInOrder, notInOrder),
-              color = Color.White, fontSize = 16.sp,
-            )
-            Text(stringResource(if (checksOpen) R.string.reliability_hide_checks else R.string.reliability_show_checks), color = accent, fontSize = 12.sp)
-          }
-          Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(24.dp).rotate(if (checksOpen) 180f else 0f))
-        }
+    // On the page: one line that tells how it stands (green or red), not to be folded; every check follows.
+    val notInOrder = results.count { it.status != Status.OK }
+    if (all && results.isNotEmpty()) {
+      val accent = if (lostAlarms == 0 && notInOrder == 0) okColor else problemColor
+      Row(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Box(Modifier.size(12.dp).clip(CircleShape).background(accent))
+        Text(
+          if (notInOrder == 0) stringResource(R.string.reliability_all_ok) else pluralStringResource(R.plurals.reliability_problems, notInOrder, notInOrder),
+          color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 12.dp),
+        )
       }
-      visibleChecks(results, checksOpen).forEach { result -> CheckRow(result) { Reliability.openFix(context, result.check) } }
+    }
+    visibleChecks(results, open = all).forEach { result -> CheckRow(result) { Reliability.openFix(context, result.check) } }
   }
   Column(Modifier.fillMaxSize().safeDrawingPadding().nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
@@ -257,10 +253,13 @@ fun SettingsScreen(
     // Something keeps alarms from ringing reliably: that comes first.
     val failing = lostAlarms > 0 || results.any { it.status == Status.PROBLEM }
     if (page == null) {
-      if (failing) ReliabilitySection()
+      // What keeps alarms from ringing reliably comes first: only those points, each with its fix.
+      if (failing) ReliabilitySection(false)
       // One tile per page, each with a line that tells what is set there.
       val ringText = if (settings.ringMinutes == 0) stringResource(R.string.ring_unlimited) else stringResource(R.string.ring_minutes_short, settings.ringMinutes)
       val crescendoText = if (settings.crescendoSeconds == 0) stringResource(R.string.crescendo_off) else stringResource(R.string.seconds_short, settings.crescendoSeconds)
+      SettingsTile(stringResource(R.string.settings_page_pages), stringResource(R.string.settings_pages_summary)) { onOpenPage(SettingsPage.PAGES) }
+      SettingsTile(stringResource(R.string.section_look), stringResource(R.string.section_look_summary)) { onOpenPage(SettingsPage.LOOK) }
       SettingsTile(stringResource(R.string.settings_page_wake), stringResource(R.string.settings_wake_summary, ringText, crescendoText)) { onOpenPage(SettingsPage.WAKE) }
       SettingsTile(
         stringResource(R.string.settings_page_cast),
@@ -275,11 +274,13 @@ fun SettingsScreen(
         }
       )
       SettingsTile(stringResource(R.string.section_webhooks), stringResource(R.string.settings_webhooks_summary, trust, settings.webhookServices.size)) { onOpenPage(SettingsPage.WEBHOOKS) }
-      SettingsTile(stringResource(R.string.section_look), stringResource(R.string.section_look_summary)) { onOpenPage(SettingsPage.LOOK) }
-      SettingsTile(stringResource(R.string.settings_page_pages), stringResource(R.string.settings_pages_summary)) { onOpenPage(SettingsPage.PAGES) }
       SettingsTile(stringResource(R.string.section_use), stringResource(R.string.section_use_summary)) { onOpenPage(SettingsPage.USE) }
       SettingsTile(stringResource(R.string.section_backup), stringResource(R.string.section_backup_summary)) { onOpenPage(SettingsPage.BACKUP) }
-      if (!failing) SettingsTile(stringResource(R.string.reliability), stringResource(R.string.reliability_all_ok)) { onOpenPage(SettingsPage.RELIABILITY) }
+      val notInOrder = results.count { it.status != Status.OK }
+      SettingsTile(
+        stringResource(R.string.reliability),
+        if (notInOrder == 0) stringResource(R.string.reliability_all_ok) else pluralStringResource(R.plurals.reliability_problems, notInOrder, notInOrder),
+      ) { onOpenPage(SettingsPage.RELIABILITY) }
       SettingsTile(stringResource(R.string.settings_page_about), stringResource(R.string.settings_about_summary, Changelog.currentVersion(context))) { onOpenPage(SettingsPage.ABOUT) }
     }
 
@@ -711,7 +712,7 @@ fun SettingsScreen(
       }
 
     }
-    if (page == SettingsPage.RELIABILITY) ReliabilitySection()
+    if (page == SettingsPage.RELIABILITY) ReliabilitySection(true)
 
     if (page == SettingsPage.ABOUT) {
       // The history of the versions, where the name comes from, and the privacy policy.

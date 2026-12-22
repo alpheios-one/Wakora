@@ -254,8 +254,6 @@
     <string name="sound_delete_text">Alarms and settings that use this sound go back to their default sound.</string>
     <string name="sound_own_hint">Own files and radio streams are available for every alarm and the timer.</string>
     <string name="reliability_all_ok">All good: alarms ring reliably</string>
-    <string name="reliability_show_checks">Show the single checks</string>
-    <string name="reliability_hide_checks">Hide the single checks</string>
     <string name="test">Test</string>
     <string name="test_running">Testing …</string>
     <string name="test_ok">Sent: answer %1$d (OK)</string>
