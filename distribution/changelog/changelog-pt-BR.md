@@ -1,3 +1,6 @@
+## 0.4.9 | 2026-12-22
+- Um webhook só pode ser excluído quando está aberto, assim nenhum se perde por engano.
+
 ## 0.4.8 | 2026-12-22
 - Os webhooks podem ser recolhidos no alarme e ganhar um nome próprio. Recolhidos, símbolos mostram quando um webhook é acionado.
 

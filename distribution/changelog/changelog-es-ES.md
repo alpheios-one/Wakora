@@ -1,3 +1,6 @@
+## 0.4.9 | 2026-12-22
+- Un webhook solo se puede eliminar cuando está desplegado, así no se pierde ninguno por error.
+
 ## 0.4.8 | 2026-12-22
 - Los webhooks se pueden plegar en la alarma y llevar un nombre propio. Plegados, unos símbolos muestran cuándo se activa cada webhook.
 
