@@ -1,3 +1,6 @@
+## 0.4.9 | 2026-12-22
+- A webhook can only be deleted while it is open, so none is lost by accident.
+
 ## 0.4.8 | 2026-12-22
 - Webhooks can be folded away in the alarm and given a name of your own. While folded, symbols show when a webhook fires.
 

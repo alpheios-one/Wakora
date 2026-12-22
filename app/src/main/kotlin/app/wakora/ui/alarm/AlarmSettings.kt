@@ -608,7 +608,10 @@ private fun AutomationEditor(
         }
       }
       Switch(automation.enabled, { onChange(automation.copy(enabled = it)) })
-      IconButton(onClick = onRemove) { Image(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }
+      // Deleting is only offered while the webhook is open, so a tap on the closed list cannot remove one.
+      if (expanded) {
+        IconButton(onClick = onRemove) { Image(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }
+      }
     }
     if (expanded) {
     OutlinedTextField(

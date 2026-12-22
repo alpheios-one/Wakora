@@ -1,2 +1,2 @@
-Novidades na versão 0.4.8:
-• Os webhooks podem ser recolhidos no alarme e ganhar um nome próprio. Recolhidos, símbolos mostram quando um webhook é acionado.
+Novidades na versão 0.4.9:
+• Um webhook só pode ser excluído quando está aberto, assim nenhum se perde por engano.

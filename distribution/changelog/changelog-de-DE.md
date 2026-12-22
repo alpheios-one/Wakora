@@ -1,3 +1,6 @@
+## 0.4.9 | 2026-12-22
+- Ein Webhook lässt sich nur noch löschen, wenn er aufgeklappt ist. So geht keiner versehentlich verloren.
+
 ## 0.4.8 | 2026-12-22
 - Webhooks lassen sich im Wecker einklappen und mit einem eigenen Namen versehen. Eingeklappt zeigen Symbole, wann ein Webhook auslöst.
 

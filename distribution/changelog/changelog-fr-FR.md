@@ -1,3 +1,6 @@
+## 0.4.9 | 2026-12-22
+- Un webhook ne peut être supprimé que lorsqu’il est déplié, ainsi aucun ne disparaît par erreur.
+
 ## 0.4.8 | 2026-12-22
 - Les webhooks se replient dans l’alarme et peuvent recevoir un nom. Repliés, des symboles indiquent quand un webhook se déclenche.
 

@@ -1,3 +1,6 @@
+## 0.4.9 | 2026-12-22
+- Un webhook si può eliminare solo quando è espanso, così nessuno va perso per errore.
+
 ## 0.4.8 | 2026-12-22
 - I webhook si possono comprimere nella sveglia e avere un nome proprio. Compressi, dei simboli mostrano quando scatta un webhook.
 

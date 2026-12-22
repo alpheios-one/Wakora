@@ -1,2 +1,2 @@
-Neu in Version 0.4.8:
-• Webhooks lassen sich im Wecker einklappen und mit einem eigenen Namen versehen. Eingeklappt zeigen Symbole, wann ein Webhook auslöst.
+Neu in Version 0.4.9:
+• Ein Webhook lässt sich nur noch löschen, wenn er aufgeklappt ist. So geht keiner versehentlich verloren.

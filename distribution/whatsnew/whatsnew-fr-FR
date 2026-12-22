@@ -1,2 +1,2 @@
-Nouveau dans la version 0.4.8 :
-• Les webhooks se replient dans l’alarme et peuvent recevoir un nom. Repliés, des symboles indiquent quand un webhook se déclenche.
+Nouveau dans la version 0.4.9 :
+• Un webhook ne peut être supprimé que lorsqu’il est déplié, ainsi aucun ne disparaît par erreur.
