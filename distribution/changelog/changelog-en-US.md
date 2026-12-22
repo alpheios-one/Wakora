@@ -1,3 +1,6 @@
+## 0.4.8 | 2026-12-22
+- Webhooks can be folded away in the alarm and given a name of your own. While folded, symbols show when a webhook fires.
+
 ## 0.4.7 | 2026-12-21
 - When editing an alarm, choosing a sound or choosing a cast target, a short vibration now tells you when you reach the top or bottom of the page.
 

@@ -1,3 +1,6 @@
+## 0.4.8 | 2026-12-22
+- Los webhooks se pueden plegar en la alarma y llevar un nombre propio. Plegados, unos símbolos muestran cuándo se activa cada webhook.
+
 ## 0.4.7 | 2026-12-21
 - Al editar una alarma, elegir un sonido o elegir un dispositivo de transmisión, ahora una breve vibración avisa cuando llegas al principio o al final de la página.
 

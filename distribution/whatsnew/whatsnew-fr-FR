@@ -1,2 +1,2 @@
-Nouveau dans la version 0.4.7 :
-• Lors de la modification d’une alarme, du choix d’un son ou d’un appareil de diffusion, une courte vibration signale désormais que tu atteins le haut ou le bas de la page.
+Nouveau dans la version 0.4.8 :
+• Les webhooks se replient dans l’alarme et peuvent recevoir un nom. Repliés, des symboles indiquent quand un webhook se déclenche.

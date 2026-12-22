@@ -1,3 +1,6 @@
+## 0.4.8 | 2026-12-22
+- Webhooks lassen sich im Wecker einklappen und mit einem eigenen Namen versehen. Eingeklappt zeigen Symbole, wann ein Webhook auslöst.
+
 ## 0.4.7 | 2026-12-21
 - Beim Bearbeiten eines Weckers, bei der Klangauswahl und beim Cast-Ziel gibt es jetzt am oberen und unteren Ende der Seite ein kurzes haptisches Feedback.
 

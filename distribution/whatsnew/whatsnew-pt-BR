@@ -1,2 +1,2 @@
-Novidades na versão 0.4.7:
-• Ao editar um alarme, escolher um som ou escolher um dispositivo de transmissão, uma vibração curta agora avisa quando você chega ao topo ou ao fim da página.
+Novidades na versão 0.4.8:
+• Os webhooks podem ser recolhidos no alarme e ganhar um nome próprio. Recolhidos, símbolos mostram quando um webhook é acionado.

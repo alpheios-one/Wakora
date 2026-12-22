@@ -1,3 +1,6 @@
+## 0.4.8 | 2026-12-22
+- I webhook si possono comprimere nella sveglia e avere un nome proprio. Compressi, dei simboli mostrano quando scatta un webhook.
+
 ## 0.4.7 | 2026-12-21
 - Quando modifichi una sveglia, scegli un suono o un dispositivo di trasmissione, una breve vibrazione ti avvisa ora quando arrivi in cima o in fondo alla pagina.
 

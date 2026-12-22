@@ -379,4 +379,6 @@
     <string name="whats_new_title">Novità nella versione %1$s</string>
     <string name="whats_new_title_many">Novità dall’ultimo aggiornamento</string>
     <string name="whats_new_history">Cronologia</string>
+    <string name="webhook_name">Nome (facoltativo)</string>
+    <string name="webhook_name_hint">ad es. Luce accesa</string>
 </resources>

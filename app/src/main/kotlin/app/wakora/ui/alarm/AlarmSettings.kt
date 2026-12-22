@@ -1,5 +1,8 @@
 package app.wakora.ui.alarm
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.rotate
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -276,6 +279,8 @@ fun AlarmSettingsPanel(
     }
 
     Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary)) {
+      // Which webhooks are open, by position; a new one starts open, the others closed so the list stays short.
+      var openHooks by rememberSaveable { mutableStateOf(emptySet<Int>()) }
       draft.automations.forEachIndexed { index, automation ->
         // Retired types are removed at app start; never shown.
         if (automation.type != AutomationType.WEBHOOK) return@forEachIndexed
@@ -285,12 +290,20 @@ fun AlarmSettingsPanel(
           services = webhookServices,
           automation = automation,
           onChange = { changed -> draft = draft.copy(automations = draft.automations.toMutableList().also { it[index] = changed }) },
-          onRemove = { draft = draft.copy(automations = draft.automations.filterIndexed { i, _ -> i != index }) },
+          expanded = index in openHooks,
+          onToggle = { openHooks = if (index in openHooks) openHooks - index else openHooks + index },
+          onRemove = {
+            draft = draft.copy(automations = draft.automations.filterIndexed { i, _ -> i != index })
+            openHooks = openHooks.filter { it != index }.map { if (it > index) it - 1 else it }.toSet()
+          },
         )
       }
       if (draft.automations.size < Alarm.MAX_AUTOMATIONS) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
-          OutlinedButton(onClick = { draft = draft.copy(automations = draft.automations + Automation(AutomationType.WEBHOOK)) }) {
+          OutlinedButton(onClick = {
+            openHooks = openHooks + draft.automations.size
+            draft = draft.copy(automations = draft.automations + Automation(AutomationType.WEBHOOK))
+          }) {
             Text(stringResource(R.string.add_webhook), color = Color.White)
           }
         }
@@ -502,6 +515,17 @@ private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)? = n
   }
 }
 
+/** A trigger with its name and its symbol; the symbol alone tells it in the closed list. */
+private class TriggerInfo(val trigger: AutomationTrigger, val name: Int, val icon: Int)
+
+private val TRIGGERS = listOf(
+  TriggerInfo(AutomationTrigger.BEFORE_RING, R.string.trigger_before_ring, R.drawable.ic_trigger_before_ring),
+  TriggerInfo(AutomationTrigger.SNOOZE, R.string.trigger_snooze, R.drawable.ic_trigger_snooze),
+  TriggerInfo(AutomationTrigger.DISMISS, R.string.trigger_dismiss, R.drawable.ic_trigger_dismiss),
+  TriggerInfo(AutomationTrigger.EARLY_DISMISS, R.string.trigger_early_dismiss, R.drawable.ic_trigger_early_dismiss),
+  TriggerInfo(AutomationTrigger.MISSED, R.string.trigger_missed, R.drawable.ic_trigger_missed),
+)
+
 @Composable
 private fun AutomationEditor(
   alarm: Alarm,
@@ -509,6 +533,8 @@ private fun AutomationEditor(
   services: List<WebhookService>,
   automation: Automation,
   onChange: (Automation) -> Unit,
+  expanded: Boolean,
+  onToggle: () -> Unit,
   onRemove: () -> Unit,
 ) {
   // The address actually called: a service's base address with the event, or the own address.
@@ -554,27 +580,53 @@ private fun AutomationEditor(
       .clip(RoundedCornerShape(14.dp))
       .background(Color.White.copy(alpha = 0.08f))
       .padding(12.dp)
+      .animateContentSize()
   ) {
+    // The header stays when closed: its name (or "Webhook"), when it fires, the switch and delete.
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        stringResource(R.string.webhook),
-        color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f),
-      )
+      Row(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable(onClick = onToggle).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(22.dp).rotate(if (expanded) 180f else 0f))
+        Column(Modifier.weight(1f).padding(start = 8.dp)) {
+          Text(
+            automation.label.ifBlank { stringResource(R.string.webhook) },
+            color = Color.White, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+          )
+          if (!expanded) {
+            // When it fires, as symbols that fit side by side however many there are.
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+              TRIGGERS.filter { it.trigger in automation.triggers }.forEach { info ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                  Image(painterResource(info.icon), stringResource(info.name), Modifier.size(22.dp))
+                  // The lead time belongs to "before waking" only.
+                  if (info.trigger == AutomationTrigger.BEFORE_RING && automation.offsetMinutes > 0) {
+                    Text(stringResource(R.string.ring_minutes_short, automation.offsetMinutes), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp))
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
       Switch(automation.enabled, { onChange(automation.copy(enabled = it)) })
       IconButton(onClick = onRemove) { Image(painterResource(R.drawable.ic_delete), stringResource(R.string.delete)) }
     }
+    if (expanded) {
+    OutlinedTextField(
+      value = automation.label,
+      onValueChange = { onChange(automation.copy(label = it.take(40))) },
+      label = { Text(stringResource(R.string.webhook_name)) },
+      placeholder = { Text(stringResource(R.string.webhook_name_hint)) },
+      singleLine = true,
+      keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+      modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp),
+    )
     // When it fires: before the ring (with lead time), on snooze, on dismiss, or when ended early.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
-      listOf(
-        AutomationTrigger.BEFORE_RING to R.string.trigger_before_ring,
-        AutomationTrigger.SNOOZE to R.string.trigger_snooze,
-        AutomationTrigger.DISMISS to R.string.trigger_dismiss,
-        AutomationTrigger.EARLY_DISMISS to R.string.trigger_early_dismiss,
-        AutomationTrigger.MISSED to R.string.trigger_missed,
-      ).filter { (trigger, _) ->
+      TRIGGERS.filter { info ->
         // "Missed" only where the alarm can fall silent; still shown while chosen, so it can be taken off.
-        trigger != AutomationTrigger.MISSED || ringLimited || trigger in automation.triggers
-      }.forEach { (trigger, label) ->
+        info.trigger != AutomationTrigger.MISSED || ringLimited || info.trigger in automation.triggers
+      }.forEach { info ->
+        val trigger = info.trigger
         val sel = trigger in automation.triggers
         Box(
           Modifier
@@ -589,7 +641,12 @@ private fun AutomationEditor(
               }
             }
             .padding(horizontal = 10.dp, vertical = 6.dp)
-        ) { Text(stringResource(label), color = Color.White, fontSize = 13.sp) }
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(info.icon), null, Modifier.size(16.dp))
+            Text(stringResource(info.name), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp))
+          }
+        }
       }
     }
     if (AutomationTrigger.BEFORE_RING in automation.triggers) {
@@ -727,6 +784,7 @@ private fun AutomationEditor(
       testResult?.let { (res, arg) ->
         Text(if (arg == null) stringResource(res) else stringResource(res, arg), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(start = 12.dp).weight(1f))
       }
+    }
     }
     trustAsk?.let { ask ->
       AlertDialog(
