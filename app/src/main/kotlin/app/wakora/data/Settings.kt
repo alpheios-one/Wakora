@@ -98,9 +98,18 @@ data class AppSettings(
   val hiddenPages: Set<Page> = emptySet(),
   /** Order of the pages, set by the user; see [pages]. */
   val pageOrder: List<Page> = Page.entries.toList(),
+  /**
+   * Minutes an alarm must have played on a cast device for that to count as success: if the connection
+   * drops after that (the user left the house), the alarm ends quietly instead of the phone ringing
+   * loudly. 0 = off, the phone then rings after any failure.
+   */
+  val castSuccessMinutes: Int = DEFAULT_CAST_SUCCESS_MINUTES,
   /** Version of the app whose news were shown last; null before the first start of a version that tracks it. */
   val lastSeenVersion: String? = null,
 )
+
+const val DEFAULT_CAST_SUCCESS_MINUTES = 30
+const val MAX_CAST_SUCCESS_MINUTES = 600
 
 class SettingsRepository(private val store: DataStore<AppSettings>) {
   val settings: Flow<AppSettings> = store.data

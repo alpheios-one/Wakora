@@ -1,3 +1,6 @@
+## 0.4.10 | 2026-12-22
+- Hat der Wecker schon lange genug auf dem Cast-Gerät gespielt (Standard 30 Minuten, in den Einstellungen änderbar) und bricht die Verbindung danach ab, etwa weil du das Haus verlässt, klingelt das Handy nicht laut. Der Wecker wird stattdessen beendet.
+
 ## 0.4.9 | 2026-12-22
 - Ein Webhook lässt sich nur noch löschen, wenn er aufgeklappt ist. So geht keiner versehentlich verloren.
 

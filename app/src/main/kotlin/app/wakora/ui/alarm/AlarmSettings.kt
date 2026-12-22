@@ -256,6 +256,7 @@ fun AlarmSettingsPanel(
           }
         }
         Text(stringResource(R.string.cast_safety), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+        Text(stringResource(R.string.cast_left_home), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
       }
       SettingRow(stringResource(R.string.vibrate), null) { Switch(draft.vibrate, { view.impulse(); draft = draft.copy(vibrate = it) }) }
       Text(stringResource(R.string.snooze_minutes, draft.snoozeMinutes), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))

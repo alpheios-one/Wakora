@@ -72,6 +72,7 @@ import app.wakora.automation.LocalTrust
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import app.wakora.data.BackgroundAnimation
+import app.wakora.data.MAX_CAST_SUCCESS_MINUTES
 import androidx.compose.ui.text.style.TextDecoration
 import app.wakora.ui.components.edgeBump
 import app.wakora.data.shownPages
@@ -173,6 +174,7 @@ fun SettingsScreen(
   onAppHaptics: (Boolean) -> Unit,
   onCrescendo: (Int) -> Unit,
   onRingMinutes: (Int) -> Unit,
+  onCastSuccess: (Int) -> Unit,
   onLocalTrust: (LocalTrustMode) -> Unit,
   onForgetDevice: (String) -> Unit,
   onSaveService: (WebhookService, onLinked: (Int) -> Unit) -> Unit,
@@ -326,6 +328,19 @@ fun SettingsScreen(
         onMinutes = { onRingMinutes(it ?: 0) },
         modifier = Modifier.padding(top = 6.dp),
       )
+    }
+    // After how long on a cast device its loss counts as "the user left": the alarm then ends instead of the phone ringing.
+    Column(
+      Modifier
+        .padding(top = 12.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.Black.copy(alpha = 0.2f))
+        .padding(14.dp)
+    ) {
+      Text(stringResource(R.string.cast_success_title), color = Color.White, fontSize = 16.sp)
+      Text(stringResource(R.string.cast_success_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      CastSuccessChooser(minutes = settings.castSuccessMinutes, onMinutes = onCastSuccess, modifier = Modifier.padding(top = 10.dp))
     }
     // How alarms stay safe with web links and own files: there is always a sound.
     InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 12.dp))
@@ -899,6 +914,48 @@ private fun ServiceDialog(service: WebhookService, isNew: Boolean, onSave: (Webh
       }
     },
   )
+}
+
+/** Chips for common times and a field for any other; 0 or "Off" keeps the phone ringing after every failure. */
+@Composable
+private fun CastSuccessChooser(minutes: Int, onMinutes: (Int) -> Unit, modifier: Modifier = Modifier) {
+  val view = LocalView.current
+  var text by remember { mutableStateOf(minutes.toString()) }
+  Column(modifier) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      listOf(0, 10, 30, 60).forEach { value ->
+        val chosen = minutes == value
+        Text(
+          if (value == 0) stringResource(R.string.cast_success_off) else stringResource(R.string.ring_minutes_short, value),
+          color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
+          fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+          modifier = Modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
+            .clickable {
+              view.impulse()
+              text = value.toString()
+              onMinutes(value)
+            }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+      }
+    }
+    OutlinedTextField(
+      value = text,
+      onValueChange = { input ->
+        val digits = input.filter { it.isDigit() }.take(3)
+        text = digits
+        // An empty field changes nothing until a number is typed.
+        digits.toIntOrNull()?.let { onMinutes(it.coerceIn(0, MAX_CAST_SUCCESS_MINUTES)) }
+      },
+      label = { Text(stringResource(R.string.cast_success_custom)) },
+      supportingText = { Text(stringResource(R.string.cast_success_off_hint)) },
+      singleLine = true,
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+      modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+    )
+  }
 }
 
 @Composable

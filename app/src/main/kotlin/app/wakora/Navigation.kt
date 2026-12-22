@@ -83,6 +83,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
             onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
             onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
             onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
+            onCastSuccess = { minutes -> vm.updateSettings { it.copy(castSuccessMinutes = minutes) } },
             onLocalTrust = { mode -> vm.updateSettings { it.copy(localTrust = mode) } },
             onForgetDevice = { device -> vm.updateSettings { it.copy(trustedDevices = it.trustedDevices - device) } },
             onSaveService = { service, onLinked -> vm.saveService(service, onLinked) },

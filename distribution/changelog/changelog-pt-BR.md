@@ -1,3 +1,6 @@
+## 0.4.10 | 2026-12-22
+- Se o alarme já tocou tempo suficiente no dispositivo de transmissão (30 minutos por padrão, ajustável nas configurações) e depois a conexão cai, por exemplo porque você saiu de casa, o celular não toca alto. Em vez disso, o alarme termina.
+
 ## 0.4.9 | 2026-12-22
 - Um webhook só pode ser excluído quando está aberto, assim nenhum se perde por engano.
 

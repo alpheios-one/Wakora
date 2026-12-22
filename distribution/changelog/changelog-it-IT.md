@@ -1,3 +1,6 @@
+## 0.4.10 | 2026-12-22
+- Se la sveglia ha già suonato abbastanza a lungo sul dispositivo di trasmissione (30 minuti per impostazione predefinita, modificabile nelle impostazioni) e poi la connessione cade, ad esempio perché esci di casa, il telefono non suona a tutto volume. La sveglia termina invece.
+
 ## 0.4.9 | 2026-12-22
 - Un webhook si può eliminare solo quando è espanso, così nessuno va perso per errore.
 

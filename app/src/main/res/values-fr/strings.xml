@@ -382,4 +382,10 @@
     <string name="whats_new_history">Historique</string>
     <string name="webhook_name">Nom (facultatif)</string>
     <string name="webhook_name_hint">p. ex. Lumière allumée</string>
+    <string name="cast_success_title">La diffusion cast est réussie après</string>
+    <string name="cast_success_summary">Si l’alarme a joué aussi longtemps sur l’appareil de diffusion et que la connexion se coupe ensuite (par exemple parce que tu quittes la maison), le téléphone ne sonne pas fort. L’alarme du téléphone est terminée à la place.</string>
+    <string name="cast_success_off">Non</string>
+    <string name="cast_success_custom">Durée personnalisée (minutes)</string>
+    <string name="cast_success_off_hint">0 = désactivé : après toute panne, le téléphone sonne fort.</string>
+    <string name="cast_left_home">Si l’alarme a déjà joué assez longtemps sur l’appareil (voir les réglages) et que la connexion se coupe ensuite, elle se termine et le téléphone ne sonne pas.</string>
 </resources>

@@ -37,10 +37,17 @@ class CastRinger(
   private val listener: Listener,
   /** Sound of the phone the device plays when the radio stream fails while the device itself is fine. */
   private val fallbackSound: Uri? = null,
+  /**
+   * How long it must have played on the device for a later failure to count as "the user left":
+   * then [Listener.onGoneAfterSuccess] is called instead of [Listener.onFailed]. 0 = never.
+   */
+  private val successAfterMs: Long = 0L,
 ) {
   interface Listener {
     fun onPlaying()
     fun onFailed(reason: String)
+    /** It had played long enough, then the device or the connection was lost: the phone must not ring, the alarm ends. */
+    fun onGoneAfterSuccess(reason: String)
     fun onSnoozedOnDevice()
     fun onStoppedOnDevice()
     /** The radio stream failed; the device now plays the fallback sound from the phone. */
@@ -65,6 +72,8 @@ class CastRinger(
   private var monitorSoundAt = 0L
   /** When the device last answered at all; it is asked every 2 s, so a long silence means it is gone. */
   private var lastStatusAt = 0L
+  /** When the device first played (elapsed realtime); 0 until then. */
+  private var playedSince = 0L
   /** When the device last reported playing or buffering (elapsed realtime). */
   private var soundingAt = 0L
   /** Address of what was loaded last; a status about anything else (e.g. what played before) is not ours. */
@@ -105,6 +114,7 @@ class CastRinger(
         MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
           playing = true
           soundingAt = SystemClock.elapsedRealtime()
+          if (playedSince == 0L) playedSince = soundingAt
           listener.onPlaying()
           startCrescendo()
         }
@@ -297,8 +307,13 @@ class CastRinger(
 
   private fun fail(reason: String) {
     if (finished) return
-    Log.w(TAG, "Cast failed: $reason")
-    end { listener.onFailed(reason) }
+    if (hasPlayedLongEnough(playedSince, SystemClock.elapsedRealtime(), successAfterMs)) {
+      Log.i(TAG, "Lost after it had played long enough ($reason): the alarm ends, the phone stays quiet")
+      end { listener.onGoneAfterSuccess(reason) }
+    } else {
+      Log.w(TAG, "Cast failed: $reason")
+      end { listener.onFailed(reason) }
+    }
   }
 
   private inline fun end(report: () -> Unit) {
@@ -326,8 +341,12 @@ class CastRinger(
     monitor = null
   }
 
-  private companion object {
-    const val TAG = "CastRinger"
+  companion object {
+    /** True if it began playing at [playedSince] (0 = never), [now] is at least [successAfterMs] later, and the feature is on. */
+    fun hasPlayedLongEnough(playedSince: Long, now: Long, successAfterMs: Long): Boolean =
+      successAfterMs > 0 && playedSince > 0 && now - playedSince >= successAfterMs
+
+    private const val TAG = "CastRinger"
     /** From the start until the device plays: finding it, connecting and loading. */
     const val START_TIMEOUT_MS = 15_000L
     /** Short, so a failing stream leaves only a brief gap before the fallback sound. */

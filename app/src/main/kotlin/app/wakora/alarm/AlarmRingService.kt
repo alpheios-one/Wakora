@@ -29,6 +29,7 @@ import app.wakora.R
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.AutomationType
 import app.wakora.data.AutomationTrigger
+import app.wakora.data.MAX_CAST_SUCCESS_MINUTES
 import app.wakora.data.PhoneDuringCast
 import app.wakora.data.DeviceStorage
 import app.wakora.cast.CastRinger
@@ -82,6 +83,8 @@ class AlarmRingService : Service() {
   private var crescendoSeconds = 30
   /** From the alarm or the settings: minutes it rings when nobody reacts; 0 = without a limit. */
   private var ringLimitMinutes = 0
+  /** From the settings: minutes on a cast device after which losing it ends the alarm quietly; 0 = off. */
+  private var castSuccessMinutes = 0
   /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
   private var notificationColor: Int? = null
   /** Held while the alarm sounds, so other playback pauses; see [holdAudioFocus]. */
@@ -136,6 +139,7 @@ class AlarmRingService : Service() {
       startForeground(buildNotification(alarm, mode))
       crescendoSeconds = settings.crescendoSeconds
       ringLimitMinutes = alarm.ringLimitMinutes(settings.ringMinutes)
+      castSuccessMinutes = settings.castSuccessMinutes.coerceIn(0, MAX_CAST_SUCCESS_MINUTES)
       // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
       val defaultSound = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) null else settings.defaultSound
       // The timer has a sound of its own if one is chosen; like an alarm without one it falls back to the default.
@@ -241,6 +245,7 @@ class AlarmRingService : Service() {
       crescendoSeconds = crescendoSeconds,
       rampStartedAt = ringStartedAt,
       fallbackSound = candidates.firstOrNull(),
+      successAfterMs = castSuccessMinutes * 60_000L,
       listener = object : CastRinger.Listener {
         override fun onPlaying() {
           Log.i(TAG, "Playing on cast device")
@@ -264,6 +269,11 @@ class AlarmRingService : Service() {
               again.start()
             }
           }, CAST_RETRY_MS)
+        }
+        override fun onGoneAfterSuccess(reason: String) {
+          // It had played long enough, so the user is up and probably out of the house: nothing rings, the alarm ends.
+          castRinger = null
+          dismissAndStop()
         }
         override fun onFallbackOnDevice() = notifyStreamFailed()
         override fun onSnoozedOnDevice() {
