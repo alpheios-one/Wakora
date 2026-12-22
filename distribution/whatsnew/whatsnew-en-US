@@ -1,2 +1,2 @@
-New in version 0.4.13:
-• In the alarm, the explanations of “The phone meanwhile” and of the ring duration now sit behind an info button, as for Gentle Wake.
+New in version 0.4.14:
+• The settings are newly arranged: an overview of tiles leads to pages of their own for waking, cast devices, webhooks, look, pages & widget, use, backup and about Wakora. Each tile shows the essentials at a glance.

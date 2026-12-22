@@ -398,7 +398,7 @@
     <string name="settings_page_cast">Dispositivos de transmissão</string>
     <string name="settings_page_pages">Páginas e widget</string>
     <string name="settings_page_about">Sobre o Wakora</string>
-    <string name="settings_wake_summary">Duração: %1$s · Volume crescente: %2$s</string>
+    <string name="settings_wake_summary">Duração: %1$s · Aumentar o volume: %2$s</string>
     <string name="settings_cast_summary">Bem-sucedida após %1$s</string>
     <string name="settings_cast_summary_off">O celular toca após qualquer falha</string>
     <string name="settings_webhooks_summary">Rede doméstica: %1$s · Serviços: %2$d</string>
