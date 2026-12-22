@@ -1,3 +1,6 @@
+## 0.4.13 | 2026-12-22
+- Nella sveglia, la spiegazione di «Nel frattempo il telefono» si trova ora dietro un pulsante informazioni, come per il risveglio dolce.
+
 ## 0.4.12 | 2026-12-22
 - Quando ripristini un backup, Wakora mostra con quale versione è stato creato. I backup più vecchi vengono adattati alla versione attuale e ciò che è stato aggiunto da allora riceve la sua impostazione predefinita.
 

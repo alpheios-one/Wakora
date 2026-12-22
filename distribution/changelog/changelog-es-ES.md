@@ -1,3 +1,6 @@
+## 0.4.13 | 2026-12-22
+- En la alarma, la explicación de «Mientras tanto, el teléfono» está ahora tras un botón de información, como en el despertar suave.
+
 ## 0.4.12 | 2026-12-22
 - Al restaurar una copia de seguridad, Wakora muestra con qué versión se creó. Las copias más antiguas se adaptan a la versión actual, y lo añadido desde entonces recibe su ajuste predeterminado.
 
