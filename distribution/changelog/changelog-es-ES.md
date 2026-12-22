@@ -1,5 +1,5 @@
 ## 0.4.10 | 2026-12-22
-- Si la alarma ya ha sonado el tiempo suficiente en el dispositivo de transmisión (30 minutos por defecto, se cambia en los ajustes) y luego se corta la conexión, por ejemplo porque sales de casa, el teléfono no suena a todo volumen. En su lugar, la alarma termina.
+- Si la alarma ya ha sonado el tiempo suficiente en el dispositivo de transmisión (30 minutos por defecto, se cambia en los ajustes) y luego se corta la conexión porque sales de la red Wi-Fi (por ejemplo, al salir de casa), el teléfono no suena a todo volumen. En su lugar, la alarma termina.
 
 ## 0.4.9 | 2026-12-22
 - Un webhook solo se puede eliminar cuando está desplegado, así no se pierde ninguno por error.

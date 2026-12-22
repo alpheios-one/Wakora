@@ -382,9 +382,9 @@
     <string name="webhook_name">Nombre (opcional)</string>
     <string name="webhook_name_hint">p. ej. Luz encendida</string>
     <string name="cast_success_title">La reproducción en cast se considera lograda tras</string>
-    <string name="cast_success_summary">Si la alarma ha sonado tanto tiempo en el dispositivo de transmisión y luego se corta la conexión (por ejemplo, porque sales de casa), el teléfono no suena a todo volumen. En su lugar, se termina la alarma del teléfono.</string>
+    <string name="cast_success_summary">Si la alarma ha sonado tanto tiempo en el dispositivo de transmisión y luego se corta la conexión porque sales de la red Wi-Fi (por ejemplo, al salir de casa), el teléfono no suena a todo volumen. En su lugar, se termina la alarma del teléfono.</string>
     <string name="cast_success_off">No</string>
     <string name="cast_success_custom">Duración propia (minutos)</string>
     <string name="cast_success_off_hint">0 = desactivado: tras cualquier fallo, el teléfono suena a todo volumen.</string>
-    <string name="cast_left_home">Si la alarma ya ha sonado el tiempo suficiente en el dispositivo (ver ajustes) y luego se corta la conexión, se termina y el teléfono no suena.</string>
+    <string name="cast_left_home">Si la alarma ya ha sonado el tiempo suficiente en el dispositivo (ver ajustes) y luego se corta la conexión, por ejemplo porque sales de la red Wi-Fi, se termina y el teléfono no suena.</string>
 </resources>

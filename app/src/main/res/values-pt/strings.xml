@@ -382,9 +382,9 @@
     <string name="webhook_name">Nome (opcional)</string>
     <string name="webhook_name_hint">p. ex. Luz acesa</string>
     <string name="cast_success_title">A reprodução no cast conta como bem-sucedida após</string>
-    <string name="cast_success_summary">Se o alarme tocou tanto tempo no dispositivo de transmissão e depois a conexão cai (por exemplo, porque você saiu de casa), o celular não toca alto. Em vez disso, o alarme no celular é encerrado.</string>
+    <string name="cast_success_summary">Se o alarme tocou tanto tempo no dispositivo de transmissão e depois a conexão cai porque você sai do Wi-Fi (por exemplo, ao sair de casa), o celular não toca alto. Em vez disso, o alarme no celular é encerrado.</string>
     <string name="cast_success_off">Não</string>
     <string name="cast_success_custom">Duração própria (minutos)</string>
     <string name="cast_success_off_hint">0 = desligado: após qualquer falha, o celular toca alto.</string>
-    <string name="cast_left_home">Se o alarme já tocou tempo suficiente no dispositivo (veja as configurações) e depois a conexão cai, ele é encerrado e o celular não toca.</string>
+    <string name="cast_left_home">Se o alarme já tocou tempo suficiente no dispositivo (veja as configurações) e depois a conexão cai, por exemplo porque você sai do Wi-Fi, ele é encerrado e o celular não toca.</string>
 </resources>
