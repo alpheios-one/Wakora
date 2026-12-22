@@ -238,7 +238,6 @@
     <string name="animation_aurora">Polarlicht</string>
     <string name="animation_fireflies">Glühwürmchen</string>
     <string name="animation_glow">Aura</string>
-    <string name="section_sounds_summary">Klang für Wecker und Timer.</string>
     <string name="section_look">Aussehen</string>
     <string name="section_look_summary">Farben und Bewegung der Hintergründe.</string>
     <string name="section_pages">Seiten</string>
@@ -390,12 +389,12 @@
     <string name="restore_from_newer">Erstellt mit der neueren Version %1$s. Was diese Version noch nicht kennt, wird übergangen. Aktualisiere Wakora, um alles zu übernehmen.</string>
     <string name="settings_page_wake">Wecken</string>
     <string name="settings_page_cast">Cast-Geräte</string>
-    <string name="settings_page_pages">Seiten &amp; Widget</string>
     <string name="settings_page_about">Über Wakora</string>
     <string name="settings_wake_summary">Klingeldauer: %1$s · Lauter werden: %2$s</string>
-    <string name="settings_cast_summary">Gilt nach %1$s als erfolgreich</string>
-    <string name="settings_cast_summary_off">Das Handy klingelt nach jedem Ausfall</string>
-    <string name="settings_webhooks_summary">Heimnetz: %1$s · Dienste: %2$d</string>
-    <string name="settings_pages_summary">Startseite, Reihenfolge und Widget</string>
     <string name="settings_about_summary">Version %1$s · Was ist neu, Datenschutz</string>
+    <string name="settings_page_display">Darstellung &amp; Bedienung</string>
+    <string name="settings_display_summary">Seiten, Widget, Farben, Animation, Haptik</string>
+    <string name="settings_display_intro">Welche Seiten es gibt, das Widget, wie die App aussieht und sich bedienen lässt.</string>
+    <string name="settings_wake_intro">Wie Wecker klingeln: Klang, Lautstärke, Dauer, Cast-Geräte und Webhooks.</string>
+    <string name="settings_cast_section_summary">Wenn ein Wecker auf einem Cast-Gerät wie einem Nest Hub spielt.</string>
 </resources>

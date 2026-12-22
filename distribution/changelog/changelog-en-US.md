@@ -1,5 +1,5 @@
 ## 0.4.14 | 2026-12-22
-- The settings are newly arranged: an overview of tiles leads to pages of their own for pages & widget, look, waking, cast devices, webhooks, use, backup, reliability and about Wakora. Each tile shows the essentials at a glance. Whatever is not in order stands at the very top; the reliability page shows all checks.
+- The settings are newly arranged: an overview leads to display & use (pages, widget, look, use), waking (sound, duration, cast devices, webhooks), backup, reliability and about Wakora. Each tile shows the essentials at a glance. Whatever is not in order stands at the very top; the reliability page shows all checks.
 
 ## 0.4.13 | 2026-12-22
 - In the alarm, the explanations of “The phone meanwhile” and of the ring duration now sit behind an info button, as for Gentle Wake.

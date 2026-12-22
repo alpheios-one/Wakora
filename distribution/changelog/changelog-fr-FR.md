@@ -1,5 +1,5 @@
 ## 0.4.14 | 2026-12-22
-- Les réglages sont réorganisés : une vue d’ensemble en tuiles mène à des pages dédiées pour les pages et le widget, l’apparence, le réveil, les appareils de diffusion, les webhooks, l’utilisation, la sauvegarde, la fiabilité et à propos de Wakora. Chaque tuile montre l’essentiel. Ce qui n’est pas en ordre figure tout en haut ; la page fiabilité montre toutes les vérifications.
+- Les réglages sont réorganisés : une vue d’ensemble mène à affichage et utilisation (pages, widget, apparence, utilisation), réveil (son, durée, appareils de diffusion, webhooks), sauvegarde, fiabilité et à propos de Wakora. Chaque tuile montre l’essentiel. Ce qui n’est pas en ordre figure tout en haut ; la page fiabilité montre toutes les vérifications.
 
 ## 0.4.13 | 2026-12-22
 - Dans l’alarme, les explications de « Le téléphone entre-temps » et de la durée de sonnerie se trouvent maintenant derrière un bouton d’information, comme pour le réveil en douceur.

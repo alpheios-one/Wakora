@@ -1,5 +1,5 @@
 ## 0.4.14 | 2026-12-22
-- Los ajustes tienen una nueva estructura: una vista general con mosaicos lleva a páginas propias para páginas y widget, aspecto, despertar, dispositivos de transmisión, webhooks, uso, copia de seguridad, fiabilidad y acerca de Wakora. Cada mosaico muestra lo esencial. Lo que no está en orden aparece arriba; la página de fiabilidad muestra todas las comprobaciones.
+- Los ajustes tienen una nueva estructura: una vista general lleva a aspecto y uso (páginas, widget, aspecto, uso), despertar (sonido, duración, dispositivos de transmisión, webhooks), copia de seguridad, fiabilidad y acerca de Wakora. Cada mosaico muestra lo esencial. Lo que no está en orden aparece arriba; la página de fiabilidad muestra todas las comprobaciones.
 
 ## 0.4.13 | 2026-12-22
 - En la alarma, las explicaciones de «Mientras tanto, el teléfono» y de la duración del sonido están ahora tras un botón de información, como en el despertar suave.
