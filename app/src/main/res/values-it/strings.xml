@@ -185,7 +185,6 @@
     <string name="check_unused_help">Altrimenti Android rimuove i permessi di Wakora se l\'app non viene aperta per alcuni mesi. Disattiva «Gestisci app se inutilizzata».</string>
     <string name="check_battery_help_oplus">Nelle info dell\'app apri «Utilizzo batteria» e scegli «Consenti attività in background». Su questo dispositivo consente anche l\'avvio automatico.</string>
     <string name="check_autostart_help_oplus">Su questo dispositivo l\'impostazione si trova nelle info dell\'app, in «Utilizzo batteria»: scegli «Consenti attività in background». Se la tua versione ha l\'opzione «Avvio automatico», attivala anche.</string>
-    <string name="sounds">Suoni</string>
     <string name="start_page">Pagina iniziale</string>
     <string name="page_order">Visibilità e ordine</string>
     <string name="page_order_hint">Tocca una pagina per mostrarla o nasconderla. Tienila premuta e trascinala per cambiare l\'ordine.</string>
@@ -395,4 +394,14 @@
     <string name="restore_from_same">Creato con la versione %1$s.</string>
     <string name="restore_from_older">Creato con la versione %1$s. Viene adattato a questa versione; ciò che è stato aggiunto da allora riceve la sua impostazione predefinita.</string>
     <string name="restore_from_newer">Creato con la versione più recente %1$s. Ciò che questa versione non conosce ancora viene ignorato. Aggiorna Wakora per riprendere tutto.</string>
+    <string name="settings_page_wake">Sveglia</string>
+    <string name="settings_page_cast">Dispositivi di trasmissione</string>
+    <string name="settings_page_pages">Pagine e widget</string>
+    <string name="settings_page_about">Informazioni su Wakora</string>
+    <string name="settings_wake_summary">Durata: %1$s · Volume crescente: %2$s</string>
+    <string name="settings_cast_summary">Riuscita dopo %1$s</string>
+    <string name="settings_cast_summary_off">Il telefono suona dopo ogni guasto</string>
+    <string name="settings_webhooks_summary">Rete domestica: %1$s · Servizi: %2$d</string>
+    <string name="settings_pages_summary">Pagina iniziale, ordine e widget</string>
+    <string name="settings_about_summary">Versione %1$s · Novità, privacy</string>
 </resources>

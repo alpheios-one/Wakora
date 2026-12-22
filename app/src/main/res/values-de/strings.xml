@@ -182,7 +182,6 @@
     <string name="check_unused_help">Sonst entfernt Android die Berechtigungen von Wakora, wenn die App einige Monate nicht geöffnet wird. «Nicht verwendete Apps verwalten» ausschalten.</string>
     <string name="check_battery_help_oplus">In der App-Info «Batterieverbrauch» öffnen und «Hintergrundaktivitäten zulassen» wählen. Das erlaubt auf diesem Gerät auch den Autostart.</string>
     <string name="check_autostart_help_oplus">Auf diesem Gerät liegt die Einstellung in der App-Info unter «Batterieverbrauch»: «Hintergrundaktivitäten zulassen» wählen. Hat deine Version einen Schalter «Automatisch starten», auch diesen einschalten.</string>
-    <string name="sounds">Klänge</string>
     <string name="start_page">Startseite</string>
     <string name="page_order">Anzeige und Reihenfolge</string>
     <string name="page_order_hint">Antippen blendet eine Seite ein oder aus. Gedrückt halten und schieben ändert die Reihenfolge.</string>
@@ -391,4 +390,14 @@
     <string name="restore_from_same">Erstellt mit Version %1$s.</string>
     <string name="restore_from_older">Erstellt mit Version %1$s. Sie wird an diese Version angepasst; was seither neu ist, bekommt seine Standardeinstellung.</string>
     <string name="restore_from_newer">Erstellt mit der neueren Version %1$s. Was diese Version noch nicht kennt, wird übergangen. Aktualisiere Wakora, um alles zu übernehmen.</string>
+    <string name="settings_page_wake">Wecken</string>
+    <string name="settings_page_cast">Cast-Geräte</string>
+    <string name="settings_page_pages">Seiten &amp; Widget</string>
+    <string name="settings_page_about">Über Wakora</string>
+    <string name="settings_wake_summary">Klingeldauer: %1$s · Lauterwerden: %2$s</string>
+    <string name="settings_cast_summary">Gilt nach %1$s als erfolgreich</string>
+    <string name="settings_cast_summary_off">Das Handy klingelt nach jedem Ausfall</string>
+    <string name="settings_webhooks_summary">Heimnetz: %1$s · Dienste: %2$d</string>
+    <string name="settings_pages_summary">Startseite, Reihenfolge und Widget</string>
+    <string name="settings_about_summary">Version %1$s · Was ist neu, Datenschutz</string>
 </resources>

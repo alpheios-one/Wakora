@@ -184,7 +184,6 @@
     <string name="check_unused_help">Otherwise Android removes Wakora\'s permissions if the app is not opened for some months. Turn off "Manage app if unused".</string>
     <string name="check_battery_help_oplus">In App info, open "Battery usage" and choose "Allow background activity". On this device that also allows autostart.</string>
     <string name="check_autostart_help_oplus">On this device the setting is in App info, "Battery usage": choose "Allow background activity". If your version has an "Auto launch" switch, turn it on too.</string>
-    <string name="sounds">Sounds</string>
     <string name="start_page">Start page</string>
     <string name="page_order">Shown and order</string>
     <string name="page_order_hint">Tap a page to show or hide it. Hold it and slide it to change the order.</string>
@@ -393,4 +392,14 @@
     <string name="restore_from_same">Made with version %1$s.</string>
     <string name="restore_from_older">Made with version %1$s. It is brought up to this version; anything added since gets its default.</string>
     <string name="restore_from_newer">Made with the newer version %1$s. Anything this version does not know yet is skipped. Update Wakora to take over everything.</string>
+    <string name="settings_page_wake">Waking</string>
+    <string name="settings_page_cast">Cast devices</string>
+    <string name="settings_page_pages">Pages &amp; widget</string>
+    <string name="settings_page_about">About Wakora</string>
+    <string name="settings_wake_summary">Ring duration: %1$s · Growing louder: %2$s</string>
+    <string name="settings_cast_summary">Counts as successful after %1$s</string>
+    <string name="settings_cast_summary_off">The phone rings after any failure</string>
+    <string name="settings_webhooks_summary">Home network: %1$s · Services: %2$d</string>
+    <string name="settings_pages_summary">Start page, order and widget</string>
+    <string name="settings_about_summary">Version %1$s · What’s new, privacy</string>
 </resources>

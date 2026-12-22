@@ -186,7 +186,6 @@
     <string name="check_unused_help">Sinon, Android retire les autorisations de Wakora si l\'appli n\'est pas ouverte pendant quelques mois. Désactive « Gérer l\'appli si inutilisée ».</string>
     <string name="check_battery_help_oplus">Dans les infos de l\'appli, ouvre « Utilisation de la batterie » et choisis « Autoriser l\'activité en arrière-plan ». Sur cet appareil, cela autorise aussi le démarrage automatique.</string>
     <string name="check_autostart_help_oplus">Sur cet appareil, le réglage se trouve dans les infos de l\'appli, « Utilisation de la batterie » : choisis « Autoriser l\'activité en arrière-plan ». Si ta version a un interrupteur « Lancement automatique », active-le aussi.</string>
-    <string name="sounds">Sons</string>
     <string name="start_page">Page de démarrage</string>
     <string name="page_order">Affichage et ordre</string>
     <string name="page_order_hint">Touche une page pour l\'afficher ou la masquer. Maintiens-la et fais-la glisser pour changer l\'ordre.</string>
@@ -396,4 +395,14 @@
     <string name="restore_from_same">Créée avec la version %1$s.</string>
     <string name="restore_from_older">Créée avec la version %1$s. Elle est adaptée à cette version ; ce qui a été ajouté depuis reçoit son réglage par défaut.</string>
     <string name="restore_from_newer">Créée avec la version plus récente %1$s. Ce que cette version ne connaît pas encore est ignoré. Mets Wakora à jour pour tout reprendre.</string>
+    <string name="settings_page_wake">Réveil</string>
+    <string name="settings_page_cast">Appareils de diffusion</string>
+    <string name="settings_page_pages">Pages et widget</string>
+    <string name="settings_page_about">À propos de Wakora</string>
+    <string name="settings_wake_summary">Durée : %1$s · Montée du volume : %2$s</string>
+    <string name="settings_cast_summary">Réussie après %1$s</string>
+    <string name="settings_cast_summary_off">Le téléphone sonne après toute panne</string>
+    <string name="settings_webhooks_summary">Réseau domestique : %1$s · Services : %2$d</string>
+    <string name="settings_pages_summary">Page d’accueil, ordre et widget</string>
+    <string name="settings_about_summary">Version %1$s · Nouveautés, confidentialité</string>
 </resources>
