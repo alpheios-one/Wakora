@@ -252,8 +252,6 @@
     <string name="sound_delete_text">Wecker und Einstellungen, die diesen Klang nutzen, klingeln danach wieder mit ihrem Standardklang.</string>
     <string name="sound_own_hint">Eigene Dateien und Radio-Streams stehen allen Weckern und dem Timer zur Verfügung.</string>
     <string name="reliability_all_ok">Alles in Ordnung: Wecker klingeln zuverlässig</string>
-    <string name="reliability_show_checks">Einzelne Prüfungen anzeigen</string>
-    <string name="reliability_hide_checks">Einzelne Prüfungen ausblenden</string>
     <string name="test">Testen</string>
     <string name="test_running">Teste …</string>
     <string name="test_ok">Gesendet: Antwort %1$d (OK)</string>
