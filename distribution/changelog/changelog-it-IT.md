@@ -1,21 +1,21 @@
 ## 0.4.8 | 2026-12-22
 - I webhook si possono comprimere nella sveglia e avere un nome proprio. Compressi, dei simboli mostrano quando scatta un webhook.
 
-## 0.4.7 | 2026-12-21
+## 0.4.7 | 2026-12-22
 - Quando modifichi una sveglia, scegli un suono o un dispositivo di trasmissione, una breve vibrazione ti avvisa ora quando arrivi in cima o in fondo alla pagina.
 
-## 0.4.6 | 2026-12-21
+## 0.4.6 | 2026-12-22
 - Widget: ora, data e prossima sveglia sono sempre visibili e si adattano alla dimensione. Nei widget piccoli tutto diventa più piccolo e la data più corta, invece di far sparire una riga.
 - Mentre una sveglia è posticipata, il widget mostra l’ora del posticipo.
 
-## 0.4.5 | 2026-12-21
+## 0.4.5 | 2026-12-22
 - Salva e ripristina le sveglie: tutte le sveglie, le impostazioni, le stazioni radio e i servizi si possono salvare in un file e ricaricare, ad esempio quando cambi telefono.
 
-## 0.4.4 | 2026-12-21
+## 0.4.4 | 2026-12-22
 - Servizi per i webhook: configura una sola volta nelle impostazioni un servizio come la tua centrale domotica, con il suo indirizzo di base. In una sveglia lo scegli e inserisci solo l'evento. I webhook esistenti corrispondenti vengono collegati da soli.
 - Nei campi indirizzo la tastiera non mette più maiuscole e non corregge più.
 
-## 0.4.3 | 2026-12-21
+## 0.4.3 | 2026-12-22
 - Se un dispositivo Cast come un Nest Hub non funziona al momento della sveglia, il telefono suona al volume massimo e vibra, anche se di solito deve restare muto o non vibrare.
 
 ## 0.4.2 | 2026-12-21

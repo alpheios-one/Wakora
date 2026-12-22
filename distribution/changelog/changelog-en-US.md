@@ -1,21 +1,21 @@
 ## 0.4.8 | 2026-12-22
 - Webhooks can be folded away in the alarm and given a name of your own. While folded, symbols show when a webhook fires.
 
-## 0.4.7 | 2026-12-21
+## 0.4.7 | 2026-12-22
 - When editing an alarm, choosing a sound or choosing a cast target, a short vibration now tells you when you reach the top or bottom of the page.
 
-## 0.4.6 | 2026-12-21
+## 0.4.6 | 2026-12-22
 - Widget: the time, the date and the next alarm are always shown and adapt to the size. In small widgets everything gets smaller and the date shorter, instead of a line disappearing.
 - While an alarm is snoozed, the widget shows the snooze time.
 
-## 0.4.5 | 2026-12-21
+## 0.4.5 | 2026-12-22
 - Back up and restore alarms: all alarms, settings, radio stations and services can be saved to a file and read back, for example when you change phones.
 
-## 0.4.4 | 2026-12-21
+## 0.4.4 | 2026-12-22
 - Services for webhooks: set up a service such as your smart home hub once in the settings, with its base address. In an alarm you pick it and only enter the event. Matching existing webhooks are linked automatically.
 - In address fields the keyboard no longer capitalizes or corrects.
 
-## 0.4.3 | 2026-12-21
+## 0.4.3 | 2026-12-22
 - If a cast device such as a Nest Hub fails when the alarm goes off, the phone rings at full volume and vibrates, even if it is otherwise set to stay silent or not to vibrate.
 
 ## 0.4.2 | 2026-12-21
