@@ -1,5 +1,7 @@
 package app.wakora.ui.alarm
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.rotate
 import androidx.compose.animation.animateContentSize
@@ -154,6 +156,7 @@ fun AlarmSettingsPanel(
     save(latest.withSettingsOf(draft))
   }
   var showGentleWakeHelp by rememberSaveable { mutableStateOf(false) }
+  var showCastPhoneHelp by rememberSaveable { mutableStateOf(false) }
   var showChallenges by rememberSaveable { mutableStateOf(false) }
   var showSounds by rememberSaveable { mutableStateOf(false) }
   var showCast by rememberSaveable { mutableStateOf(false) }
@@ -242,7 +245,11 @@ fun AlarmSettingsPanel(
           valueRange = 5f..100f,
           steps = 18,
         )
-        Text(stringResource(R.string.cast_phone), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        // How the phone takes part, with the details (falling back, leaving the Wi-Fi) behind an info button.
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+          Text(stringResource(R.string.cast_phone), color = Color.White, fontSize = 14.sp)
+          IconButton(onClick = { showCastPhoneHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
           listOf(PhoneDuringCast.SILENT to R.string.cast_phone_silent, PhoneDuringCast.QUIET to R.string.cast_phone_quiet).forEach { (option, label) ->
             val sel = draft.phoneDuringCast == option
@@ -255,8 +262,6 @@ fun AlarmSettingsPanel(
             ) { Text(stringResource(label), color = Color.White, fontSize = 13.sp) }
           }
         }
-        Text(stringResource(R.string.cast_safety), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
-        Text(stringResource(R.string.cast_left_home), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
       }
       SettingRow(stringResource(R.string.vibrate), null) { Switch(draft.vibrate, { view.impulse(); draft = draft.copy(vibrate = it) }) }
       Text(stringResource(R.string.snooze_minutes, draft.snoozeMinutes), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
@@ -389,6 +394,20 @@ fun AlarmSettingsPanel(
       onDismiss = { showSounds = false },
       // The open alarm must not save a deleted sound back.
       onDeleted = { uri -> if (draft.ringtoneUri == uri) draft = draft.copy(ringtoneUri = null) },
+    )
+  }
+
+  if (showCastPhoneHelp) {
+    AlertDialog(
+      onDismissRequest = { showCastPhoneHelp = false },
+      confirmButton = { TextButton(onClick = { showCastPhoneHelp = false }) { Text(stringResource(R.string.ok)) } },
+      title = { Text(stringResource(R.string.cast_phone)) },
+      text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+          Text(stringResource(R.string.cast_safety))
+          Text(stringResource(R.string.cast_left_home), modifier = Modifier.padding(top = 8.dp))
+        }
+      },
     )
   }
 
