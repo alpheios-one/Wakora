@@ -241,7 +241,6 @@
     <string name="animation_aurora">Aurora</string>
     <string name="animation_fireflies">Lucciole</string>
     <string name="animation_glow">Alone</string>
-    <string name="section_sounds_summary">Suono per le sveglie e il timer.</string>
     <string name="section_look">Aspetto</string>
     <string name="section_look_summary">Colori e movimento degli sfondi.</string>
     <string name="section_pages">Pagine</string>
@@ -394,12 +393,12 @@
     <string name="restore_from_newer">Creato con la versione più recente %1$s. Ciò che questa versione non conosce ancora viene ignorato. Aggiorna Wakora per riprendere tutto.</string>
     <string name="settings_page_wake">Sveglia</string>
     <string name="settings_page_cast">Dispositivi di trasmissione</string>
-    <string name="settings_page_pages">Pagine e widget</string>
     <string name="settings_page_about">Informazioni su Wakora</string>
     <string name="settings_wake_summary">Durata: %1$s · Volume crescente: %2$s</string>
-    <string name="settings_cast_summary">Riuscita dopo %1$s</string>
-    <string name="settings_cast_summary_off">Il telefono suona dopo ogni guasto</string>
-    <string name="settings_webhooks_summary">Rete domestica: %1$s · Servizi: %2$d</string>
-    <string name="settings_pages_summary">Pagina iniziale, ordine e widget</string>
     <string name="settings_about_summary">Versione %1$s · Novità, privacy</string>
+    <string name="settings_page_display">Aspetto e utilizzo</string>
+    <string name="settings_display_summary">Pagine, widget, colori, animazione, vibrazione</string>
+    <string name="settings_display_intro">Quali pagine ci sono, il widget, l’aspetto dell’app e il suo utilizzo.</string>
+    <string name="settings_wake_intro">Come suonano le sveglie: suono, volume, durata, dispositivi di trasmissione e webhook.</string>
+    <string name="settings_cast_section_summary">Quando una sveglia suona su un dispositivo di trasmissione come un Nest Hub.</string>
 </resources>

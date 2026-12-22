@@ -258,23 +258,8 @@ fun SettingsScreen(
       // One tile per page, each with a line that tells what is set there.
       val ringText = if (settings.ringMinutes == 0) stringResource(R.string.ring_unlimited) else stringResource(R.string.ring_minutes_short, settings.ringMinutes)
       val crescendoText = if (settings.crescendoSeconds == 0) stringResource(R.string.crescendo_off) else stringResource(R.string.seconds_short, settings.crescendoSeconds)
-      SettingsTile(stringResource(R.string.settings_page_pages), stringResource(R.string.settings_pages_summary)) { onOpenPage(SettingsPage.PAGES) }
-      SettingsTile(stringResource(R.string.section_look), stringResource(R.string.section_look_summary)) { onOpenPage(SettingsPage.LOOK) }
+      SettingsTile(stringResource(R.string.settings_page_display), stringResource(R.string.settings_display_summary)) { onOpenPage(SettingsPage.DISPLAY) }
       SettingsTile(stringResource(R.string.settings_page_wake), stringResource(R.string.settings_wake_summary, ringText, crescendoText)) { onOpenPage(SettingsPage.WAKE) }
-      SettingsTile(
-        stringResource(R.string.settings_page_cast),
-        if (settings.castSuccessMinutes == 0) stringResource(R.string.settings_cast_summary_off)
-        else stringResource(R.string.settings_cast_summary, stringResource(R.string.ring_minutes_short, settings.castSuccessMinutes)),
-      ) { onOpenPage(SettingsPage.CAST) }
-      val trust = stringResource(
-        when (settings.localTrust) {
-          LocalTrustMode.OFF -> R.string.local_trust_off
-          LocalTrustMode.ASK -> R.string.local_trust_ask
-          LocalTrustMode.AUTO -> R.string.local_trust_auto
-        }
-      )
-      SettingsTile(stringResource(R.string.section_webhooks), stringResource(R.string.settings_webhooks_summary, trust, settings.webhookServices.size)) { onOpenPage(SettingsPage.WEBHOOKS) }
-      SettingsTile(stringResource(R.string.section_use), stringResource(R.string.section_use_summary)) { onOpenPage(SettingsPage.USE) }
       SettingsTile(stringResource(R.string.section_backup), stringResource(R.string.section_backup_summary)) { onOpenPage(SettingsPage.BACKUP) }
       val notInOrder = results.count { it.status != Status.OK }
       SettingsTile(
@@ -284,8 +269,163 @@ fun SettingsScreen(
       SettingsTile(stringResource(R.string.settings_page_about), stringResource(R.string.settings_about_summary, Changelog.currentVersion(context))) { onOpenPage(SettingsPage.ABOUT) }
     }
 
+    if (page == SettingsPage.DISPLAY) {
+      PageIntro(stringResource(R.string.settings_display_intro))
+      SectionHeader(stringResource(R.string.section_pages), stringResource(R.string.section_pages_summary))
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp)
+      ) {
+        Text(stringResource(R.string.page_order), color = Color.White, fontSize = 16.sp)
+        Text(stringResource(R.string.page_order_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        PageOrder(
+          order = settings.pages,
+          hidden = settings.hiddenPages,
+          colorsOf = { GradientThemes.resolve(settings.pageThemes[it], settings.customTheme).colors },
+          onReorder = onPageOrder,
+          onToggle = { page ->
+            val hidden = if (page in settings.hiddenPages) settings.hiddenPages - page else settings.hiddenPages + page
+            // At least one page stays shown.
+            if (hidden.size < Page.entries.size) {
+              view.impulse()
+              onHiddenPages(hidden)
+            } else {
+              view.edgeBump()
+            }
+          },
+        )
+      }
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp)
+      ) {
+        Text(stringResource(R.string.start_page), color = Color.White, fontSize = 16.sp)
+        // One tile per choice, coloured like the page it opens; the chosen one is larger and outlined.
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+          (listOf<Page?>(null) + settings.shownPages).forEach { page ->
+            val shownPage = page ?: settings.lastPage
+            StartPageTile(
+              colors = GradientThemes.resolve(settings.pageThemes[shownPage], settings.customTheme).colors,
+              icon = if (page == null) R.drawable.ic_reset else pageIcon(page),
+              label = stringResource(if (page == null) R.string.start_page_last_short else pageTitle(page)),
+              selected = settings.startPage == page,
+            ) {
+              view.impulse()
+              onStartPage(page)
+            }
+          }
+        }
+      }
+
+      SectionHeader(stringResource(R.string.widget_section), stringResource(R.string.widget_section_summary))
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp)
+      ) {
+        SwitchRow(stringResource(R.string.widget_show_date), settings.widgetDate) { on ->
+          view.impulse()
+          onWidget { it.copy(widgetDate = on) }
+        }
+        SwitchRow(stringResource(R.string.widget_show_alarm), settings.widgetAlarm) { on ->
+          view.impulse()
+          onWidget { it.copy(widgetAlarm = on) }
+        }
+        Text(stringResource(R.string.widget_tap_opens), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+          settings.shownPages.forEach { page ->
+            StartPageTile(
+              colors = GradientThemes.resolve(settings.pageThemes[page], settings.customTheme).colors,
+              icon = pageIcon(page),
+              label = stringResource(pageTitle(page)),
+              selected = settings.widgetPage == page,
+            ) {
+              view.impulse()
+              onWidget { it.copy(widgetPage = page) }
+            }
+          }
+        }
+      }
+
+      SectionHeader(stringResource(R.string.section_look), stringResource(R.string.section_look_summary))
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .clickable(onClick = onThemes)
+          .padding(14.dp)
+      ) {
+        Text(stringResource(R.string.themes), color = Color.White, fontSize = 16.sp)
+        Text(stringResource(R.string.themes_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      }
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(vertical = 14.dp)
+      ) {
+        Text(stringResource(R.string.animation), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 14.dp))
+        // Each tile plays its animation on the alarm page's colours.
+        val tileColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
+        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 12.dp)) {
+          items(BackgroundAnimation.entries) { kind ->
+            val chosen = settings.animation == kind
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
+              view.impulse()
+              onAnimation(kind)
+            }) {
+              Box(
+                Modifier
+                  .size(width = 64.dp, height = 96.dp)
+                  .clip(RoundedCornerShape(14.dp))
+                  .border(if (chosen) 2.dp else 0.dp, Color.White, RoundedCornerShape(14.dp))
+              ) { AuroraBackground(colors = { tileColors }, animation = kind) }
+              Text(
+                stringResource(animationNames.getValue(kind)),
+                color = Color.White.copy(alpha = if (chosen) 1f else 0.7f), fontSize = 11.sp,
+                fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+                modifier = Modifier.padding(top = 4.dp),
+              )
+            }
+          }
+        }
+      }
+
+      SectionHeader(stringResource(R.string.section_use), stringResource(R.string.section_use_summary))
+      Row(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f)) {
+          Text(stringResource(R.string.app_haptics), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.app_haptics_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        Switch(settings.appHaptics, onCheckedChange = onAppHaptics)
+      }
+
+    }
     if (page == SettingsPage.WAKE) {
-      PageIntro(stringResource(R.string.section_sounds_summary))
+      PageIntro(stringResource(R.string.settings_wake_intro))
       Column(
         Modifier
           .padding(top = 12.dp)
@@ -367,8 +507,7 @@ fun SettingsScreen(
       }
       // How alarms stay safe with web links and own files: there is always a sound.
       InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 12.dp))
-    }
-    if (page == SettingsPage.CAST) {
+      SectionHeader(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary))
       // After how long on a cast device its loss counts as "the user left": the alarm then ends instead of the phone ringing.
       Column(
         Modifier
@@ -382,116 +521,7 @@ fun SettingsScreen(
         Text(stringResource(R.string.cast_success_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         CastSuccessChooser(minutes = settings.castSuccessMinutes, onMinutes = onCastSuccess, modifier = Modifier.padding(top = 10.dp))
       }
-    }
-
-    if (page == SettingsPage.LOOK) {
-      PageIntro(stringResource(R.string.section_look_summary))
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .clickable(onClick = onThemes)
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.themes), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.themes_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-      }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(vertical = 14.dp)
-      ) {
-        Text(stringResource(R.string.animation), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 14.dp))
-        // Each tile plays its animation on the alarm page's colours.
-        val tileColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
-        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 12.dp)) {
-          items(BackgroundAnimation.entries) { kind ->
-            val chosen = settings.animation == kind
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
-              view.impulse()
-              onAnimation(kind)
-            }) {
-              Box(
-                Modifier
-                  .size(width = 64.dp, height = 96.dp)
-                  .clip(RoundedCornerShape(14.dp))
-                  .border(if (chosen) 2.dp else 0.dp, Color.White, RoundedCornerShape(14.dp))
-              ) { AuroraBackground(colors = { tileColors }, animation = kind) }
-              Text(
-                stringResource(animationNames.getValue(kind)),
-                color = Color.White.copy(alpha = if (chosen) 1f else 0.7f), fontSize = 11.sp,
-                fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
-                modifier = Modifier.padding(top = 4.dp),
-              )
-            }
-          }
-        }
-      }
-
-    }
-    if (page == SettingsPage.PAGES) {
-      SectionHeader(stringResource(R.string.section_pages), stringResource(R.string.section_pages_summary))
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.page_order), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.page_order_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        PageOrder(
-          order = settings.pages,
-          hidden = settings.hiddenPages,
-          colorsOf = { GradientThemes.resolve(settings.pageThemes[it], settings.customTheme).colors },
-          onReorder = onPageOrder,
-          onToggle = { page ->
-            val hidden = if (page in settings.hiddenPages) settings.hiddenPages - page else settings.hiddenPages + page
-            // At least one page stays shown.
-            if (hidden.size < Page.entries.size) {
-              view.impulse()
-              onHiddenPages(hidden)
-            } else {
-              view.edgeBump()
-            }
-          },
-        )
-      }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.start_page), color = Color.White, fontSize = 16.sp)
-        // One tile per choice, coloured like the page it opens; the chosen one is larger and outlined.
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-          (listOf<Page?>(null) + settings.shownPages).forEach { page ->
-            val shownPage = page ?: settings.lastPage
-            StartPageTile(
-              colors = GradientThemes.resolve(settings.pageThemes[shownPage], settings.customTheme).colors,
-              icon = if (page == null) R.drawable.ic_reset else pageIcon(page),
-              label = stringResource(if (page == null) R.string.start_page_last_short else pageTitle(page)),
-              selected = settings.startPage == page,
-            ) {
-              view.impulse()
-              onStartPage(page)
-            }
-          }
-        }
-      }
-
-    }
-    if (page == SettingsPage.WEBHOOKS) {
-      PageIntro(stringResource(R.string.section_webhooks_summary))
+      SectionHeader(stringResource(R.string.section_webhooks), stringResource(R.string.section_webhooks_summary))
       val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
       // Devices in the home network with a certificate of their own (a smart home hub): never, after asking, or by themselves.
       Column(
@@ -658,62 +688,7 @@ fun SettingsScreen(
       }
 
     }
-    if (page == SettingsPage.USE) {
-      PageIntro(stringResource(R.string.section_use_summary))
-      Row(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(Modifier.weight(1f)) {
-          Text(stringResource(R.string.app_haptics), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.app_haptics_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        }
-        Switch(settings.appHaptics, onCheckedChange = onAppHaptics)
-      }
-
-    }
-    if (page == SettingsPage.PAGES) {
-      SectionHeader(stringResource(R.string.widget_section), stringResource(R.string.widget_section_summary))
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        SwitchRow(stringResource(R.string.widget_show_date), settings.widgetDate) { on ->
-          view.impulse()
-          onWidget { it.copy(widgetDate = on) }
-        }
-        SwitchRow(stringResource(R.string.widget_show_alarm), settings.widgetAlarm) { on ->
-          view.impulse()
-          onWidget { it.copy(widgetAlarm = on) }
-        }
-        Text(stringResource(R.string.widget_tap_opens), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
-          settings.shownPages.forEach { page ->
-            StartPageTile(
-              colors = GradientThemes.resolve(settings.pageThemes[page], settings.customTheme).colors,
-              icon = pageIcon(page),
-              label = stringResource(pageTitle(page)),
-              selected = settings.widgetPage == page,
-            ) {
-              view.impulse()
-              onWidget { it.copy(widgetPage = page) }
-            }
-          }
-        }
-      }
-
-    }
     if (page == SettingsPage.RELIABILITY) ReliabilitySection(true)
-
     if (page == SettingsPage.ABOUT) {
       // The history of the versions, where the name comes from, and the privacy policy.
       Row(

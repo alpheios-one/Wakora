@@ -1,5 +1,5 @@
 ## 0.4.14 | 2026-12-22
-- Die Einstellungen sind neu gegliedert: Eine Übersicht mit Kacheln führt zu eigenen Seiten für Seiten & Widget, Aussehen, Wecken, Cast-Geräte, Webhooks, Bedienung, Sichern, Zuverlässigkeit und Über Wakora. Jede Kachel zeigt das Wichtigste auf einen Blick. Was nicht in Ordnung ist, steht ganz oben; die Seite Zuverlässigkeit zeigt alle Prüfungen.
+- Die Einstellungen sind neu gegliedert: Eine Übersicht führt zu Darstellung & Bedienung (Seiten, Widget, Aussehen, Bedienung), Wecken (Klang, Dauer, Cast-Geräte, Webhooks), Sichern, Zuverlässigkeit und Über Wakora. Jede Kachel zeigt das Wichtigste auf einen Blick. Was nicht in Ordnung ist, steht ganz oben; die Seite Zuverlässigkeit zeigt alle Prüfungen.
 
 ## 0.4.13 | 2026-12-22
 - Im Wecker stehen die Erklärungen zu «Das Handy dabei» und zur Klingeldauer jetzt hinter einem Info-Knopf, wie beim sanften Erwachen.

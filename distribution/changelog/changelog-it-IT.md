@@ -1,5 +1,5 @@
 ## 0.4.14 | 2026-12-22
-- Le impostazioni hanno una nuova struttura: una panoramica a riquadri porta a pagine dedicate per pagine e widget, aspetto, sveglia, dispositivi di trasmissione, webhook, utilizzo, backup, affidabilità e informazioni su Wakora. Ogni riquadro mostra l’essenziale. Ciò che non è a posto sta in cima; la pagina affidabilità mostra tutti i controlli.
+- Le impostazioni hanno una nuova struttura: una panoramica porta ad aspetto e utilizzo (pagine, widget, aspetto, utilizzo), sveglia (suono, durata, dispositivi di trasmissione, webhook), backup, affidabilità e informazioni su Wakora. Ogni riquadro mostra l’essenziale. Ciò che non è a posto sta in cima; la pagina affidabilità mostra tutti i controlli.
 
 ## 0.4.13 | 2026-12-22
 - Nella sveglia, le spiegazioni di «Nel frattempo il telefono» e della durata dello squillo si trovano ora dietro un pulsante informazioni, come per il risveglio dolce.

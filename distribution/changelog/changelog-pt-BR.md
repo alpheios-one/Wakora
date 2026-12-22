@@ -1,5 +1,5 @@
 ## 0.4.14 | 2026-12-22
-- As configurações foram reorganizadas: uma visão geral em blocos leva a páginas próprias para páginas e widget, aparência, despertar, dispositivos de transmissão, webhooks, uso, backup, confiabilidade e sobre o Wakora. Cada bloco mostra o essencial. O que não está em ordem fica no topo; a página de confiabilidade mostra todas as verificações.
+- As configurações foram reorganizadas: uma visão geral leva a aparência e uso (páginas, widget, aparência, uso), despertar (som, duração, dispositivos de transmissão, webhooks), backup, confiabilidade e sobre o Wakora. Cada bloco mostra o essencial. O que não está em ordem fica no topo; a página de confiabilidade mostra todas as verificações.
 
 ## 0.4.13 | 2026-12-22
 - No alarme, as explicações de «O celular enquanto isso» e da duração do toque agora ficam atrás de um botão de informação, como no despertar suave.
