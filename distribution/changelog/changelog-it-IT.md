@@ -1,3 +1,6 @@
+## 0.4.11 | 2026-12-22
+- La scheda di affidabilità nelle impostazioni si può comprimere: compressa mostra solo ciò che non è a posto, espansa tutti i controlli.
+
 ## 0.4.10 | 2026-12-22
 - Se la sveglia ha già suonato abbastanza a lungo sul dispositivo di trasmissione (30 minuti per impostazione predefinita, modificabile nelle impostazioni) e poi la connessione cade perché esci dal Wi-Fi (ad esempio uscendo di casa), il telefono non suona a tutto volume. La sveglia termina invece.
 

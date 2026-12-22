@@ -386,4 +386,8 @@
     <string name="cast_success_custom">Own duration (minutes)</string>
     <string name="cast_success_off_hint">0 = off: the phone rings loudly after any failure.</string>
     <string name="cast_left_home">If the alarm has played on the device long enough (see the settings) and the connection then drops, for example because you leave the Wi-Fi, it ends instead and the phone does not ring.</string>
+    <plurals name="reliability_problems">
+        <item quantity="one">%d check needs attention</item>
+        <item quantity="other">%d checks need attention</item>
+    </plurals>
 </resources>

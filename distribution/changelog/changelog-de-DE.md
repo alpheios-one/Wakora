@@ -1,3 +1,6 @@
+## 0.4.11 | 2026-12-22
+- Die Zuverlässigkeits-Kachel in den Einstellungen lässt sich einklappen: Zugeklappt zeigt sie nur, was nicht in Ordnung ist, aufgeklappt alle Prüfungen.
+
 ## 0.4.10 | 2026-12-22
 - Hat der Wecker schon lange genug auf dem Cast-Gerät gespielt (Standard 30 Minuten, in den Einstellungen änderbar) und bricht die Verbindung danach ab, weil du das WLAN verlässt (zum Beispiel beim Verlassen des Hauses), klingelt das Handy nicht laut. Der Wecker wird stattdessen beendet.
 

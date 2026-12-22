@@ -1,3 +1,6 @@
+## 0.4.11 | 2026-12-22
+- The reliability tile in the settings can be folded: folded, it shows only what is not in order; open, it shows all checks.
+
 ## 0.4.10 | 2026-12-22
 - If the alarm has already played on the cast device long enough (30 minutes by default, changeable in the settings) and the connection then drops because you leave the Wi-Fi (for example when you leave the house), the phone does not ring loudly. The alarm ends instead.
 

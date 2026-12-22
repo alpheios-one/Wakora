@@ -1,3 +1,6 @@
+## 0.4.11 | 2026-12-22
+- O cartão de confiabilidade nas configurações pode ser recolhido: recolhido, mostra só o que não está em ordem; aberto, todas as verificações.
+
 ## 0.4.10 | 2026-12-22
 - Se o alarme já tocou tempo suficiente no dispositivo de transmissão (30 minutos por padrão, ajustável nas configurações) e depois a conexão cai porque você sai do Wi-Fi (por exemplo, ao sair de casa), o celular não toca alto. Em vez disso, o alarme termina.
 

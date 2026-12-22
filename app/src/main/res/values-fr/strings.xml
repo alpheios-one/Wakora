@@ -388,4 +388,9 @@
     <string name="cast_success_custom">Durée personnalisée (minutes)</string>
     <string name="cast_success_off_hint">0 = désactivé : après toute panne, le téléphone sonne fort.</string>
     <string name="cast_left_home">Si l’alarme a déjà joué assez longtemps sur l’appareil (voir les réglages) et que la connexion se coupe ensuite, par exemple parce que tu quittes le Wi-Fi, elle se termine et le téléphone ne sonne pas.</string>
+    <plurals name="reliability_problems">
+        <item quantity="one">%d point n’est pas en ordre</item>
+        <item quantity="many">%d points ne sont pas en ordre</item>
+        <item quantity="other">%d points ne sont pas en ordre</item>
+    </plurals>
 </resources>
