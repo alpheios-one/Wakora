@@ -1,3 +1,6 @@
+## 0.4.10 | 2026-12-22
+- Si l’alarme a déjà joué assez longtemps sur l’appareil de diffusion (30 minutes par défaut, modifiable dans les réglages) et que la connexion se coupe ensuite, par exemple parce que tu quittes la maison, le téléphone ne sonne pas fort. L’alarme se termine à la place.
+
 ## 0.4.9 | 2026-12-22
 - Un webhook ne peut être supprimé que lorsqu’il est déplié, ainsi aucun ne disparaît par erreur.
 

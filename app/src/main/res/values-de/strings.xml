@@ -378,4 +378,10 @@
     <string name="whats_new_history">Verlauf</string>
     <string name="webhook_name">Bezeichnung (optional)</string>
     <string name="webhook_name_hint">z. B. Licht an</string>
+    <string name="cast_success_title">Wiedergabe auf dem Cast gilt als erfolgreich nach</string>
+    <string name="cast_success_summary">Hat der Wecker so lange auf dem Cast-Gerät gespielt und die Verbindung bricht danach ab (etwa weil du das Haus verlässt), klingelt das Handy nicht laut. Der Wecker auf dem Handy wird stattdessen beendet.</string>
+    <string name="cast_success_off">Aus</string>
+    <string name="cast_success_custom">Eigene Dauer (Minuten)</string>
+    <string name="cast_success_off_hint">0 = aus: Nach jedem Ausfall klingelt das Handy laut.</string>
+    <string name="cast_left_home">Hat der Wecker schon lange genug auf dem Gerät gespielt (siehe Einstellungen) und die Verbindung bricht dann ab, wird er stattdessen beendet, und das Handy klingelt nicht.</string>
 </resources>

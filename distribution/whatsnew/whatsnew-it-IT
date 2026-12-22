@@ -1,2 +1,2 @@
-Novità nella versione 0.4.9:
-• Un webhook si può eliminare solo quando è espanso, così nessuno va perso per errore.
+Novità nella versione 0.4.10:
+• Se la sveglia ha già suonato abbastanza a lungo sul dispositivo di trasmissione (30 minuti per impostazione predefinita, modificabile nelle impostazioni) e poi la connessione cade, ad esempio perché esci di casa, il telefono non suona a tutto volume. La sveglia termina invece.
