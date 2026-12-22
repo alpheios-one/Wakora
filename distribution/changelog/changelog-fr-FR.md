@@ -1,3 +1,6 @@
+## 0.4.15 | 2026-12-22
+- En coulisses : après une mise à jour, Wakora adapte si nécessaire les réveils et réglages enregistrés à la nouvelle version, comme lors de la restauration d’une ancienne sauvegarde. Ainsi, tout est conservé lors des changements à venir.
+
 ## 0.4.14 | 2026-12-22
 - Les réglages sont réorganisés : une vue d’ensemble mène à affichage et utilisation (pages, widget, apparence, utilisation), réveil (son, durée, appareils de diffusion, webhooks), sauvegarde, fiabilité et à propos de Wakora. Chaque tuile montre l’essentiel. Ce qui n’est pas en ordre figure tout en haut ; la page fiabilité montre toutes les vérifications.
 

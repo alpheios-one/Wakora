@@ -1,2 +1,2 @@
-Neu in Version 0.4.14:
-• Die Einstellungen sind neu gegliedert: Eine Übersicht führt zu Darstellung & Bedienung (Seiten, Widget, Aussehen, Bedienung), Wecken (Klang, Dauer, Cast-Geräte, Webhooks), Sichern, Zuverlässigkeit und Über Wakora. Jede Kachel zeigt das Wichtigste auf einen Blick. Was nicht in Ordnung ist, steht ganz oben; die Seite Zuverlässigkeit zeigt alle Prüfungen.
+Neu in Version 0.4.15:
+• Hinter den Kulissen: Nach einem Update passt Wakora gespeicherte Wecker und Einstellungen bei Bedarf selbst an die neue Version an, wie beim Wiederherstellen einer älteren Sicherung. So bleibt bei künftigen Änderungen alles erhalten.

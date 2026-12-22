@@ -21,6 +21,10 @@ class BackupChange(
  * [AppSettings] or [Backup] that ends up in the file; never change or remove an entry once released,
  * because files made with any of these versions are still around. An entry with [BackupChange.migrate]
  * also raises [Backups.FORMAT], so older apps can tell that a file needs more than they know.
+ *
+ * The same steps bring the alarms and settings stored on the phone up to date after an update
+ * ([StoredDataUpgrade]). A step must therefore leave data that is already current unchanged (rename a
+ * field only where the old name is still there), since stores of unknown age get every step.
  */
 object BackupChanges {
   val all: List<BackupChange> = listOf(

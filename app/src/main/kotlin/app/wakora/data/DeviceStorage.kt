@@ -55,7 +55,11 @@ object DeviceStorage {
         for (old in listOf(oldSounds.path, oldSounds.canonicalPath)) text = text.replace(old, newSounds.path)
         val temp = File(newStores, "${file.name}.tmp")
         temp.writeText(text)
-        if (temp.renameTo(target)) file.delete()
+        if (temp.renameTo(target)) {
+          file.delete()
+          // A store written by such an old version: let StoredDataUpgrade apply every step again.
+          File(newStores, StoredDataUpgrade.VERSION_FILE).delete()
+        }
       }
       oldStores.delete()
     } catch (e: Exception) {

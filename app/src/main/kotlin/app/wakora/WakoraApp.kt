@@ -14,6 +14,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import app.wakora.data.AlarmRepository
 import app.wakora.data.DeviceStorage
+import app.wakora.data.Changelog
+import app.wakora.data.StoredDataUpgrade
+import java.io.File
 import app.wakora.ui.components.AppHaptics
 import app.wakora.widget.ClockWidget
 import kotlinx.coroutines.flow.combine
@@ -43,6 +46,8 @@ class WakoraApp : Application() {
     super.onCreate()
     // Before any store opens: data of older versions moves to the storage readable before unlock.
     DeviceStorage.migrate(this)
+    // Then the stored alarms and settings are brought up to this version, as an older backup would be.
+    StoredDataUpgrade.run(File(DeviceStorage.filesDir(this), "datastore"), Changelog.currentVersion(this))
     Notifications.createChannels(this)
     appScope.launch {
       settings.settings.collect {
