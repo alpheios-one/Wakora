@@ -1,3 +1,6 @@
+## 0.4.14 | 2026-12-22
+- Los ajustes tienen una nueva estructura: una vista general con mosaicos lleva a páginas propias para despertar, dispositivos de transmisión, webhooks, aspecto, páginas y widget, uso, copia de seguridad y acerca de Wakora. Cada mosaico muestra lo esencial de un vistazo.
+
 ## 0.4.13 | 2026-12-22
 - En la alarma, las explicaciones de «Mientras tanto, el teléfono» y de la duración del sonido están ahora tras un botón de información, como en el despertar suave.
 
