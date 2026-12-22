@@ -70,6 +70,14 @@ what changed. Never edit or remove a released entry.
   rewrites older files, and `Backups.FORMAT` goes up by one, so older apps can tell that a file needs
   more than they know.
 
+A `migrate` step must leave data that is already current unchanged (rename a field only where the
+old name is still there): the same steps also upgrade the data stored on the phone, see below.
+
 When a backup is restored, the app reads the version it was made with, applies the steps since then
 in order and tells the user which version made the file. `BackupMigrationTest` keeps a real file of
 the first backup version and checks that it still reads correctly.
+
+After an update, the alarms and settings stored on the phone get the same steps before any store
+opens ([`StoredDataUpgrade`](app/src/main/kotlin/app/wakora/data/StoredDataUpgrade.kt)): they are put
+together in a backup's layout, the steps since the version noted in `datastore/data-version` are
+applied, and the parts are written back. Stores without that note get every step.

@@ -1,3 +1,6 @@
+## 0.4.15 | 2026-12-22
+- Nos bastidores: após uma atualização, o Wakora adapta por conta própria, quando necessário, os alarmes e as configurações salvos à nova versão, como ao restaurar um backup mais antigo. Assim tudo é mantido nas próximas mudanças.
+
 ## 0.4.14 | 2026-12-22
 - As configurações foram reorganizadas: uma visão geral leva a aparência e uso (páginas, widget, aparência, uso), despertar (som, duração, dispositivos de transmissão, webhooks), backup, confiabilidade e sobre o Wakora. Cada bloco mostra o essencial. O que não está em ordem fica no topo; a página de confiabilidade mostra todas as verificações.
 

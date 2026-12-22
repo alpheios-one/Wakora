@@ -1,2 +1,2 @@
-New in version 0.4.14:
-• The settings are newly arranged: an overview leads to display & use (pages, widget, look, use), waking (sound, duration, cast devices, webhooks), backup, reliability and about Wakora. Each tile shows the essentials at a glance. Whatever is not in order stands at the very top; the reliability page shows all checks.
+New in version 0.4.15:
+• Behind the scenes: after an update, Wakora adapts stored alarms and settings to the new version where needed, just as when restoring an older backup. So everything is kept when things change in future.

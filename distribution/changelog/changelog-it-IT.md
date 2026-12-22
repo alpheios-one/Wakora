@@ -1,3 +1,6 @@
+## 0.4.15 | 2026-12-22
+- Dietro le quinte: dopo un aggiornamento, Wakora adatta da sé, se serve, sveglie e impostazioni salvate alla nuova versione, come quando si ripristina un backup più vecchio. Così tutto resta com’è anche con le modifiche future.
+
 ## 0.4.14 | 2026-12-22
 - Le impostazioni hanno una nuova struttura: una panoramica porta ad aspetto e utilizzo (pagine, widget, aspetto, utilizzo), sveglia (suono, durata, dispositivi di trasmissione, webhook), backup, affidabilità e informazioni su Wakora. Ogni riquadro mostra l’essenziale. Ciò che non è a posto sta in cima; la pagina affidabilità mostra tutti i controlli.
 

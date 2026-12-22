@@ -1,2 +1,2 @@
-Novedades de la versión 0.4.14:
-• Los ajustes tienen una nueva estructura: una vista general lleva a aspecto y uso (páginas, widget, aspecto, uso), despertar (sonido, duración, dispositivos de transmisión, webhooks), copia de seguridad, fiabilidad y acerca de Wakora. Cada mosaico muestra lo esencial. Lo que no está en orden aparece arriba; la página de fiabilidad muestra todas las comprobaciones.
+Novedades de la versión 0.4.15:
+• Entre bastidores: tras una actualización, Wakora adapta por sí misma las alarmas y los ajustes guardados a la nueva versión cuando hace falta, igual que al restaurar una copia de seguridad antigua. Así se conserva todo en futuros cambios.
