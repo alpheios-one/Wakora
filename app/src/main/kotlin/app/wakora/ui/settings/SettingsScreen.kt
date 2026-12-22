@@ -100,6 +100,7 @@ import app.wakora.data.Page
 import app.wakora.ui.components.rememberEdgeHaptics
 import app.wakora.data.AppSettings
 import app.wakora.data.Changelog
+import app.wakora.data.ReadBackup
 import app.wakora.sound.Sounds
 import app.wakora.ui.sound.SoundMissingColor
 import app.wakora.ui.sound.SoundPickerDialog
@@ -181,7 +182,7 @@ fun SettingsScreen(
   onSaveService: (WebhookService, onLinked: (Int) -> Unit) -> Unit,
   onDeleteService: (WebhookService) -> Unit,
   onSaveBackup: (Uri, onDone: (Boolean) -> Unit) -> Unit,
-  onReadBackup: (Uri, onRead: (Backup?) -> Unit) -> Unit,
+  onReadBackup: (Uri, onRead: (ReadBackup?) -> Unit) -> Unit,
   onRestoreBackup: (Backup, onDone: () -> Unit) -> Unit,
   onStartPage: (Page?) -> Unit,
   onPageOrder: (List<Page>) -> Unit,
@@ -556,7 +557,7 @@ fun SettingsScreen(
 
     SectionHeader(stringResource(R.string.section_backup), stringResource(R.string.section_backup_summary))
     // A file with all alarms and settings: written where the user picks, read back after asking.
-    var restoreAsk by remember { mutableStateOf<Backup?>(null) }
+    var restoreAsk by remember { mutableStateOf<ReadBackup?>(null) }
     val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
       if (uri != null) onSaveBackup(uri) { ok ->
         Toast.makeText(context, resources.getString(if (ok) R.string.backup_saved else R.string.backup_save_failed), Toast.LENGTH_SHORT).show()
@@ -585,14 +586,27 @@ fun SettingsScreen(
         }
       }
     }
-    restoreAsk?.let { backup ->
+    restoreAsk?.let { read ->
+      val backup = read.backup
       val made = runCatching {
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(Instant.parse(backup.createdAt).atZone(ZoneId.systemDefault()))
       }.getOrDefault(backup.createdAt)
       AlertDialog(
         onDismissRequest = { restoreAsk = null },
         title = { Text(stringResource(R.string.restore_title)) },
-        text = { Text(stringResource(R.string.restore_text, made, backup.alarms.size)) },
+        text = {
+          Column {
+            Text(stringResource(R.string.restore_text, made, backup.alarms.size))
+            // Which version made it, and what that means for this one.
+            val version = when {
+              read.madeWith.isBlank() -> null
+              read.newer -> stringResource(R.string.restore_from_newer, read.madeWith)
+              read.changes.isNotEmpty() -> stringResource(R.string.restore_from_older, read.madeWith)
+              else -> stringResource(R.string.restore_from_same, read.madeWith)
+            }
+            version?.let { Text(it, modifier = Modifier.padding(top = 8.dp)) }
+          }
+        },
         confirmButton = {
           TextButton(onClick = {
             restoreAsk = null

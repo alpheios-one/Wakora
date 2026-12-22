@@ -1,3 +1,6 @@
+## 0.4.12 | 2026-12-22
+- Lors de la restauration d’une sauvegarde, Wakora indique avec quelle version elle a été créée. Les sauvegardes plus anciennes sont adaptées à la version actuelle, et ce qui a été ajouté depuis reçoit son réglage par défaut.
+
 ## 0.4.11 | 2026-12-22
 - La carte de fiabilité des réglages se replie : repliée, elle n’affiche que ce qui n’est pas en ordre ; dépliée, toutes les vérifications.
 

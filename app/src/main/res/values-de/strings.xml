@@ -388,4 +388,7 @@
         <item quantity="one">%d Punkt ist nicht in Ordnung</item>
         <item quantity="other">%d Punkte sind nicht in Ordnung</item>
     </plurals>
+    <string name="restore_from_same">Erstellt mit Version %1$s.</string>
+    <string name="restore_from_older">Erstellt mit Version %1$s. Sie wird an diese Version angepasst; was seither neu ist, bekommt seine Standardeinstellung.</string>
+    <string name="restore_from_newer">Erstellt mit der neueren Version %1$s. Was diese Version noch nicht kennt, wird übergangen. Aktualisiere Wakora, um alles zu übernehmen.</string>
 </resources>

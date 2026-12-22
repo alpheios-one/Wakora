@@ -1,3 +1,6 @@
+## 0.4.12 | 2026-12-22
+- Beim Wiederherstellen einer Sicherung zeigt Wakora, mit welcher Version sie erstellt wurde. Ältere Sicherungen werden an die aktuelle Version angepasst, und was seither neu ist, bekommt seine Standardeinstellung.
+
 ## 0.4.11 | 2026-12-22
 - Die Zuverlässigkeits-Kachel in den Einstellungen lässt sich einklappen: Zugeklappt zeigt sie nur, was nicht in Ordnung ist, aufgeklappt alle Prüfungen.
 

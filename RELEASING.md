@@ -56,3 +56,20 @@ workflows that run for pull requests from forks.
   commit, so a repeated run of the same commit reuses the code that failed to upload.
 - **Signing fails:** check the four secrets above. The upload key itself never changes; if it is
   lost, Google Play support can reset it.
+
+## Changing what a backup holds
+
+A backup (Settings, Back up) holds all alarms and settings as JSON, with the app version that wrote it.
+Files made with any released version must stay readable, so every change to `Alarm`, `AppSettings`
+or `Backup` that ends up in the file gets an entry in
+[`BackupChanges`](app/src/main/kotlin/app/wakora/data/BackupChanges.kt): the version, the date and
+what changed. Never edit or remove a released entry.
+
+- **A field is added:** an entry is enough. Older files read it as its default.
+- **A field is renamed, moved or changes its meaning:** the entry also gets a `migrate` step that
+  rewrites older files, and `Backups.FORMAT` goes up by one, so older apps can tell that a file needs
+  more than they know.
+
+When a backup is restored, the app reads the version it was made with, applies the steps since then
+in order and tells the user which version made the file. `BackupMigrationTest` keeps a real file of
+the first backup version and checks that it still reads correctly.

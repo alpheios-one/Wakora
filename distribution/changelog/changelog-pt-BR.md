@@ -1,3 +1,6 @@
+## 0.4.12 | 2026-12-22
+- Ao restaurar um backup, o Wakora mostra com qual versão ele foi criado. Backups mais antigos são adaptados à versão atual, e o que foi adicionado desde então recebe a configuração padrão.
+
 ## 0.4.11 | 2026-12-22
 - O cartão de confiabilidade nas configurações pode ser recolhido: recolhido, mostra só o que não está em ordem; aberto, todas as verificações.
 

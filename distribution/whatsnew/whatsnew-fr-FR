@@ -1,2 +1,2 @@
-Nouveau dans la version 0.4.11 :
-• La carte de fiabilité des réglages se replie : repliée, elle n’affiche que ce qui n’est pas en ordre ; dépliée, toutes les vérifications.
+Nouveau dans la version 0.4.12 :
+• Lors de la restauration d’une sauvegarde, Wakora indique avec quelle version elle a été créée. Les sauvegardes plus anciennes sont adaptées à la version actuelle, et ce qui a été ajouté depuis reçoit son réglage par défaut.

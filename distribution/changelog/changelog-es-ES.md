@@ -1,3 +1,6 @@
+## 0.4.12 | 2026-12-22
+- Al restaurar una copia de seguridad, Wakora muestra con qué versión se creó. Las copias más antiguas se adaptan a la versión actual, y lo añadido desde entonces recibe su ajuste predeterminado.
+
 ## 0.4.11 | 2026-12-22
 - La tarjeta de fiabilidad de los ajustes se puede plegar: plegada, muestra solo lo que no está en orden; desplegada, todas las comprobaciones.
 

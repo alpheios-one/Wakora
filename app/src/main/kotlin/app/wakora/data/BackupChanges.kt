@@ -1,0 +1,42 @@
+package app.wakora.data
+
+import kotlinx.serialization.json.JsonObject
+
+/**
+ * One change to what a backup holds: the app version that made it, when, and what it was. If files
+ * written before it must be rewritten to be read correctly (a field renamed or moved, a meaning
+ * changed), [migrate] does that on the raw file; a field that is only added needs no step, it reads
+ * as its default from older files.
+ */
+class BackupChange(
+  val version: String,
+  /** ISO date of the change. */
+  val date: String,
+  val note: String,
+  val migrate: ((JsonObject) -> JsonObject)? = null,
+)
+
+/**
+ * The history of what a backup holds, oldest first. Add an entry for every change to [Alarm],
+ * [AppSettings] or [Backup] that ends up in the file; never change or remove an entry once released,
+ * because files made with any of these versions are still around. An entry with [BackupChange.migrate]
+ * also raises [Backups.FORMAT], so older apps can tell that a file needs more than they know.
+ */
+object BackupChanges {
+  val all: List<BackupChange> = listOf(
+    BackupChange("0.4.5", "2026-12-21", "Backups introduced (format 1): alarms, settings, radio stations, webhook services."),
+    BackupChange("0.4.8", "2026-12-22", "Webhooks can carry a name (automation.label); empty in older files."),
+    BackupChange("0.4.10", "2026-12-22", "Setting castSuccessMinutes (when a lost cast device ends the alarm quietly); 30 in older files."),
+  )
+
+  /** The changes after [from] up to and including [to] (empty [to]: no upper end), oldest first. */
+  fun between(from: String, to: String, changes: List<BackupChange> = all): List<BackupChange> =
+    changes
+      .filter { Changelog.compareVersions(it.version, from.ifBlank { "0" }) > 0 }
+      .filter { to.isBlank() || Changelog.compareVersions(it.version, to) <= 0 }
+      .sortedWith { a, b -> Changelog.compareVersions(a.version, b.version) }
+
+  /** [file] with every rewrite of [changes] applied, oldest first. */
+  fun migrate(file: JsonObject, changes: List<BackupChange>): JsonObject =
+    changes.fold(file) { current, change -> change.migrate?.invoke(current) ?: current }
+}
