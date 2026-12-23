@@ -6,6 +6,9 @@ import android.content.Context
 import androidx.core.net.toUri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.net.Uri
+import kotlin.math.abs
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouter
@@ -47,6 +50,14 @@ class CastPlaceholder(
   private val handler = Handler(Looper.getMainLooper())
   private var server: LocalAudioServer? = null
   private var clock: ClockVideo? = null
+  /** When the device first played (elapsed realtime); 0 before. */
+  private var playingSince = 0L
+  /** How far the device shows the video behind the phone (ms), once measured; see [measureDelay]. */
+  private var delayMs = 0L
+  /** Sound to put under the video so that it is heard at [soundAt] (wall-clock millis). */
+  private var pendingSound: Uri? = null
+  private var soundAt = 0L
+  private var soundVolume = 0.0
   /** Address of what plays on the device: the clock video or the silence. */
   private val currentUrl: String? get() = clock?.url ?: server?.url
   private var castContext: CastContext? = null
@@ -85,7 +96,9 @@ class CastPlaceholder(
       when (c.playerState) {
         MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
           playing = true
-          EventLog.i(TAG, "Silence plays on the device")
+          if (playingSince == 0L) playingSince = SystemClock.elapsedRealtime()
+          EventLog.i(TAG, if (clock != null) "Clock plays on the device" else "Silence plays on the device")
+          if (clock != null) handler.post(watchDelay)
         }
         MediaStatus.PLAYER_STATE_PAUSED -> if (playing) ended()
         MediaStatus.PLAYER_STATE_IDLE -> when (c.idleReason) {
@@ -118,7 +131,9 @@ class CastPlaceholder(
       }
     }
     if (clock == null) server = LocalAudioServer.start(context, silence()) ?: return gone("not in a home network")
-    handler.postDelayed({ if (!playing) gone("not playing after ${START_TIMEOUT_MS / 1000} s") }, START_TIMEOUT_MS)
+    // The clock waits for ten seconds of video before the device gets it, so it gets longer.
+    val timeout = if (clock != null) VIDEO_START_TIMEOUT_MS else START_TIMEOUT_MS
+    handler.postDelayed({ if (!playing) gone("not playing after ${timeout / 1000} s") }, timeout)
     val task = try {
       CastContext.getSharedInstance(context.applicationContext, ContextCompat.getMainExecutor(context))
     } catch (e: Exception) {
@@ -159,6 +174,67 @@ class CastPlaceholder(
 
   private fun silence() = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.wakora_silence}".toUri()
 
+  /**
+   * The device shows the video late: what the phone makes now, it shows [delayMs] later. Measured
+   * from where the device stands in the stream; before it says, from when it began to play (it
+   * starts at the first piece). The clock is drawn that far ahead, and a sound is put in that early.
+   */
+  private val watchDelay = object : Runnable {
+    override fun run() {
+      val v = clock ?: return
+      if (finished) return
+      val c = client
+      val now = SystemClock.elapsedRealtime()
+      val made = now - v.startedAtElapsed
+      val position = try { c?.approximateStreamPosition ?: -1L } catch (_: Exception) { -1L }
+      val measured = if (position in 1..made) made - position else playingSince - v.startedAtElapsed
+      if (abs(measured - delayMs) > 300) {
+        delayMs = measured
+        v.setLead(delayMs)
+        EventLog.i(TAG, "Device shows the clock ${delayMs / 100 / 10.0} s late (position ${position / 1000.0} s of ${made / 1000.0} s made)")
+      }
+      putSoundWhenDue()
+      handler.postDelayed(this, if (pendingSound != null) 250L else 5_000L)
+    }
+  }
+
+  /**
+   * Puts [sound] under the clock so that the device plays it at [atMillis] (wall clock), at
+   * [volume]. The ring takes the video over then with the sound already in it.
+   */
+  fun soundAt(sound: Uri, atMillis: Long, volume: Double) {
+    if (clock == null || finished) return
+    pendingSound = sound
+    soundAt = atMillis
+    soundVolume = volume
+    handler.removeCallbacks(watchDelay)
+    handler.post(watchDelay)
+  }
+
+  private fun putSoundWhenDue() {
+    val sound = pendingSound ?: return
+    val v = clock ?: return
+    if (!playing || delayMs <= 0L) return
+    if (System.currentTimeMillis() < soundAt - delayMs) return
+    pendingSound = null
+    try { castContext?.sessionManager?.currentCastSession?.volume = soundVolume } catch (_: Exception) { }
+    v.playSound(sound)
+    EventLog.i(TAG, "Sound put under the clock ${delayMs / 100 / 10.0} s ahead, so the device plays it on time")
+  }
+
+  /**
+   * The ring takes the clock video over as it plays, so the device keeps what it has buffered:
+   * stops watching and returns the video, which goes on (with the session). Null if no video plays.
+   */
+  fun takeClock(): ClockVideo? {
+    val v = clock ?: return null
+    if (finished || !playing) return null
+    EventLog.i(TAG, "Handing the playing clock video over to the ring")
+    clock = null
+    release(closeServerAfterMs = 0L)
+    return v
+  }
+
   /** The video failed: the silence takes its place on the device. */
   private fun videoFailed(reason: String) {
     val v = clock ?: return
@@ -175,7 +251,9 @@ class CastPlaceholder(
   private fun loadMedia() {
     val c = client ?: return
     clock?.let { v ->
-      if (!v.ready()) {
+      // Started well ahead of the ring: the device gets a good part of the video at once, so it
+      // keeps enough ahead (with little it plays at the live edge and keeps buffering).
+      if (!v.ready(READY_SEGMENTS)) {
         handler.postDelayed({ if (!finished && clock === v) loadMedia() }, 250L)
         return
       }
@@ -264,7 +342,10 @@ class CastPlaceholder(
     const val TAG = "CastPlaceholder"
     /** From the start until the device plays: finding it, connecting and loading. */
     const val START_TIMEOUT_MS = 20_000L
+    const val VIDEO_START_TIMEOUT_MS = 28_000L
     const val MAX_RELOADS = 3
+    /** Pieces of two seconds the device gets before it starts: ten seconds ahead. */
+    const val READY_SEGMENTS = 5
     /** The silence stays served this long after a hand-over, until the alarm sound has replaced it. */
     const val HAND_OVER_MS = 30_000L
   }

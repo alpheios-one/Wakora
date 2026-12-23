@@ -15,6 +15,8 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.wakora.R
 import app.wakora.cast.CastPlaceholder
+import app.wakora.cast.video.ClockVideo
+import androidx.core.app.NotificationCompat
 import app.wakora.cast.video.PhonePower
 import app.wakora.data.Alarm
 import app.wakora.wakora
@@ -36,6 +38,12 @@ import kotlinx.coroutines.launch
  * window's notification, so the connection holds for the whole window. One window at a time. While
  * another alarm rings on the same device, the window waits and opens once that ring is over
  * ([CastWindowGate]), so its silence never pushes the ringing alarm's sound off the device.
+ *
+ * With the clock video on and the phone on a charger, the device shows the flip clock instead of
+ * the silence; then the alarm sound is put in so early that the device, which shows the video late,
+ * plays it on time, and the ring takes over the video as it plays. Without a window the clock starts
+ * [AlarmScheduler.CLOCK_PREROLL_MS] before the ring anyway ([preroll]): only to show the clock, with no
+ * early ending.
  */
 class EarlyCastService : Service() {
 
@@ -47,6 +55,8 @@ class EarlyCastService : Service() {
   private var ringAt = 0L
   private var deviceId: String? = null
   private var placeholder: CastPlaceholder? = null
+  /** Only the start of the clock ahead of the ring, no early-dismiss window. */
+  private var prerollOnly = false
   private val closeLater = Runnable { closeNow(removeNotification = true) }
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -56,9 +66,11 @@ class EarlyCastService : Service() {
     val at = intent?.getLongExtra(EXTRA_RING_AT, 0L) ?: 0L
     val device = intent?.getStringExtra(EXTRA_DEVICE_ID)
     val label = intent?.getStringExtra(EXTRA_LABEL).orEmpty()
+    val preroll = intent?.getBooleanExtra(EXTRA_PREROLL, false) == true
     // Must call startForeground right away, also when there turns out to be nothing to do.
-    startWindowForeground(id.coerceAtLeast(0), EarlyDismissNotifier(this).build(id, label, at))
-    if (id < 0 || device == null || at <= System.currentTimeMillis() + EARLY_DISMISS_MARGIN_MS) {
+    startWindowForeground(id.coerceAtLeast(0), if (preroll) prerollNotification(label, at) else EarlyDismissNotifier(this).build(id, label, at))
+    val tooLate = if (preroll) at <= System.currentTimeMillis() else at <= System.currentTimeMillis() + EARLY_DISMISS_MARGIN_MS
+    if (id < 0 || device == null || tooLate) {
       closeNow(removeNotification = false)
       return START_NOT_STICKY
     }
@@ -69,14 +81,28 @@ class EarlyCastService : Service() {
     alarmId = id
     ringAt = at
     deviceId = device
+    prerollOnly = preroll
+    // Should the ring never come (the alarm was changed or deleted meanwhile), the clock ends anyway.
+    if (preroll) handler.postDelayed(closeLater, at - System.currentTimeMillis() + PREROLL_GRACE_MS)
     val time = DateFormat.getTimeFormat(this).format(Date(at))
     startJob?.cancel()
     startJob = scope.launch {
       // On a charger the device shows the clock during the window; checked once, when it opens.
-      val wanted = wakora.settings.settings.first().castClockVideo
+      val settings = wakora.settings.settings.first()
+      val wanted = settings.castClockVideo
       val power = if (wanted) PhonePower.source(this@EarlyCastService) else null
-      if (wanted) EventLog.i(TAG, if (power != null) "Phone on $power: clock video in the window" else "Phone not on a charger: silence in the window")
+      if (wanted && !preroll) EventLog.i(TAG, if (power != null) "Phone on $power: clock video in the window" else "Phone not on a charger: silence in the window")
+      if (preroll && power == null) return@launch closeNow(removeNotification = true)
       startPlaceholder(device, time, video = power != null)
+      // The alarm sound goes into the clock early, so the device plays it at the ring.
+      if (power != null) {
+        val alarm = wakora.repository.get(id) ?: return@launch
+        val sound = AlarmRingService.castSoundOf(this@EarlyCastService, alarm, settings) ?: return@launch
+        val snoozed = alarm.snoozedUntil == at
+        // Growing louder starts at 30 % of the set volume; after a snooze it is loud at once.
+        val level = if (settings.crescendoSeconds > 0 && !snoozed) 0.3 else 1.0
+        placeholder?.soundAt(sound, at, alarm.castVolume / 100.0 * level)
+      }
     }
     return START_NOT_STICKY
   }
@@ -89,6 +115,8 @@ class EarlyCastService : Service() {
       subtitle = getString(R.string.early_dismiss_cast_text),
       listener = object : CastPlaceholder.Listener {
         override fun onEndedOnDevice() {
+          // Ahead of the ring there is no early ending: the clock stops, the alarm rings as usual.
+          if (prerollOnly) return onGone("clock stopped on the device")
           EventLog.i(TAG, "Alarm $alarmId ended early on the cast device")
           placeholder = null
           sendBroadcast(EarlyDismissReceiver.intent(this@EarlyCastService, alarmId, ringAt))
@@ -116,6 +144,22 @@ class EarlyCastService : Service() {
     super.onDestroy()
   }
 
+  /** While the clock starts ahead of the ring: when it rings, without an action. */
+  private fun prerollNotification(label: String, ringAtMillis: Long): Notification {
+    val time = DateFormat.getTimeFormat(this).format(Date(ringAtMillis))
+    return NotificationCompat.Builder(this, Notifications.CHANNEL_UPCOMING)
+      .setSmallIcon(R.drawable.ic_stat_alarm)
+      .setContentTitle(getString(R.string.cast_clock_preroll_title, time))
+      .setContentText(label.ifBlank { getString(R.string.cast_clock_preroll_text) })
+      .setOngoing(true)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setCategory(NotificationCompat.CATEGORY_ALARM)
+      .setWhen(ringAtMillis)
+      .setUsesChronometer(true)
+      .setChronometerCountDown(true)
+      .build()
+  }
+
   private fun startWindowForeground(id: Int, notification: Notification) {
     val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
     ServiceCompat.startForeground(this, Notifications.ID_EARLY_DISMISS_BASE + id, notification, type)
@@ -131,7 +175,8 @@ class EarlyCastService : Service() {
 
   /** Ends the window; at the ring the device is left to the alarm sound, before it the silence stops. */
   private fun closeNow(removeNotification: Boolean) {
-    placeholder?.let { if (System.currentTimeMillis() >= ringAt - EARLY_DISMISS_MARGIN_MS) it.handOver() else it.stop() }
+    // A clock started ahead that the ring did not take over stops; a window at its ring hands over.
+    placeholder?.let { if (!prerollOnly && System.currentTimeMillis() >= ringAt - EARLY_DISMISS_MARGIN_MS) it.handOver() else it.stop() }
     placeholder = null
     finish(removeNotification)
   }
@@ -153,6 +198,9 @@ class EarlyCastService : Service() {
     private const val EXTRA_RING_AT = "ring_at"
     private const val EXTRA_DEVICE_ID = "device_id"
     private const val EXTRA_LABEL = "label"
+    private const val EXTRA_PREROLL = "preroll"
+    /** A clock started ahead ends this long after its ring, if the ring did not take it over. */
+    private const val PREROLL_GRACE_MS = 60_000L
     /** How long a closed window waits to be opened again by the planning that closed it. */
     private const val CLOSE_DELAY_MS = 1_500L
 
@@ -203,6 +251,33 @@ class EarlyCastService : Service() {
       }
     }
 
+    /**
+     * Starts the clock on the cast device of [alarm] ahead of its ring at [ringAtMillis], so the
+     * device has video ahead when it rings. Nothing to do if a window of that alarm already runs
+     * (it shows the clock itself) or another alarm holds the device. From any thread.
+     */
+    fun preroll(context: Context, alarm: Alarm, ringAtMillis: Long) {
+      val app = context.applicationContext
+      main.post {
+        val device = alarm.castDeviceId ?: return@post
+        val running = instance
+        if (running != null && running.alarmId == alarm.id && running.ringAt == ringAtMillis) return@post
+        if (running != null && running.deviceId == device) return@post
+        if (gate.mustWait(alarm.id, device)) return@post
+        val intent = Intent(app, EarlyCastService::class.java)
+          .putExtra(EXTRA_ALARM_ID, alarm.id)
+          .putExtra(EXTRA_RING_AT, ringAtMillis)
+          .putExtra(EXTRA_DEVICE_ID, device)
+          .putExtra(EXTRA_LABEL, alarm.label)
+          .putExtra(EXTRA_PREROLL, true)
+        try {
+          ContextCompat.startForegroundService(app, intent)
+        } catch (e: Exception) {
+          EventLog.w(TAG, "Cannot start the clock ahead of the ring", e)
+        }
+      }
+    }
+
     /** Closes the window of [alarmId] on its cast device, unless it is opened again right away. From any thread. */
     fun close(alarmId: Int) {
       main.post {
@@ -215,13 +290,18 @@ class EarlyCastService : Service() {
      * The alarm [alarmId] rings, on the cast device [deviceId] or (null) on the phone. Its own window
      * ends: on the device its sound replaces the silence, which is handed over as it is; otherwise the
      * silence stops. The window of another alarm on that device steps aside and waits for [ringEnded].
+     * A clock video that plays on the device is returned for the ring to take over as it is.
      * Main thread.
      */
-    fun ringing(alarmId: Int, deviceId: String?) {
+    fun ringing(alarmId: Int, deviceId: String?): ClockVideo? {
       gate.ringing(alarmId, deviceId)
-      val running = instance ?: return
+      val running = instance ?: return null
+      var clock: ClockVideo? = null
       if (running.alarmId == alarmId) {
-        running.placeholder?.let { if (deviceId != null) it.handOver() else it.stop() }
+        running.placeholder?.let { p ->
+          clock = if (deviceId != null) p.takeClock() else null
+          if (clock == null) { if (deviceId != null) p.handOver() else p.stop() }
+        }
         running.placeholder = null
         running.finish(removeNotification = true)
       } else if (deviceId != null && running.deviceId == deviceId) {
@@ -234,6 +314,7 @@ class EarlyCastService : Service() {
         // The notification stays, with "Dismiss".
         running.finish(removeNotification = false)
       }
+      return clock
     }
 
     /** The alarm that rang is over (ended, snoozed or failed): a window that waited for its device opens now. From any thread. */

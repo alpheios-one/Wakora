@@ -15,7 +15,7 @@ import app.wakora.data.DeviceStorage
 import java.time.ZonedDateTime
 
 /** Kinds of system alarms scheduled per Wakora alarm. */
-enum class AlarmEvent { RING, GENTLE_WAKE, AUTOMATION, SNOOZE, TIMER }
+enum class AlarmEvent { RING, GENTLE_WAKE, AUTOMATION, SNOOZE, TIMER, CLOCK_PREROLL }
 
 /**
  * Schedules the exact system alarms for a Wakora alarm: the ring itself, the optional Gentle Wake
@@ -30,6 +30,12 @@ enum class AlarmEvent { RING, GENTLE_WAKE, AUTOMATION, SNOOZE, TIMER }
  * 0 = ring, 1 = gentle wake, 2..(2+MAX_AUTOMATIONS-1) = automations, last = snooze.
  */
 class AlarmScheduler(private val context: Context) {
+
+  /**
+   * Whether the clock video on cast devices is on (setting); then alarms on a cast device get a
+   * system alarm [CLOCK_PREROLL_MS] before they ring, which starts the clock on the device.
+   */
+  var clockVideo: () -> Boolean = { false }
 
   private val alarmManager = context.getSystemService(AlarmManager::class.java)
   private val earlyDismissNotifier = EarlyDismissNotifier(context)
@@ -58,6 +64,16 @@ class AlarmScheduler(private val context: Context) {
     val nowMillis = now.toInstant().toEpochMilli()
 
     setAlarmClock(ringMillis, eventIntent(alarm.id, AlarmEvent.RING, ringMillis))
+
+    // Like a webhook before the ring: the clock video starts early, so the device has some video
+    // ahead when the alarm rings. Whether the phone is on a charger is checked when it fires.
+    if (alarm.castDeviceId != null && clockVideo()) {
+      val startMillis = ringMillis - CLOCK_PREROLL_MS
+      if (startMillis > nowMillis) setAlarmClock(startMillis, prerollIntent(alarm.id, startMillis, ringMillis, PendingIntent.FLAG_UPDATE_CURRENT)!!)
+    } else {
+      // Switched off or no longer on a cast device: the start ahead goes, so the status bar shows the ring.
+      cancelPreroll(alarm.id)
+    }
 
     if (alarm.gentleWake) {
       val startMillis = ringMillis - Alarm.GENTLE_WAKE_MINUTES * 60_000L
@@ -93,6 +109,9 @@ class AlarmScheduler(private val context: Context) {
       AlarmManager.AlarmClockInfo(atMillis, showIntent()),
       eventIntent(alarmId, AlarmEvent.SNOOZE, atMillis),
     )
+    // The snoozed ring gets its clock video ahead too; the receiver checks the alarm's cast device.
+    val startMillis = atMillis - CLOCK_PREROLL_MS
+    if (clockVideo() && startMillis > System.currentTimeMillis()) setAlarmClock(startMillis, prerollIntent(alarmId, startMillis, atMillis, PendingIntent.FLAG_UPDATE_CURRENT)!!)
   }
 
   fun cancelSnooze(alarmId: Int) {
@@ -133,6 +152,7 @@ class AlarmScheduler(private val context: Context) {
   /** Cancels the system alarms of [alarmId] and ends its early-dismiss window. */
   fun cancel(alarmId: Int, keepSnooze: Boolean = false) {
     earlyDismissNotifier.hide(alarmId)
+    if (!keepSnooze) cancelPreroll(alarmId)
     for (slot in 0 until SLOTS) {
       if (keepSnooze && slot == SNOOZE_SLOT) continue
       // PendingIntents match on action + component, so rebuild the same action per slot.
@@ -149,6 +169,26 @@ class AlarmScheduler(private val context: Context) {
     }
   }
 
+  /** Cancels the clock video start ahead of [alarmId]'s next ring. */
+  fun cancelPreroll(alarmId: Int) {
+    prerollIntent(alarmId, 0L, 0L, PendingIntent.FLAG_NO_CREATE)?.let {
+      alarmManager.cancel(it)
+      it.cancel()
+    }
+  }
+
+  /** One per alarm, outside the alarm's slots; the ring time travels along. */
+  private fun prerollIntent(alarmId: Int, startMillis: Long, ringMillis: Long, flag: Int): PendingIntent? =
+    PendingIntent.getBroadcast(
+      context,
+      PREROLL_REQUEST_BASE + alarmId,
+      Intent(context, AlarmEventReceiver::class.java)
+        .setAction(ACTION_PREFIX + AlarmEvent.CLOCK_PREROLL.name)
+        .putExtra(EXTRA_ALARM_ID, alarmId)
+        .putExtra(EXTRA_RING_AT, ringMillis),
+      flag or PendingIntent.FLAG_IMMUTABLE,
+    ).also { if (it != null && startMillis > 0) EventLog.i(TAG, "Clock video of alarm $alarmId starts ${CLOCK_PREROLL_MS / 1000} s ahead") }
+
   private fun setAlarmClock(atMillis: Long, pi: PendingIntent) {
     alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(atMillis, showIntent()), pi)
   }
@@ -160,6 +200,7 @@ class AlarmScheduler(private val context: Context) {
       AlarmEvent.AUTOMATION -> 2 + automationIndex
       AlarmEvent.SNOOZE -> SNOOZE_SLOT
       AlarmEvent.TIMER -> error("Timer uses timerIntent()")
+      AlarmEvent.CLOCK_PREROLL -> error("The clock video start uses prerollIntent()")
     }
     val intent = Intent(context, AlarmEventReceiver::class.java)
       .setAction(ACTION_PREFIX + event.name)
@@ -197,6 +238,10 @@ class AlarmScheduler(private val context: Context) {
     const val TIMER_ALARM_ID = 0
     /** Request code 0..SLOTS-1 belongs to the unused alarm id 0, so the timer cannot clash. */
     private const val TIMER_REQUEST_CODE = 0
+    /** Request codes of the clock video starts, far above all alarm slots. */
+    private const val PREROLL_REQUEST_BASE = 1_000_000
+    /** How long before the ring the clock video starts on the cast device. */
+    const val CLOCK_PREROLL_MS = 30_000L
     const val ACTION_PREFIX = "app.wakora.alarm."
     const val EXTRA_ALARM_ID = "alarm_id"
     const val EXTRA_RING_AT = "ring_at"

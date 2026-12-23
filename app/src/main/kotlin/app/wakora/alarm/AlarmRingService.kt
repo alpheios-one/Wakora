@@ -33,11 +33,13 @@ import app.wakora.data.MAX_CAST_SUCCESS_MINUTES
 import app.wakora.data.PhoneDuringCast
 import app.wakora.data.DeviceStorage
 import app.wakora.cast.CastRinger
+import app.wakora.cast.video.ClockVideo
 import app.wakora.cast.video.PhonePower
 import androidx.core.os.HandlerCompat
 import app.wakora.sound.StreamPlayer
 import android.os.SystemClock
 import app.wakora.data.Alarm
+import app.wakora.data.AppSettings
 import app.wakora.data.Challenge
 import app.wakora.sound.Sounds
 import app.wakora.wakora
@@ -196,8 +198,9 @@ class AlarmRingService : Service() {
         val castId = alarm.castDeviceId
         val toCast = castId != null && DeviceStorage.isUnlocked(this)
         // The early-dismiss window on the cast device ends: the alarm sound takes the place of its silence.
-        if (!tryingOut) EarlyCastService.ringing(alarm.id, if (toCast) castId else null)
-        if (toCast) startCast(alarm, checkNotNull(castId), candidates, wanted) else ringPhone(candidates, wanted)
+        // A clock video started ahead goes on as it plays, with the sound already in it.
+        val handed = if (!tryingOut) EarlyCastService.ringing(alarm.id, if (toCast) castId else null) else null
+        if (toCast) startCast(alarm, checkNotNull(castId), candidates, wanted, handed) else ringPhone(candidates, wanted)
         // A cast device that failed at once may have started the vibration already; with vibration on it simply stays.
         if (alarm.vibrate) {
           if (vibrator == null) startVibration()
@@ -227,7 +230,7 @@ class AlarmRingService : Service() {
    * Plays the alarm on the cast device [deviceId]. The phone stays silent or rings quietly, as set
    * for the alarm; whatever goes wrong with the device, the phone rings in full.
    */
-  private fun startCast(alarm: Alarm, deviceId: String, candidates: List<Uri>, wanted: String?) {
+  private fun startCast(alarm: Alarm, deviceId: String, candidates: List<Uri>, wanted: String?, handed: ClockVideo? = null) {
     val source = if (Sounds.isStream(wanted)) Uri.parse(wanted) else candidates.firstOrNull()
     if (source == null) return ringPhone(candidates, wanted)
     if (alarm.phoneDuringCast == PhoneDuringCast.QUIET) {
@@ -237,10 +240,11 @@ class AlarmRingService : Service() {
     }
     // On a charger the device shows the clock; taking the phone off the charger later changes nothing.
     val power = if (castClockVideo) PhonePower.source(this) else null
-    ringVideo = power != null
-    if (castClockVideo) EventLog.i(TAG, if (power != null) "Phone on $power: clock video on the cast device" else "Phone not on a charger: sound only on the cast device")
+    ringVideo = power != null || handed != null
+    if (handed != null) EventLog.i(TAG, "The clock video started ahead goes on for the ring")
+    else if (castClockVideo) EventLog.i(TAG, if (power != null) "Phone on $power: clock video on the cast device" else "Phone not on a charger: sound only on the cast device")
     // Remembered before it starts: a start that fails at once reports back before start() returns.
-    val first = castRinger(alarm, deviceId, source, candidates, wanted, retry = false)
+    val first = castRinger(alarm, deviceId, source, candidates, wanted, retry = false, takeOver = handed)
     castRinger = first
     first.start()
   }
@@ -250,7 +254,7 @@ class AlarmRingService : Service() {
    * Wakora keeps looking for the device; as soon as it plays again, the phone goes back to being
    * silent or quiet, as set. Failed retries change nothing on the phone.
    */
-  private fun castRinger(alarm: Alarm, deviceId: String, source: Uri, candidates: List<Uri>, wanted: String?, retry: Boolean): CastRinger =
+  private fun castRinger(alarm: Alarm, deviceId: String, source: Uri, candidates: List<Uri>, wanted: String?, retry: Boolean, takeOver: ClockVideo? = null): CastRinger =
     CastRinger(
       context = this,
       deviceId = deviceId,
@@ -262,6 +266,7 @@ class AlarmRingService : Service() {
       fallbackSound = candidates.firstOrNull(),
       successAfterMs = castSuccessMinutes * 60_000L,
       video = ringVideo,
+      takeOver = takeOver,
       listener = object : CastRinger.Listener {
         override fun onPlaying() {
           EventLog.i(TAG, "Playing on cast device")
@@ -728,6 +733,16 @@ class AlarmRingService : Service() {
     val state: StateFlow<RingingState?> = _state.asStateFlow()
 
     /** [afterSnooze]: ringing again after a snooze, at full volume at once (the sleeper was awake already). */
+    /**
+     * What an alarm plays on its cast device, as at its ring: its radio stream, or the first sound of
+     * the phone that works. Null if there is none.
+     */
+    suspend fun castSoundOf(context: Context, alarm: Alarm, settings: AppSettings): Uri? {
+      val wanted = alarm.ringtoneUri ?: settings.defaultSound
+      if (Sounds.isStream(wanted)) return Uri.parse(wanted)
+      return withContext(Dispatchers.IO) { Sounds.candidates(context, alarm.ringtoneUri, settings.defaultSound) }.firstOrNull()
+    }
+
     fun start(context: Context, alarmId: Int, mode: Mode, afterSnooze: Boolean = false, earlyRingAt: Long? = null) {
       ContextCompat.startForegroundService(
         context,
