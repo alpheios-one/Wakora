@@ -8,7 +8,6 @@ RÉVEILS
 • Défis de réveil : secouer le téléphone, résoudre un calcul, reproduire un motif ou trouver des paires
 • Le volume augmente sur une durée choisie ; après une répétition, l'alarme sonne directement fort
 • Essayez une alarme avec tous ses réglages avant de vous y fier
-• Réglez des réveils avec l’assistant vocal, par exemple « Mets un réveil à 7 heures »
 
 SONS
 • Le son Wakora intégré, les sons du téléphone, vos propres fichiers audio ou la radio Internet

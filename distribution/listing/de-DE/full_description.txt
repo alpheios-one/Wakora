@@ -8,7 +8,6 @@ WECKER
 • Aufwach-Aufgaben: Handy schütteln, Rechnung lösen, Muster nachtippen oder Paare finden
 • Die Lautstärke steigt über eine wählbare Zeit; nach dem Schlummern klingelt der Wecker sofort laut
 • Jeden Wecker mit allen Einstellungen vorher ausprobieren
-• Wecker per Sprachassistent stellen, etwa «Stell einen Wecker auf 7 Uhr»
 
 KLÄNGE
 • Der eingebaute Wakora-Klang, Klänge des Handys, eigene Audiodateien oder Internetradio

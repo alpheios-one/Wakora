@@ -1,5 +1,5 @@
 ## 0.4.21 | 2026-12-23
-- Beim ersten Start erklärt eine kurze Einführung, was Wakora kann und wo du was findest. Wecker lassen sich jetzt auch per Sprachassistent stellen, etwa «Stell einen Wecker auf 7 Uhr», wenn Wakora deine Wecker-App ist.
+- Beim ersten Start erklärt eine kurze Einführung, was Wakora kann und wo du was findest. Andere Apps, etwa Automatisierungen, können jetzt Wecker in Wakora stellen.
 
 ## 0.4.20 | 2026-12-23
 - Unter «Über Wakora» kannst du Wakora jetzt bewerten, mit eigenem Text weiterempfehlen und Rückmeldungen geben. Die Zurück-Taste auf der Startseite fragt, bevor Wakora schliesst; das lässt sich unter Bedienung ausschalten.

@@ -8,7 +8,6 @@ ALARMES
 • Desafios para acordar: sacudir o celular, resolver uma conta, repetir um padrão ou encontrar pares
 • O volume aumenta durante o tempo que você escolher; depois da soneca, o alarme toca alto na hora
 • Teste um alarme com todas as configurações antes de confiar nele
-• Defina alarmes pelo assistente de voz, como “Defina um alarme para as 7”
 
 SONS
 • O som Wakora integrado, os sons do celular, seus próprios arquivos de áudio ou rádio online

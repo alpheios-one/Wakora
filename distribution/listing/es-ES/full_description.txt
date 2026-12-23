@@ -8,7 +8,6 @@ ALARMAS
 • Retos para despertar: agitar el móvil, resolver una operación, repetir un patrón o encontrar parejas
 • El volumen sube durante el tiempo que elijas; tras posponer, la alarma suena fuerte al instante
 • Prueba una alarma con todos sus ajustes antes de confiar en ella
-• Pon alarmas con el asistente de voz, por ejemplo «Pon una alarma a las 7»
 
 SONIDOS
 • El sonido Wakora integrado, los sonidos del móvil, tus propios archivos de audio o la radio por Internet
