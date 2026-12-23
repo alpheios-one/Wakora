@@ -104,7 +104,11 @@ class ClockEncoder private constructor(
   companion object {
     private const val TAG = "ClockEncoder"
     const val FPS = 30
-    const val SEGMENT_SECONDS = 1
+    /**
+     * Length of a piece of the stream. The device starts about three pieces behind the newest; with
+     * one second that left too little ahead and it kept buffering, with two it plays smoothly.
+     */
+    const val SEGMENT_SECONDS = 2
     /** Display of a Nest Hub (2nd generation); used when the encoder takes this size. */
     private const val WIDTH = 1024
     private const val HEIGHT = 600
