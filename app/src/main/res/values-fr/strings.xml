@@ -441,6 +441,8 @@
     <string name="whats_new_history">Historique</string>
     <string name="webhook_name">Nom (facultatif)</string>
     <string name="webhook_name_hint">p. ex. Lumière allumée</string>
+    <string name="cast_clock_video">Horloge sur l\'écran pendant la charge</string>
+    <string name="cast_clock_video_summary">Tant que le téléphone est sur un chargeur (câble ou sans fil), un appareil de diffusion avec écran affiche une horloge à palettes avec le son de l\'alarme, déjà dans le temps avant l\'alarme. Sans chargeur, seul le son joue, comme avant. Si l\'horloge ne peut pas s\'afficher, le son joue seul.</string>
     <string name="cast_success_title">La diffusion cast est réussie après</string>
     <string name="cast_success_summary">Si l’alarme a joué aussi longtemps sur l’appareil de diffusion et que la connexion se coupe ensuite parce que tu quittes le Wi-Fi (par exemple en quittant la maison), le téléphone ne sonne pas fort. L’alarme du téléphone est terminée à la place.</string>
     <string name="cast_success_off">Non</string>

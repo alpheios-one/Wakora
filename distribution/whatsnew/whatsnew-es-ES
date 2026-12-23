@@ -1,2 +1,2 @@
-Novedades de la versión 0.4.22:
-• En lugar de una explicación para pasar, un recorrido te guía por los primeros pasos directamente en la pantalla: abrir las alarmas, añadir una, ajustarla y encontrar los ajustes. Se puede omitir en cualquier momento y volver a iniciar en «Acerca de Wakora».
+Novedades de la versión 0.4.23:
+• Nuevo en Dispositivos de transmisión: mientras el teléfono está en el cargador, con cable o inalámbrico, un dispositivo con pantalla muestra un reloj de paletas con el sonido de la alarma, también en el tiempo antes de la alarma. Sin cargador todo sigue como antes. Si el reloj no se puede mostrar, suena solo el sonido, y si el dispositivo falla, suena el teléfono como siempre.

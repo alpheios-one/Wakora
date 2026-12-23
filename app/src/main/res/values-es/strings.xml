@@ -440,6 +440,8 @@
     <string name="whats_new_history">Historial</string>
     <string name="webhook_name">Nombre (opcional)</string>
     <string name="webhook_name_hint">p. ej. Luz encendida</string>
+    <string name="cast_clock_video">Reloj en la pantalla al cargar</string>
+    <string name="cast_clock_video_summary">Mientras el teléfono está en el cargador (con cable o inalámbrico), un dispositivo de transmisión con pantalla muestra un reloj de paletas con el sonido de la alarma, también en el tiempo antes de la alarma. Sin cargador solo suena el sonido, como hasta ahora. Si el reloj no se puede mostrar, suena solo el sonido.</string>
     <string name="cast_success_title">La reproducción en cast se considera lograda tras</string>
     <string name="cast_success_summary">Si la alarma ha sonado tanto tiempo en el dispositivo de transmisión y luego se corta la conexión porque sales de la red Wi-Fi (por ejemplo, al salir de casa), el teléfono no suena a todo volumen. En su lugar, se termina la alarma del teléfono.</string>
     <string name="cast_success_off">No</string>

@@ -10,6 +10,9 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouter
 import app.wakora.R
+import app.wakora.cast.video.ClockVideo
+import com.google.android.gms.cast.HlsSegmentFormat
+import com.google.android.gms.cast.HlsVideoSegmentFormat
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaLoadRequestData
 import com.google.android.gms.cast.MediaMetadata
@@ -24,6 +27,9 @@ import com.google.android.gms.cast.framework.media.RemoteMediaClient
  * with pause and stop: either one there, or stop by voice, reports [Listener.onEndedOnDevice]. Anything else only ends
  * it through [Listener.onGone], and the alarm rings as usual: device not found, connection lost,
  * the silence breaking off, or something else played on the device. Use on the main thread.
+ *
+ * With [video] the device shows the flip clock without sound instead ([ClockVideo]); if the video
+ * cannot start or breaks off, the silence takes its place.
  */
 class CastPlaceholder(
   private val context: Context,
@@ -31,6 +37,7 @@ class CastPlaceholder(
   private val title: String,
   private val subtitle: String,
   private val listener: Listener,
+  private val video: Boolean = false,
 ) {
   interface Listener {
     fun onEndedOnDevice()
@@ -39,6 +46,9 @@ class CastPlaceholder(
 
   private val handler = Handler(Looper.getMainLooper())
   private var server: LocalAudioServer? = null
+  private var clock: ClockVideo? = null
+  /** Address of what plays on the device: the clock video or the silence. */
+  private val currentUrl: String? get() = clock?.url ?: server?.url
   private var castContext: CastContext? = null
   private var router: MediaRouter? = null
   private var client: RemoteMediaClient? = null
@@ -70,7 +80,7 @@ class CastPlaceholder(
     override fun onStatusUpdated() {
       val c = client ?: return
       // Only the silence counts; a status about anything else on the device is not ours.
-      if (c.mediaInfo?.contentId?.let { it != server?.url } == true) return gone("something else plays on the device")
+      if (c.mediaInfo?.contentId?.let { it != currentUrl } == true) return gone("something else plays on the device")
       Log.i(TAG, "Device status: player ${c.playerState}, idle reason ${c.idleReason}")
       when (c.playerState) {
         MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
@@ -81,8 +91,11 @@ class CastPlaceholder(
         MediaStatus.PLAYER_STATE_IDLE -> when (c.idleReason) {
           MediaStatus.IDLE_REASON_CANCELED -> if (playing) ended() else gone("cancelled before playing")
           MediaStatus.IDLE_REASON_INTERRUPTED -> gone("replaced on the device")
-          MediaStatus.IDLE_REASON_ERROR, MediaStatus.IDLE_REASON_FINISHED ->
-            if (reloads++ < MAX_RELOADS) loadMedia() else gone("silence broke off (${c.idleReason})")
+          MediaStatus.IDLE_REASON_ERROR, MediaStatus.IDLE_REASON_FINISHED -> when {
+            clock != null -> videoFailed("device reported ${c.idleReason}")
+            reloads++ < MAX_RELOADS -> loadMedia()
+            else -> gone("silence broke off (${c.idleReason})")
+          }
           else -> Unit
         }
         else -> Unit
@@ -91,8 +104,20 @@ class CastPlaceholder(
   }
 
   fun start() {
-    val silence = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.wakora_silence}".toUri()
-    server = LocalAudioServer.start(context, silence) ?: return gone("not in a home network")
+    if (video) {
+      val v = ClockVideo(context, object : ClockVideo.Listener {
+        override fun onVideoFailed(reason: String) = videoFailed(reason)
+        override fun onSoundFailed(reason: String) = Unit
+      })
+      if (v.start(null)) {
+        clock = v
+        EventLog.i(TAG, "Clock video for the window, ${v.size}")
+      } else {
+        v.stop()
+        EventLog.w(TAG, "Clock video not possible on this phone: silence")
+      }
+    }
+    if (clock == null) server = LocalAudioServer.start(context, silence()) ?: return gone("not in a home network")
     handler.postDelayed({ if (!playing) gone("not playing after ${START_TIMEOUT_MS / 1000} s") }, START_TIMEOUT_MS)
     val task = try {
       CastContext.getSharedInstance(context.applicationContext, ContextCompat.getMainExecutor(context))
@@ -132,9 +157,41 @@ class CastPlaceholder(
     loadMedia()
   }
 
+  private fun silence() = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.wakora_silence}".toUri()
+
+  /** The video failed: the silence takes its place on the device. */
+  private fun videoFailed(reason: String) {
+    val v = clock ?: return
+    if (finished) return
+    EventLog.w(TAG, "Clock video failed ($reason): silence instead")
+    clock = null
+    v.stop()
+    server = LocalAudioServer.start(context, silence()) ?: return gone("not in a home network")
+    playing = false
+    loadMedia()
+  }
+
   /** The silence as an endless live stream, with the alarm as title, so the device shows what pause and stop do. */
   private fun loadMedia() {
     val c = client ?: return
+    clock?.let { v ->
+      if (!v.ready()) {
+        handler.postDelayed({ if (!finished && clock === v) loadMedia() }, 250L)
+        return
+      }
+      val info = MediaInfo.Builder(v.url ?: return videoFailed("no address"))
+        .setContentType("application/x-mpegURL")
+        .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
+        .setHlsSegmentFormat(HlsSegmentFormat.TS)
+        .setHlsVideoSegmentFormat(HlsVideoSegmentFormat.MPEG2_TS)
+        .setMetadata(MediaMetadata(MediaMetadata.MEDIA_TYPE_GENERIC).apply {
+          putString(MediaMetadata.KEY_TITLE, title)
+          putString(MediaMetadata.KEY_SUBTITLE, subtitle)
+        })
+        .build()
+      c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
+      return
+    }
     val s = server ?: return gone("no server")
     val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK).apply {
       putString(MediaMetadata.KEY_TITLE, title)
@@ -177,7 +234,7 @@ class CastPlaceholder(
   fun stop() {
     if (finished) return
     val c = client
-    val ours = c != null && c.mediaInfo?.contentId == server?.url
+    val ours = c != null && c.mediaInfo?.contentId == currentUrl
     release(closeServerAfterMs = 0L)
     if (ours) {
       try { c?.stop() } catch (_: Exception) { }
@@ -192,7 +249,13 @@ class CastPlaceholder(
     castContext?.sessionManager?.removeSessionManagerListener(sessionListener, CastSession::class.java)
     router?.removeCallback(routerCallback)
     val s = server
-    if (closeServerAfterMs <= 0L) s?.close() else handler.postDelayed({ s?.close() }, closeServerAfterMs)
+    val v = clock
+    if (closeServerAfterMs <= 0L) {
+      s?.close()
+      v?.stop()
+    } else {
+      handler.postDelayed({ s?.close(); v?.stop() }, closeServerAfterMs)
+    }
   }
 
   private companion object {

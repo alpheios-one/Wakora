@@ -106,6 +106,12 @@ data class AppSettings(
    * loudly. 0 = off, the phone then rings after any failure.
    */
   val castSuccessMinutes: Int = DEFAULT_CAST_SUCCESS_MINUTES,
+  /**
+   * While the phone hangs on a charger (USB, power adapter, wireless, dock), cast devices show a flip
+   * clock: the phone makes a video with the alarm sound under it, also silent in the window before
+   * the alarm. Checked once when the window opens or the alarm rings. For all alarms.
+   */
+  val castClockVideo: Boolean = false,
   /** A backup of alarms and settings is kept in the app once a day ([BackupStore]). */
   val autoBackup: Boolean = true,
   /** Days the backups kept in the app stay, today included; older ones go unless kept for good. */

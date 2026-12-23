@@ -33,6 +33,7 @@ import app.wakora.data.MAX_CAST_SUCCESS_MINUTES
 import app.wakora.data.PhoneDuringCast
 import app.wakora.data.DeviceStorage
 import app.wakora.cast.CastRinger
+import app.wakora.cast.video.PhonePower
 import androidx.core.os.HandlerCompat
 import app.wakora.sound.StreamPlayer
 import android.os.SystemClock
@@ -85,6 +86,10 @@ class AlarmRingService : Service() {
   private var ringLimitMinutes = 0
   /** From the settings: minutes on a cast device after which losing it ends the alarm quietly; 0 = off. */
   private var castSuccessMinutes = 0
+  /** Setting: the clock video on cast devices while the phone hangs on a charger. */
+  private var castClockVideo = false
+  /** Whether this ring shows the clock video; decided once when it starts, also for retries. */
+  private var ringVideo = false
   /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
   private var notificationColor: Int? = null
   /** Held while the alarm sounds, so other playback pauses; see [holdAudioFocus]. */
@@ -140,6 +145,7 @@ class AlarmRingService : Service() {
       crescendoSeconds = settings.crescendoSeconds
       ringLimitMinutes = alarm.ringLimitMinutes(settings.ringMinutes)
       castSuccessMinutes = settings.castSuccessMinutes.coerceIn(0, MAX_CAST_SUCCESS_MINUTES)
+      castClockVideo = settings.castClockVideo
       // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
       val defaultSound = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) null else settings.defaultSound
       // The timer has a sound of its own if one is chosen; like an alarm without one it falls back to the default.
@@ -229,6 +235,10 @@ class AlarmRingService : Service() {
       volume = QUIET_VOLUME
       startPhoneSound(candidates, wanted)
     }
+    // On a charger the device shows the clock; taking the phone off the charger later changes nothing.
+    val power = if (castClockVideo) PhonePower.source(this) else null
+    ringVideo = power != null
+    if (castClockVideo) EventLog.i(TAG, if (power != null) "Phone on $power: clock video on the cast device" else "Phone not on a charger: sound only on the cast device")
     // Remembered before it starts: a start that fails at once reports back before start() returns.
     val first = castRinger(alarm, deviceId, source, candidates, wanted, retry = false)
     castRinger = first
@@ -251,6 +261,7 @@ class AlarmRingService : Service() {
       rampStartedAt = ringStartedAt,
       fallbackSound = candidates.firstOrNull(),
       successAfterMs = castSuccessMinutes * 60_000L,
+      video = ringVideo,
       listener = object : CastRinger.Listener {
         override fun onPlaying() {
           EventLog.i(TAG, "Playing on cast device")

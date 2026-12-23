@@ -1,0 +1,148 @@
+package app.wakora.cast.video
+
+import android.content.Context
+import android.net.Uri
+import android.net.wifi.WifiManager
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import app.wakora.cast.LocalAudioServer
+import app.wakora.diagnostics.EventLog
+import java.util.concurrent.ArrayBlockingQueue
+
+/**
+ * A live video of the flip clock with a sound under it, made on the phone and served to a cast
+ * device in the home network as HLS. The sound can change while it runs (radio to fallback sound),
+ * without the device loading anything new. Use on the main thread.
+ *
+ * [Listener.onVideoFailed] reports that no more pictures come; [Listener.onSoundFailed] that the
+ * sound broke off for good (the video goes on with silence). Both come at most once.
+ */
+class ClockVideo(private val context: Context, private val listener: Listener) {
+  interface Listener {
+    fun onVideoFailed(reason: String)
+    fun onSoundFailed(reason: String)
+  }
+
+  private val handler = Handler(Looper.getMainLooper())
+  private val store = SegmentStore()
+  private val pcm = ArrayBlockingQueue<ByteArray>(PCM_PIECES)
+  private val baseNs = System.nanoTime()
+  private var server: HlsServer? = null
+  private var encoder: ClockEncoder? = null
+  private var pump: AacPump? = null
+  private var tap: PcmTap? = null
+  private var wakeLock: PowerManager.WakeLock? = null
+  private var wifiLock: WifiManager.WifiLock? = null
+  private var startedAt = 0L
+  private var stopped = false
+  private var videoFailed = false
+
+  /** Address of the live playlist, once started. */
+  val url: String? get() = server?.url
+
+  /** Size of the pictures, once started. */
+  val size: String get() = encoder?.let { "${it.width}x${it.height}" } ?: "-"
+
+  /** When the device last fetched a piece of the video (elapsed realtime); 0 before the first. */
+  val lastFetchAt: Long get() = server?.lastFetchAt?.get() ?: 0L
+
+  /** When the sound was last audible (elapsed realtime); 0 without a sound. */
+  val soundAudibleAt: Long get() = tap?.loudAt ?: 0L
+
+  /** Enough of the video is ready for the device to start. */
+  fun ready(): Boolean = store.count() >= READY_SEGMENTS
+
+  /** 90 kHz ticks since this video began, one second ahead so nothing is negative. */
+  private fun ticks(nanos: Long): Long = (nanos - baseNs) * 9 / 100_000 + 90_000
+
+  /** Starts making the video with [sound] (null = silence). False if that cannot work here. */
+  fun start(sound: Uri?): Boolean {
+    val address = LocalAudioServer.homeNetworkAddress(context) ?: return false
+    val muxer = TsMuxer(ClockEncoder.SEGMENT_SECONDS.toDouble()) { seconds, data -> store.add(seconds, data) }
+    val enc = ClockEncoder.start(muxer, ::ticks) { reason -> handler.post { videoFailed(reason) } } ?: return false
+    encoder = enc
+    server = try { HlsServer(address, store) } catch (e: Exception) {
+      EventLog.w(TAG, "Cannot serve the clock video", e)
+      stop()
+      return false
+    }
+    pump = AacPump(pcm, muxer, ::ticks) { reason -> handler.post { videoFailed(reason) } }
+    holdLocks()
+    startedAt = SystemClock.elapsedRealtime()
+    EventLog.i(TAG, "Clock video started, ${enc.width}x${enc.height}")
+    playSound(sound)
+    handler.postDelayed(watch, WATCH_MS)
+    return true
+  }
+
+  /** Puts [sound] under the video in place of what plays now (null = silence). */
+  fun playSound(sound: Uri?) {
+    if (stopped) return
+    tap?.release()
+    tap = null
+    pcm.clear()
+    if (sound == null) return
+    val isStream = sound.scheme == "http" || sound.scheme == "https"
+    tap = PcmTap(context, pcm) { reason -> handler.post { if (!stopped) listener.onSoundFailed(reason) } }
+      .also { it.start(sound, loop = !isStream) }
+  }
+
+  /** Pictures must keep coming; a stalled encoder ends the video. */
+  private val watch = object : Runnable {
+    override fun run() {
+      if (stopped) return
+      val now = SystemClock.elapsedRealtime()
+      val last = store.lastAddedAt.get().takeIf { it > 0 } ?: startedAt
+      if (now - last > STALL_MS) return videoFailed("no pictures for ${STALL_MS / 1000} s")
+      handler.postDelayed(this, WATCH_MS)
+    }
+  }
+
+  private fun videoFailed(reason: String) {
+    if (stopped || videoFailed) return
+    videoFailed = true
+    EventLog.w(TAG, "Clock video failed: $reason")
+    listener.onVideoFailed(reason)
+  }
+
+  private fun holdLocks() {
+    // The video is made while the screen is off; the processor and the Wi-Fi must stay awake.
+    try {
+      wakeLock = context.getSystemService(PowerManager::class.java)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wakora:clockvideo").apply { acquire(MAX_LOCK_MS) }
+      @Suppress("DEPRECATION")
+      wifiLock = context.applicationContext.getSystemService(WifiManager::class.java)
+        .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "wakora:clockvideo").apply { acquire() }
+    } catch (e: Exception) {
+      EventLog.w(TAG, "Cannot keep the phone awake for the video", e)
+    }
+  }
+
+  /** Ends the video and frees everything; reports nothing. */
+  fun stop() {
+    if (stopped) return
+    stopped = true
+    handler.removeCallbacks(watch)
+    tap?.release()
+    tap = null
+    pump?.stop()
+    encoder?.stop()
+    server?.close()
+    try { wakeLock?.takeIf { it.isHeld }?.release() } catch (_: Exception) { }
+    try { wifiLock?.takeIf { it.isHeld }?.release() } catch (_: Exception) { }
+  }
+
+  private companion object {
+    const val TAG = "ClockVideo"
+    /** Segments of one second the device gets to start with. */
+    const val READY_SEGMENTS = 2
+    /** About four seconds of sound waiting for the encoder. */
+    const val PCM_PIECES = 400
+    const val WATCH_MS = 2_000L
+    const val STALL_MS = 5_000L
+    /** Longer than any window before an alarm plus its ring; released with [stop] anyway. */
+    const val MAX_LOCK_MS = 3 * 60 * 60_000L
+  }
+}

@@ -438,6 +438,8 @@
     <string name="whats_new_history">History</string>
     <string name="webhook_name">Name (optional)</string>
     <string name="webhook_name_hint">e.g. Light on</string>
+    <string name="cast_clock_video">Clock on the display while charging</string>
+    <string name="cast_clock_video_summary">While the phone is on a charger (cable or wireless), a cast device with a screen shows a flip clock with the alarm sound, also in the time before the alarm. Without a charger only the sound plays, as before. If the clock cannot be shown, the sound plays alone.</string>
     <string name="cast_success_title">Playing on cast counts as successful after</string>
     <string name="cast_success_summary">If the alarm has played on the cast device this long and the connection then drops because you leave the Wi-Fi (for example when you leave the house), the phone does not ring loudly. The alarm on the phone is ended instead.</string>
     <string name="cast_success_off">Off</string>

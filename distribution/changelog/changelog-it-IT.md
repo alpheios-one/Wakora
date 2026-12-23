@@ -1,3 +1,6 @@
+## 0.4.23 | 2026-12-23
+- Novità in Dispositivi di trasmissione: mentre il telefono è in carica, con cavo o wireless, un dispositivo con schermo mostra un orologio a palette con il suono della sveglia, anche nel tempo prima della sveglia. Senza caricatore tutto resta come prima. Se l’orologio non si può mostrare, suona solo il suono, e se il dispositivo si guasta, suona il telefono come sempre.
+
 ## 0.4.22 | 2026-12-23
 - Invece di una spiegazione da sfogliare, un giro ti guida sullo schermo nei primi passi: aprire le sveglie, aggiungerne una, rifinirla e trovare le impostazioni. Si può saltare in qualsiasi momento e riavviare in «Informazioni su Wakora».
 

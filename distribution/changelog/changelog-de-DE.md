@@ -1,3 +1,6 @@
+## 0.4.23 | 2026-12-23
+- Neu unter Cast-Geräte: Hängt das Handy am Ladegerät, mit Kabel oder kabellos, zeigt ein Cast-Gerät mit Bildschirm eine Klappuhr mit dem Weckton, auch schon in der Zeit vor dem Wecker. Ohne Ladegerät bleibt alles wie bisher. Klappt die Uhr nicht, kommt der Ton allein, und fällt das Gerät aus, klingelt wie immer das Handy.
+
 ## 0.4.22 | 2026-12-23
 - Statt einer Erklärung zum Durchklicken führt dich ein Rundgang direkt am Bildschirm durch die ersten Schritte: Weckerseite öffnen, Wecker hinzufügen, einstellen und die Einstellungen finden. Er lässt sich jederzeit überspringen und unter «Über Wakora» erneut starten.
 
