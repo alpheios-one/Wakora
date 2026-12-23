@@ -1,6 +1,6 @@
 # Wakora: instructions for working on this repository
 
-Start with [docs/project/status.md](docs/project/status.md): versions, open tasks and what comes next. Decisions and their reasons are in [docs/project/decisions.md](docs/project/decisions.md); setup, device tests, the Play Console and technical findings are next to them in [docs/project](docs/project).
+Start with [docs/project/todo.md](docs/project/todo.md): versions, open tasks and what comes next. Decisions and their reasons are in [docs/project/decisions.md](docs/project/decisions.md); setup, device tests, the Play Console and technical findings are next to them in [docs/project](docs/project).
 
 ## Development interface (always use it, always keep it complete)
 
@@ -24,7 +24,7 @@ Wakora has a development interface for a computer connected through adb. It show
 
 ## Working with the maintainer
 
-- **Keep the project documentation current.** After every decision, merge and approval by Google, update [status.md](docs/project/status.md) and, for a decision, [decisions.md](docs/project/decisions.md), in the same pull request where possible. Nothing about the project lives only on one machine.
+- **Keep the project documentation current.** After every decision, merge and approval by Google, update [todo.md](docs/project/todo.md) and, for a decision, [decisions.md](docs/project/decisions.md), in the same pull request where possible. Nothing about the project lives only on one machine.
 - **Pull requests start as drafts** and are merged only after the maintainer has checked them: device test together ([testing.md](docs/project/testing.md)), release notes proofread.
 - **Build only what was asked for.** Report problems as findings; do not collect suggestions.
 - **No personal data** anywhere in the repository, commits, pull requests or issues: no network addresses, device identifiers, account names, e-mail addresses, keys or webhook links.

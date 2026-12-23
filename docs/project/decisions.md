@@ -12,7 +12,7 @@ say so.
 
 ## Process
 
-- **23.12.2026:** The project status lives in [status.md](status.md), not only locally (replaces
+- **23.12.2026:** The project status lives in [todo.md](todo.md), not only locally (replaces
   the decision of 22.12.2026 to keep the list local only).
 - **23.12.2026:** Once production access is granted, the "Alpha" test track is no longer used:
   every merge that changes the app goes straight to production, to all users, without a staged

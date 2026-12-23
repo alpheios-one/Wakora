@@ -6,7 +6,7 @@ identifiers, accounts, keys, webhook links) is deliberately left out.
 
 | File | What it holds |
 |---|---|
-| [status.md](status.md) | Versions, open tasks, what comes next |
+| [todo.md](todo.md) | To-do: open tasks, versions, what comes next |
 | [decisions.md](decisions.md) | Decisions with date and reason |
 | [setup.md](setup.md) | Setting up the development environment |
 | [testing.md](testing.md) | How device tests are done |
