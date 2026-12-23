@@ -1,3 +1,6 @@
+## 0.4.16 | 2026-12-23
+- Se una sveglia suona su un dispositivo di trasmissione mentre inizia la finestra per spegnere in anticipo una sveglia successiva, ora la sveglia in corso continua indisturbata. La finestra occupa il dispositivo solo quando la sveglia in corso è terminata.
+
 ## 0.4.15 | 2026-12-22
 - Dietro le quinte: dopo un aggiornamento, Wakora adatta da sé, se serve, sveglie e impostazioni salvate alla nuova versione, come quando si ripristina un backup più vecchio. Così tutto resta com’è anche con le modifiche future.
 

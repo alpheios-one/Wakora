@@ -1,3 +1,6 @@
+## 0.4.16 | 2026-12-23
+- When an alarm rings on a cast device as the early-dismiss window of a later alarm begins, the ringing alarm now plays on undisturbed. The window takes the device only once the ringing alarm is over.
+
 ## 0.4.15 | 2026-12-22
 - Behind the scenes: after an update, Wakora adapts stored alarms and settings to the new version where needed, just as when restoring an older backup. So everything is kept when things change in future.
 

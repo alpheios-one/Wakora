@@ -185,7 +185,7 @@ class AlarmRingService : Service() {
         val castId = alarm.castDeviceId
         val toCast = castId != null && DeviceStorage.isUnlocked(this)
         // The early-dismiss window on the cast device ends: the alarm sound takes the place of its silence.
-        if (!tryingOut) EarlyCastService.ringing(alarm.id, toCast)
+        if (!tryingOut) EarlyCastService.ringing(alarm.id, if (toCast) castId else null)
         if (toCast) startCast(alarm, checkNotNull(castId), candidates, wanted) else ringPhone(candidates, wanted)
         // A cast device that failed at once may have started the vibration already; with vibration on it simply stays.
         if (alarm.vibrate) {
@@ -620,6 +620,8 @@ class AlarmRingService : Service() {
     player = null
     castRinger?.stop()
     castRinger = null
+    // The cast device is free again for the early-dismiss window of a later alarm.
+    if (!tryingOut) EarlyCastService.ringEnded(this)
     stream?.release()
     stream = null
     toneGenerator?.release()
