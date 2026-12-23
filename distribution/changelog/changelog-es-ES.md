@@ -1,5 +1,5 @@
 ## 0.4.21 | 2026-12-23
-- En el primer inicio, una breve introducción explica qué hace Wakora y dónde encontrar cada cosa. Ahora también puedes poner alarmas con el asistente de voz, por ejemplo «Pon una alarma a las 7», si Wakora es tu app de alarmas.
+- En el primer inicio, una breve introducción explica qué hace Wakora y dónde encontrar cada cosa. Otras apps, como las automatizaciones, ahora pueden poner alarmas en Wakora.
 
 ## 0.4.20 | 2026-12-23
 - En «Acerca de Wakora» ahora puedes valorar Wakora, recomendarlo con tus propias palabras y enviar comentarios. La tecla Atrás en la pantalla principal pregunta antes de cerrar Wakora; se puede desactivar en Uso.

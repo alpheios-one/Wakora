@@ -18,8 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Sets an alarm asked for by another app, such as the voice assistant ("set an alarm for 7"),
- * through Android's standard request for alarm clocks ([AlarmClock.ACTION_SET_ALARM]). The alarm is
+ * Sets an alarm asked for by another app, such as an automation, through Android's standard
+ * request for alarm clocks ([AlarmClock.ACTION_SET_ALARM]). (Google's voice assistant sets alarms
+ * only in the phone's own clock app, so it does not reach Wakora.) The alarm is
  * saved and planned as the alarm editor does; without a time the app opens to add one. Callers need
  * the permission to set alarms, as for any alarm clock. Shows nothing but a short message.
  */
@@ -38,7 +39,7 @@ class SetAlarmActivity : Activity() {
     val skipUi = intent.getBooleanExtra(AlarmClock.EXTRA_SKIP_UI, false)
     CoroutineScope(Dispatchers.Main).launch {
       app.controller.save(request)
-      EventLog.i(TAG, "Alarm %02d:%02d set by another app (voice)".format(request.hour, request.minute))
+      EventLog.i(TAG, "Alarm %02d:%02d set by another app".format(request.hour, request.minute))
       val at = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, request.hour); set(Calendar.MINUTE, request.minute) }
       Toast.makeText(app, getString(R.string.voice_alarm_set, DateFormat.getTimeFormat(app).format(Date(at.timeInMillis))), Toast.LENGTH_SHORT).show()
       if (!skipUi) startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

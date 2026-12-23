@@ -55,14 +55,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Show my alarms" from the voice assistant or another app. -->
+            <!-- "Show my alarms" from another app. -->
             <intent-filter>
                 <action android:name="android.intent.action.SHOW_ALARMS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
-        <!-- "Set an alarm for 7" from the voice assistant or another app; callers need the permission to set alarms. -->
+        <!-- An alarm set by another app, such as an automation; callers need the permission to set alarms. -->
         <activity
             android:name=".voice.SetAlarmActivity"
             android:exported="true"
