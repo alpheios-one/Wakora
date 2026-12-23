@@ -219,9 +219,12 @@ class CastPlaceholder(
     if (!playing || delayMs <= 0L) return
     if (System.currentTimeMillis() < soundAt - delayMs) return
     pendingSound = null
-    try { castContext?.sessionManager?.currentCastSession?.volume = soundVolume } catch (_: Exception) { }
+    val session = castContext?.sessionManager?.currentCastSession
+    val before = try { session?.volume } catch (_: Exception) { null }
+    try { session?.volume = soundVolume } catch (_: Exception) { }
     v.playSound(sound)
-    EventLog.i(TAG, "Sound put under the clock ${delayMs / 100 / 10.0} s ahead, so the device plays it on time")
+    EventLog.i(TAG, "Sound put under the clock ${delayMs / 100 / 10.0} s ahead, so the device plays it on time; " +
+      "volume ${before?.let { (it * 100).toInt() }} % set to ${(soundVolume * 100).toInt()} %")
   }
 
   /**
