@@ -6,6 +6,18 @@ Findings that cost time to learn and are not obvious from the code.
 
 - Google displays (Nest Hub) show no pause or stop buttons for playback through the Default Media
   Receiver, neither for silence nor for a sound. Do not build on buttons at the device.
+- With video (a live HLS stream from the phone) the same display shows pause and skip 30 s back
+  and forward, still no stop button. Pause arrives as paused, a skip as a short pause and play
+  again; the live window is a few seconds, so a skip changes nothing. Probe of 23.12.2026.
+- The Default Media Receiver plays live HLS from the phone (MPEG-TS, H.264 and AAC) once the
+  playlist allows any origin (CORS). The device takes about 5 s from loading to playing.
+- A device that loses power is reported by the Cast library only after about 25 s (suspended) and
+  41 s (ended); Wi-Fi off on the phone is reported at once. Wakora's own check (status every 2 s)
+  is faster; with video the device also stops fetching pieces.
+- The phone's own encoder (MediaTek) kept 30 pictures a second for minutes without warming up;
+  it set key frames less often than asked and stayed below the asked bit rate.
+- `EXTRA_PLUGGED` names the charger also with a full battery (status full or charging at 100 %);
+  wireless chargers are reported within seconds of laying the phone down or taking it away.
 - "Hey Google, stop" arrives as a session end with code 2055, which `CastStatusCodes` does not
   list; Wakora names it `CastDevices.STOPPED_BY_VOICE`.
 - Only one alarm may hold a cast device at a time: the early-dismiss window of a later alarm waits

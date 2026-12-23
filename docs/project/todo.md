@@ -31,3 +31,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 Versions 0.4.0 to 0.4.22 were built between 21.12. and 23.12.2026; see
 [`distribution/changelog`](../../distribution/changelog) and pull requests #14 to #37.
+
+0.4.23 (flip clock video on cast devices while charging) is in a draft pull request; device test
+together still to do: video, fallback to sound only, Wi-Fi off, device unplugged, leaving the Wi-Fi
+after the alarm played long enough, the four kinds of charger, an hour of video for warmth.

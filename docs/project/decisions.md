@@ -30,7 +30,17 @@ say so.
   addresses; they stay on the phone and never go into the repository.
 - **23.12.2026:** Alarms set by other apps (`SET_ALARM`) stay. Google's voice assistant, however,
   only sets alarms in the phone's own clock app.
-- **23.12.2026:** Rejected: playing the radio from the phone while it charges.
+- **23.12.2026:** While the phone is on a charger (USB, power adapter, wireless, dock), cast
+  devices show a flip clock: the phone makes a video with the alarm sound under it, also without
+  sound in the early-dismiss window. One setting for all alarms, off by default. What counts is a
+  charger attached, not the battery charging (a full battery or a charging limit still counts).
+  Checked once when the window opens or the alarm rings; taking the phone off the charger later
+  changes nothing. Size of the display of a Nest Hub (1024 x 600). Replaces the rejection of the
+  same day of playing the radio from the phone while it charges.
+- **23.12.2026:** Fallback with the clock video: the video; if it does not start or breaks off
+  while the device answers, the sound alone on the device as without video; if the device is gone,
+  the phone rings as before, or the alarm ends quietly after it played long enough. A failing radio
+  under the video is replaced by the fallback sound in the same video.
 - **22.12.2026:** Rejected: ringing the phone as well when only the radio stream fails; the cast
   device plays the fallback sound instead.
 - **22.12.2026:** After an update, stored alarms and settings go through the same upgrade steps

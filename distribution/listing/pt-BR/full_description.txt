@@ -16,6 +16,7 @@ SONS
 
 EM UM ALTO-FALANTE OU TELA
 • Faça um alarme tocar em um dispositivo Google Cast da sua casa, como um alto-falante ou tela inteligente
+• Enquanto o celular carrega, uma tela mostra um relógio de paletas, também antes do alarme
 • Pausa no dispositivo ativa a soneca, Parar encerra o alarme
 • Se o dispositivo parar de tocar, o celular toca na hora e devolve o controle quando o dispositivo voltar
 

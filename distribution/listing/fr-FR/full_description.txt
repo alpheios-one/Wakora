@@ -16,6 +16,7 @@ SONS
 
 SUR UNE ENCEINTE OU UN ÉCRAN
 • Faites sonner une alarme sur un appareil Google Cast de votre maison, comme une enceinte ou un écran connecté
+• Pendant que le téléphone charge, un écran affiche une horloge à palettes, déjà avant l'alarme
 • Pause sur l'appareil = répétition, Stop = fin de l'alarme
 • Si l'appareil s'arrête, le téléphone sonne aussitôt et rend la main dès que l'appareil rejoue
 
