@@ -1,4 +1,4 @@
-# Project status
+# To-do and project status
 
 Updated with every decision, merge and approval by Google. Dates are given as DD.MM.YYYY.
 
