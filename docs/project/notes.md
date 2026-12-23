@@ -18,8 +18,9 @@ Findings that cost time to learn and are not obvious from the code.
   it set key frames less often than asked and stayed below the asked bit rate.
 - A Nest Hub confirms a volume set over Cast (`CastSession.setVolume`, `onVolumeChanged`, route
   volume of 50). The slider in the Google Home app changes what it plays (measured on 23.12.2026
-  with the microphone) but is not reported over Cast. Growing louder over Cast was heard without
-  the clock video; whether it works with the video is still open.
+  with the microphone) but is not reported over Cast. Growing louder over Cast was seen on the
+  Hub's slider and heard, with and without the clock video; in earlier tests the same evening it
+  was confirmed but not heard, for reasons not known.
 - `EXTRA_PLUGGED` names the charger also with a full battery (status full or charging at 100 %);
   wireless chargers are reported within seconds of laying the phone down or taking it away.
 - "Hey Google, stop" arrives as a session end with code 2055, which `CastStatusCodes` does not

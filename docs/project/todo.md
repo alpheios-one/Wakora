@@ -24,11 +24,10 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 4. **Update the app description** at the end of the test phase: store listing, README and docs
    in a pull request of their own.
 5. **Pre-launch report:** keep an eye on it; Google has not created one so far.
-6. **Volume on a Nest Hub (open, 23.12.2026):** without the clock video, growing louder on the Hub
-   is heard (maintainer, by ear). With the clock video the alarm seemed to stay quiet; not measured
-   yet. In a probe setting 10 % and 30 % in turn, no difference was heard, which is not explained.
-   The slider in the Google Home app changes what the Hub plays (measured with the microphone) but
-   is not reported over Cast.
+6. **Volume on a Nest Hub (watch, 23.12.2026):** growing louder works on the Hub with and without
+   the clock video (seen on the Hub's slider and heard, last tests of 23.12.2026). In earlier tests
+   that evening the volume set over Cast was confirmed by the Hub but not heard; why is not known.
+   Watch for it again.
 7. **Testers Community:** the paid test run for the 12-tester requirement continues. The
    suggestions from its reports of 22.12.2026 are done.
 
