@@ -1,3 +1,6 @@
+## 0.4.19 | 2026-12-23
+- Se i webhook di una sveglia che salvi o attivi si sovrappongono a quelli di un’altra sveglia attiva, Wakora mostra in alto un avviso che consiglia di disattivare l’altra. Una sveglia senza limite di durata conta come 60 minuti.
+
 ## 0.4.18 | 2026-12-23
 - Wakora ora conserva i backup anche nell’app: con un tocco o automaticamente ogni giorno. Ognuno indica se è automatico o fatto a mano e quando verrà eliminato; i backup fatti a mano si possono conservare per sempre. Condividi, ripristina (solo sveglie, solo impostazioni o entrambe) ed elimina tenendo premuto, come per le sveglie.
 

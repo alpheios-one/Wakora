@@ -81,6 +81,12 @@ import app.wakora.ui.timer.TimerPage
 import app.wakora.ui.timer.TimerViewModel
 import kotlin.math.abs
 import kotlinx.coroutines.launch
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import app.wakora.alarm.WebhookOverlap
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.font.FontWeight
 
 /** Id for an alarm not saved yet; stored alarms start at 1. */
 private const val NEW_ALARM = 0
@@ -215,6 +221,9 @@ fun MainScreen(
       // While an alarm rings (also when it plays on a cast device), it can always be ended here.
       val ringing by AlarmRingService.state.collectAsState()
       ringing?.let { RingingBar(it.alarm.label, onSnooze = { AlarmRingService.snooze(context) }, onDismiss = { AlarmRingService.dismiss(context) }) }
+      // The webhooks of the alarm just set meet those of other alarms: a hint at the top, the user decides.
+      val overlap by vm.overlap.collectAsStateWithLifecycle()
+      overlap?.let { WebhookOverlapBanner(it, onClose = vm::dismissOverlap) }
       // As long as something could keep alarms from ringing, on every page.
       ReliabilityBanner(lostAlarms = lostAlarms, onOpen = { onSettings(pages[pagerState.currentPage]) })
       // Pages and the lists in them bump when they cannot go further.
@@ -358,5 +367,43 @@ private fun RingingBar(label: String, onSnooze: () -> Unit, onDismiss: () -> Uni
     Text(label.ifBlank { stringResource(R.string.ringing_now) }, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
     TextButton(onClick = onSnooze) { Text(stringResource(R.string.snooze), color = Color.White) }
     TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss), color = Color.White) }
+  }
+}
+
+/**
+ * Tells that the webhooks of the alarm just set overlap with other alarms, and recommends switching
+ * those off; says when an alarm without a ring limit was counted with a fixed time. Closed by the user.
+ */
+@Composable
+private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> Unit) {
+  val format = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
+  fun timeOf(a: Alarm) = format.format(LocalTime.of(a.hour, a.minute))
+  val others = result.overlaps.joinToString(", ") { timeOf(it.other) }
+  val unlimited = result.unlimited || result.overlaps.any { it.otherUnlimited }
+  Row(
+    Modifier
+      .padding(horizontal = 20.dp, vertical = 8.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(14.dp))
+      .background(Color(0xFF8A5A00).copy(alpha = 0.6f))
+      .padding(start = 14.dp, top = 10.dp, bottom = 12.dp),
+    verticalAlignment = Alignment.Top,
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(stringResource(R.string.webhook_overlap_title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+      Text(
+        stringResource(R.string.webhook_overlap_text, timeOf(result.alarm), others),
+        color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp),
+      )
+      if (unlimited) {
+        Text(
+          stringResource(R.string.webhook_overlap_unlimited, WebhookOverlap.UNLIMITED_MINUTES.toInt()),
+          color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp),
+        )
+      }
+    }
+    IconButton(onClick = onClose) {
+      Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = Color.White)
+    }
   }
 }

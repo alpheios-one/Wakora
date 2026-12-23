@@ -1,3 +1,6 @@
+## 0.4.19 | 2026-12-23
+- Se os webhooks de um alarme que você salva ou ativa se sobrepõem aos de outro alarme ativo, o Wakora mostra um aviso no topo recomendando desativar o outro. Um alarme sem limite de duração conta como 60 minutos para isso.
+
 ## 0.4.18 | 2026-12-23
 - O Wakora agora também guarda backups no app: com um toque ou automaticamente todo dia. Cada um indica se é automático ou feito à mão e quando será excluído; backups feitos à mão podem ser mantidos para sempre. Compartilhe, restaure (só alarmes, só configurações ou ambos) e exclua mantendo pressionado, como nos alarmes.
 

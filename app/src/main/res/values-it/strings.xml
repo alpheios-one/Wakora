@@ -329,6 +329,10 @@
     <string name="backup_saved">Backup salvato</string>
     <string name="backup_save_failed">Impossibile salvare il backup</string>
     <string name="backup_invalid">Questo file non è un backup valido di Wakora.</string>
+    <string name="close">Chiudi</string>
+    <string name="webhook_overlap_title">I webhook si sovrappongono</string>
+    <string name="webhook_overlap_text">I webhook della sveglia delle %1$s si sovrappongono alla sveglia delle %2$s. Consiglio: disattivare la sveglia delle %2$s.</string>
+    <string name="webhook_overlap_unlimited">Una sveglia senza limite di durata conta per questo controllo %1$d minuti dalla suoneria.</string>
     <string name="restore_settings">Impostazioni</string>
     <string name="restore_alarms">Sveglie</string>
     <string name="backup_deleted">Backup eliminato</string>

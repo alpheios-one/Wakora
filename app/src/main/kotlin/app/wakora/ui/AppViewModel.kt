@@ -12,6 +12,7 @@ import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import app.wakora.alarm.WebhookOverlap
 import app.wakora.data.Backups
 import app.wakora.data.KeptBackups
 import app.wakora.data.StoredBackup
@@ -101,13 +102,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
   val events = _events.receiveAsFlow()
 
   fun save(alarm: Alarm) = viewModelScope.launch {
+    val isNew = wakora.repository.get(alarm.id) == null
     wakora.controller.save(alarm)
     wakora.settings.update { it.copy(lastAlarmMinutes = alarm.hour * 60 + alarm.minute) }
+    checkOverlap(if (isNew) wakora.repository.all().maxByOrNull { it.id }?.id else alarm.id)
   }
 
   /** Saves edited alarm settings quietly (no "rings in" message), as the settings in the list change. */
   fun update(alarm: Alarm) = viewModelScope.launch {
     wakora.controller.save(alarm)
+    checkOverlap(alarm.id)
+  }
+
+  /** Webhooks of the alarm saved or switched on last that overlap with other alarms; shown until closed. */
+  private val _overlap = MutableStateFlow<WebhookOverlap.Result?>(null)
+  val overlap: StateFlow<WebhookOverlap.Result?> = _overlap
+
+  fun dismissOverlap() {
+    _overlap.value = null
+  }
+
+  /** Looks whether the webhooks of alarm [id] meet those of other alarms (the one just set takes precedence). */
+  private suspend fun checkOverlap(id: Int?) {
+    val all = wakora.repository.all()
+    val alarm = all.firstOrNull { it.id == id } ?: return
+    val ringMinutes = wakora.settings.settings.first().ringMinutes
+    _overlap.value = WebhookOverlap.check(alarm, all, ringMinutes, ZonedDateTime.now())
   }
 
   fun setDefaultSound(sound: String?) = viewModelScope.launch {
@@ -121,6 +141,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   fun setEnabled(id: Int, enabled: Boolean) = viewModelScope.launch {
     wakora.controller.setEnabled(id, enabled)
+    if (enabled) checkOverlap(id) else if (_overlap.value?.let { r -> r.alarm.id == id || r.overlaps.any { it.other.id == id } } == true) {
+      // Switched off the alarm the hint was about: it no longer applies.
+      _overlap.value = null
+    }
   }
 
   fun delete(id: Int) = viewModelScope.launch {

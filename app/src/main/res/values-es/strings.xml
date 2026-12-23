@@ -329,6 +329,10 @@
     <string name="backup_saved">Copia guardada</string>
     <string name="backup_save_failed">No se pudo guardar la copia</string>
     <string name="backup_invalid">Este archivo no es una copia de seguridad válida de Wakora.</string>
+    <string name="close">Cerrar</string>
+    <string name="webhook_overlap_title">Los webhooks se solapan</string>
+    <string name="webhook_overlap_text">Los webhooks de la alarma de las %1$s se solapan con la alarma de las %2$s. Recomendación: desactivar la alarma de las %2$s.</string>
+    <string name="webhook_overlap_unlimited">Una alarma sin límite de duración cuenta para esta comprobación como %1$d minutos desde que suena.</string>
     <string name="restore_settings">Ajustes</string>
     <string name="restore_alarms">Alarmas</string>
     <string name="backup_deleted">Copia eliminada</string>
