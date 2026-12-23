@@ -36,6 +36,10 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 Versions 0.4.0 to 0.4.22 were built between 21.12. and 23.12.2026; see
 [`distribution/changelog`](../../distribution/changelog) and pull requests #14 to #37.
 
-0.4.23 (flip clock video on cast devices while charging) is in a draft pull request; device test
-together still to do: video, fallback to sound only, Wi-Fi off, device unplugged, leaving the Wi-Fi
-after the alarm played long enough, the four kinds of charger, an hour of video for warmth.
+0.4.23 (flip clock video on cast devices while charging) is on the branch `feature/cast-video-clock`,
+not pushed yet. Tested on the device on 23.12.2026: clock with radio and with the fallback sound,
+start 45 s ahead and hand-over to the ring with the sound on time (microphone: within 0.4 s),
+pause on the Hub = snooze with the clock ahead of the snoozed ring, stop by voice, device unplugged,
+without a charger sound only, the kinds of charger, growing louder with the video, the screen
+turned on for the search. Still to do: the early-dismiss window with the clock (with the screen
+turned on), then code review, draft pull request and the maintainer's check.
