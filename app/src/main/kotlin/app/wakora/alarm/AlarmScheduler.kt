@@ -241,7 +241,7 @@ class AlarmScheduler(private val context: Context) {
     /** Request codes of the clock video starts, far above all alarm slots. */
     private const val PREROLL_REQUEST_BASE = 1_000_000
     /** How long before the ring the clock video starts on the cast device. */
-    const val CLOCK_PREROLL_MS = 30_000L
+    const val CLOCK_PREROLL_MS = 45_000L
     const val ACTION_PREFIX = "app.wakora.alarm."
     const val EXTRA_ALARM_ID = "alarm_id"
     const val EXTRA_RING_AT = "ring_at"
