@@ -82,7 +82,7 @@ class CastPlaceholder(
     // Only a stop by voice ends the alarm; another app taking the device ends the session with other codes.
     override fun onSessionEnded(session: CastSession, error: Int) =
       if (playing && error == CastDevices.STOPPED_BY_VOICE) ended() else gone("session ended ($error)")
-    override fun onSessionStarting(session: CastSession) = Unit
+    override fun onSessionStarting(session: CastSession) = EventLog.i(TAG, "Connecting to the device")
     override fun onSessionEnding(session: CastSession) = Unit
     override fun onSessionResuming(session: CastSession, sessionId: String) = Unit
   }
@@ -144,6 +144,7 @@ class CastPlaceholder(
       castContext = cc
       cc.sessionManager.addSessionManagerListener(sessionListener, CastSession::class.java)
       val current = cc.sessionManager.currentCastSession
+      EventLog.i(TAG, "Cast ready; current session: ${current?.let { "${it.castDevice?.friendlyName}, connected ${it.isConnected}" } ?: "none"}")
       if (current != null && current.isConnected && current.castDevice?.deviceId == deviceId) {
         load(current)
       } else {
@@ -161,11 +162,13 @@ class CastPlaceholder(
     if (routeSelected || finished) return
     val route = r.routes.firstOrNull { !it.isDefault && it.matchesSelector(CastDevices.selector) && CastDevices.targetOf(it)?.id == deviceId } ?: return
     routeSelected = true
+    EventLog.i(TAG, "Device found, selecting it")
     r.selectRoute(route)
   }
 
   private fun load(session: CastSession) {
     if (finished || client != null) return
+    EventLog.i(TAG, "Connected, loading ${if (clock != null) "the clock" else "the silence"}")
     val c = session.remoteMediaClient ?: return gone("no media control")
     client = c
     c.registerCallback(clientCallback)
