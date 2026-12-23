@@ -101,6 +101,7 @@ class EarlyCastService : Service() {
         val snoozed = alarm.snoozedUntil == at
         // Growing louder starts at 30 % of the set volume; after a snooze it is loud at once.
         val level = if (settings.crescendoSeconds > 0 && !snoozed) 0.3 else 1.0
+        EventLog.i(TAG, "Sound for alarm $id goes in ahead${if (snoozed) ", after a snooze: loud at once" else ""}")
         placeholder?.soundAt(sound, at, alarm.castVolume / 100.0 * level)
       }
     }
