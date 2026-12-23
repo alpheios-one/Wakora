@@ -189,7 +189,7 @@ class CastPlaceholder(
       val now = SystemClock.elapsedRealtime()
       val made = now - v.startedAtElapsed
       val position = try { c?.approximateStreamPosition ?: -1L } catch (_: Exception) { -1L }
-      val measured = (if (position in 1..made) made - position else playingSince - v.startedAtElapsed).coerceIn(0L, MAX_DELAY_MS)
+      val measured = ((if (position in 1..made) made - position else playingSince - v.startedAtElapsed) + OUTPUT_DELAY_MS).coerceIn(0L, MAX_DELAY_MS)
       if (abs(measured - delayMs) > 300) {
         delayMs = measured
         v.setLead(delayMs)
@@ -348,6 +348,11 @@ class CastPlaceholder(
     const val MAX_RELOADS = 3
     /** Pieces of two seconds the device gets before it starts: ten seconds ahead. */
     const val READY_SEGMENTS = 5
+    /**
+     * The device sounds this much later than the position it reports; measured with the microphone
+     * next to a smart display on 23.12.2026 (sound 1.5 s after the ring with 12.8 s reported).
+     */
+    const val OUTPUT_DELAY_MS = 1_200L
     /** A device further behind than this is not believed. */
     const val MAX_DELAY_MS = 60_000L
     /** The silence stays served this long after a hand-over, until the alarm sound has replaced it. */
