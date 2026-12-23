@@ -1,3 +1,6 @@
+## 0.4.16 | 2026-12-23
+- Si una alarma suena en un dispositivo de transmisión cuando empieza la ventana para apagar antes una alarma posterior, la alarma que suena sigue ahora sin interrupciones. La ventana ocupa el dispositivo solo cuando termina la alarma en curso.
+
 ## 0.4.15 | 2026-12-22
 - Entre bastidores: tras una actualización, Wakora adapta por sí misma las alarmas y los ajustes guardados a la nueva versión cuando hace falta, igual que al restaurar una copia de seguridad antigua. Así se conserva todo en futuros cambios.
 

@@ -24,7 +24,9 @@ import java.util.Date
  * or stop there ends the alarm early, as "Dismiss" in the notification does. At the ring the device
  * is handed over to the alarm sound. If the device cannot be reached or something else plays there,
  * only the notification is left and the alarm rings as usual. Runs in the foreground with the
- * window's notification, so the connection holds for the whole window. One window at a time.
+ * window's notification, so the connection holds for the whole window. One window at a time. While
+ * another alarm rings on the same device, the window waits and opens once that ring is over
+ * ([CastWindowGate]), so its silence never pushes the ringing alarm's sound off the device.
  */
 class EarlyCastService : Service() {
 
@@ -132,6 +134,10 @@ class EarlyCastService : Service() {
     private var instance: EarlyCastService? = null
     /** Windows given up on the device (not reachable, something else played): not opened again. */
     private val given = mutableSetOf<Pair<Int, Long>>()
+    /** Holds back a window from the device another alarm rings on. */
+    private val gate = CastWindowGate<Pair<Alarm, Long>>()
+    /** The alarm of the last window opened on a device, to open it again after it waited. */
+    private var opened: Pair<Alarm, Long>? = null
 
     /** Opens the window of [alarm] on its cast device, if it plays on one. From any thread. */
     fun open(context: Context, alarm: Alarm, ringAtMillis: Long) {
@@ -146,10 +152,16 @@ class EarlyCastService : Service() {
         }
         given.removeAll { it.second < System.currentTimeMillis() }
         if ((alarm.id to ringAtMillis) in given) return@post
+        if (gate.mustWait(alarm.id, device)) {
+          Log.i(TAG, "Window of alarm ${alarm.id} waits: another alarm rings on its cast device")
+          running?.takeIf { it.alarmId == alarm.id }?.closeNow(removeNotification = false)
+          return@post gate.hold(alarm.id, ringAtMillis, alarm to ringAtMillis)
+        }
         if (running != null) {
           if (running.alarmId != alarm.id) return@post
           if (running.ringAt == ringAtMillis && running.deviceId == device) return@post running.keep()
         }
+        opened = alarm to ringAtMillis
         val intent = Intent(app, EarlyCastService::class.java)
           .putExtra(EXTRA_ALARM_ID, alarm.id)
           .putExtra(EXTRA_RING_AT, ringAtMillis)
@@ -166,18 +178,44 @@ class EarlyCastService : Service() {
 
     /** Closes the window of [alarmId] on its cast device, unless it is opened again right away. From any thread. */
     fun close(alarmId: Int) {
-      main.post { instance?.takeIf { it.alarmId == alarmId }?.closeSoon() }
+      main.post {
+        gate.forget(alarmId)
+        instance?.takeIf { it.alarmId == alarmId }?.closeSoon()
+      }
     }
 
     /**
-     * The alarm [alarmId] rings: with [toCast] its sound replaces the silence on the device, which is
-     * handed over as it is; otherwise the silence stops. Main thread.
+     * The alarm [alarmId] rings, on the cast device [deviceId] or (null) on the phone. Its own window
+     * ends: on the device its sound replaces the silence, which is handed over as it is; otherwise the
+     * silence stops. The window of another alarm on that device steps aside and waits for [ringEnded].
+     * Main thread.
      */
-    fun ringing(alarmId: Int, toCast: Boolean) {
-      val running = instance?.takeIf { it.alarmId == alarmId } ?: return
-      running.placeholder?.let { if (toCast) it.handOver() else it.stop() }
-      running.placeholder = null
-      running.finish(removeNotification = true)
+    fun ringing(alarmId: Int, deviceId: String?) {
+      gate.ringing(alarmId, deviceId)
+      val running = instance ?: return
+      if (running.alarmId == alarmId) {
+        running.placeholder?.let { if (deviceId != null) it.handOver() else it.stop() }
+        running.placeholder = null
+        running.finish(removeNotification = true)
+      } else if (deviceId != null && running.deviceId == deviceId) {
+        Log.i(TAG, "Window of alarm ${running.alarmId} waits: alarm $alarmId rings on its cast device")
+        val alarmId = running.alarmId
+        val ringAt = running.ringAt
+        running.placeholder?.stop()
+        running.placeholder = null
+        opened?.takeIf { it.first.id == alarmId && it.second == ringAt }?.let { gate.hold(alarmId, ringAt, it) }
+        // The notification stays, with "Dismiss".
+        running.finish(removeNotification = false)
+      }
+    }
+
+    /** The alarm that rang is over (ended, snoozed or failed): a window that waited for its device opens now. From any thread. */
+    fun ringEnded(context: Context) {
+      val app = context.applicationContext
+      main.post {
+        val (alarm, ringAt) = gate.ringEnded(System.currentTimeMillis() + EARLY_DISMISS_MARGIN_MS) ?: return@post
+        open(app, alarm, ringAt)
+      }
     }
   }
 }

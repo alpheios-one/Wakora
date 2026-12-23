@@ -1,3 +1,6 @@
+## 0.4.16 | 2026-12-23
+- Klingelt ein Wecker auf einem Cast-Gerät, während das Zeitfenster zum frühzeitigen Beenden eines späteren Weckers beginnt, läuft der Wecker jetzt ungestört weiter. Das Zeitfenster belegt das Gerät erst, wenn der laufende Wecker beendet ist.
+
 ## 0.4.15 | 2026-12-22
 - Hinter den Kulissen: Nach einem Update passt Wakora gespeicherte Wecker und Einstellungen bei Bedarf selbst an die neue Version an, wie beim Wiederherstellen einer älteren Sicherung. So bleibt bei künftigen Änderungen alles erhalten.
 

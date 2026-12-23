@@ -1,3 +1,6 @@
+## 0.4.16 | 2026-12-23
+- Quando um alarme toca em um dispositivo de transmissão no momento em que começa a janela para desligar antes um alarme posterior, o alarme que está tocando agora continua sem interrupção. A janela só ocupa o dispositivo quando esse alarme termina.
+
 ## 0.4.15 | 2026-12-22
 - Nos bastidores: após uma atualização, o Wakora adapta por conta própria, quando necessário, os alarmes e as configurações salvos à nova versão, como ao restaurar um backup mais antigo. Assim tudo é mantido nas próximas mudanças.
 

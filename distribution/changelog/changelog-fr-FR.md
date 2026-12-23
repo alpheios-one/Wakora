@@ -1,3 +1,6 @@
+## 0.4.16 | 2026-12-23
+- Lorsqu’un réveil sonne sur un appareil de diffusion au moment où commence la fenêtre d’arrêt anticipé d’un réveil suivant, le réveil en cours continue désormais sans interruption. La fenêtre n’occupe l’appareil qu’une fois ce réveil terminé.
+
 ## 0.4.15 | 2026-12-22
 - En coulisses : après une mise à jour, Wakora adapte si nécessaire les réveils et réglages enregistrés à la nouvelle version, comme lors de la restauration d’une ancienne sauvegarde. Ainsi, tout est conservé lors des changements à venir.
 
