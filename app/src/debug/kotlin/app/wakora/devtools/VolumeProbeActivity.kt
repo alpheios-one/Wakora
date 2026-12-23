@@ -74,8 +74,8 @@ class VolumeProbeActivity : Activity() {
       if (c.playerState == MediaStatus.PLAYER_STATE_PLAYING && !playing) {
         playing = true
         log("Playing. Stream volume ${c.mediaStatus?.streamVolume?.let { pct(it) }} %, device volume ${pct(session?.volume ?: -1.0)} %")
-        handler.postDelayed({ setVolume(0.30) }, 10_000)
-        handler.postDelayed({ setVolume(0.20) }, 20_000)
+        val steps = intent.getStringExtra("volumes")?.split(",")?.mapNotNull { it.trim().toDoubleOrNull() } ?: listOf(0.30, 0.20)
+        steps.forEachIndexed { i, v -> handler.postDelayed({ setVolume(v) }, 10_000L * (i + 1)) }
         handler.postDelayed(::report, 2_000)
       }
     }
