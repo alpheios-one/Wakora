@@ -1,0 +1,42 @@
+Wakora es un despertador que se asegura de que te despiertes: en tu móvil, en un altavoz o pantalla inteligente de tu red doméstica, con tus propios sonidos o tu radio por Internet favorita.
+
+Sin cuenta. Sin publicidad. Sin rastreo. Todo se queda en tu móvil.
+
+ALARMAS
+• Una sola vez, los días de la semana que elijas o en una fecha concreta, con posponer
+• Despertar suave: un sonido tranquilo que sube poco a poco antes de la alarma
+• Retos para despertar: agitar el móvil, resolver una operación, repetir un patrón o encontrar parejas
+• El volumen sube durante el tiempo que elijas; tras posponer, la alarma suena fuerte al instante
+• Prueba una alarma con todos sus ajustes antes de confiar en ella
+
+SONIDOS
+• El sonido Wakora integrado, los sonidos del móvil, tus propios archivos de audio o la radio por Internet
+• Un sonido aparte para el temporizador
+• Siempre hay un plan B: si falla una emisión o un archivo, Wakora suena igualmente
+
+EN UN ALTAVOZ O UNA PANTALLA
+• Haz sonar una alarma en un dispositivo Google Cast de tu casa, como un altavoz o una pantalla inteligente
+• Pausa en el dispositivo pospone, Stop termina la alarma
+• Si el dispositivo deja de sonar, el móvil suena al momento y le devuelve el control cuando vuelve a sonar
+
+CASA INTELIGENTE
+• Webhooks antes de la alarma, al posponer o al apagarla, por ejemplo para encender la luz
+• Un aviso cuando los webhooks de dos alarmas se solapan
+
+COPIAS DE SEGURIDAD
+• Copia de seguridad de alarmas y ajustes en un archivo o en la app, automáticamente cada día
+• Comparte una copia o restaura alarmas, ajustes o ambos
+
+FIABLE
+• Revisa los ajustes con los que Android y los fabricantes detienen las alarmas y te muestra cómo corregirlos
+• Programa y hace sonar las alarmas tras un reinicio, incluso antes de desbloquear el móvil
+
+BONITO
+• Alarma, reloj, cronómetro y temporizador como páginas deslizables
+• Ajusta la hora con una escala, un dial o un teclado
+• Temas de color y animaciones de fondo tranquilas
+• Widget de pantalla de inicio con hora, fecha y próxima alarma
+
+Idiomas: español, alemán, inglés, francés, italiano y portugués.
+
+Wakora es gratuito y de código abierto bajo la licencia GNU GPL v3.

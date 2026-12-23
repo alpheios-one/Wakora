@@ -81,3 +81,12 @@ After an update, the alarms and settings stored on the phone get the same steps 
 opens ([`StoredDataUpgrade`](app/src/main/kotlin/app/wakora/data/StoredDataUpgrade.kt)): they are put
 together in a backup's layout, the steps since the version noted in `datastore/data-version` are
 applied, and the parts are written back. Stores without that note get every step.
+
+## Store listing
+
+The Play Store listing (title, short and full description) lives in `distribution/listing/<locale>/`
+for all six languages. Every pull request checks it against the change and extends it where users
+would search for something new (see CLAUDE.md); `python tools/listing.py --check`, also run in CI,
+keeps the texts complete and within the limits of the Play Console (30, 80 and 4000 characters).
+The texts are not uploaded by the pipeline: enter them in the Play Console (Grow, Store presence,
+Main store listing, and each translation) when they changed.
