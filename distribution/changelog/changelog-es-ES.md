@@ -1,3 +1,6 @@
+## 0.4.20 | 2026-12-23
+- En «Acerca de Wakora» ahora puedes valorar Wakora, recomendarlo con tus propias palabras y enviar comentarios. La tecla Atrás en la pantalla principal pregunta antes de cerrar Wakora; se puede desactivar en Uso.
+
 ## 0.4.19 | 2026-12-23
 - Si los webhooks de una alarma que guardas o activas se solapan con los de otra alarma activa, Wakora muestra arriba un aviso que recomienda desactivar la otra. Una alarma sin límite de duración cuenta como 60 minutos para ello.
 

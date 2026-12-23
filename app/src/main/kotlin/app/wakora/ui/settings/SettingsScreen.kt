@@ -192,6 +192,7 @@ fun SettingsScreen(
   onTimerSound: (String?) -> Unit,
   onThemes: () -> Unit,
   onAppHaptics: (Boolean) -> Unit,
+  onConfirmExit: (Boolean) -> Unit = {},
   onCrescendo: (Int) -> Unit,
   onRingMinutes: (Int) -> Unit,
   onCastSuccess: (Int) -> Unit,
@@ -440,6 +441,21 @@ fun SettingsScreen(
           Text(stringResource(R.string.app_haptics_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
         Switch(settings.appHaptics, onCheckedChange = onAppHaptics)
+      }
+      Row(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f)) {
+          Text(stringResource(R.string.confirm_exit), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.confirm_exit_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        Switch(settings.confirmExit, onCheckedChange = onConfirmExit)
       }
 
     }
@@ -741,6 +757,17 @@ fun SettingsScreen(
           )
         }
         Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(22.dp).rotate(-90f))
+      }
+      // Rating, recommending and telling what could be better.
+      var recommend by remember { mutableStateOf(false) }
+      AboutRow(stringResource(R.string.rate_title), stringResource(R.string.rate_summary)) { view.impulse(); openStorePage(context) }
+      AboutRow(stringResource(R.string.recommend_title), stringResource(R.string.recommend_summary)) { view.impulse(); recommend = true }
+      AboutRow(stringResource(R.string.feedback_title), stringResource(R.string.feedback_summary)) { view.impulse(); openFeedback(context) }
+      if (recommend) {
+        RecommendDialog(onDismiss = { recommend = false }, onShare = { text ->
+          recommend = false
+          shareText(context, text, resources.getString(R.string.recommend_title))
+        })
       }
       InfoBox(stringResource(R.string.about_name_title), stringResource(R.string.about_name_text), Modifier.padding(top = 12.dp))
       PrivacyLink(Modifier.padding(top = 12.dp))
@@ -1330,4 +1357,73 @@ private fun shareBackup(context: Context, backup: StoredBackup, subject: String,
   // As clip data the read grant reaches the chooser too, which shows the file before it is sent.
   send.clipData = ClipData.newRawUri(backup.name, uri)
   context.startActivity(Intent.createChooser(send, chooserTitle).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+}
+
+/** A row of the page "About Wakora" that opens something. */
+@Composable
+private fun AboutRow(title: String, summary: String, onClick: () -> Unit) {
+  Row(
+    Modifier
+      .padding(top = 12.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .background(Color.White.copy(alpha = 0.08f))
+      .clickable(onClick = onClick)
+      .padding(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(title, color = Color.White, fontSize = 16.sp)
+      Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+    }
+    Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.size(22.dp).rotate(-90f))
+  }
+}
+
+/** The text to recommend Wakora with, ready to be changed before it is shared. */
+@Composable
+private fun RecommendDialog(onDismiss: () -> Unit, onShare: (String) -> Unit) {
+  val default = stringResource(R.string.recommend_text, STORE_URL)
+  var text by remember { mutableStateOf(default) }
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.recommend_title)) },
+    text = {
+      Column {
+        Text(stringResource(R.string.recommend_hint))
+        OutlinedTextField(value = text, onValueChange = { text = it.take(500) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 3)
+      }
+    },
+    confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = { onShare(text.trim()) }) { Text(stringResource(R.string.backup_share)) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+  )
+}
+
+private const val STORE_URL = "https://play.google.com/store/apps/details?id=app.wakora"
+private const val FEEDBACK_URL = "https://github.com/alpheios-one/Wakora/issues"
+
+/** Opens Wakora in the Play Store app to rate it, or in the browser without it. */
+private fun openStorePage(context: Context) {
+  val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=app.wakora")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  try {
+    context.startActivity(store)
+  } catch (_: android.content.ActivityNotFoundException) {
+    openUrl(context, STORE_URL)
+  }
+}
+
+/** Opens the place for feedback and wishes (the project's issues). */
+private fun openFeedback(context: Context) = openUrl(context, FEEDBACK_URL)
+
+private fun openUrl(context: Context, url: String) {
+  try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+  } catch (_: android.content.ActivityNotFoundException) {
+    // No browser: nothing to open.
+  }
+}
+
+private fun shareText(context: Context, text: String, chooserTitle: String) {
+  val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+  context.startActivity(Intent.createChooser(send, chooserTitle))
 }

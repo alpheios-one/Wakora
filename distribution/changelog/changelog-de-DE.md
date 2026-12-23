@@ -1,3 +1,6 @@
+## 0.4.20 | 2026-12-23
+- Unter «Über Wakora» kannst du Wakora jetzt bewerten, mit eigenem Text weiterempfehlen und Rückmeldungen geben. Die Zurück-Taste auf der Startseite fragt, bevor Wakora schliesst; das lässt sich unter Bedienung ausschalten.
+
 ## 0.4.19 | 2026-12-23
 - Überschneiden sich die Webhooks eines Weckers, den du speicherst oder einschaltest, mit denen eines anderen aktiven Weckers, zeigt Wakora oben einen Hinweis mit der Empfehlung, den anderen auszuschalten. Ein Wecker ohne Klingelbegrenzung zählt dafür 60 Minuten.
 

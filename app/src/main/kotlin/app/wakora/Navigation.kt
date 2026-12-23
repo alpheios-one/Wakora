@@ -57,6 +57,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
         onTimerSound = vm::setTimerSound,
         onThemes = { backStack.add(Themes(themePage)) },
         onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
+        onConfirmExit = { on -> vm.updateSettings { it.copy(confirmExit = on) } },
         onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
         onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
         onCastSuccess = { minutes -> vm.updateSettings { it.copy(castSuccessMinutes = minutes) } },
