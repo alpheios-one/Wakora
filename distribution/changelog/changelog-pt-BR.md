@@ -1,3 +1,6 @@
+## 0.4.17 | 2026-12-23
+- O Wakora agora registra por uma semana o que acontece em torno do toque, por exemplo se o dispositivo de transmissão tocou e, se mudou para o som reserva, por quê. Isso ajuda a esclarecer problemas depois. O registro fica no telefone.
+
 ## 0.4.16 | 2026-12-23
 - Quando um alarme toca em um dispositivo de transmissão no momento em que começa a janela para desligar antes um alarme posterior, o alarme que está tocando agora continua sem interrupção. A janela só ocupa o dispositivo quando esse alarme termina.
 

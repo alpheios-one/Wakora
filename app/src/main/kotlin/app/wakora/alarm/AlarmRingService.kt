@@ -1,5 +1,6 @@
 package app.wakora.alarm
 
+import app.wakora.diagnostics.EventLog
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -21,7 +22,6 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -145,6 +145,11 @@ class AlarmRingService : Service() {
       // The timer has a sound of its own if one is chosen; like an alarm without one it falls back to the default.
       val own = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) settings.timerSound else alarm.ringtoneUri
       val candidates = withContext(Dispatchers.IO) { Sounds.candidates(this@AlarmRingService, own, defaultSound) }
+      EventLog.i(
+        TAG,
+        "Alarm ${alarm.id} (%02d:%02d) rings: $mode${if (tryingOut) ", trying out" else ""}${if (afterSnooze) ", after snooze" else ""}"
+          .format(alarm.hour, alarm.minute) + (alarm.castDeviceId?.let { ", cast device ${alarm.castDeviceName.ifBlank { it }}" } ?: ", on the phone"),
+      )
       play(alarm, mode, candidates, wanted = own ?: defaultSound)
     }
     return START_NOT_STICKY
@@ -248,7 +253,7 @@ class AlarmRingService : Service() {
       successAfterMs = castSuccessMinutes * 60_000L,
       listener = object : CastRinger.Listener {
         override fun onPlaying() {
-          Log.i(TAG, "Playing on cast device")
+          EventLog.i(TAG, "Playing on cast device")
           if (retry) phoneBackBehindCast(alarm.phoneDuringCast)
         }
         override fun onFailed(reason: String) {
@@ -277,11 +282,13 @@ class AlarmRingService : Service() {
         }
         override fun onFallbackOnDevice() = notifyStreamFailed()
         override fun onSnoozedOnDevice() {
+          EventLog.i(TAG, "Paused on the cast device: snooze")
           castRinger = null
           if (!tryingOut) notifySnoozedOnDevice(alarm)
           snoozeAndStop()
         }
         override fun onStoppedOnDevice() {
+          EventLog.i(TAG, "Stopped on the cast device")
           castRinger = null
           dismissAndStop()
         }
@@ -294,6 +301,7 @@ class AlarmRingService : Service() {
    * vibration off. Growing louder still applies, now up to the maximum.
    */
   private fun phoneTakesOver() {
+    EventLog.w(TAG, "The phone takes over from the cast device")
     val audio = getSystemService(AudioManager::class.java)
     val current = audio.getStreamVolume(AudioManager.STREAM_ALARM)
     val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
@@ -305,7 +313,7 @@ class AlarmRingService : Service() {
         if (restoreAlarmVolume == null) restoreAlarmVolume = current
       } catch (e: SecurityException) {
         // Some phones refuse volume changes (e.g. in do not disturb); it rings as loud as allowed.
-        Log.w(TAG, "Cannot raise alarm volume for the takeover", e)
+        EventLog.w(TAG, "Cannot raise alarm volume for the takeover", e)
       }
     }
     if (vibrator == null) {
@@ -347,6 +355,7 @@ class AlarmRingService : Service() {
 
   /** Ended by the user (not by the ring timing out): automations set for dismissing fire. */
   private fun dismissAndStop() {
+    EventLog.i(TAG, "Alarm ${_state.value?.alarm?.id} dismissed")
     // Ending Gentle Wake only skips the soft sound: the alarm still rings, so it is not dismissed yet.
     // A ring started from the early-dismiss window counts as dismissed early, for its skipped ring.
     _state.value?.takeIf { it.mode == Mode.RING }?.let { ringing ->
@@ -373,6 +382,7 @@ class AlarmRingService : Service() {
 
   private fun snoozeAndStop() {
     val current = _state.value
+    EventLog.i(TAG, "Alarm ${current?.alarm?.id} snoozed")
     current?.let { fireAutomations(it.alarm, AutomationTrigger.SNOOZE) }
     // Trying an alarm out leaves the real one as it is: snoozing just ends the try.
     if (current != null && current.alarm.id != AlarmScheduler.TIMER_ALARM_ID && !tryingOut) {
@@ -448,7 +458,7 @@ class AlarmRingService : Service() {
     val s = stream ?: return
     stream = null
     s.release()
-    Log.w(TAG, "Radio stream silent or unreachable, falling back")
+    EventLog.w(TAG, "Radio stream silent or unreachable, falling back")
     startLocal(fallback, wanted = null)
     notifyStreamFailed()
   }
@@ -480,7 +490,7 @@ class AlarmRingService : Service() {
       player = mp
       true
     } catch (e: Exception) {
-      Log.w(TAG, "Cannot play $uri", e)
+      EventLog.w(TAG, "Cannot play $uri", e)
       mp.release()
       false
     }
@@ -510,7 +520,7 @@ class AlarmRingService : Service() {
       audio.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
       restoreAlarmVolume = current
     } catch (e: SecurityException) {
-      Log.w(TAG, "Cannot raise alarm volume", e)
+      EventLog.w(TAG, "Cannot raise alarm volume", e)
     }
   }
 
@@ -566,6 +576,7 @@ class AlarmRingService : Service() {
 
   /** Nobody reacted within the ring duration: falls silent, shows as missed and fires the automations set for that. */
   private fun onTimeout(alarm: Alarm) {
+    EventLog.w(TAG, "Alarm ${alarm.id} missed: rang $ringLimitMinutes min without an answer")
     fireAutomations(alarm, AutomationTrigger.MISSED)
     val text = getString(R.string.alarm_missed, "%02d:%02d".format(alarm.hour, alarm.minute))
     getSystemService(NotificationManager::class.java).notify(

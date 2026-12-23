@@ -1,3 +1,6 @@
+## 0.4.17 | 2026-12-23
+- Wakora now keeps a week's record of what happens around ringing, such as whether the cast device played and, if it switched to the fallback sound, why. This helps to clear up problems afterwards. The record stays on the phone.
+
 ## 0.4.16 | 2026-12-23
 - When an alarm rings on a cast device as the early-dismiss window of a later alarm begins, the ringing alarm now plays on undisturbed. The window takes the device only once the ringing alarm is over.
 

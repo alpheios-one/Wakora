@@ -1,5 +1,6 @@
 package app.wakora.cast
 
+import app.wakora.diagnostics.EventLog
 import android.content.ContentResolver
 import android.content.Context
 import androidx.core.net.toUri
@@ -74,7 +75,7 @@ class CastPlaceholder(
       when (c.playerState) {
         MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
           playing = true
-          Log.i(TAG, "Silence plays on the device")
+          EventLog.i(TAG, "Silence plays on the device")
         }
         MediaStatus.PLAYER_STATE_PAUSED -> if (playing) ended()
         MediaStatus.PLAYER_STATE_IDLE -> when (c.idleReason) {
@@ -149,14 +150,14 @@ class CastPlaceholder(
 
   private fun ended() {
     if (finished) return
-    Log.i(TAG, "Ended on the device")
+    EventLog.i(TAG, "Ended on the device")
     release(closeServerAfterMs = 0L)
     listener.onEndedOnDevice()
   }
 
   private fun gone(reason: String) {
     if (finished) return
-    Log.w(TAG, "Placeholder gone: $reason")
+    EventLog.w(TAG, "Placeholder gone: $reason")
     // Whatever now plays on the device is left alone.
     release(closeServerAfterMs = 0L)
     listener.onGone(reason)
@@ -168,7 +169,7 @@ class CastPlaceholder(
    */
   fun handOver() {
     if (finished) return
-    Log.i(TAG, "Handing the device over to the ring")
+    EventLog.i(TAG, "Handing the device over to the ring")
     release(closeServerAfterMs = HAND_OVER_MS)
   }
 

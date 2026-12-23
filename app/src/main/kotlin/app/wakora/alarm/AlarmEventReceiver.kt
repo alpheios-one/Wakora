@@ -1,10 +1,10 @@
 package app.wakora.alarm
 
+import app.wakora.diagnostics.EventLog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
-import android.util.Log
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.Alarm
 import app.wakora.data.AutomationTrigger
@@ -26,7 +26,7 @@ class AlarmEventReceiver : BroadcastReceiver() {
     val alarmId = intent.getIntExtra(AlarmScheduler.EXTRA_ALARM_ID, -1)
     if (alarmId < 0) return
     val ringAt = intent.getLongExtra(AlarmScheduler.EXTRA_RING_AT, System.currentTimeMillis())
-    Log.i(TAG, "Event $event for alarm $alarmId")
+    EventLog.i(TAG, "Event $event for alarm $alarmId")
 
     when (event) {
       AlarmEvent.RING, AlarmEvent.SNOOZE -> {
@@ -81,7 +81,7 @@ class AlarmEventReceiver : BroadcastReceiver() {
             }
           }
         }
-        else if (index >= 0) Log.w(TAG, "Phone not unlocked since reboot, automation $index of alarm $alarmId skipped")
+        else if (index >= 0) EventLog.w(TAG, "Phone not unlocked since reboot, automation $index of alarm $alarmId skipped")
       }
     }
   }

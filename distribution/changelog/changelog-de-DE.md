@@ -1,3 +1,6 @@
+## 0.4.17 | 2026-12-23
+- Wakora hält jetzt eine Woche lang fest, was rund ums Klingeln passiert, etwa ob das Cast-Gerät gespielt hat und warum es gegebenenfalls auf den Ersatzklang wechselte. Das hilft, Probleme im Nachhinein zu klären. Das Protokoll bleibt auf dem Handy.
+
 ## 0.4.16 | 2026-12-23
 - Klingelt ein Wecker auf einem Cast-Gerät, während das Zeitfenster zum frühzeitigen Beenden eines späteren Weckers beginnt, läuft der Wecker jetzt ungestört weiter. Das Zeitfenster belegt das Gerät erst, wenn der laufende Wecker beendet ist.
 

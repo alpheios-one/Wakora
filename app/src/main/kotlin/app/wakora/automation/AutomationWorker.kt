@@ -1,10 +1,10 @@
 package app.wakora.automation
 
+import app.wakora.diagnostics.EventLog
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -83,13 +83,13 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
   private suspend fun callWebhook(alarm: Alarm, automation: Automation, ringAt: Long, trigger: AutomationTrigger): Result =
     when (val outcome = sendWebhook(applicationContext, alarm, automation, ringAt, trigger)) {
       WebhookOutcome.InvalidUrl -> {
-        Log.w(TAG, "Invalid webhook URL for alarm ${alarm.id}")
+        EventLog.w(TAG, "Invalid webhook URL for alarm ${alarm.id}")
         Result.failure()
       }
       is WebhookOutcome.Failed -> Result.retry()
       // Waits for the user to trust the device, or it is not trusted at all: trying again changes nothing.
       is WebhookOutcome.UntrustedDevice -> {
-        Log.w(TAG, "Webhook for alarm ${alarm.id}: device ${outcome.device} not trusted")
+        EventLog.w(TAG, "Webhook for alarm ${alarm.id}: device ${outcome.device} not trusted")
         Result.failure()
       }
       is WebhookOutcome.Answered -> when (outcome.code) {
@@ -171,7 +171,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
             conn.outputStream.use { it.write(body.encodeToByteArray()) }
           }
           val code = conn.responseCode
-          Log.i(TAG, "Webhook for alarm ${alarm.id} answered $code")
+          EventLog.i(TAG, "Webhook for alarm ${alarm.id} answered $code")
           // Automatic trust: the certificate is remembered, a renewed one replaces the old without a word.
           val seen = trust?.localFingerprint
           if (trust?.acceptedAsLocal == true && seen != null && settings.trustedDevices[device] != seen) {
@@ -182,7 +182,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
           conn.disconnect()
         }
       } catch (e: IOException) {
-        Log.w(TAG, "Webhook for alarm ${alarm.id} failed", e)
+        EventLog.w(TAG, "Webhook for alarm ${alarm.id} failed", e)
         // A device in the home network that only the user's trust would let through.
         val refused = trust?.localFingerprint
         if (refused != null && trust?.acceptedAsLocal == false) {

@@ -1,11 +1,11 @@
 package app.wakora.alarm
 
+import app.wakora.diagnostics.EventLog
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import app.wakora.MainActivity
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.Alarm
@@ -51,7 +51,7 @@ class AlarmScheduler(private val context: Context) {
     cancel(alarm.id, keepSnooze = true)
     val ringAt = NextAlarmCalculator.next(alarm, now) ?: return null
     if (!canScheduleExact()) {
-      Log.w(TAG, "Exact alarm permission missing, alarm ${alarm.id} not scheduled")
+      EventLog.w(TAG, "Exact alarm permission missing, alarm ${alarm.id} not scheduled")
       return null
     }
     val ringMillis = ringAt.toInstant().toEpochMilli()

@@ -1,5 +1,6 @@
 package app.wakora.cast
 
+import app.wakora.diagnostics.EventLog
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -232,7 +233,7 @@ class CastRinger(
     try {
       session?.volume = v.coerceIn(0.0, 1.0)
     } catch (e: Exception) {
-      Log.w(TAG, "Cannot set volume", e)
+      EventLog.w(TAG, "Cannot set volume", e)
     }
   }
 
@@ -275,7 +276,7 @@ class CastRinger(
     // Only a device that still answers can take the fallback sound; one that is gone means the phone rings now.
     val answering = SystemClock.elapsedRealtime() - lastStatusAt < ANSWER_MS
     if (!streaming || onFallback || sound == null || !answering || session?.isConnected != true || client == null) return fail(reason)
-    Log.w(TAG, "Radio stream trouble ($reason): fallback sound on the device")
+    EventLog.w(TAG, "Radio stream trouble ($reason): fallback sound on the device")
     onFallback = true
     streaming = false
     monitor?.release()
@@ -299,7 +300,7 @@ class CastRinger(
     val answering = now - lastStatusAt < ANSWER_MS && session?.isConnected == true
     if (!answering || reloads >= MAX_RELOADS) return fail(reason)
     reloads++
-    Log.w(TAG, "Sound broke off on the device ($reason): starting it again ($reloads)")
+    EventLog.w(TAG, "Sound broke off on the device ($reason): starting it again ($reloads)")
     server?.lastDataAt?.set(now)
     soundingAt = now
     loadMedia()
@@ -308,10 +309,10 @@ class CastRinger(
   private fun fail(reason: String) {
     if (finished) return
     if (hasPlayedLongEnough(playedSince, SystemClock.elapsedRealtime(), successAfterMs)) {
-      Log.i(TAG, "Lost after it had played long enough ($reason): the alarm ends, the phone stays quiet")
+      EventLog.i(TAG, "Lost after it had played long enough ($reason): the alarm ends, the phone stays quiet")
       end { listener.onGoneAfterSuccess(reason) }
     } else {
-      Log.w(TAG, "Cast failed: $reason")
+      EventLog.w(TAG, "Cast failed: $reason")
       end { listener.onFailed(reason) }
     }
   }
