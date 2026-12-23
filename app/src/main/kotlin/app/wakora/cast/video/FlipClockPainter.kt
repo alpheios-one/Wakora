@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
+import androidx.core.graphics.createBitmap
 import java.time.ZonedDateTime
 import kotlin.math.PI
 import kotlin.math.abs
@@ -55,7 +56,7 @@ class FlipClockPainter(width: Int, private val height: Int) {
   /** Upper and lower half of a card showing [text], rounded corners see-through. */
   private fun halvesOf(text: String): Pair<Bitmap, Bitmap> = halves.getOrPut(text) {
     if (halves.size > 6) halves.clear()
-    val card = Bitmap.createBitmap(cardW, cardH, Bitmap.Config.ARGB_8888)
+    val card = createBitmap(cardW, cardH)
     val c = Canvas(card)
     c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, cardW.toFloat(), cardH.toFloat()), radius, radius, Path.Direction.CW) })
     c.drawColor(BOTTOM)
