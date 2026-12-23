@@ -186,6 +186,10 @@ fun MainScreen(
     )
   }
 
+  // A short introduction on the first start of a new installation.
+  val intro by vm.intro.collectAsStateWithLifecycle()
+  if (intro) IntroDialog(onDone = vm::introDone)
+
   /** Alarms just deleted; their cards show "deleted, undo" in place for a few seconds. */
   val recentlyDeleted = remember { mutableStateListOf<Alarm>() }
   LaunchedEffect(Unit) {
@@ -423,4 +427,36 @@ private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> U
       Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = Color.White)
     }
   }
+}
+
+/** The introduction: what Wakora does and where things are, a few pages, skippable. */
+@Composable
+private fun IntroDialog(onDone: () -> Unit) {
+  val pages = listOf(
+    R.string.intro_1_title to R.string.intro_1_text,
+    R.string.intro_2_title to R.string.intro_2_text,
+    R.string.intro_3_title to R.string.intro_3_text,
+    R.string.intro_4_title to R.string.intro_4_text,
+  )
+  var page by remember { mutableStateOf(0) }
+  val last = page == pages.lastIndex
+  AlertDialog(
+    onDismissRequest = {},
+    title = { Text(stringResource(pages[page].first)) },
+    text = {
+      Column {
+        Text(stringResource(pages[page].second))
+        Text(
+          stringResource(R.string.intro_page, page + 1, pages.size),
+          fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp),
+        )
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = { if (last) onDone() else page++ }) {
+        Text(stringResource(if (last) R.string.intro_start else R.string.intro_next))
+      }
+    },
+    dismissButton = { if (!last) TextButton(onClick = onDone) { Text(stringResource(R.string.intro_skip)) } },
+  )
 }
