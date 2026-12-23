@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug build only: the microphone recording below, for device tests. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <application>
+        <!-- Records the microphone to check when a cast device next to the phone sounds; only adb (DUMP) may start it. -->
+        <activity
+            android:name="app.wakora.devtools.MicRecordActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+    </application>
+</manifest>
