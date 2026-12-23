@@ -36,6 +36,9 @@ debug build allows plain HTTP to localhost only).
 - A freshly installed test app lacks "Nearby devices" (local network access). Without it no cast
   device plays and the phone takes over after 15 seconds. It can only be granted in the app's
   settings screen, not through adb.
+- A freshly installed test app also lacks notifications until it has been opened once and the
+  permission allowed. Without it a ringing alarm shows neither its notification nor its screen and
+  cannot be ended on the phone. Open the test app once before a test that may ring on the phone.
 - Never stop a loudly ringing alarm with `am force-stop`: the alarm volume then stays at maximum,
   because resetting it happens when the alarm ends in the app. Dismiss it from the notification.
 - Before `input tap`, check which app is in front; the maintainer may be using the phone.

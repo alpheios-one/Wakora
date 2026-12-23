@@ -11,6 +11,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -74,7 +75,8 @@ class PcmTap(context: Context, private val out: BlockingQueue<ByteArray>, privat
       .setReadTimeoutMs(TIMEOUT_MS)
       .setAllowCrossProtocolRedirects(true)
     ExoPlayer.Builder(context, renderers)
-      .setMediaSourceFactory(DefaultMediaSourceFactory(context).setDataSourceFactory(http))
+      // Files and sounds of the phone are read directly; only web addresses go through HTTP.
+      .setMediaSourceFactory(DefaultMediaSourceFactory(context).setDataSourceFactory(DefaultDataSource.Factory(context, http)))
       .build()
       .apply {
         // Silent on the phone: it only feeds the video. It asks for no audio focus.
