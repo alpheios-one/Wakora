@@ -131,6 +131,8 @@ class EarlyCastService : Service() {
         }
       },
       video = video,
+      // Ahead of the ring the screen goes on briefly, or the phone would not find the device.
+      wakeScreen = prerollOnly && video,
     )
     placeholder = p
     p.start()
