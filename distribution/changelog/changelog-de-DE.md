@@ -1,3 +1,6 @@
+## 0.4.22 | 2026-12-23
+- Statt einer Erklärung zum Durchklicken führt dich ein Rundgang direkt am Bildschirm durch die ersten Schritte: Weckerseite öffnen, Wecker hinzufügen, einstellen und die Einstellungen finden. Er lässt sich jederzeit überspringen und unter «Über Wakora» erneut starten.
+
 ## 0.4.21 | 2026-12-23
 - Beim ersten Start erklärt eine kurze Einführung, was Wakora kann und wo du was findest. Andere Apps, etwa Automatisierungen, können jetzt Wecker in Wakora stellen.
 

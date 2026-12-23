@@ -1,3 +1,6 @@
+## 0.4.22 | 2026-12-23
+- Au lieu d’une explication à faire défiler, une visite te guide à l’écran dans les premières étapes : ouvrir les réveils, en ajouter un, le régler et trouver les réglages. Elle peut être passée à tout moment et relancée dans « À propos de Wakora ».
+
 ## 0.4.21 | 2026-12-23
 - Au premier démarrage, une courte introduction explique ce que fait Wakora et où trouver chaque chose. D’autres apps, comme les automatisations, peuvent maintenant régler des réveils dans Wakora.
 

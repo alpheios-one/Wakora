@@ -89,6 +89,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import app.wakora.ui.tour.TourOverlay
+import app.wakora.ui.tour.TourStep
+import app.wakora.ui.tour.TourTarget
+import app.wakora.ui.tour.rememberTourTargets
+import app.wakora.ui.tour.tourTarget
 
 /** Id for an alarm not saved yet; stored alarms start at 1. */
 private const val NEW_ALARM = 0
@@ -188,7 +193,10 @@ fun MainScreen(
 
   // A short introduction on the first start of a new installation.
   val intro by vm.intro.collectAsStateWithLifecycle()
-  if (intro) IntroDialog(onDone = vm::introDone)
+  if (intro) IntroDialog(onTour = vm::startTour, onSkip = vm::introDone)
+  // The guided tour: each step lights up an element and moves on when the user does what it says.
+  val tour by vm.tour.collectAsStateWithLifecycle()
+  val tourTargets = rememberTourTargets()
 
   /** Alarms just deleted; their cards show "deleted, undo" in place for a few seconds. */
   val recentlyDeleted = remember { mutableStateListOf<Alarm>() }
@@ -225,7 +233,10 @@ fun MainScreen(
       Box(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Row(Modifier.align(Alignment.Center)) {
           pages.forEachIndexed { i, page ->
-            IconButton(onClick = { scope.launch { pagerState.animateScrollToPage(i) } }) {
+            IconButton(
+              onClick = { scope.launch { pagerState.animateScrollToPage(i) } },
+              modifier = if (page == Page.ALARM) Modifier.tourTarget(TourTarget.ALARM_PAGE, tourTargets) else Modifier,
+            ) {
               Image(
                 painterResource(pageIcon(page)),
                 stringResource(pageTitle(page)),
@@ -234,7 +245,13 @@ fun MainScreen(
             }
           }
         }
-        IconButton(onClick = { onSettings(pages[pagerState.currentPage]) }, modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) {
+        IconButton(
+          onClick = {
+            vm.tourDone(TourStep.SETTINGS)
+            onSettings(pages[pagerState.currentPage])
+          },
+          modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).tourTarget(TourTarget.SETTINGS, tourTargets),
+        ) {
           Image(painterResource(R.drawable.ic_settings), stringResource(R.string.settings), Modifier.size(24.dp))
         }
       }
@@ -251,6 +268,7 @@ fun MainScreen(
         when (pages[index]) {
           Page.ALARM -> AlarmListPage(
             alarms.orEmpty(),
+            tourTargets = tourTargets,
             onToggle = { a, on -> vm.setEnabled(a.id, on) },
             onAdd = { editTimeOf = NEW_ALARM },
             onDelete = { vm.delete(it.id) },
@@ -270,6 +288,34 @@ fun MainScreen(
           Page.TIMER -> TimerPage(timer, timerVm::setDuration, timerVm::adjust, timerVm::toggle, timerVm::reset)
         }
       }
+    }
+  
+    // The guided tour over the main screen; not while an alarm or its time is open.
+    tour?.let { step ->
+      if (openAlarm == null && editTimeOf == null) {
+        TourOverlay(step, tourTargets, step.ordinal + 1, TourStep.entries.size, onSkip = vm::endTour)
+      }
+    }
+  }
+
+  // The tour moves on when the user does what a step says.
+  if (tour != null) {
+    val alarmCount = alarms.orEmpty().size
+    val onAlarmPage = pages.getOrNull(pagerState.currentPage) == Page.ALARM
+    // Without the alarm page there is nothing to show.
+    LaunchedEffect(Page.ALARM in pages) { if (Page.ALARM !in pages) vm.endTour() }
+    LaunchedEffect(tour, onAlarmPage) { if (onAlarmPage) vm.tourDone(TourStep.ALARM_PAGE) }
+    // An alarm added: the next step opens it.
+    var countAtStep by remember(tour) { mutableStateOf(alarmCount) }
+    LaunchedEffect(tour, alarmCount) {
+      if (tour == TourStep.ADD_ALARM && alarmCount > countAtStep) vm.tourDone(TourStep.ADD_ALARM)
+      countAtStep = minOf(countAtStep, alarmCount)
+    }
+    // The alarm was opened and closed again: on to the settings.
+    var opened by remember(tour) { mutableStateOf(false) }
+    LaunchedEffect(tour, openAlarm) {
+      if (tour != TourStep.OPEN_ALARM) return@LaunchedEffect
+      if (openAlarm != null) opened = true else if (opened) vm.tourDone(TourStep.OPEN_ALARM)
     }
   }
 
@@ -429,34 +475,14 @@ private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> U
   }
 }
 
-/** The introduction: what Wakora does and where things are, a few pages, skippable. */
+/** The welcome on the first start: what Wakora is, then the guided tour or skip. */
 @Composable
-private fun IntroDialog(onDone: () -> Unit) {
-  val pages = listOf(
-    R.string.intro_1_title to R.string.intro_1_text,
-    R.string.intro_2_title to R.string.intro_2_text,
-    R.string.intro_3_title to R.string.intro_3_text,
-    R.string.intro_4_title to R.string.intro_4_text,
-  )
-  var page by remember { mutableStateOf(0) }
-  val last = page == pages.lastIndex
+private fun IntroDialog(onTour: () -> Unit, onSkip: () -> Unit) {
   AlertDialog(
     onDismissRequest = {},
-    title = { Text(stringResource(pages[page].first)) },
-    text = {
-      Column {
-        Text(stringResource(pages[page].second))
-        Text(
-          stringResource(R.string.intro_page, page + 1, pages.size),
-          fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp),
-        )
-      }
-    },
-    confirmButton = {
-      TextButton(onClick = { if (last) onDone() else page++ }) {
-        Text(stringResource(if (last) R.string.intro_start else R.string.intro_next))
-      }
-    },
-    dismissButton = { if (!last) TextButton(onClick = onDone) { Text(stringResource(R.string.intro_skip)) } },
+    title = { Text(stringResource(R.string.intro_1_title)) },
+    text = { Text(stringResource(R.string.intro_1_text) + "\n\n" + stringResource(R.string.intro_tour_text)) },
+    confirmButton = { TextButton(onClick = onTour) { Text(stringResource(R.string.intro_tour)) } },
+    dismissButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.intro_skip)) } },
   )
 }

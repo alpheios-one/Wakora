@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import app.wakora.alarm.WebhookOverlap
 import app.wakora.data.Backups
+import app.wakora.ui.tour.TourStep
 import app.wakora.data.KeptBackups
 import app.wakora.data.StoredBackup
 import app.wakora.data.Backup
@@ -76,6 +77,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   fun introDone() {
     _intro.value = false
+  }
+
+  /** The step of the guided tour under way; null without a tour. */
+  private val _tour = MutableStateFlow<TourStep?>(null)
+  val tour: StateFlow<TourStep?> = _tour
+
+  fun startTour() {
+    _intro.value = false
+    _tour.value = TourStep.entries.first()
+  }
+
+  /** Moves the tour on from [from] (ignored if the tour is elsewhere), or ends it after the last step. */
+  fun tourDone(from: TourStep) {
+    if (_tour.value != from) return
+    _tour.value = TourStep.entries.getOrNull(from.ordinal + 1)
+  }
+
+  fun endTour() {
+    _tour.value = null
   }
 
   private val currentVersion = Changelog.currentVersion(app)

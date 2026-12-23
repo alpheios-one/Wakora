@@ -1,3 +1,6 @@
+## 0.4.22 | 2026-12-23
+- Invece di una spiegazione da sfogliare, un giro ti guida sullo schermo nei primi passi: aprire le sveglie, aggiungerne una, rifinirla e trovare le impostazioni. Si può saltare in qualsiasi momento e riavviare in «Informazioni su Wakora».
+
 ## 0.4.21 | 2026-12-23
 - Al primo avvio una breve introduzione spiega cosa fa Wakora e dove trovare le cose. Altre app, come le automazioni, ora possono impostare sveglie in Wakora.
 

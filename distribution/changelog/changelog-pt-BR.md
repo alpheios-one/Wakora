@@ -1,3 +1,6 @@
+## 0.4.22 | 2026-12-23
+- Em vez de uma explicação para passar, um tour guia você pelos primeiros passos direto na tela: abrir os alarmes, adicionar um, ajustá-lo e encontrar as configurações. Pode ser pulado a qualquer momento e iniciado de novo em “Sobre o Wakora”.
+
 ## 0.4.21 | 2026-12-23
 - Na primeira abertura, uma breve introdução explica o que o Wakora faz e onde encontrar cada coisa. Outros apps, como automações, agora podem definir alarmes no Wakora.
 

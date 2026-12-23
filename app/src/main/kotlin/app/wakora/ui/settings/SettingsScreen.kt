@@ -193,6 +193,7 @@ fun SettingsScreen(
   onThemes: () -> Unit,
   onAppHaptics: (Boolean) -> Unit,
   onConfirmExit: (Boolean) -> Unit = {},
+  onStartTour: () -> Unit = {},
   onCrescendo: (Int) -> Unit,
   onRingMinutes: (Int) -> Unit,
   onCastSuccess: (Int) -> Unit,
@@ -760,6 +761,7 @@ fun SettingsScreen(
       }
       // Rating, recommending and telling what could be better.
       var recommend by remember { mutableStateOf(false) }
+      AboutRow(stringResource(R.string.tour_again_title), stringResource(R.string.tour_again_summary)) { view.impulse(); onStartTour() }
       AboutRow(stringResource(R.string.rate_title), stringResource(R.string.rate_summary)) { view.impulse(); openStorePage(context) }
       AboutRow(stringResource(R.string.recommend_title), stringResource(R.string.recommend_summary)) { view.impulse(); recommend = true }
       AboutRow(stringResource(R.string.feedback_title), stringResource(R.string.feedback_summary)) { view.impulse(); openFeedback(context) }
