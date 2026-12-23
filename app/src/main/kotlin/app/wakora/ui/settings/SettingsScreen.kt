@@ -197,6 +197,7 @@ fun SettingsScreen(
   onCrescendo: (Int) -> Unit,
   onRingMinutes: (Int) -> Unit,
   onCastSuccess: (Int) -> Unit,
+  onCastClockVideo: (Boolean) -> Unit = {},
   onLocalTrust: (LocalTrustMode) -> Unit,
   onForgetDevice: (String) -> Unit,
   onSaveService: (WebhookService, onLinked: (Int) -> Unit) -> Unit,
@@ -544,6 +545,22 @@ fun SettingsScreen(
       // How alarms stay safe with web links and own files: there is always a sound.
       InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 12.dp))
       SectionHeader(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary))
+      // On a charger the phone sends a flip clock to the cast device, with the alarm sound under it.
+      Row(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(Modifier.weight(1f)) {
+          Text(stringResource(R.string.cast_clock_video), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.cast_clock_video_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        Switch(settings.castClockVideo, onCheckedChange = onCastClockVideo)
+      }
       // After how long on a cast device its loss counts as "the user left": the alarm then ends instead of the phone ringing.
       Column(
         Modifier

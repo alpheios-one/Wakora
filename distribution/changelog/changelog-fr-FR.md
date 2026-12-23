@@ -1,3 +1,6 @@
+## 0.4.23 | 2026-12-23
+- Nouveau sous Appareils de diffusion : tant que le téléphone est sur un chargeur, par câble ou sans fil, un appareil avec écran affiche une horloge à palettes avec le son de l’alarme, déjà dans le temps avant l’alarme. Sans chargeur, rien ne change. Si l’horloge ne peut pas s’afficher, le son joue seul, et si l’appareil tombe en panne, le téléphone sonne comme toujours.
+
 ## 0.4.22 | 2026-12-23
 - Au lieu d’une explication à faire défiler, une visite te guide à l’écran dans les premières étapes : ouvrir les réveils, en ajouter un, le régler et trouver les réglages. Elle peut être passée à tout moment et relancée dans « À propos de Wakora ».
 

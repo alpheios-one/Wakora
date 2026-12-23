@@ -440,6 +440,8 @@
     <string name="whats_new_history">Cronologia</string>
     <string name="webhook_name">Nome (facoltativo)</string>
     <string name="webhook_name_hint">ad es. Luce accesa</string>
+    <string name="cast_clock_video">Orologio sullo schermo in carica</string>
+    <string name="cast_clock_video_summary">Mentre il telefono è in carica (cavo o wireless), un dispositivo di trasmissione con schermo mostra un orologio a palette con il suono della sveglia, anche nel tempo prima della sveglia. Senza caricatore suona solo il suono, come prima. Se l\'orologio non si può mostrare, suona solo il suono.</string>
     <string name="cast_success_title">La riproduzione in cast conta come riuscita dopo</string>
     <string name="cast_success_summary">Se la sveglia ha suonato così a lungo sul dispositivo di trasmissione e poi la connessione cade perché esci dal Wi-Fi (ad esempio uscendo di casa), il telefono non suona a tutto volume. La sveglia sul telefono viene invece terminata.</string>
     <string name="cast_success_off">No</string>

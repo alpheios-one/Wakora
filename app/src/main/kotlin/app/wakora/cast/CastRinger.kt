@@ -9,7 +9,10 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouter
+import app.wakora.cast.video.ClockVideo
 import app.wakora.sound.StreamPlayer
+import com.google.android.gms.cast.HlsSegmentFormat
+import com.google.android.gms.cast.HlsVideoSegmentFormat
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaLoadRequestData
 import com.google.android.gms.cast.MediaMetadata
@@ -24,6 +27,10 @@ import com.google.android.gms.cast.framework.media.RemoteMediaClient
  * Everything that goes wrong ends in [Listener.onFailed], so the phone can ring instead: device not
  * found, no connection, not playing within [START_TIMEOUT_MS], connection lost, stream hanging.
  * Pause on the device means snooze, stop means dismiss. Use on the main thread.
+ *
+ * With [video] the phone makes a video of a flip clock with the sound under it ([ClockVideo]) and the
+ * device plays that. If the video cannot start or breaks off while the device still answers, the
+ * device plays the sound alone, as without video; only then the usual failures apply.
  */
 class CastRinger(
   private val context: Context,
@@ -43,6 +50,8 @@ class CastRinger(
    * then [Listener.onGoneAfterSuccess] is called instead of [Listener.onFailed]. 0 = never.
    */
   private val successAfterMs: Long = 0L,
+  /** Show the flip clock on the device: a video made on the phone, with the sound under it. */
+  private val video: Boolean = false,
 ) {
   interface Listener {
     fun onPlaying()
@@ -79,6 +88,15 @@ class CastRinger(
   private var soundingAt = 0L
   /** Address of what was loaded last; a status about anything else (e.g. what played before) is not ours. */
   private var loadedUrl: String? = null
+  /** The clock video while it plays; null without video or after it failed. */
+  private var clock: ClockVideo? = null
+  /** The sound that plays now: [source], or the fallback sound once the radio failed. */
+  private var sound: Uri = source
+
+  private val clockListener = object : ClockVideo.Listener {
+    override fun onVideoFailed(reason: String) = videoFailed(reason)
+    override fun onSoundFailed(reason: String) = soundTroubleInVideo("sound failed ($reason)")
+  }
 
   private val routerCallback = object : MediaRouter.Callback() {
     override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) = pickRoute()
@@ -124,10 +142,17 @@ class CastRinger(
           MediaStatus.IDLE_REASON_CANCELED -> if (playing) end { listener.onStoppedOnDevice() } else fail("cancelled before playing")
           // Before it plays, an interruption is the item it replaces; not playing in time is caught by the start timeout.
           MediaStatus.IDLE_REASON_INTERRUPTED -> if (playing) {
-            if (!streaming) restartOnDevice("device reported ${c.idleReason}") else streamTrouble("device reported ${c.idleReason}")
+            when {
+              clock != null -> videoFailed("device reported ${c.idleReason}")
+              !streaming -> restartOnDevice("device reported ${c.idleReason}")
+              else -> streamTrouble("device reported ${c.idleReason}")
+            }
           }
-          MediaStatus.IDLE_REASON_ERROR ->
-            if (!streaming) restartOnDevice("device reported ${c.idleReason}") else streamTrouble("device reported ${c.idleReason}")
+          MediaStatus.IDLE_REASON_ERROR -> when {
+            clock != null -> videoFailed("device reported ${c.idleReason}")
+            !streaming -> restartOnDevice("device reported ${c.idleReason}")
+            else -> streamTrouble("device reported ${c.idleReason}")
+          }
           // The sound comes as an endless stream; should it end anyway, it starts again a few times.
           MediaStatus.IDLE_REASON_FINISHED -> if (reloads++ < MAX_RELOADS) loadMedia() else streamTrouble("sound ended")
           else -> Unit
@@ -140,15 +165,17 @@ class CastRinger(
   fun start() {
     // Without Wi-Fi (or Ethernet) no cast device can be reached: the phone rings at once.
     if (LocalAudioServer.homeNetworkAddress(context) == null) return fail("not in a home network")
-    // A radio stream the device opens itself; only sounds of the phone are served from the phone.
-    if (!streaming) server = LocalAudioServer.start(context, source) ?: return fail("not in a home network")
-    handler.postDelayed({ if (!playing) streamTrouble("not playing after ${START_TIMEOUT_MS / 1000} s") }, START_TIMEOUT_MS)
-    if (streaming) {
-      monitorSoundAt = SystemClock.elapsedRealtime()
-      monitor = StreamPlayer(context) { handler.post { streamTrouble("stream failed (checked on the phone)") } }.apply {
-        volume = 0f
-        start(source.toString())
-      }
+    if (video) startClock()
+    if (clock == null) startSoundOnly()
+    if (finished) return
+    if (clock == null) {
+      handler.postDelayed({ if (!playing) streamTrouble("not playing after ${START_TIMEOUT_MS / 1000} s") }, START_TIMEOUT_MS)
+    } else {
+      // A device not even connected rings the phone as without video; a connected one gets more time:
+      // first for the video, then for the sound alone.
+      handler.postDelayed({ if (!playing && client == null) fail("not connected after ${START_TIMEOUT_MS / 1000} s") }, START_TIMEOUT_MS)
+      handler.postDelayed({ if (clock != null && !playing) videoFailed("video not playing after ${VIDEO_PLAY_MS / 1000} s") }, VIDEO_PLAY_MS)
+      handler.postDelayed({ if (!playing) streamTrouble("not playing after ${VIDEO_START_TIMEOUT_MS / 1000} s") }, VIDEO_START_TIMEOUT_MS)
     }
     watchDevice()
     val task = try {
@@ -198,6 +225,7 @@ class CastRinger(
    */
   private fun loadMedia() {
     val c = client ?: return
+    clock?.let { return loadClock(c, it) }
     val url = if (streaming) source.toString() else server?.url ?: return fail("no server")
     val type = if (streaming) "audio/mpeg" else server?.contentType ?: "audio/mpeg"
     loadedUrl = url
@@ -205,6 +233,28 @@ class CastRinger(
     val info = MediaInfo.Builder(url)
       .setContentType(type)
       .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
+      .setMetadata(metadata)
+      .build()
+    c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
+  }
+
+  /**
+   * The clock video as a live HLS stream, once its first pieces are ready. A device that loads it
+   * earlier would find an empty playlist.
+   */
+  private fun loadClock(c: RemoteMediaClient, video: ClockVideo) {
+    if (!video.ready()) {
+      handler.postDelayed({ if (!finished && clock === video && client === c) loadClock(c, video) }, 250L)
+      return
+    }
+    val url = video.url ?: return videoFailed("no address")
+    loadedUrl = url
+    val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_GENERIC).apply { putString(MediaMetadata.KEY_TITLE, title) }
+    val info = MediaInfo.Builder(url)
+      .setContentType("application/x-mpegURL")
+      .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
+      .setHlsSegmentFormat(HlsSegmentFormat.TS)
+      .setHlsVideoSegmentFormat(HlsVideoSegmentFormat.MPEG2_TS)
       .setMetadata(metadata)
       .build()
     c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
@@ -249,6 +299,20 @@ class CastRinger(
         monitor?.let { if (it.isAudible(now)) monitorSoundAt = now }
         if (playing) {
           try { client?.requestStatus() } catch (_: Exception) { }
+          val video = clock
+          if (video != null) {
+            // A radio under the video is checked as on the phone; the device must keep taking pieces of the video.
+            if (streaming && now - video.soundAudibleAt > STALL_MS) soundTroubleInVideo("stream silent or hanging (checked on the phone)")
+            if (finished) return
+            if (now - video.lastFetchAt > FETCH_MS || now - soundingAt > SILENT_MS) {
+              val answering = now - lastStatusAt < ANSWER_MS && session?.isConnected == true
+              if (!answering) return fail("device gone while the video played")
+              videoFailed(if (now - soundingAt > SILENT_MS) "device not playing the video" else "device stopped taking the video")
+              if (finished) return
+            }
+            handler.postDelayed(this, 2_000L)
+            return
+          }
           if (streaming && now - monitorSoundAt > STALL_MS) return streamTrouble("stream silent or hanging (checked on the phone)")
           when {
             now - soundingAt > SILENT_MS -> {
@@ -279,6 +343,7 @@ class CastRinger(
     EventLog.w(TAG, "Radio stream trouble ($reason): fallback sound on the device")
     onFallback = true
     streaming = false
+    this.sound = sound
     monitor?.release()
     monitor = null
     server = LocalAudioServer.start(context, sound) ?: return fail("not in a home network")
@@ -287,6 +352,67 @@ class CastRinger(
     soundingAt = SystemClock.elapsedRealtime()
     handler.postDelayed({ if (!playing) fail("fallback not playing after ${FALLBACK_TIMEOUT_MS / 1000} s") }, FALLBACK_TIMEOUT_MS)
     loadMedia()
+    listener.onFallbackOnDevice()
+  }
+
+  /** Starts the clock video with the sound; without it the device plays the sound alone. */
+  private fun startClock() {
+    val v = ClockVideo(context, clockListener)
+    if (v.start(source)) {
+      clock = v
+      EventLog.i(TAG, "Clock video for the device, ${v.size}")
+    } else {
+      v.stop()
+      EventLog.w(TAG, "Clock video not possible on this phone: sound only")
+    }
+  }
+
+  /** The sound alone, as without video: a radio stream the device opens itself, a sound of the phone from the phone. */
+  private fun startSoundOnly() {
+    if (!streaming) server = LocalAudioServer.start(context, sound) ?: return fail("not in a home network")
+    if (streaming) {
+      monitorSoundAt = SystemClock.elapsedRealtime()
+      monitor = StreamPlayer(context) { handler.post { streamTrouble("stream failed (checked on the phone)") } }.apply {
+        volume = 0f
+        start(source.toString())
+      }
+    }
+  }
+
+  /**
+   * The video failed while the device may still be there: it gets the sound alone, as without
+   * video. If that does not play soon either, the phone rings.
+   */
+  private fun videoFailed(reason: String) {
+    val video = clock ?: return
+    if (finished) return
+    EventLog.w(TAG, "Clock video failed ($reason): the device gets the sound alone")
+    clock = null
+    video.stop()
+    startSoundOnly()
+    if (finished || client == null) return
+    playing = false
+    reloads = 0
+    soundingAt = SystemClock.elapsedRealtime()
+    handler.postDelayed({ if (!playing) fail("sound alone not playing after ${FALLBACK_TIMEOUT_MS / 1000} s") }, FALLBACK_TIMEOUT_MS)
+    loadMedia()
+  }
+
+  /**
+   * The sound under the video failed (a radio stream silent, hanging or broken off): the fallback
+   * sound of the phone takes its place in the same video, the device loads nothing new. Without a
+   * fallback sound, or if that fails too, the phone rings.
+   */
+  private fun soundTroubleInVideo(reason: String) {
+    val video = clock ?: return
+    if (finished) return
+    val fallback = fallbackSound
+    if (onFallback || fallback == null) return fail(reason)
+    EventLog.w(TAG, "Sound trouble in the clock video ($reason): fallback sound in the video")
+    onFallback = true
+    streaming = false
+    sound = fallback
+    video.playSound(fallback)
     listener.onFallbackOnDevice()
   }
 
@@ -340,6 +466,8 @@ class CastRinger(
     server?.close()
     monitor?.release()
     monitor = null
+    clock?.stop()
+    clock = null
   }
 
   companion object {
@@ -350,6 +478,11 @@ class CastRinger(
     private const val TAG = "CastRinger"
     /** From the start until the device plays: finding it, connecting and loading. */
     const val START_TIMEOUT_MS = 15_000L
+    /** With the clock video: it gets [VIDEO_PLAY_MS], then the sound alone gets the rest. */
+    const val VIDEO_START_TIMEOUT_MS = 22_000L
+    const val VIDEO_PLAY_MS = 12_000L
+    /** The device fetches a piece of the video every second or two; this long without means it stopped. */
+    const val FETCH_MS = 6_000L
     /** Short, so a failing stream leaves only a brief gap before the fallback sound. */
     const val STALL_MS = 5_000L
     const val SILENT_MS = 5_000L

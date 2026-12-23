@@ -1,3 +1,6 @@
+## 0.4.23 | 2026-12-23
+- New under Cast devices: while the phone is on a charger, by cable or wireless, a cast device with a screen shows a flip clock with the alarm sound, also in the time before the alarm. Without a charger everything stays as before. If the clock cannot be shown, the sound plays alone, and if the device fails, the phone rings as always.
+
 ## 0.4.22 | 2026-12-23
 - Instead of an explanation to click through, a tour leads you through the first steps right on the screen: open the alarms, add an alarm, fine-tune it and find the settings. It can be skipped at any time and started again under “About Wakora”.
 

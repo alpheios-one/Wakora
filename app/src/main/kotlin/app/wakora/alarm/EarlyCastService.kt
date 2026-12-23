@@ -15,8 +15,17 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.wakora.R
 import app.wakora.cast.CastPlaceholder
+import app.wakora.cast.video.PhonePower
 import app.wakora.data.Alarm
+import app.wakora.wakora
 import java.util.Date
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Lets an alarm that plays on a cast device be ended early on the device too. While the window of
@@ -31,6 +40,9 @@ import java.util.Date
 class EarlyCastService : Service() {
 
   private val handler = Handler(Looper.getMainLooper())
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+  /** Reads the settings before the placeholder starts. */
+  private var startJob: Job? = null
   private var alarmId = -1
   private var ringAt = 0L
   private var deviceId: String? = null
@@ -58,6 +70,18 @@ class EarlyCastService : Service() {
     ringAt = at
     deviceId = device
     val time = DateFormat.getTimeFormat(this).format(Date(at))
+    startJob?.cancel()
+    startJob = scope.launch {
+      // On a charger the device shows the clock during the window; checked once, when it opens.
+      val wanted = wakora.settings.settings.first().castClockVideo
+      val power = if (wanted) PhonePower.source(this@EarlyCastService) else null
+      if (wanted) EventLog.i(TAG, if (power != null) "Phone on $power: clock video in the window" else "Phone not on a charger: silence in the window")
+      startPlaceholder(device, time, video = power != null)
+    }
+    return START_NOT_STICKY
+  }
+
+  private fun startPlaceholder(device: String, time: String, video: Boolean) {
     val p = CastPlaceholder(
       context = this,
       deviceId = device,
@@ -77,13 +101,14 @@ class EarlyCastService : Service() {
           finish(removeNotification = false)
         }
       },
+      video = video,
     )
     placeholder = p
     p.start()
-    return START_NOT_STICKY
   }
 
   override fun onDestroy() {
+    scope.cancel()
     placeholder?.stop()
     placeholder = null
     if (instance === this) instance = null
@@ -112,6 +137,8 @@ class EarlyCastService : Service() {
   }
 
   private fun finish(removeNotification: Boolean) {
+    // A placeholder still waiting for the settings must not start after the window closed.
+    startJob?.cancel()
     placeholder = null
     if (instance === this) instance = null
     handler.removeCallbacksAndMessages(null)

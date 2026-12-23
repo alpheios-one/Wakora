@@ -436,6 +436,8 @@
     <string name="whats_new_history">Verlauf</string>
     <string name="webhook_name">Bezeichnung (optional)</string>
     <string name="webhook_name_hint">z. B. Licht an</string>
+    <string name="cast_clock_video">Uhr auf dem Display beim Laden</string>
+    <string name="cast_clock_video_summary">Hängt das Handy am Ladegerät (Kabel oder kabellos), zeigt ein Cast-Gerät mit Bildschirm eine Klappuhr mit dem Weckton, auch schon in der Zeit vor dem Wecker. Ohne Ladegerät spielt wie bisher nur der Ton. Klappt die Uhr nicht, kommt der Ton allein.</string>
     <string name="cast_success_title">Wiedergabe auf dem Cast gilt als erfolgreich nach</string>
     <string name="cast_success_summary">Hat der Wecker so lange auf dem Cast-Gerät gespielt und die Verbindung bricht danach ab, weil du das WLAN verlässt (zum Beispiel beim Verlassen des Hauses), klingelt das Handy nicht laut. Der Wecker auf dem Handy wird stattdessen beendet.</string>
     <string name="cast_success_off">Aus</string>

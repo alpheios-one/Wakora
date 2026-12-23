@@ -33,6 +33,7 @@ object BackupChanges {
     BackupChange("0.4.10", "2026-12-22", "Setting castSuccessMinutes (when a lost cast device ends the alarm quietly); 30 in older files."),
     BackupChange("0.4.18", "2026-12-23", "Settings autoBackup (a daily backup kept in the app; on in older files) and backupKeepDays (7 in older files)."),
     BackupChange("0.4.20", "2026-12-23", "Setting confirmExit (the back key asks before closing the app); on in older files."),
+    BackupChange("0.4.23", "2026-12-23", "Setting castClockVideo (flip clock video on cast devices while the phone charges); off in older files."),
   )
 
   /** The changes after [from] up to and including [to] (empty [to]: no upper end), oldest first. */
