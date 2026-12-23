@@ -16,6 +16,7 @@ SONIDOS
 
 EN UN ALTAVOZ O UNA PANTALLA
 • Haz sonar una alarma en un dispositivo Google Cast de tu casa, como un altavoz o una pantalla inteligente
+• Mientras el móvil carga, una pantalla muestra un reloj de paletas, también antes de la alarma
 • Pausa en el dispositivo pospone, Stop termina la alarma
 • Si el dispositivo deja de sonar, el móvil suena al momento y le devuelve el control cuando vuelve a sonar
 

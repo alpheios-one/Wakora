@@ -16,6 +16,7 @@ KLÄNGE
 
 AUF LAUTSPRECHER ODER DISPLAY
 • Wecker auf einem Google-Cast-Gerät im Heimnetz abspielen, zum Beispiel auf einem smarten Lautsprecher oder Display
+• Hängt das Handy am Ladegerät, zeigt ein Display eine Klappuhr, auch schon vor dem Wecker
 • Pause am Gerät schlummert, Stopp beendet den Wecker
 • Spielt das Gerät nicht mehr, klingelt sofort das Handy und gibt zurück, sobald das Gerät wieder spielt
 

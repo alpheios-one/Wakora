@@ -16,6 +16,7 @@ SOUNDS
 
 PLAY ON A SPEAKER OR DISPLAY
 • Let an alarm ring on a Google Cast device in your home, such as a smart speaker or display
+• While your phone charges, a display shows a flip clock, also before the alarm
 • Pause on the device snoozes, stop ends the alarm
 • If the device stops playing, your phone rings at once, and hands back when the device plays again
 

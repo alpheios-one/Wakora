@@ -16,6 +16,7 @@ SUONI
 
 SU ALTOPARLANTE O DISPLAY
 • Fai suonare una sveglia su un dispositivo Google Cast di casa, come un altoparlante o un display smart
+• Mentre il telefono è in carica, un display mostra un orologio a palette, anche prima della sveglia
 • Pausa sul dispositivo posticipa, Stop termina la sveglia
 • Se il dispositivo smette di suonare, il telefono suona subito e restituisce il controllo appena il dispositivo riprende
 
