@@ -254,6 +254,8 @@ class CastPlaceholder(
       s?.close()
       v?.stop()
     } else {
+      // What the device plays stays served until the alarm sound replaces it; no new pictures are made.
+      v?.freeze()
       handler.postDelayed({ s?.close(); v?.stop() }, closeServerAfterMs)
     }
   }
