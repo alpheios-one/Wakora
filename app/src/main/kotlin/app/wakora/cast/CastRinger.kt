@@ -21,6 +21,7 @@ import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
+import kotlin.math.abs
 
 /**
  * Plays an alarm on a cast device and watches it. The sound comes from the phone ([LocalAudioServer]).
@@ -301,12 +302,23 @@ class CastRinger(
   }
 
   private fun setVolume(v: Double) {
+    val wanted = v.coerceIn(0.0, 1.0)
     try {
-      session?.volume = v.coerceIn(0.0, 1.0)
+      val s = session ?: return EventLog.w(TAG, "No session to set the volume")
+      s.volume = wanted
+      // What the device says back shows whether it took the volume; noted when it changes markedly.
+      if (abs(wanted - lastVolumeLogged) >= 0.1 || wanted >= volume - 0.001 && lastVolumeLogged < volume - 0.001) {
+        lastVolumeLogged = wanted
+        handler.postDelayed({
+          val now = try { session?.volume } catch (_: Exception) { null }
+          EventLog.i(TAG, "Volume on the device: asked ${(wanted * 100).toInt()} %, it reports ${now?.let { (it * 100).toInt() }} %")
+        }, 1_000L)
+      }
     } catch (e: Exception) {
       EventLog.w(TAG, "Cannot set volume", e)
     }
   }
+  private var lastVolumeLogged = -1.0
 
   /**
    * Once it played: the device must keep reporting play (asked every 2 s, not only waited for) and,
