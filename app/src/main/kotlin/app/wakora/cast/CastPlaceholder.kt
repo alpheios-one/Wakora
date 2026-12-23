@@ -153,8 +153,21 @@ class CastPlaceholder(
         router = r
         r.addCallback(CastDevices.selector, routerCallback, MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
         pickRoute()
+        handler.postDelayed(reportSearch, 5_000L)
       }
     }.addOnFailureListener { gone("cast not available: ${it.message}") }
+  }
+
+  /** While the device is not found: which cast devices the phone sees, and whether its screen is on. */
+  private val reportSearch = object : Runnable {
+    override fun run() {
+      val r = router ?: return
+      if (finished || routeSelected) return
+      val seen = CastDevices.found(r).joinToString { it.name }.ifBlank { "none" }
+      val screen = context.getSystemService(android.os.PowerManager::class.java).isInteractive
+      EventLog.i(TAG, "Still searching the device; cast devices seen: $seen; screen ${if (screen) "on" else "off"}")
+      handler.postDelayed(this, 5_000L)
+    }
   }
 
   private fun pickRoute() {
