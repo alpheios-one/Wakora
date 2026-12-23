@@ -24,6 +24,8 @@ class SegmentStore(
 ) {
   private val segments = ArrayDeque<Segment>()
   private var next = 0L
+  /** The target duration of the playlist only ever grows: HLS does not allow it to change downwards. */
+  private var target = 1
 
   /** When the last segment was added (elapsed realtime); 0 before the first. */
   val lastAddedAt = AtomicLong(0L)
@@ -40,7 +42,7 @@ class SegmentStore(
 
   @Synchronized fun playlist(): String {
     val shown = segments.toList().takeLast(listed)
-    val target = ceil(shown.maxOfOrNull { it.seconds } ?: 1.0).toInt().coerceAtLeast(1)
+    target = maxOf(target, ceil(shown.maxOfOrNull { it.seconds } ?: 1.0).toInt())
     return buildString {
       append("#EXTM3U\n#EXT-X-VERSION:3\n")
       append("#EXT-X-TARGETDURATION:$target\n")

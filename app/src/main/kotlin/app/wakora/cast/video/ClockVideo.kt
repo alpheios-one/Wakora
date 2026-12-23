@@ -145,7 +145,7 @@ class ClockVideo(private val context: Context, private val listener: Listener) {
 
   private companion object {
     const val TAG = "ClockVideo"
-    /** Segments of one second the device gets to start with. */
+    /** Segments the device gets to start with (two seconds each). */
     const val READY_SEGMENTS = 2
     /** About four seconds of sound waiting for the encoder. */
     const val PCM_PIECES = 400

@@ -116,6 +116,14 @@ class ClockVideoPartsTest {
     assertTrue(store.playlist().contains("#EXT-X-TARGETDURATION:2"))
   }
 
+  @Test fun targetDurationNeverShrinks() {
+    val store = SegmentStore(keep = 2, listed = 2, clock = { 0L })
+    store.add(3.2, ByteArray(1))
+    assertTrue(store.playlist().contains("#EXT-X-TARGETDURATION:4"))
+    repeat(3) { store.add(2.0, ByteArray(1)) }
+    assertTrue(store.playlist().contains("#EXT-X-TARGETDURATION:4"))
+  }
+
   // Sound into 44.1 kHz stereo.
 
   @Test fun stereoAtTheSameRateStaysTheSame() {
