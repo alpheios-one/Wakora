@@ -1,3 +1,6 @@
+## 0.4.17 | 2026-12-23
+- Wakora garde désormais pendant une semaine une trace de ce qui se passe autour de la sonnerie, par exemple si l’appareil de diffusion a joué et, s’il est passé au son de secours, pourquoi. Cela aide à éclaircir les problèmes après coup. Cette trace reste sur le téléphone.
+
 ## 0.4.16 | 2026-12-23
 - Lorsqu’un réveil sonne sur un appareil de diffusion au moment où commence la fenêtre d’arrêt anticipé d’un réveil suivant, le réveil en cours continue désormais sans interruption. La fenêtre n’occupe l’appareil qu’une fois ce réveil terminé.
 

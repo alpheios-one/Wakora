@@ -15,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import app.wakora.data.AlarmRepository
 import app.wakora.data.DeviceStorage
 import app.wakora.data.Changelog
+import app.wakora.diagnostics.EventLog
 import app.wakora.data.StoredDataUpgrade
 import java.io.File
 import app.wakora.ui.components.AppHaptics
@@ -44,6 +45,8 @@ class WakoraApp : Application() {
 
   override fun onCreate() {
     super.onCreate()
+    // What happens around ringing is kept for a week, readable through the development interface.
+    EventLog.init(File(DeviceStorage.filesDir(this), "diagnostics"))
     // Before any store opens: data of older versions moves to the storage readable before unlock.
     DeviceStorage.migrate(this)
     // Then the stored alarms and settings are brought up to this version, as an older backup would be.

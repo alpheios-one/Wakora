@@ -1,3 +1,6 @@
+## 0.4.17 | 2026-12-23
+- Wakora registra ahora durante una semana lo que ocurre al sonar, por ejemplo si el dispositivo de transmisión reprodujo el sonido y, si cambió al sonido de reserva, por qué. Esto ayuda a aclarar problemas después. El registro se queda en el teléfono.
+
 ## 0.4.16 | 2026-12-23
 - Si una alarma suena en un dispositivo de transmisión cuando empieza la ventana para apagar antes una alarma posterior, la alarma que suena sigue ahora sin interrupciones. La ventana ocupa el dispositivo solo cuando termina la alarma en curso.
 

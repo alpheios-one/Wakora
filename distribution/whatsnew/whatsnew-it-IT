@@ -1,2 +1,2 @@
-Novità nella versione 0.4.16:
-• Se una sveglia suona su un dispositivo di trasmissione mentre inizia la finestra per spegnere in anticipo una sveglia successiva, ora la sveglia in corso continua indisturbata. La finestra occupa il dispositivo solo quando la sveglia in corso è terminata.
+Novità nella versione 0.4.17:
+• Wakora ora tiene traccia per una settimana di ciò che accade intorno alla suoneria, per esempio se il dispositivo di trasmissione ha suonato e, se è passato al suono di riserva, perché. Questo aiuta a chiarire i problemi in seguito. La traccia resta sul telefono.

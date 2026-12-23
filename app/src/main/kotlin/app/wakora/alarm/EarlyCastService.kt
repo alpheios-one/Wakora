@@ -1,5 +1,6 @@
 package app.wakora.alarm
 
+import app.wakora.diagnostics.EventLog
 import android.app.Notification
 import android.app.Service
 import android.content.Context
@@ -10,7 +11,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.text.format.DateFormat
-import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.wakora.R
@@ -65,7 +65,7 @@ class EarlyCastService : Service() {
       subtitle = getString(R.string.early_dismiss_cast_text),
       listener = object : CastPlaceholder.Listener {
         override fun onEndedOnDevice() {
-          Log.i(TAG, "Alarm $alarmId ended early on the cast device")
+          EventLog.i(TAG, "Alarm $alarmId ended early on the cast device")
           placeholder = null
           sendBroadcast(EarlyDismissReceiver.intent(this@EarlyCastService, alarmId, ringAt))
           finish(removeNotification = true)
@@ -153,7 +153,7 @@ class EarlyCastService : Service() {
         given.removeAll { it.second < System.currentTimeMillis() }
         if ((alarm.id to ringAtMillis) in given) return@post
         if (gate.mustWait(alarm.id, device)) {
-          Log.i(TAG, "Window of alarm ${alarm.id} waits: another alarm rings on its cast device")
+          EventLog.i(TAG, "Window of alarm ${alarm.id} waits: another alarm rings on its cast device")
           running?.takeIf { it.alarmId == alarm.id }?.closeNow(removeNotification = false)
           return@post gate.hold(alarm.id, ringAtMillis, alarm to ringAtMillis)
         }
@@ -171,7 +171,7 @@ class EarlyCastService : Service() {
           ContextCompat.startForegroundService(app, intent)
         } catch (e: Exception) {
           // Android may refuse a start from the background; the notification still offers "Dismiss".
-          Log.w(TAG, "Cannot open the window on the cast device", e)
+          EventLog.w(TAG, "Cannot open the window on the cast device", e)
         }
       }
     }
@@ -198,7 +198,7 @@ class EarlyCastService : Service() {
         running.placeholder = null
         running.finish(removeNotification = true)
       } else if (deviceId != null && running.deviceId == deviceId) {
-        Log.i(TAG, "Window of alarm ${running.alarmId} waits: alarm $alarmId rings on its cast device")
+        EventLog.i(TAG, "Window of alarm ${running.alarmId} waits: alarm $alarmId rings on its cast device")
         val alarmId = running.alarmId
         val ringAt = running.ringAt
         running.placeholder?.stop()
