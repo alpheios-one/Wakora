@@ -21,13 +21,16 @@ import kotlin.concurrent.thread
  *
  *   am start -n app.wakora.debug/app.wakora.devtools.MicRecordActivity --ei seconds 40
  */
+@android.annotation.SuppressLint("SetTextI18n") // a tool over adb, not part of the app
 class MicRecordActivity : Activity() {
   @Volatile private var running = true
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setShowWhenLocked(true)
-    setTurnScreenOn(true)
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+      setShowWhenLocked(true)
+      setTurnScreenOn(true)
+    }
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     val text = TextView(this).apply { textSize = 18f; setPadding(48, 96, 48, 48) }
     setContentView(text)
