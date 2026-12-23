@@ -1,3 +1,6 @@
+## 0.4.20 | 2026-12-23
+- Dans « À propos de Wakora », tu peux maintenant noter Wakora, le recommander avec tes propres mots et donner ton avis. La touche Retour de l’écran principal demande avant de fermer Wakora ; cela se désactive sous Utilisation.
+
 ## 0.4.19 | 2026-12-23
 - Si les webhooks d’un réveil que tu enregistres ou actives chevauchent ceux d’un autre réveil actif, Wakora affiche en haut un avis qui conseille de désactiver l’autre. Un réveil sans limite de durée compte pour 60 minutes.
 

@@ -1,3 +1,6 @@
+## 0.4.20 | 2026-12-23
+- In «Informazioni su Wakora» ora puoi valutare Wakora, consigliarlo con parole tue e inviare un feedback. Il tasto Indietro nella schermata principale chiede prima di chiudere Wakora; si può disattivare in Utilizzo.
+
 ## 0.4.19 | 2026-12-23
 - Se i webhook di una sveglia che salvi o attivi si sovrappongono a quelli di un’altra sveglia attiva, Wakora mostra in alto un avviso che consiglia di disattivare l’altra. Una sveglia senza limite di durata conta come 60 minuti.
 

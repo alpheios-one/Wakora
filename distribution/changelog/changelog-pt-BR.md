@@ -1,3 +1,6 @@
+## 0.4.20 | 2026-12-23
+- Em “Sobre o Wakora” agora você pode avaliar o Wakora, recomendá-lo com suas palavras e enviar feedback. A tecla Voltar na tela principal pergunta antes de fechar o Wakora; isso pode ser desativado em Uso.
+
 ## 0.4.19 | 2026-12-23
 - Se os webhooks de um alarme que você salva ou ativa se sobrepõem aos de outro alarme ativo, o Wakora mostra um aviso no topo recomendando desativar o outro. Um alarme sem limite de duração conta como 60 minutos para isso.
 

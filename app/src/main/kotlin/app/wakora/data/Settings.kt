@@ -72,6 +72,8 @@ data class AppSettings(
   val animation: BackgroundAnimation = BackgroundAnimation.MOTES,
   /** Short vibrations while using the app (not the alarm vibration). */
   val appHaptics: Boolean = true,
+  /** The back key on the main screen asks before it closes the app. */
+  val confirmExit: Boolean = true,
   /** Seconds over which an alarm grows from soft to its full volume, on the phone and on cast devices; 0 = full at once. */
   val crescendoSeconds: Int = 30,
   /**

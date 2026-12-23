@@ -87,6 +87,8 @@ import java.time.format.FormatStyle
 import app.wakora.alarm.WebhookOverlap
 import androidx.compose.material3.Icon
 import androidx.compose.ui.text.font.FontWeight
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 
 /** Id for an alarm not saved yet; stored alarms start at 1. */
 private const val NEW_ALARM = 0
@@ -167,6 +169,20 @@ fun MainScreen(
         onChangelog()
       },
       onOk = vm::markWhatsNewSeen,
+    )
+  }
+
+  // The back key on the main screen asks before Wakora closes, if so set.
+  var askExit by remember { mutableStateOf(false) }
+  val activity = LocalActivity.current
+  BackHandler(enabled = settings.confirmExit) { askExit = true }
+  if (askExit) {
+    AlertDialog(
+      onDismissRequest = { askExit = false },
+      title = { Text(stringResource(R.string.exit_title)) },
+      text = { Text(stringResource(R.string.exit_text)) },
+      confirmButton = { TextButton(onClick = { askExit = false; activity?.finish() }) { Text(stringResource(R.string.exit_confirm)) } },
+      dismissButton = { TextButton(onClick = { askExit = false }) { Text(stringResource(R.string.cancel)) } },
     )
   }
 
