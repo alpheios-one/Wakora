@@ -1,0 +1,70 @@
+# Decisions
+
+Newest first within each section. A decision stays until a newer one replaces it; replaced ones
+say so.
+
+## Scope
+
+- **15.12.2026:** No shop, no premium, no purchases, no cloud sync. Every feature is free.
+- **15.12.2026:** Webhooks only over HTTPS, also in the home network.
+- **22.12.2026:** Only what the maintainer asks for is built. A problem noticed along the way is
+  reported as a finding, not collected as a suggestion.
+
+## Process
+
+- **23.12.2026:** The project status lives in [status.md](status.md), not only locally (replaces
+  the decision of 22.12.2026 to keep the list local only).
+- **23.12.2026:** Once production access is granted, the "Alpha" test track is no longer used:
+  every merge that changes the app goes straight to production, to all users, without a staged
+  rollout. Google's review stays.
+- **23.12.2026:** No pull request is merged or marked ready before the maintainer has checked it
+  (device test together, release notes proofread).
+- **22.12.2026:** Pull requests are merged in order, each after Google has approved the version
+  uploaded before. The maintainer can explicitly waive the wait.
+
+## How the app behaves
+
+- **23.12.2026:** Webhook overlap: only a hint at the top; Wakora changes nothing by itself. An
+  alarm without a ring limit counts 60 minutes, and the hint says so.
+- **23.12.2026:** The development interface and the week-long event log include webhook
+  addresses; they stay on the phone and never go into the repository.
+- **23.12.2026:** Alarms set by other apps (`SET_ALARM`) stay. Google's voice assistant, however,
+  only sets alarms in the phone's own clock app.
+- **23.12.2026:** Rejected: playing the radio from the phone while it charges.
+- **22.12.2026:** Rejected: ringing the phone as well when only the radio stream fails; the cast
+  device plays the fallback sound instead.
+- **22.12.2026:** After an update, stored alarms and settings go through the same upgrade steps
+  as an older backup (`BackupChanges`); no entry there when the file content does not change.
+- **22.12.2026:** When the alarm has played long enough on the cast device (setting, default 30
+  minutes, 0 = off) and the connection drops because the phone leaves the Wi-Fi, the alarm ends
+  quietly instead of ringing on the phone.
+- **21.12.2026:** Ring duration: no limit by default, settable globally and per alarm. When it
+  runs out, the alarm falls silent and fires the "missed" webhook.
+- **21.12.2026:** If a cast device fails, the phone rings at full alarm volume and vibrates. If
+  only the radio stream fails and the device still answers, the device plays the fallback sound
+  from the phone; the phone does not ring.
+- **21.12.2026:** "Trust devices in the home network": off, ask, or automatic (renewed
+  certificates are taken over silently); local addresses and HTTPS only.
+- **21.12.2026:** Webhook services: the base address is stored once, an alarm only names the
+  event. Matching addresses are linked when a service is saved, unlinked when it is deleted and
+  linked again when it is added back.
+- **21.12.2026:** A backup holds all alarms and settings except trusted certificates and the last
+  seen version.
+- **21.12.2026:** "What's new" history under settings, a one-time hint after an update; the
+  history in `distribution/changelog` is the only source of the Play release notes.
+
+## Screens
+
+- **22.12.2026:** Settings as an overview of five tiles: display & use (pages, widget, look,
+  use), waking (sounds, duration, cast devices, webhooks), backup, reliability, about. Large pages
+  have section headings.
+- **22.12.2026:** Reliability: the overview shows only the checks that fail; its own page shows
+  the status line and all checks.
+- **22.12.2026:** Webhooks can be folded and named; folded, icons show when they fire. A webhook
+  can only be deleted while unfolded.
+- **22.12.2026:** Explanations in the alarm editor ("phone during cast", ring duration) sit behind
+  info buttons.
+- **22.12.2026:** A short haptic tick at the top and bottom of long pages (alarm editor, sound
+  picker, cast target).
+- **21.12.2026:** The widget always shows everything switched on and shrinks instead of dropping
+  a line; the date gets shorter first; it shows the snooze time and updates at midnight.

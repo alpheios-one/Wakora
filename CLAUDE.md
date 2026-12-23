@@ -1,5 +1,7 @@
 # Wakora: instructions for working on this repository
 
+Start with [docs/project/status.md](docs/project/status.md): versions, open tasks and what comes next. Decisions and their reasons are in [docs/project/decisions.md](docs/project/decisions.md); setup, device tests, the Play Console and technical findings are next to them in [docs/project](docs/project).
+
 ## Development interface (always use it, always keep it complete)
 
 Wakora has a development interface for a computer connected through adb. It shows exactly what the user sees and sets on the screen: all alarms with their next ring, all settings, and the event log of the last 7 days. It also writes alarms and settings the way the screen does.
@@ -19,3 +21,11 @@ Wakora has a development interface for a computer connected through adb. It show
 
 - **Check the Play Store description** in [`distribution/listing`](distribution/listing) (title, short and full description in six languages, keywords for search) against the change and extend it where the change adds something users would search for; `python tools/listing.py --check` (also run in CI) checks the limits of the Play Console. The texts are entered in the Play Console by hand for now: say in the pull request when they changed.
 - Release notes: see [RELEASING.md](RELEASING.md).
+
+## Working with the maintainer
+
+- **Keep the project documentation current.** After every decision, merge and approval by Google, update [status.md](docs/project/status.md) and, for a decision, [decisions.md](docs/project/decisions.md), in the same pull request where possible. Nothing about the project lives only on one machine.
+- **Pull requests start as drafts** and are merged only after the maintainer has checked them: device test together ([testing.md](docs/project/testing.md)), release notes proofread.
+- **Build only what was asked for.** Report problems as findings; do not collect suggestions.
+- **No personal data** anywhere in the repository, commits, pull requests or issues: no network addresses, device identifiers, account names, e-mail addresses, keys or webhook links.
+- **No emojis** in code, comments or commit messages.
