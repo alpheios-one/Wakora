@@ -9,5 +9,11 @@
             android:exported="true"
             android:permission="android.permission.DUMP"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- Finds out whether a cast device takes a volume set by the app; only adb (DUMP) may start it. -->
+        <activity
+            android:name="app.wakora.devtools.VolumeProbeActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
     </application>
 </manifest>
