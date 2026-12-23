@@ -1,2 +1,2 @@
-Nouveau dans la version 0.4.18 :
-• Wakora garde désormais aussi des sauvegardes dans l’app : d’un simple toucher ou automatiquement chaque jour. Chacune indique si elle est automatique ou faite à la main et quand elle sera supprimée ; les sauvegardes faites à la main peuvent être gardées pour toujours. Partager, restaurer (réveils seuls, réglages seuls ou les deux) et supprimer en maintenant appuyé, comme pour les réveils.
+Nouveau dans la version 0.4.19 :
+• Si les webhooks d’un réveil que tu enregistres ou actives chevauchent ceux d’un autre réveil actif, Wakora affiche en haut un avis qui conseille de désactiver l’autre. Un réveil sans limite de durée compte pour 60 minutes.

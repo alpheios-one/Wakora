@@ -1,3 +1,6 @@
+## 0.4.19 | 2026-12-23
+- Überschneiden sich die Webhooks eines Weckers, den du speicherst oder einschaltest, mit denen eines anderen aktiven Weckers, zeigt Wakora oben einen Hinweis mit der Empfehlung, den anderen auszuschalten. Ein Wecker ohne Klingelbegrenzung zählt dafür 60 Minuten.
+
 ## 0.4.18 | 2026-12-23
 - Wakora bewahrt Sicherungen jetzt auch in der App auf: auf Knopfdruck oder täglich automatisch. Jede ist als automatisch oder von Hand markiert und zeigt, wann sie gelöscht wird; Sicherungen von Hand lassen sich dauerhaft behalten. Teilen, wiederherstellen (wahlweise nur Wecker oder nur Einstellungen) und löschen per Gedrückthalten wie bei den Weckern.
 

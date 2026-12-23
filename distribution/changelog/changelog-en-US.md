@@ -1,3 +1,6 @@
+## 0.4.19 | 2026-12-23
+- If the webhooks of an alarm you save or switch on overlap with those of another active alarm, Wakora shows a hint at the top recommending to switch the other one off. An alarm without a ring limit counts as 60 minutes for this.
+
 ## 0.4.18 | 2026-12-23
 - Wakora now also keeps backups in the app: at the tap of a button or automatically every day. Each is marked as automatic or made by hand and shows when it will be deleted; backups made by hand can be kept for good. Share, restore (alarms only, settings only or both) and delete by holding, as with alarms.
 

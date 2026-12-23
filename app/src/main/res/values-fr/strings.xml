@@ -330,6 +330,10 @@
     <string name="backup_saved">Sauvegarde enregistrée</string>
     <string name="backup_save_failed">La sauvegarde n\'a pas pu être enregistrée</string>
     <string name="backup_invalid">Ce fichier n\'est pas une sauvegarde Wakora valide.</string>
+    <string name="close">Fermer</string>
+    <string name="webhook_overlap_title">Les webhooks se chevauchent</string>
+    <string name="webhook_overlap_text">Les webhooks du réveil de %1$s chevauchent le réveil de %2$s. Conseil : désactiver le réveil de %2$s.</string>
+    <string name="webhook_overlap_unlimited">Un réveil sans limite de durée compte pour cette vérification %1$d minutes à partir de la sonnerie.</string>
     <string name="restore_settings">Réglages</string>
     <string name="restore_alarms">Réveils</string>
     <string name="backup_deleted">Sauvegarde supprimée</string>

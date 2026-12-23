@@ -326,6 +326,10 @@
     <string name="backup_saved">Sicherung gespeichert</string>
     <string name="backup_save_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_invalid">Diese Datei ist keine gültige Wakora-Sicherung.</string>
+    <string name="close">Schliessen</string>
+    <string name="webhook_overlap_title">Webhooks überschneiden sich</string>
+    <string name="webhook_overlap_text">Die Webhooks des Weckers um %1$s überschneiden sich mit dem Wecker um %2$s. Empfehlung: den Wecker um %2$s ausschalten.</string>
+    <string name="webhook_overlap_unlimited">Ein Wecker ohne Klingelbegrenzung zählt für diese Prüfung %1$d Minuten ab dem Klingeln.</string>
     <string name="restore_settings">Einstellungen</string>
     <string name="restore_alarms">Wecker</string>
     <string name="backup_deleted">Sicherung gelöscht</string>
