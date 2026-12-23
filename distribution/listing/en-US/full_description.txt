@@ -1,0 +1,42 @@
+Wakora is an alarm clock that makes sure you wake up: on your phone, on a smart speaker or display in your home network, with your own sounds or your favourite internet radio station.
+
+No account. No advertising. No tracking. Everything stays on your phone.
+
+ALARMS
+• Once, on chosen weekdays or on a specific date, with snooze
+• Gentle Wake: a soft sound slowly grows louder before the alarm
+• Wake-up challenges: shake the phone, solve a calculation, repeat a pattern or match pairs
+• The volume grows over a time you choose; after a snooze the alarm rings at full volume
+• Try an alarm with all its settings before you rely on it
+
+SOUNDS
+• The built-in Wakora tone, your phone's sounds, your own audio files or internet radio
+• A separate sound for the timer
+• Always a fallback: if a stream or file fails, Wakora still rings
+
+PLAY ON A SPEAKER OR DISPLAY
+• Let an alarm ring on a Google Cast device in your home, such as a smart speaker or display
+• Pause on the device snoozes, stop ends the alarm
+• If the device stops playing, your phone rings at once, and hands back when the device plays again
+
+SMART HOME
+• Webhooks before the alarm, on snooze or on dismiss, for example to switch on the lights
+• A hint when the webhooks of two alarms overlap
+
+BACK UP
+• Back up alarms and settings to a file or in the app, automatically every day
+• Share a backup, or restore alarms, settings or both
+
+RELIABLE
+• Checks the settings Android and phone makers use to stop alarms, and shows you how to fix them
+• Plans and rings alarms after a restart, even before the phone is unlocked
+
+BEAUTIFUL
+• Alarm, clock, stopwatch and timer as swipeable pages
+• Set the time with a scale, a dial or a keypad
+• Colour themes and calm background animations
+• Home screen widget with time, date and next alarm
+
+Languages: English, German, French, Italian, Spanish and Portuguese.
+
+Wakora is free and open source under the GNU GPL v3.

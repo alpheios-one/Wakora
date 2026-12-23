@@ -1,0 +1,42 @@
+Wakora è una sveglia che fa in modo che tu ti svegli: sul telefono, su un altoparlante o display smart della rete di casa, con i tuoi suoni o la tua radio Internet preferita.
+
+Nessun account. Nessuna pubblicità. Nessun tracciamento. Tutto resta sul tuo telefono.
+
+SVEGLIE
+• Una volta sola, nei giorni della settimana scelti o in una data precisa, con posticipo
+• Risveglio dolce: un suono leggero cresce lentamente prima della sveglia
+• Sfide di risveglio: scuotere il telefono, risolvere un calcolo, ripetere uno schema o trovare le coppie
+• Il volume cresce in un tempo a scelta; dopo un posticipo la sveglia suona subito forte
+• Prova una sveglia con tutte le impostazioni prima di affidarti a lei
+
+SUONI
+• Il suono Wakora integrato, i suoni del telefono, i tuoi file audio o la radio Internet
+• Un suono separato per il timer
+• Sempre un'alternativa: se uno stream o un file non funziona, Wakora suona comunque
+
+SU ALTOPARLANTE O DISPLAY
+• Fai suonare una sveglia su un dispositivo Google Cast di casa, come un altoparlante o un display smart
+• Pausa sul dispositivo posticipa, Stop termina la sveglia
+• Se il dispositivo smette di suonare, il telefono suona subito e restituisce il controllo appena il dispositivo riprende
+
+CASA INTELLIGENTE
+• Webhook prima della sveglia, al posticipo o allo spegnimento, per esempio per accendere la luce
+• Un avviso quando i webhook di due sveglie si sovrappongono
+
+BACKUP
+• Esegui il backup di sveglie e impostazioni in un file o nell'app, automaticamente ogni giorno
+• Condividi un backup, o ripristina sveglie, impostazioni o entrambe
+
+AFFIDABILE
+• Controlla le impostazioni con cui Android e i produttori bloccano le sveglie e mostra come correggerle
+• Pianifica e fa suonare le sveglie dopo un riavvio, anche prima dello sblocco
+
+BELLA
+• Sveglia, orologio, cronometro e timer come pagine da scorrere
+• Imposta l'ora con una scala, un quadrante o un tastierino
+• Temi di colore e animazioni di sfondo rilassanti
+• Widget per la schermata Home con ora, data e prossima sveglia
+
+Lingue: italiano, tedesco, inglese, francese, spagnolo e portoghese.
+
+Wakora è gratuito e open source con licenza GNU GPL v3.

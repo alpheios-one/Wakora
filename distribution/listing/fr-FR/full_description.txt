@@ -1,0 +1,42 @@
+Wakora est un réveil qui veille à ce que vous vous réveilliez : sur votre téléphone, sur une enceinte ou un écran connecté de votre réseau domestique, avec vos propres sons ou votre radio Internet préférée.
+
+Pas de compte. Pas de publicité. Pas de pistage. Tout reste sur votre téléphone.
+
+RÉVEILS
+• Une seule fois, certains jours de la semaine ou à une date précise, avec répétition
+• Réveil en douceur : un son doux qui s'intensifie lentement avant l'alarme
+• Défis de réveil : secouer le téléphone, résoudre un calcul, reproduire un motif ou trouver des paires
+• Le volume augmente sur une durée choisie ; après une répétition, l'alarme sonne directement fort
+• Essayez une alarme avec tous ses réglages avant de vous y fier
+
+SONS
+• Le son Wakora intégré, les sons du téléphone, vos propres fichiers audio ou la radio Internet
+• Un son distinct pour le minuteur
+• Toujours une solution de secours : si un flux ou un fichier échoue, Wakora sonne quand même
+
+SUR UNE ENCEINTE OU UN ÉCRAN
+• Faites sonner une alarme sur un appareil Google Cast de votre maison, comme une enceinte ou un écran connecté
+• Pause sur l'appareil = répétition, Stop = fin de l'alarme
+• Si l'appareil s'arrête, le téléphone sonne aussitôt et rend la main dès que l'appareil rejoue
+
+MAISON CONNECTÉE
+• Webhooks avant l'alarme, à la répétition ou à l'arrêt, par exemple pour allumer la lumière
+• Un avis lorsque les webhooks de deux réveils se chevauchent
+
+SAUVEGARDE
+• Sauvegardez réveils et réglages dans un fichier ou dans l'app, automatiquement chaque jour
+• Partagez une sauvegarde, ou restaurez les réveils, les réglages ou les deux
+
+FIABLE
+• Vérifie les réglages qu'Android et les fabricants utilisent pour bloquer les alarmes, et montre comment les corriger
+• Planifie et fait sonner les alarmes après un redémarrage, même avant le déverrouillage
+
+BEAU
+• Réveil, horloge, chronomètre et minuteur sous forme de pages à faire glisser
+• Réglez l'heure avec une échelle, un cadran ou un pavé numérique
+• Thèmes de couleurs et animations d'arrière-plan apaisantes
+• Widget d'écran d'accueil avec l'heure, la date et la prochaine alarme
+
+Langues : français, allemand, anglais, italien, espagnol et portugais.
+
+Wakora est gratuit et open source sous licence GNU GPL v3.

@@ -41,6 +41,9 @@ jobs:
       - name: Release notes are the newest history entry
         run: python3 tools/whatsnew.py --check
 
+      - name: Store listing is complete and fits Google Play
+        run: python3 tools/listing.py --check
+
       - name: Release notes fit Google Play
         run: |
           for f in distribution/whatsnew/whatsnew-*; do

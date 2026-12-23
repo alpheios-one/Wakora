@@ -1,0 +1,42 @@
+Wakora é um despertador que garante que você acorde: no celular, em um alto-falante ou tela inteligente da sua rede doméstica, com seus próprios sons ou sua rádio online favorita.
+
+Sem conta. Sem anúncios. Sem rastreamento. Tudo fica no seu celular.
+
+ALARMES
+• Uma única vez, nos dias da semana escolhidos ou em uma data específica, com soneca
+• Despertar suave: um som tranquilo que aumenta aos poucos antes do alarme
+• Desafios para acordar: sacudir o celular, resolver uma conta, repetir um padrão ou encontrar pares
+• O volume aumenta durante o tempo que você escolher; depois da soneca, o alarme toca alto na hora
+• Teste um alarme com todas as configurações antes de confiar nele
+
+SONS
+• O som Wakora integrado, os sons do celular, seus próprios arquivos de áudio ou rádio online
+• Um som separado para o timer
+• Sempre um plano B: se uma transmissão ou um arquivo falhar, o Wakora toca mesmo assim
+
+EM UM ALTO-FALANTE OU TELA
+• Faça um alarme tocar em um dispositivo Google Cast da sua casa, como um alto-falante ou tela inteligente
+• Pausa no dispositivo ativa a soneca, Parar encerra o alarme
+• Se o dispositivo parar de tocar, o celular toca na hora e devolve o controle quando o dispositivo voltar
+
+CASA INTELIGENTE
+• Webhooks antes do alarme, na soneca ou ao desligar, por exemplo para acender a luz
+• Um aviso quando os webhooks de dois alarmes se sobrepõem
+
+BACKUP
+• Faça backup de alarmes e configurações em um arquivo ou no app, automaticamente todo dia
+• Compartilhe um backup ou restaure alarmes, configurações ou ambos
+
+CONFIÁVEL
+• Verifica as configurações que o Android e os fabricantes usam para bloquear alarmes e mostra como corrigi-las
+• Agenda e toca os alarmes após reiniciar, mesmo antes de desbloquear o celular
+
+BONITO
+• Alarme, relógio, cronômetro e timer como páginas deslizantes
+• Ajuste a hora com uma escala, um mostrador ou um teclado
+• Temas de cores e animações de fundo tranquilas
+• Widget da tela inicial com hora, data e próximo alarme
+
+Idiomas: português, alemão, inglês, francês, italiano e espanhol.
+
+Wakora é gratuito e de código aberto sob a licença GNU GPL v3.

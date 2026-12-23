@@ -17,5 +17,5 @@ Wakora has a development interface for a computer connected through adb. It show
 
 ## Every pull request
 
-- **Check the Play Store description** (app description, keywords for search) against the change and extend it where the change adds something users would search for.
+- **Check the Play Store description** in [`distribution/listing`](distribution/listing) (title, short and full description in six languages, keywords for search) against the change and extend it where the change adds something users would search for; `python tools/listing.py --check` (also run in CI) checks the limits of the Play Console. The texts are entered in the Play Console by hand for now: say in the pull request when they changed.
 - Release notes: see [RELEASING.md](RELEASING.md).

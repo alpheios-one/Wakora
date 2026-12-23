@@ -1,0 +1,42 @@
+Wakora sorgt dafür, dass du aufwachst: auf dem Handy, auf einem smarten Lautsprecher oder Display im Heimnetz, mit eigenen Klängen oder deinem liebsten Internetradio.
+
+Kein Konto. Keine Werbung. Kein Tracking. Alles bleibt auf deinem Handy.
+
+WECKER
+• Einmalig, an ausgewählten Wochentagen oder an einem bestimmten Datum, mit Schlummern
+• Sanftes Erwachen: Ein leiser Klang wird vor dem Wecker langsam lauter
+• Aufwach-Aufgaben: Handy schütteln, Rechnung lösen, Muster nachtippen oder Paare finden
+• Die Lautstärke steigt über eine wählbare Zeit; nach dem Schlummern klingelt der Wecker sofort laut
+• Jeden Wecker mit allen Einstellungen vorher ausprobieren
+
+KLÄNGE
+• Der eingebaute Wakora-Klang, Klänge des Handys, eigene Audiodateien oder Internetradio
+• Ein eigener Klang für den Timer
+• Immer eine Rückfallebene: Fällt ein Stream oder eine Datei aus, klingelt Wakora trotzdem
+
+AUF LAUTSPRECHER ODER DISPLAY
+• Wecker auf einem Google-Cast-Gerät im Heimnetz abspielen, zum Beispiel auf einem smarten Lautsprecher oder Display
+• Pause am Gerät schlummert, Stopp beendet den Wecker
+• Spielt das Gerät nicht mehr, klingelt sofort das Handy und gibt zurück, sobald das Gerät wieder spielt
+
+SMART HOME
+• Webhooks vor dem Wecken, beim Schlummern oder Beenden, zum Beispiel um das Licht einzuschalten
+• Hinweis, wenn sich die Webhooks zweier Wecker überschneiden
+
+SICHERN
+• Wecker und Einstellungen in eine Datei oder in der App sichern, täglich automatisch
+• Sicherungen teilen oder Wecker, Einstellungen oder beides wiederherstellen
+
+ZUVERLÄSSIG
+• Prüft die Einstellungen, mit denen Android und Hersteller Wecker stoppen, und zeigt, wie man sie behebt
+• Plant und klingelt nach einem Neustart, auch bevor das Handy entsperrt ist
+
+SCHÖN
+• Wecker, Uhr, Stoppuhr und Timer als wischbare Seiten
+• Zeit einstellen mit Skala, Zifferblatt oder Ziffernfeld
+• Farbvorlagen und ruhige Hintergrundanimationen
+• Startbildschirm-Widget mit Uhrzeit, Datum und nächstem Wecker
+
+Sprachen: Deutsch, Englisch, Französisch, Italienisch, Spanisch und Portugiesisch.
+
+Wakora ist kostenlos und quelloffen unter der GNU GPL v3.
