@@ -120,8 +120,12 @@ class ClockVideo(private val context: Context, private val listener: Listener) {
     }
   }
 
-  /** Ends the video and frees everything; reports nothing. */
-  fun stop() {
+  /**
+   * Stops making pictures and sound but goes on serving what is made, until [stop]. For a hand-over:
+   * the device keeps playing for a few seconds while the next video starts, and the phone's encoder
+   * is free for it at once (some phones have only one).
+   */
+  fun freeze() {
     if (stopped) return
     stopped = true
     handler.removeCallbacks(watch)
@@ -129,9 +133,14 @@ class ClockVideo(private val context: Context, private val listener: Listener) {
     tap = null
     pump?.stop()
     encoder?.stop()
-    server?.close()
     try { wakeLock?.takeIf { it.isHeld }?.release() } catch (_: Exception) { }
     try { wifiLock?.takeIf { it.isHeld }?.release() } catch (_: Exception) { }
+  }
+
+  /** Ends the video and frees everything; reports nothing. */
+  fun stop() {
+    freeze()
+    server?.close()
   }
 
   private companion object {
