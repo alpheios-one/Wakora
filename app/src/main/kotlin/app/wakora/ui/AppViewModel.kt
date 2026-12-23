@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import app.wakora.data.Backups
+import app.wakora.data.KeptBackups
+import app.wakora.data.StoredBackup
 import app.wakora.data.Backup
 import app.wakora.data.ReadBackup
 import android.net.Uri
@@ -165,6 +167,41 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     onDone(ok)
   }
 
+  /** The backups kept in the app, newest first; refreshed by [refreshKeptBackups]. */
+  private val _keptBackups = MutableStateFlow<List<StoredBackup>>(emptyList())
+  val keptBackups: StateFlow<List<StoredBackup>> = _keptBackups
+
+  fun refreshKeptBackups() = viewModelScope.launch {
+    _keptBackups.value = withContext(Dispatchers.IO) { runCatching { KeptBackups.store(getApplication()).list() }.getOrDefault(emptyList()) }
+  }
+
+  /** Keeps a backup in the app now; [onDone] tells whether it worked. */
+  fun keepBackupNow(onDone: (Boolean) -> Unit) = viewModelScope.launch {
+    val app = getApplication<Application>()
+    val days = wakora.settings.settings.first().backupKeepDays
+    val ok = runCatching { withContext(Dispatchers.IO) { KeptBackups.keepManual(app, days) } }.isSuccess
+    refreshKeptBackups()
+    onDone(ok)
+  }
+
+  /** Keeps a backup made by hand for good ([keep]), or again only for the days to keep. */
+  fun pinKeptBackup(backup: StoredBackup, keep: Boolean) = viewModelScope.launch {
+    withContext(Dispatchers.IO) { KeptBackups.store(getApplication()).pin(backup.name, keep) }
+    refreshKeptBackups()
+  }
+
+  fun deleteKeptBackup(backup: StoredBackup) = viewModelScope.launch {
+    withContext(Dispatchers.IO) { KeptBackups.store(getApplication()).delete(backup.name) }
+    refreshKeptBackups()
+  }
+
+  /** Reads a backup kept in the app for the user to confirm, as [readBackup] does for a file. */
+  fun readKeptBackup(backup: StoredBackup, onRead: (ReadBackup?) -> Unit) = viewModelScope.launch {
+    val app = getApplication<Application>()
+    val text = withContext(Dispatchers.IO) { runCatching { backup.file.readText() }.getOrNull() }
+    onRead(text?.let { Backups.read(it, Changelog.currentVersion(app)) })
+  }
+
   /** Reads the backup in [uri] for the user to confirm, brought up to this version; null if it is none. */
   fun readBackup(uri: Uri, onRead: (ReadBackup?) -> Unit) = viewModelScope.launch {
     val app = getApplication<Application>()
@@ -174,12 +211,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     onRead(text?.let { Backups.read(it, Changelog.currentVersion(app)) })
   }
 
-  /** Replaces all alarms and settings by [backup] and plans the alarms again. */
-  fun restoreBackup(backup: Backup, onDone: () -> Unit) = viewModelScope.launch {
-    val current = wakora.settings.settings.first()
-    wakora.settings.update { Backups.restoredSettings(backup, current) }
-    wakora.controller.replaceAll(backup.alarms, Backups.nextId(backup))
-    wakora.controller.rescheduleAll(reportLost = false)
+  /** Replaces the alarms (with [alarms]) and the settings (with [settings]) by those of [backup]; alarms are planned again. */
+  fun restoreBackup(backup: Backup, alarms: Boolean, settings: Boolean, onDone: () -> Unit) = viewModelScope.launch {
+    if (settings) {
+      val current = wakora.settings.settings.first()
+      wakora.settings.update { Backups.restoredSettings(backup, current) }
+    }
+    if (alarms) {
+      wakora.controller.replaceAll(backup.alarms, Backups.nextId(backup))
+      wakora.controller.rescheduleAll(reportLost = false)
+    }
     onDone()
   }
 

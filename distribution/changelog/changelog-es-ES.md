@@ -1,3 +1,6 @@
+## 0.4.18 | 2026-12-23
+- Wakora ahora también guarda copias de seguridad en la app: con un toque o automáticamente cada día. Cada una indica si es automática o hecha a mano y cuándo se eliminará; las copias hechas a mano se pueden conservar siempre. Compartir, restaurar (solo alarmas, solo ajustes o ambos) y eliminar manteniendo pulsado, como con las alarmas.
+
 ## 0.4.17 | 2026-12-23
 - Wakora registra ahora durante una semana lo que ocurre al sonar, por ejemplo si el dispositivo de transmisión reprodujo el sonido y, si cambió al sonido de reserva, por qué. Esto ayuda a aclarar problemas después. El registro se queda en el teléfono.
 

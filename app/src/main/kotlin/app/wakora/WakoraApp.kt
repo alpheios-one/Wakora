@@ -14,7 +14,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import app.wakora.data.AlarmRepository
 import app.wakora.data.DeviceStorage
+import app.wakora.data.BackupStore
 import app.wakora.data.Changelog
+import app.wakora.data.DailyBackupWorker
+import app.wakora.data.KeptBackups
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import app.wakora.diagnostics.EventLog
 import app.wakora.data.StoredDataUpgrade
 import java.io.File
@@ -52,6 +57,14 @@ class WakoraApp : Application() {
     // Then the stored alarms and settings are brought up to this version, as an older backup would be.
     StoredDataUpgrade.run(File(DeviceStorage.filesDir(this), "datastore"), Changelog.currentVersion(this))
     Notifications.createChannels(this)
+    // The daily backup kept in the app follows its setting; fewer days to keep drops older ones at once.
+    // Kept in the storage opened on unlock, so only once the phone was unlocked since a reboot.
+    appScope.launch {
+      settings.settings.map { it.autoBackup to it.backupKeepDays }.distinctUntilChanged().collect { (on, days) ->
+        DailyBackupWorker.plan(this@WakoraApp, on)
+        if (DeviceStorage.isUnlocked(this@WakoraApp)) runCatching { KeptBackups.store(this@WakoraApp).prune(days.coerceIn(1, BackupStore.MAX_KEEP_DAYS)) }
+      }
+    }
     appScope.launch {
       settings.settings.collect {
         AppHaptics.enabled = it.appHaptics

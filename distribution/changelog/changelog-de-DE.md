@@ -1,3 +1,6 @@
+## 0.4.18 | 2026-12-23
+- Wakora bewahrt Sicherungen jetzt auch in der App auf: auf Knopfdruck oder täglich automatisch. Jede ist als automatisch oder von Hand markiert und zeigt, wann sie gelöscht wird; Sicherungen von Hand lassen sich dauerhaft behalten. Teilen, wiederherstellen (wahlweise nur Wecker oder nur Einstellungen) und löschen per Gedrückthalten wie bei den Weckern.
+
 ## 0.4.17 | 2026-12-23
 - Wakora hält jetzt eine Woche lang fest, was rund ums Klingeln passiert, etwa ob das Cast-Gerät gespielt hat und warum es gegebenenfalls auf den Ersatzklang wechselte. Das hilft, Probleme im Nachhinein zu klären. Das Protokoll bleibt auf dem Handy.
 

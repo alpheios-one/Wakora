@@ -329,8 +329,36 @@
     <string name="backup_saved">Copia guardada</string>
     <string name="backup_save_failed">No se pudo guardar la copia</string>
     <string name="backup_invalid">Este archivo no es una copia de seguridad válida de Wakora.</string>
+    <string name="restore_settings">Ajustes</string>
+    <string name="restore_alarms">Alarmas</string>
+    <string name="backup_deleted">Copia eliminada</string>
+    <string name="backup_hold_hint">Mantén pulsada una copia para eliminarla.</string>
+    <string name="backup_unpin">Dejar de conservar siempre</string>
+    <string name="backup_pin">Conservar siempre</string>
+    <string name="backup_kept_for_good">se conserva siempre</string>
+    <string name="backup_deleted_on">se elimina el %1$s</string>
+    <string name="backup_kept_title">Copias en la app</string>
+    <string name="backup_kept_text">Wakora también guarda copias de seguridad en la app. Puedes compartir o restaurar cada una.</string>
+    <string name="backup_keep_now">Crear copia ahora</string>
+    <string name="backup_kept_saved">Copia guardada en la app</string>
+    <string name="backup_auto">Copia diaria</string>
+    <string name="backup_auto_summary">Una vez al día Wakora guarda el estado actual. De ellas ves la más reciente; las anteriores se despliegan.</string>
+    <string name="backup_keep_days">Conservar copias (días)</string>
+    <string name="backup_keep_days_custom">Número de días</string>
+    <string name="backup_keep_days_hint">Vale para las copias automáticas y las hechas a mano. Una copia hecha a mano se puede conservar siempre: tócala y elige «Conservar siempre».</string>
+    <string name="backup_daily">Automática</string>
+    <string name="backup_manual">Hecha a mano</string>
+    <string name="backup_none">Aún no hay copias en la app.</string>
+    <string name="backup_share">Compartir</string>
+    <string name="backup_share_subject">Copia de seguridad de Wakora</string>
+    <string name="backup_actions">Copia del %1$s</string>
+    <plurals name="backup_older_daily">
+        <item quantity="one">Copia automática anterior (%d)</item>
+        <item quantity="many">Copias automáticas anteriores (%d)</item>
+        <item quantity="other">Copias automáticas anteriores (%d)</item>
+    </plurals>
     <string name="restore_title">¿Restaurar la copia?</string>
-    <string name="restore_text" tools:ignore="PluralsCandidate">Todas las alarmas y ajustes de este teléfono se sustituirán por la copia del %1$s (%2$d alarmas). No se puede deshacer.</string>
+    <string name="restore_text" tools:ignore="PluralsCandidate">Lo que elijas abajo se reemplaza en este teléfono por la copia del %1$s (%2$d alarmas). No se puede deshacer.</string>
     <string name="restore_confirm">Sustituir</string>
     <string name="restored">Copia restaurada</string>
     <string name="seconds_short">%1$d s</string>
