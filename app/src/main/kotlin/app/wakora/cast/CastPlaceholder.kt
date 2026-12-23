@@ -41,6 +41,11 @@ class CastPlaceholder(
   private val subtitle: String,
   private val listener: Listener,
   private val video: Boolean = false,
+  /**
+   * Turns the screen on while the device is searched. With the screen off the phone finds no cast
+   * devices at all (seen 23.12.2026), and an app cannot ask Android to search with the screen off.
+   */
+  private val wakeScreen: Boolean = false,
 ) {
   interface Listener {
     fun onEndedOnDevice()
@@ -48,6 +53,7 @@ class CastPlaceholder(
   }
 
   private val handler = Handler(Looper.getMainLooper())
+  private var screenLock: android.os.PowerManager.WakeLock? = null
   private var server: LocalAudioServer? = null
   private var clock: ClockVideo? = null
   /** When the device first played (elapsed realtime); 0 before. */
@@ -151,6 +157,7 @@ class CastPlaceholder(
         if (current != null) cc.sessionManager.endCurrentSession(true)
         val r = MediaRouter.getInstance(context)
         router = r
+        if (wakeScreen) turnScreenOn()
         r.addCallback(CastDevices.selector, routerCallback, MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
         pickRoute()
         handler.postDelayed(reportSearch, 5_000L)
@@ -176,6 +183,7 @@ class CastPlaceholder(
     val route = r.routes.firstOrNull { !it.isDefault && it.matchesSelector(CastDevices.selector) && CastDevices.targetOf(it)?.id == deviceId } ?: return
     routeSelected = true
     EventLog.i(TAG, "Device found, selecting it")
+    releaseScreen()
     r.selectRoute(route)
   }
 
@@ -341,7 +349,28 @@ class CastPlaceholder(
     }
   }
 
+  /** The screen on for the search, at most [SCREEN_ON_MS]; the screen timeout of the phone applies after. */
+  @Suppress("DEPRECATION")
+  private fun turnScreenOn() {
+    try {
+      val pm = context.getSystemService(android.os.PowerManager::class.java)
+      screenLock = pm.newWakeLock(
+        android.os.PowerManager.SCREEN_DIM_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP,
+        "wakora:castsearch",
+      ).apply { acquire(SCREEN_ON_MS) }
+      EventLog.i(TAG, "Screen turned on to search the device")
+    } catch (e: Exception) {
+      EventLog.w(TAG, "Cannot turn the screen on", e)
+    }
+  }
+
+  private fun releaseScreen() {
+    try { screenLock?.takeIf { it.isHeld }?.release() } catch (_: Exception) { }
+    screenLock = null
+  }
+
   private fun release(closeServerAfterMs: Long) {
+    releaseScreen()
     finished = true
     handler.removeCallbacksAndMessages(null)
     client?.unregisterCallback(clientCallback)
@@ -364,6 +393,8 @@ class CastPlaceholder(
     /** From the start until the device plays: finding it, connecting and loading. */
     const val START_TIMEOUT_MS = 20_000L
     const val VIDEO_START_TIMEOUT_MS = 28_000L
+    /** Longest the screen stays on for the search (it was found in under a second with the screen on). */
+    const val SCREEN_ON_MS = 15_000L
     const val MAX_RELOADS = 3
     /** Pieces of two seconds the device gets before it starts: ten seconds ahead. */
     const val READY_SEGMENTS = 5
