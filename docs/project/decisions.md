@@ -37,6 +37,11 @@ say so.
   Checked once when the window opens or the alarm rings; taking the phone off the charger later
   changes nothing. Size of the display of a Nest Hub (1024 x 600). Replaces the rejection of the
   same day of playing the radio from the phone while it charges.
+- **23.12.2026:** The clock video starts 30 seconds before the ring (a system alarm like a webhook
+  before the ring), so the cast device has video ahead; at the ring the alarm takes over that video
+  as it plays. The device shows the video some seconds late: the phone measures how late, draws the
+  clock that far ahead and puts the alarm sound in that early, so both are on time. The status bar
+  then shows the next alarm up to a minute early, as with webhooks before the ring.
 - **23.12.2026:** Fallback with the clock video: the video; if it does not start or breaks off
   while the device answers, the sound alone on the device as without video; if the device is gone,
   the phone rings as before, or the alarm ends quietly after it played long enough. A failing radio

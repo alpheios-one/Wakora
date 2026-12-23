@@ -27,6 +27,8 @@ class ClockEncoder private constructor(
   private val onFailed: (String) -> Unit,
 ) {
   @Volatile private var running = true
+  /** The clock is drawn this far ahead, so it shows the right time after the device's delay. */
+  @Volatile var leadMs = 0L
   private val surface: Surface = codec.createInputSurface()
 
   init {
@@ -47,7 +49,7 @@ class ClockEncoder private constructor(
         val due = t0 + n * 1_000_000_000L / FPS
         val wait = due - System.nanoTime()
         if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt())
-        val now = Instant.ofEpochMilli(wall0 + n * 1000 / FPS).atZone(zone)
+        val now = Instant.ofEpochMilli(wall0 + n * 1000 / FPS + leadMs).atZone(zone)
         // The digits of the next minute are drawn ahead, half a minute before they are needed.
         if (n == 0L || (now.second == 30 && n % FPS == 0L)) painter.prepare(now)
         val canvas = surface.lockHardwareCanvas()
@@ -202,13 +204,20 @@ class AacPump(
     val info = MediaCodec.BufferInfo()
     val startNs = System.nanoTime()
     var samples = 0L
+    var silent = 0
+    var lastReport = System.nanoTime()
     val silence = ByteArray(1024 * Resampler.FRAME_BYTES)
     try {
       while (running) {
         val due = startNs + samples * 1_000_000_000L / Resampler.OUT_RATE
         val wait = due - System.nanoTime()
         if (wait > 0) Thread.sleep(wait / 1_000_000)
-        val piece = pcm.poll(0, TimeUnit.MILLISECONDS) ?: silence
+        val piece = pcm.poll(0, TimeUnit.MILLISECONDS) ?: silence.also { silent++ }
+        if (System.nanoTime() - lastReport > 5_000_000_000L) {
+          lastReport = System.nanoTime()
+          Log.d("ClockAudio", "Sound at %.1f s of %.1f s, ${pcm.size} pieces waiting, $silent silent".format(
+            java.util.Locale.ROOT, samples / Resampler.OUT_RATE.toDouble(), (System.nanoTime() - startNs) / 1e9))
+        }
         var at = 0
         while (at < piece.size && running) {
           val index = aac.dequeueInputBuffer(50_000)

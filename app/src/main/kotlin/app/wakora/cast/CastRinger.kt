@@ -52,6 +52,11 @@ class CastRinger(
   private val successAfterMs: Long = 0L,
   /** Show the flip clock on the device: a video made on the phone, with the sound under it. */
   private val video: Boolean = false,
+  /**
+   * A clock video that already plays on the device (started ahead of the ring); it is taken over as
+   * it is, so the device keeps what it has buffered, instead of starting a new one.
+   */
+  private val takeOver: ClockVideo? = null,
 ) {
   interface Listener {
     fun onPlaying()
@@ -165,7 +170,15 @@ class CastRinger(
   fun start() {
     // Without Wi-Fi (or Ethernet) no cast device can be reached: the phone rings at once.
     if (LocalAudioServer.homeNetworkAddress(context) == null) return fail("not in a home network")
-    if (video) startClock()
+    if (takeOver != null) {
+      takeOver.listener = clockListener
+      // Normally the sound is in it already, put in early so the device plays it on time.
+      if (takeOver.sound != source) takeOver.playSound(source)
+      clock = takeOver
+      EventLog.i(TAG, "Clock video taken over as it plays, ${takeOver.size}")
+    } else if (video) {
+      startClock()
+    }
     if (clock == null) startSoundOnly()
     if (finished) return
     if (clock == null) {
@@ -216,6 +229,13 @@ class CastRinger(
     client = c
     c.registerCallback(clientCallback)
     setVolume(volume * levelAt(SystemClock.elapsedRealtime()))
+    // The clock video taken over plays already: loading it again would throw away what the device has buffered.
+    val v = clock
+    if (v != null && v.url != null && c.mediaInfo?.contentId == v.url) {
+      loadedUrl = v.url
+      try { c.requestStatus() } catch (_: Exception) { }
+      return
+    }
     loadMedia()
   }
 

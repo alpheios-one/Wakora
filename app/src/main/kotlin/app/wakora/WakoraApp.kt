@@ -27,6 +27,8 @@ import app.wakora.ui.components.AppHaptics
 import app.wakora.widget.ClockWidget
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import app.wakora.data.SettingsRepository
 import app.wakora.data.RadioStation
 import app.wakora.sound.Sounds
@@ -40,7 +42,14 @@ import androidx.datastore.core.DataStore
 class WakoraApp : Application() {
 
   val repository: AlarmRepository by lazy { AlarmRepository.create(this) }
-  val scheduler: AlarmScheduler by lazy { AlarmScheduler(this) }
+  val scheduler: AlarmScheduler by lazy { AlarmScheduler(this).also { it.clockVideo = ::clockVideoOn } }
+
+  /** The setting for the clock video, as last read; null until read once. */
+  @Volatile private var clockVideo: Boolean? = null
+
+  /** Read once from the stored settings if not known yet; kept current by the collector in [onCreate]. */
+  private fun clockVideoOn(): Boolean =
+    clockVideo ?: runBlocking { settings.settings.first().castClockVideo }.also { clockVideo = it }
   val controller: AlarmController by lazy { AlarmController(repository, scheduler, SnoozeNotifier(this)) }
   /** For work that must outlive a screen or a service, e.g. saving a snooze while the ringing service stops. */
   val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -69,6 +78,14 @@ class WakoraApp : Application() {
       settings.settings.collect {
         AppHaptics.enabled = it.appHaptics
         Sounds.streamNames = it.radioStations.associate { s -> s.url to s.name }
+      }
+    }
+    // Switching the clock video on or off adds or drops the system alarms that start it ahead of rings.
+    appScope.launch {
+      settings.settings.map { it.castClockVideo }.distinctUntilChanged().collect { on ->
+        val before = clockVideo
+        clockVideo = on
+        if (before != null && before != on) controller.rescheduleAll(reportLost = false)
       }
     }
     // The Gemini automation was retired: clear it from stored alarms and plan them again, since the

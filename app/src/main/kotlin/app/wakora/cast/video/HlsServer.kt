@@ -16,6 +16,8 @@ import kotlin.math.ceil
 /** One finished piece of the live stream. */
 class Segment(val sequence: Long, val seconds: Double, val data: ByteArray)
 
+private const val TAG = "HlsServer"
+
 /** The last few segments of a live stream, as HLS wants them: a playlist that slides along. Thread safe. */
 class SegmentStore(
   private val keep: Int = 10,
@@ -102,7 +104,10 @@ class HlsServer(address: InetAddress, private val store: SegmentStore) : Closeab
           type = "video/mp2t"
           body = name.takeIf { it.startsWith("seg") && it.endsWith(".ts") }
             ?.removePrefix("seg")?.removeSuffix(".ts")?.toLongOrNull()?.let { store.get(it)?.data }
-          if (body != null) lastFetchAt.set(SystemClock.elapsedRealtime())
+          if (body != null) {
+            lastFetchAt.set(SystemClock.elapsedRealtime())
+            Log.d(TAG, "Device fetched $name")
+          }
         }
         if (body == null) {
           out.write("HTTP/1.1 404 Not Found\r\n${CORS}Content-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
@@ -122,7 +127,6 @@ class HlsServer(address: InetAddress, private val store: SegmentStore) : Closeab
   }
 
   private companion object {
-    const val TAG = "HlsServer"
     const val CORS = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\r\n"
   }
 }

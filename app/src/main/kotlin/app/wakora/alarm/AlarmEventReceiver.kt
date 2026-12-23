@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import app.wakora.automation.AutomationWorker
+import app.wakora.cast.video.PhonePower
 import app.wakora.data.Alarm
 import app.wakora.data.AutomationTrigger
 import app.wakora.data.AutomationType
@@ -15,6 +16,7 @@ import app.wakora.wakora
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Receives the exact system alarms set by [AlarmScheduler]. */
@@ -65,6 +67,28 @@ class AlarmEventReceiver : BroadcastReceiver() {
         }
       }
       AlarmEvent.GENTLE_WAKE -> AlarmRingService.start(context, alarmId, AlarmRingService.Mode.GENTLE_WAKE)
+      AlarmEvent.CLOCK_PREROLL -> {
+        // Only after the first unlock: the clock needs the alarm's data and the cast connection.
+        if (!DeviceStorage.isUnlocked(context)) return
+        val pending = goAsync()
+        scope.launch {
+          try {
+            val alarm = context.wakora.repository.get(alarmId)
+            val on = context.wakora.settings.settings.first().castClockVideo
+            val power = PhonePower.source(context)
+            when {
+              alarm?.castDeviceId == null || !on -> Unit
+              power == null -> EventLog.i(TAG, "Phone not on a charger: no clock video ahead of alarm $alarmId")
+              else -> {
+                EventLog.i(TAG, "Phone on $power: clock video starts ahead of alarm $alarmId")
+                EarlyCastService.preroll(context, alarm, ringAt)
+              }
+            }
+          } finally {
+            pending.finish()
+          }
+        }
+      }
       AlarmEvent.AUTOMATION -> {
         val index = intent.getIntExtra(AlarmScheduler.EXTRA_AUTOMATION_INDEX, -1)
         // Background work is only available once the phone has been unlocked after a reboot.

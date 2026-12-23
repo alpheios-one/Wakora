@@ -19,7 +19,9 @@ import java.util.concurrent.ArrayBlockingQueue
  * [Listener.onVideoFailed] reports that no more pictures come; [Listener.onSoundFailed] that the
  * sound broke off for good (the video goes on with silence). Both come at most once.
  */
-class ClockVideo(private val context: Context, private val listener: Listener) {
+class ClockVideo(private val context: Context, listener: Listener) {
+  /** Who hears of failures; a ring that takes over the video from the window puts itself here. */
+  var listener: Listener = listener
   interface Listener {
     fun onVideoFailed(reason: String)
     fun onSoundFailed(reason: String)
@@ -51,9 +53,21 @@ class ClockVideo(private val context: Context, private val listener: Listener) {
   /** When the sound was last audible (elapsed realtime); 0 without a sound. */
   val soundAudibleAt: Long get() = tap?.loudAt ?: 0L
 
-  /** Enough of the video is ready for the device to start. */
-  fun ready(): Boolean {
-    val ready = store.count() >= READY_SEGMENTS
+  /** When the video began (elapsed realtime); its first picture shows this moment. */
+  val startedAtElapsed: Long get() = startedAt
+
+  /** The sound under the video now (null = silence). */
+  var sound: Uri? = null
+    private set
+
+  /** Draws the clock [ms] ahead, so the device, which shows the video late, shows the right time. */
+  fun setLead(ms: Long) {
+    encoder?.leadMs = ms
+  }
+
+  /** Enough of the video is ready for the device to start: [segments] pieces of two seconds. */
+  fun ready(segments: Int = READY_SEGMENTS): Boolean {
+    val ready = store.count() >= segments
     if (ready && !readyLogged) {
       readyLogged = true
       EventLog.i(TAG, "Clock video ready after ${(SystemClock.elapsedRealtime() - startedAt) / 100 / 10.0} s")
@@ -68,7 +82,10 @@ class ClockVideo(private val context: Context, private val listener: Listener) {
   /** Starts making the video with [sound] (null = silence). False if that cannot work here. */
   fun start(sound: Uri?): Boolean {
     val address = LocalAudioServer.homeNetworkAddress(context) ?: return false
-    val muxer = TsMuxer(ClockEncoder.SEGMENT_SECONDS.toDouble()) { seconds, data -> store.add(seconds, data) }
+    val muxer = TsMuxer(ClockEncoder.SEGMENT_SECONDS.toDouble()) { seconds, data ->
+      store.add(seconds, data)
+      android.util.Log.d(TAG, "Segment ${store.count() - 1}: %.2f s, ${data.size / 1024} KB".format(java.util.Locale.ROOT, seconds))
+    }
     val enc = ClockEncoder.start(muxer, ::ticks) { reason -> handler.post { videoFailed(reason) } } ?: return false
     encoder = enc
     server = try { HlsServer(address, store) } catch (e: Exception) {
@@ -91,6 +108,7 @@ class ClockVideo(private val context: Context, private val listener: Listener) {
     tap?.release()
     tap = null
     pcm.clear()
+    this.sound = sound
     if (sound == null) return
     val isStream = sound.scheme == "http" || sound.scheme == "https"
     tap = PcmTap(context, pcm) { reason -> handler.post { if (!stopped) listener.onSoundFailed(reason) } }
