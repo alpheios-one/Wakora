@@ -42,6 +42,11 @@ say so.
   as it plays. The device shows the video some seconds late: the phone measures how late, draws the
   clock that far ahead and puts the alarm sound in that early, so both are on time. The status bar
   then shows the next alarm up to a minute early, as with webhooks before the ring.
+- **23.12.2026:** For the clock video the phone turns its screen on while it searches the cast
+  device, ahead of the ring and when the early-dismiss window opens: with the screen off it finds no
+  cast devices at all, and an app cannot ask Android to search with the screen off (the AndroidX
+  constructor for it is not public in 1.9.1; the platform's screen-off scan needs a permission only
+  for companion watch apps). The explanation of the setting says so.
 - **23.12.2026:** Fallback with the clock video: the video; if it does not start or breaks off
   while the device answers, the sound alone on the device as without video; if the device is gone,
   the phone rings as before, or the alarm ends quietly after it played long enough. A failing radio

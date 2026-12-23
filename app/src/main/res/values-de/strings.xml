@@ -437,7 +437,7 @@
     <string name="webhook_name">Bezeichnung (optional)</string>
     <string name="webhook_name_hint">z. B. Licht an</string>
     <string name="cast_clock_video">Uhr auf dem Display beim Laden</string>
-    <string name="cast_clock_video_summary">Hängt das Handy am Ladegerät (Kabel oder kabellos), zeigt ein Cast-Gerät mit Bildschirm eine Klappuhr mit dem Weckton, auch schon in der Zeit vor dem Wecker. Ohne Ladegerät spielt wie bisher nur der Ton. Klappt die Uhr nicht, kommt der Ton allein.</string>
+    <string name="cast_clock_video_summary">Hängt das Handy am Ladegerät (Kabel oder kabellos), zeigt ein Cast-Gerät mit Bildschirm eine Klappuhr mit dem Weckton, auch schon in der Zeit vor dem Wecker. Ohne Ladegerät spielt wie bisher nur der Ton. Klappt die Uhr nicht, kommt der Ton allein. Damit das Handy das Gerät findet, schaltet sich sein Bildschirm kurz vor dem Wecker ein.</string>
     <string name="cast_clock_preroll_title">Wecker um %1$s: Uhr auf dem Display</string>
     <string name="cast_clock_preroll_text">Die Uhr startet vor dem Wecker auf dem Cast-Gerät.</string>
     <string name="cast_success_title">Wiedergabe auf dem Cast gilt als erfolgreich nach</string>
