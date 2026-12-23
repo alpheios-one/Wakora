@@ -1,5 +1,9 @@
 package app.wakora.ui.alarm
 
+import app.wakora.ui.tour.TourTarget
+import app.wakora.ui.tour.TourTargets
+import app.wakora.ui.tour.tourTarget
+
 import app.wakora.ui.components.DeleteColor
 import app.wakora.ui.components.UNDO_MS
 import app.wakora.ui.components.holdToDelete
@@ -123,6 +127,7 @@ fun AlarmListPage(
   onUndo: (Alarm) -> Unit = {},
   onDeletedGone: (Alarm) -> Unit = {},
   onOpen: ((Alarm, Rect) -> Unit)? = null,
+  tourTargets: TourTargets? = null,
 ) {
   val is24h = DateFormat.is24HourFormat(LocalContext.current)
   val view = LocalView.current
@@ -140,7 +145,9 @@ fun AlarmListPage(
     reverseLayout = true,
     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
   ) {
-    item(key = ADD_KEY) { AddAlarmCard(onAdd, Modifier.animateItem()) }
+    item(key = ADD_KEY) { AddAlarmCard(onAdd, Modifier.animateItem().tourTarget(TourTarget.ADD_ALARM, tourTargets)) }
+    // The guided tour lights up the alarm added last.
+    val newest = alarms.maxOfOrNull { it.id }
     // Just deleted alarms keep their place (same key) and show "deleted, undo" there.
     val shown = (alarms + deleted.filter { d -> alarms.none { it.id == d.id } }).sortedBy { it.hour * 60 + it.minute }
     val deletedIds = deleted.map { it.id }.toSet()
@@ -160,6 +167,7 @@ fun AlarmListPage(
           .clip(RoundedCornerShape(20.dp))
           .background(Color.White.copy(alpha = 0.10f))
           .onGloballyPositioned { bounds = it.boundsInRoot() }
+          .then(if (alarm.id == newest) Modifier.tourTarget(TourTarget.FIRST_ALARM, tourTargets) else Modifier)
           // Holding the card fills it red from the left until it is deleted.
           .drawWithContent {
             drawContent()

@@ -1,3 +1,6 @@
+## 0.4.22 | 2026-12-23
+- En lugar de una explicación para pasar, un recorrido te guía por los primeros pasos directamente en la pantalla: abrir las alarmas, añadir una, ajustarla y encontrar los ajustes. Se puede omitir en cualquier momento y volver a iniciar en «Acerca de Wakora».
+
 ## 0.4.21 | 2026-12-23
 - En el primer inicio, una breve introducción explica qué hace Wakora y dónde encontrar cada cosa. Otras apps, como las automatizaciones, ahora pueden poner alarmas en Wakora.
 

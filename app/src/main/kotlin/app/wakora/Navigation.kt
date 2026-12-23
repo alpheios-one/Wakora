@@ -58,6 +58,11 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
         onThemes = { backStack.add(Themes(themePage)) },
         onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
         onConfirmExit = { on -> vm.updateSettings { it.copy(confirmExit = on) } },
+        onStartTour = {
+          // Back to the main screen, where the tour runs.
+          vm.startTour()
+          while (backStack.size > 1) backStack.removeLastOrNull()
+        },
         onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
         onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
         onCastSuccess = { minutes -> vm.updateSettings { it.copy(castSuccessMinutes = minutes) } },
