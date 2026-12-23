@@ -8,6 +8,7 @@ ALARMS
 • Wake-up challenges: shake the phone, solve a calculation, repeat a pattern or match pairs
 • The volume grows over a time you choose; after a snooze the alarm rings at full volume
 • Try an alarm with all its settings before you rely on it
+• Set alarms with the voice assistant, such as “Set an alarm for 7”
 
 SOUNDS
 • The built-in Wakora tone, your phone's sounds, your own audio files or internet radio

@@ -1,3 +1,6 @@
+## 0.4.21 | 2026-12-23
+- Al primo avvio una breve introduzione spiega cosa fa Wakora e dove trovare le cose. Ora le sveglie si possono impostare anche con l’assistente vocale, per esempio «Imposta una sveglia alle 7», se Wakora è la tua app sveglia.
+
 ## 0.4.20 | 2026-12-23
 - In «Informazioni su Wakora» ora puoi valutare Wakora, consigliarlo con parole tue e inviare un feedback. Il tasto Indietro nella schermata principale chiede prima di chiudere Wakora; si può disattivare in Utilizzo.
 

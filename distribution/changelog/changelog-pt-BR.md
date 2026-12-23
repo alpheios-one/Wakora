@@ -1,3 +1,6 @@
+## 0.4.21 | 2026-12-23
+- Na primeira abertura, uma breve introdução explica o que o Wakora faz e onde encontrar cada coisa. Agora os alarmes também podem ser definidos pelo assistente de voz, como “Defina um alarme para as 7”, se o Wakora for seu app de alarme.
+
 ## 0.4.20 | 2026-12-23
 - Em “Sobre o Wakora” agora você pode avaliar o Wakora, recomendá-lo com suas palavras e enviar feedback. A tecla Voltar na tela principal pergunta antes de fechar o Wakora; isso pode ser desativado em Uso.
 

@@ -70,6 +70,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
   private val _whatsNew = MutableStateFlow<List<ChangelogEntry>>(emptyList())
   val whatsNew: StateFlow<List<ChangelogEntry>> = _whatsNew
 
+  /** A short introduction, once, on the first start of a new installation. */
+  private val _intro = MutableStateFlow(false)
+  val intro: StateFlow<Boolean> = _intro
+
+  fun introDone() {
+    _intro.value = false
+  }
+
   private val currentVersion = Changelog.currentVersion(app)
 
   init {
@@ -77,7 +85,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
       val seen = wakora.settings.settings.first().lastSeenVersion
       if (seen == currentVersion) return@launch
       // A new installation has nothing to catch up on; only an update shows the news.
-      if (seen == null && wakora.repository.all().isEmpty()) return@launch markWhatsNewSeen()
+      if (seen == null && wakora.repository.all().isEmpty()) {
+        // ...but gets a short introduction instead.
+        _intro.value = true
+        return@launch markWhatsNewSeen()
+      }
       val news = Changelog.newerThan(Changelog.load(app, Locale.getDefault()), seen ?: "0.0.0", currentVersion)
       if (news.isEmpty()) markWhatsNewSeen() else _whatsNew.value = news
     }

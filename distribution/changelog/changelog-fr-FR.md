@@ -1,3 +1,6 @@
+## 0.4.21 | 2026-12-23
+- Au premier démarrage, une courte introduction explique ce que fait Wakora et où trouver chaque chose. Les réveils se règlent maintenant aussi avec l’assistant vocal, par exemple « Mets un réveil à 7 heures », si Wakora est ton app de réveil.
+
 ## 0.4.20 | 2026-12-23
 - Dans « À propos de Wakora », tu peux maintenant noter Wakora, le recommander avec tes propres mots et donner ton avis. La touche Retour de l’écran principal demande avant de fermer Wakora ; cela se désactive sous Utilisation.
 

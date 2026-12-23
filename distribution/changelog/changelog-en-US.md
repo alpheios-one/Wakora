@@ -1,3 +1,6 @@
+## 0.4.21 | 2026-12-23
+- On the first start a short introduction explains what Wakora does and where to find things. Alarms can now also be set with the voice assistant, such as “Set an alarm for 7”, when Wakora is your alarm app.
+
 ## 0.4.20 | 2026-12-23
 - Under “About Wakora” you can now rate Wakora, recommend it with your own words and give feedback. The back key on the main screen asks before Wakora closes; this can be switched off under Use.
 
