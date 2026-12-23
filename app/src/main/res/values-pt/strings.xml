@@ -441,7 +441,7 @@
     <string name="webhook_name">Nome (opcional)</string>
     <string name="webhook_name_hint">p. ex. Luz acesa</string>
     <string name="cast_clock_video">Relógio na tela ao carregar</string>
-    <string name="cast_clock_video_summary">Enquanto o telefone está no carregador (com fio ou sem fio), um dispositivo de transmissão com tela mostra um relógio de paletas com o som do alarme, também no tempo antes do alarme. Sem carregador toca só o som, como antes. Se o relógio não puder ser mostrado, toca só o som.</string>
+    <string name="cast_clock_video_summary">Enquanto o telefone está no carregador (com fio ou sem fio), um dispositivo de transmissão com tela mostra um relógio de paletas com o som do alarme, também no tempo antes do alarme. Sem carregador toca só o som, como antes. Se o relógio não puder ser mostrado, toca só o som. Para que o telefone encontre o dispositivo, a tela dele acende pouco antes do alarme.</string>
     <string name="cast_clock_preroll_title">Alarme às %1$s: relógio na tela</string>
     <string name="cast_clock_preroll_text">O relógio começa no dispositivo de transmissão antes do alarme.</string>
     <string name="cast_success_title">A reprodução no cast conta como bem-sucedida após</string>

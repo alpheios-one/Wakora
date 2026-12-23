@@ -441,7 +441,7 @@
     <string name="webhook_name">Nome (facoltativo)</string>
     <string name="webhook_name_hint">ad es. Luce accesa</string>
     <string name="cast_clock_video">Orologio sullo schermo in carica</string>
-    <string name="cast_clock_video_summary">Mentre il telefono è in carica (cavo o wireless), un dispositivo di trasmissione con schermo mostra un orologio a palette con il suono della sveglia, anche nel tempo prima della sveglia. Senza caricatore suona solo il suono, come prima. Se l\'orologio non si può mostrare, suona solo il suono.</string>
+    <string name="cast_clock_video_summary">Mentre il telefono è in carica (cavo o wireless), un dispositivo di trasmissione con schermo mostra un orologio a palette con il suono della sveglia, anche nel tempo prima della sveglia. Senza caricatore suona solo il suono, come prima. Se l\'orologio non si può mostrare, suona solo il suono. Perché il telefono trovi il dispositivo, il suo schermo si accende poco prima della sveglia.</string>
     <string name="cast_clock_preroll_title">Sveglia alle %1$s: orologio sullo schermo</string>
     <string name="cast_clock_preroll_text">L\'orologio parte sul dispositivo di trasmissione prima della sveglia.</string>
     <string name="cast_success_title">La riproduzione in cast conta come riuscita dopo</string>
