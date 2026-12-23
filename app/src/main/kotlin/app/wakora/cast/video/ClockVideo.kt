@@ -52,7 +52,15 @@ class ClockVideo(private val context: Context, private val listener: Listener) {
   val soundAudibleAt: Long get() = tap?.loudAt ?: 0L
 
   /** Enough of the video is ready for the device to start. */
-  fun ready(): Boolean = store.count() >= READY_SEGMENTS
+  fun ready(): Boolean {
+    val ready = store.count() >= READY_SEGMENTS
+    if (ready && !readyLogged) {
+      readyLogged = true
+      EventLog.i(TAG, "Clock video ready after ${(SystemClock.elapsedRealtime() - startedAt) / 100 / 10.0} s")
+    }
+    return ready
+  }
+  private var readyLogged = false
 
   /** 90 kHz ticks since this video began, one second ahead so nothing is negative. */
   private fun ticks(nanos: Long): Long = (nanos - baseNs) * 9 / 100_000 + 90_000
