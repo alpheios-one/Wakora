@@ -183,11 +183,13 @@ class CastPlaceholder(
     override fun run() {
       val v = clock ?: return
       if (finished) return
+      // Only a device that plays says where it stands; before that there is nothing to measure.
+      if (!playing || playingSince == 0L) return
       val c = client
       val now = SystemClock.elapsedRealtime()
       val made = now - v.startedAtElapsed
       val position = try { c?.approximateStreamPosition ?: -1L } catch (_: Exception) { -1L }
-      val measured = if (position in 1..made) made - position else playingSince - v.startedAtElapsed
+      val measured = (if (position in 1..made) made - position else playingSince - v.startedAtElapsed).coerceIn(0L, MAX_DELAY_MS)
       if (abs(measured - delayMs) > 300) {
         delayMs = measured
         v.setLead(delayMs)
@@ -346,6 +348,8 @@ class CastPlaceholder(
     const val MAX_RELOADS = 3
     /** Pieces of two seconds the device gets before it starts: ten seconds ahead. */
     const val READY_SEGMENTS = 5
+    /** A device further behind than this is not believed. */
+    const val MAX_DELAY_MS = 60_000L
     /** The silence stays served this long after a hand-over, until the alarm sound has replaced it. */
     const val HAND_OVER_MS = 30_000L
   }
