@@ -24,12 +24,11 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 4. **Update the app description** at the end of the test phase: store listing, README and docs
    in a pull request of their own.
 5. **Pre-launch report:** keep an eye on it; Google has not created one so far.
-6. **Volume on a Nest Hub (finding of 23.12.2026, own pull request):** the volume an alarm sets
-   on the cast device, and growing louder there, has no audible effect on the maintainer's Nest Hub,
-   also without the clock video. Measured with the phone's microphone next to it: the Hub confirms
-   every volume Wakora sets over Cast (10 %, 30 %), but what it plays stays as loud; the slider in
-   the Google Home app changes what it plays (step 1 to 5 about 26 dB louder), and Cast does not
-   report that change. Not known yet whether an app can set the volume heard at all.
+6. **Volume on a Nest Hub (open, 23.12.2026):** without the clock video, growing louder on the Hub
+   is heard (maintainer, by ear). With the clock video the alarm seemed to stay quiet; not measured
+   yet. In a probe setting 10 % and 30 % in turn, no difference was heard, which is not explained.
+   The slider in the Google Home app changes what the Hub plays (measured with the microphone) but
+   is not reported over Cast.
 7. **Testers Community:** the paid test run for the 12-tester requirement continues. The
    suggestions from its reports of 22.12.2026 are done.
 
