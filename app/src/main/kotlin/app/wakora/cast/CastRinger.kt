@@ -401,13 +401,14 @@ class CastRinger(
   /**
    * The sound under the video failed (a radio stream silent, hanging or broken off): the fallback
    * sound of the phone takes its place in the same video, the device loads nothing new. Without a
-   * fallback sound, or if that fails too, the phone rings.
+   * fallback sound, or if that fails too, the device gets the sound alone as without video, served
+   * as it is; only if that does not play either, the phone rings.
    */
   private fun soundTroubleInVideo(reason: String) {
     val video = clock ?: return
     if (finished) return
     val fallback = fallbackSound
-    if (onFallback || fallback == null) return fail(reason)
+    if (onFallback || fallback == null) return videoFailed("no sound for the video: $reason")
     EventLog.w(TAG, "Sound trouble in the clock video ($reason): fallback sound in the video")
     onFallback = true
     streaming = false
