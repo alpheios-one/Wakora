@@ -16,6 +16,11 @@ Findings that cost time to learn and are not obvious from the code.
   is faster; with video the device also stops fetching pieces.
 - The phone's own encoder (MediaTek) kept 30 pictures a second for minutes without warming up;
   it set key frames less often than asked and stayed below the asked bit rate.
+- A Nest Hub has two volumes. The one set over Cast (`CastSession.setVolume`) is taken and
+  confirmed (`onVolumeChanged`, route volume of 50), but does not change what is heard; the one set
+  at the device or in the Google Home app changes what is heard and is not reported over Cast.
+  Measured on 23.12.2026 with the microphone; Night mode was off. On a Nest Audio the Cast volume
+  works (androidx/media pull request 2279).
 - `EXTRA_PLUGGED` names the charger also with a full battery (status full or charging at 100 %);
   wireless chargers are reported within seconds of laying the phone down or taking it away.
 - "Hey Google, stop" arrives as a session end with code 2055, which `CastStatusCodes` does not
