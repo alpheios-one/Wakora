@@ -40,6 +40,8 @@ class PcmTap(context: Context, private val out: BlockingQueue<ByteArray>, privat
   private val sink = object : TeeAudioProcessor.AudioBufferSink {
     @Volatile private var encoding = C.ENCODING_PCM_16BIT
     @Volatile private var resampler: Resampler? = null
+    private var peak = 0
+    private var peakAt = 0L
 
     override fun flush(sampleRateHz: Int, channelCount: Int, encoding: Int) {
       this.encoding = encoding
@@ -55,6 +57,14 @@ class PcmTap(context: Context, private val out: BlockingQueue<ByteArray>, privat
         else -> return
       }
       if (samples.any { abs(it.toInt()) > SILENCE_THRESHOLD }) loudAt = SystemClock.elapsedRealtime()
+      // How loud the sound arrives, now and then: a quiet video would show here.
+      for (x in samples) { val a = abs(x.toInt()); if (a > peak) peak = a }
+      val now = SystemClock.elapsedRealtime()
+      if (now - peakAt > 10_000L) {
+        Log.i(TAG, "Sound for the video: peak ${(20 * kotlin.math.log10(peak.coerceAtLeast(1) / 32768.0)).toInt()} dBFS, encoding $encoding")
+        peak = 0
+        peakAt = now
+      }
       // Should the video fall behind, the oldest sound goes rather than the newest.
       val piece = r.convert(samples, samples.size)
       if (piece.isNotEmpty() && !out.offer(piece)) {

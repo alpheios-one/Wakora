@@ -319,6 +319,7 @@ class CastRinger(
     }
   }
   private var lastVolumeLogged = -1.0
+  private var lastReported = -1.0
 
   /**
    * Once it played: the device must keep reporting play (asked every 2 s, not only waited for) and,
@@ -332,6 +333,12 @@ class CastRinger(
         monitor?.let { if (it.isAudible(now)) monitorSoundAt = now }
         if (playing) {
           try { client?.requestStatus() } catch (_: Exception) { }
+          // The volume the device reports, when it changes (for instance set at the device).
+          val reported = try { session?.volume } catch (_: Exception) { null }
+          if (reported != null && abs(reported - lastReported) >= 0.02) {
+            if (lastReported >= 0) EventLog.i(TAG, "Volume on the device is now ${(reported * 100).toInt()} %")
+            lastReported = reported
+          }
           val video = clock
           if (video != null) {
             // A radio under the video is checked as on the phone; the device must keep taking pieces of the video.
