@@ -248,6 +248,7 @@ class CastRinger(
       return
     }
     val url = video.url ?: return videoFailed("no address")
+    EventLog.i(TAG, "Loading the clock video on the device")
     loadedUrl = url
     val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_GENERIC).apply { putString(MediaMetadata.KEY_TITLE, title) }
     val info = MediaInfo.Builder(url)

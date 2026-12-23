@@ -52,8 +52,9 @@ class ClockEncoder private constructor(
         if (n == 0L || (now.second == 30 && n % FPS == 0L)) painter.prepare(now)
         val canvas = surface.lockHardwareCanvas()
         try { painter.draw(canvas, now) } finally { surface.unlockCanvasAndPost(canvas) }
-        // Some encoders do not keep the key frame interval; asking each segment keeps segments short.
-        if (n - lastKey >= FPS * SEGMENT_SECONDS) {
+        // Some encoders do not keep the key frame interval; asking every second keeps the pieces
+        // close to their length (they are cut at the first key frame after it).
+        if (n - lastKey >= FPS * KEY_FRAME_SECONDS) {
           lastKey = n
           codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) })
         }
@@ -109,6 +110,8 @@ class ClockEncoder private constructor(
      * one second that left too little ahead and it kept buffering, with two it plays smoothly.
      */
     const val SEGMENT_SECONDS = 2
+    /** Key frames come more often than pieces, so a piece ends soon after its length is reached. */
+    private const val KEY_FRAME_SECONDS = 1
     /** Display of a Nest Hub (2nd generation); used when the encoder takes this size. */
     private const val WIDTH = 1024
     private const val HEIGHT = 600
@@ -159,7 +162,7 @@ class ClockEncoder private constructor(
         setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
         setInteger(MediaFormat.KEY_BIT_RATE, BITRATE)
         setInteger(MediaFormat.KEY_FRAME_RATE, FPS)
-        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, SEGMENT_SECONDS)
+        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, KEY_FRAME_SECONDS)
         if (cbr) setInteger(MediaFormat.KEY_BITRATE_MODE, MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
       }
       codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
