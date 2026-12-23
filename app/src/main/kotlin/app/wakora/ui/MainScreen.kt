@@ -385,7 +385,8 @@ private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> U
       .padding(horizontal = 20.dp, vertical = 8.dp)
       .fillMaxWidth()
       .clip(RoundedCornerShape(14.dp))
-      .background(Color(0xFF8A5A00).copy(alpha = 0.6f))
+      // A clear warning colour: deep orange, nearly opaque, between the hint and the red of the reliability banner.
+      .background(Color(0xFFD9480F).copy(alpha = 0.92f))
       .padding(start = 14.dp, top = 10.dp, bottom = 12.dp),
     verticalAlignment = Alignment.Top,
   ) {
