@@ -330,8 +330,36 @@
     <string name="backup_saved">Sauvegarde enregistrée</string>
     <string name="backup_save_failed">La sauvegarde n\'a pas pu être enregistrée</string>
     <string name="backup_invalid">Ce fichier n\'est pas une sauvegarde Wakora valide.</string>
+    <string name="restore_settings">Réglages</string>
+    <string name="restore_alarms">Réveils</string>
+    <string name="backup_deleted">Sauvegarde supprimée</string>
+    <string name="backup_hold_hint">Maintiens une sauvegarde appuyée pour la supprimer.</string>
+    <string name="backup_unpin">Ne plus garder pour toujours</string>
+    <string name="backup_pin">Garder pour toujours</string>
+    <string name="backup_kept_for_good">gardée pour toujours</string>
+    <string name="backup_deleted_on">supprimée le %1$s</string>
+    <string name="backup_kept_title">Sauvegardes dans l’app</string>
+    <string name="backup_kept_text">Wakora garde aussi des sauvegardes dans l’app. Tu peux partager ou restaurer chacune d’elles.</string>
+    <string name="backup_keep_now">Sauvegarder maintenant</string>
+    <string name="backup_kept_saved">Sauvegarde gardée dans l’app</string>
+    <string name="backup_auto">Sauvegarde quotidienne</string>
+    <string name="backup_auto_summary">Une fois par jour, Wakora garde l’état actuel. Tu en vois la plus récente ; les plus anciennes se déplient.</string>
+    <string name="backup_keep_days">Garder les sauvegardes (jours)</string>
+    <string name="backup_keep_days_custom">Nombre de jours</string>
+    <string name="backup_keep_days_hint">Vaut pour les sauvegardes automatiques et celles faites à la main. Une sauvegarde faite à la main peut être gardée pour toujours : touche-la et choisis « Garder pour toujours ».</string>
+    <string name="backup_daily">Automatique</string>
+    <string name="backup_manual">Faite à la main</string>
+    <string name="backup_none">Pas encore de sauvegarde dans l’app.</string>
+    <string name="backup_share">Partager</string>
+    <string name="backup_share_subject">Sauvegarde Wakora</string>
+    <string name="backup_actions">Sauvegarde du %1$s</string>
+    <plurals name="backup_older_daily">
+        <item quantity="one">Sauvegarde automatique plus ancienne (%d)</item>
+        <item quantity="many">Sauvegardes automatiques plus anciennes (%d)</item>
+        <item quantity="other">Sauvegardes automatiques plus anciennes (%d)</item>
+    </plurals>
     <string name="restore_title">Restaurer la sauvegarde ?</string>
-    <string name="restore_text" tools:ignore="PluralsCandidate">Toutes les alarmes et tous les réglages de ce téléphone seront remplacés par la sauvegarde du %1$s (%2$d alarmes). Impossible d\'annuler.</string>
+    <string name="restore_text" tools:ignore="PluralsCandidate">Ce que tu choisis ci-dessous est remplacé sur ce téléphone par la sauvegarde du %1$s (%2$d réveils). C’est irréversible.</string>
     <string name="restore_confirm">Remplacer</string>
     <string name="restored">Sauvegarde restaurée</string>
     <string name="seconds_short">%1$d s</string>

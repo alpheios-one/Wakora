@@ -1,2 +1,2 @@
-Nouveau dans la version 0.4.17 :
-• Wakora garde désormais pendant une semaine une trace de ce qui se passe autour de la sonnerie, par exemple si l’appareil de diffusion a joué et, s’il est passé au son de secours, pourquoi. Cela aide à éclaircir les problèmes après coup. Cette trace reste sur le téléphone.
+Nouveau dans la version 0.4.18 :
+• Wakora garde désormais aussi des sauvegardes dans l’app : d’un simple toucher ou automatiquement chaque jour. Chacune indique si elle est automatique ou faite à la main et quand elle sera supprimée ; les sauvegardes faites à la main peuvent être gardées pour toujours. Partager, restaurer (réveils seuls, réglages seuls ou les deux) et supprimer en maintenant appuyé, comme pour les réveils.

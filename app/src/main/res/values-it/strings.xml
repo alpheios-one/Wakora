@@ -329,8 +329,36 @@
     <string name="backup_saved">Backup salvato</string>
     <string name="backup_save_failed">Impossibile salvare il backup</string>
     <string name="backup_invalid">Questo file non è un backup valido di Wakora.</string>
+    <string name="restore_settings">Impostazioni</string>
+    <string name="restore_alarms">Sveglie</string>
+    <string name="backup_deleted">Backup eliminato</string>
+    <string name="backup_hold_hint">Tieni premuto un backup per eliminarlo.</string>
+    <string name="backup_unpin">Non conservare più per sempre</string>
+    <string name="backup_pin">Conserva per sempre</string>
+    <string name="backup_kept_for_good">conservato per sempre</string>
+    <string name="backup_deleted_on">eliminato il %1$s</string>
+    <string name="backup_kept_title">Backup nell’app</string>
+    <string name="backup_kept_text">Wakora conserva i backup anche nell’app. Puoi condividerli o ripristinarli uno per uno.</string>
+    <string name="backup_keep_now">Esegui backup ora</string>
+    <string name="backup_kept_saved">Backup conservato nell’app</string>
+    <string name="backup_auto">Backup giornaliero</string>
+    <string name="backup_auto_summary">Una volta al giorno Wakora salva lo stato attuale. Ne vedi il più recente; i precedenti si aprono.</string>
+    <string name="backup_keep_days">Conserva i backup (giorni)</string>
+    <string name="backup_keep_days_custom">Numero di giorni</string>
+    <string name="backup_keep_days_hint">Vale per i backup automatici e quelli fatti a mano. Un backup fatto a mano si può conservare per sempre: toccalo e scegli «Conserva per sempre».</string>
+    <string name="backup_daily">Automatico</string>
+    <string name="backup_manual">Fatto a mano</string>
+    <string name="backup_none">Ancora nessun backup nell’app.</string>
+    <string name="backup_share">Condividi</string>
+    <string name="backup_share_subject">Backup di Wakora</string>
+    <string name="backup_actions">Backup del %1$s</string>
+    <plurals name="backup_older_daily">
+        <item quantity="one">Backup automatico precedente (%d)</item>
+        <item quantity="many">Backup automatici precedenti (%d)</item>
+        <item quantity="other">Backup automatici precedenti (%d)</item>
+    </plurals>
     <string name="restore_title">Ripristinare il backup?</string>
-    <string name="restore_text" tools:ignore="PluralsCandidate">Tutte le sveglie e le impostazioni di questo telefono verranno sostituite dal backup del %1$s (%2$d sveglie). Non si può annullare.</string>
+    <string name="restore_text" tools:ignore="PluralsCandidate">Ciò che scegli qui sotto viene sostituito su questo telefono dal backup del %1$s (%2$d sveglie). Non si può annullare.</string>
     <string name="restore_confirm">Sostituisci</string>
     <string name="restored">Backup ripristinato</string>
     <string name="seconds_short">%1$d s</string>

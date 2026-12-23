@@ -28,6 +28,7 @@ import app.wakora.ui.timer.TimerState
 import app.wakora.ui.components.AuroraBackground
 import app.wakora.ui.theme.GradientThemes
 import app.wakora.ui.settings.ChangelogScreen
+import app.wakora.ui.settings.KeptBackupsUi
 import app.wakora.ui.settings.SettingsPage
 import app.wakora.ui.settings.SettingsScreen
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +47,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
   /** The settings: the overview (page null) or one of its pages; the same callbacks either way. */
   val SettingsEntry: @Composable (SettingsPage?) -> Unit = { page ->
     val lost by vm.lostAlarms.collectAsStateWithLifecycle()
+    val keptBackups by vm.keptBackups.collectAsStateWithLifecycle()
     val theme = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme)
     Box(Modifier.fillMaxSize()) {
       AuroraBackground(theme, motes = false)
@@ -64,7 +66,17 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
         onDeleteService = vm::deleteService,
         onSaveBackup = { uri, onDone -> vm.saveBackup(uri, onDone) },
         onReadBackup = { uri, onRead -> vm.readBackup(uri, onRead) },
-        onRestoreBackup = { backup, onDone -> vm.restoreBackup(backup, onDone) },
+        onRestoreBackup = { backup, alarms, settings, onDone -> vm.restoreBackup(backup, alarms, settings, onDone) },
+        kept = KeptBackupsUi(
+          list = keptBackups,
+          refresh = { vm.refreshKeptBackups() },
+          keepNow = { onDone -> vm.keepBackupNow(onDone) },
+          delete = { vm.deleteKeptBackup(it) },
+          pin = { backup, keep -> vm.pinKeptBackup(backup, keep) },
+          read = { backup, onRead -> vm.readKeptBackup(backup, onRead) },
+          onAutoBackup = { on -> vm.updateSettings { it.copy(autoBackup = on) } },
+          onKeepDays = { days -> vm.updateSettings { it.copy(backupKeepDays = days) } },
+        ),
         onStartPage = { page -> vm.updateSettings { it.copy(startPage = page) } },
         onPageOrder = { order -> vm.updateSettings { it.copy(pageOrder = order) } },
         onHiddenPages = { hidden -> vm.updateSettings { it.copy(hiddenPages = hidden) } },

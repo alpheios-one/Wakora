@@ -104,6 +104,10 @@ data class AppSettings(
    * loudly. 0 = off, the phone then rings after any failure.
    */
   val castSuccessMinutes: Int = DEFAULT_CAST_SUCCESS_MINUTES,
+  /** A backup of alarms and settings is kept in the app once a day ([BackupStore]). */
+  val autoBackup: Boolean = true,
+  /** Days the backups kept in the app stay, today included; older ones go unless kept for good. */
+  val backupKeepDays: Int = BackupStore.DEFAULT_KEEP_DAYS,
   /** Version of the app whose news were shown last; null before the first start of a version that tracks it. */
   val lastSeenVersion: String? = null,
 )

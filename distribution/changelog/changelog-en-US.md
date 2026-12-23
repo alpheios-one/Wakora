@@ -1,3 +1,6 @@
+## 0.4.18 | 2026-12-23
+- Wakora now also keeps backups in the app: at the tap of a button or automatically every day. Each is marked as automatic or made by hand and shows when it will be deleted; backups made by hand can be kept for good. Share, restore (alarms only, settings only or both) and delete by holding, as with alarms.
+
 ## 0.4.17 | 2026-12-23
 - Wakora now keeps a week's record of what happens around ringing, such as whether the cast device played and, if it switched to the fallback sound, why. This helps to clear up problems afterwards. The record stays on the phone.
 

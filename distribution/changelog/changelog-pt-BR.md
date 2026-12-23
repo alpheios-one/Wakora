@@ -1,3 +1,6 @@
+## 0.4.18 | 2026-12-23
+- O Wakora agora também guarda backups no app: com um toque ou automaticamente todo dia. Cada um indica se é automático ou feito à mão e quando será excluído; backups feitos à mão podem ser mantidos para sempre. Compartilhe, restaure (só alarmes, só configurações ou ambos) e exclua mantendo pressionado, como nos alarmes.
+
 ## 0.4.17 | 2026-12-23
 - O Wakora agora registra por uma semana o que acontece em torno do toque, por exemplo se o dispositivo de transmissão tocou e, se mudou para o som reserva, por quê. Isso ajuda a esclarecer problemas depois. O registro fica no telefone.
 

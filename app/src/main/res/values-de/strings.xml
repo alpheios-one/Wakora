@@ -326,8 +326,35 @@
     <string name="backup_saved">Sicherung gespeichert</string>
     <string name="backup_save_failed">Die Sicherung konnte nicht gespeichert werden</string>
     <string name="backup_invalid">Diese Datei ist keine gültige Wakora-Sicherung.</string>
+    <string name="restore_settings">Einstellungen</string>
+    <string name="restore_alarms">Wecker</string>
+    <string name="backup_deleted">Sicherung gelöscht</string>
+    <string name="backup_hold_hint">Zum Löschen eine Sicherung gedrückt halten.</string>
+    <string name="backup_unpin">Nicht mehr dauerhaft behalten</string>
+    <string name="backup_pin">Dauerhaft behalten</string>
+    <string name="backup_kept_for_good">dauerhaft behalten</string>
+    <string name="backup_deleted_on">wird am %1$s gelöscht</string>
+    <string name="backup_kept_title">In der App gesichert</string>
+    <string name="backup_kept_text">Wakora bewahrt Sicherungen auch in der App auf. Du kannst jede teilen oder wiederherstellen.</string>
+    <string name="backup_keep_now">Jetzt sichern</string>
+    <string name="backup_kept_saved">Sicherung in der App aufbewahrt</string>
+    <string name="backup_auto">Täglich sichern</string>
+    <string name="backup_auto_summary">Einmal am Tag hält Wakora den aktuellen Stand fest. Davon siehst du den neuesten; die älteren lassen sich aufklappen.</string>
+    <string name="backup_keep_days">Sicherungen aufbewahren (Tage)</string>
+    <string name="backup_keep_days_custom">Anzahl Tage</string>
+    <string name="backup_keep_days_hint">Gilt für automatische und von Hand erstellte Sicherungen. Eine Sicherung von Hand kannst du dauerhaft behalten: antippen und «Dauerhaft behalten» wählen.</string>
+    <string name="backup_daily">Automatisch</string>
+    <string name="backup_manual">Von Hand</string>
+    <string name="backup_none">Noch keine Sicherung in der App.</string>
+    <string name="backup_share">Teilen</string>
+    <string name="backup_share_subject">Wakora-Sicherung</string>
+    <string name="backup_actions">Sicherung vom %1$s</string>
+    <plurals name="backup_older_daily">
+        <item quantity="one">Ältere automatische Sicherung (%d)</item>
+        <item quantity="other">Ältere automatische Sicherungen (%d)</item>
+    </plurals>
     <string name="restore_title">Sicherung wiederherstellen?</string>
-    <string name="restore_text" tools:ignore="PluralsCandidate">Alle Wecker und Einstellungen auf diesem Handy werden durch die Sicherung vom %1$s ersetzt (%2$d Wecker). Das lässt sich nicht rückgängig machen.</string>
+    <string name="restore_text" tools:ignore="PluralsCandidate">Was du unten auswählst, wird auf diesem Handy durch die Sicherung vom %1$s ersetzt (%2$d Wecker). Das lässt sich nicht rückgängig machen.</string>
     <string name="restore_confirm">Ersetzen</string>
     <string name="restored">Sicherung wiederhergestellt</string>
     <string name="seconds_short">%1$d s</string>

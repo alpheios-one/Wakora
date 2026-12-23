@@ -52,6 +52,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
+import androidx.compose.runtime.LaunchedEffect
+import app.wakora.data.StoredBackup
+import app.wakora.data.BackupStore
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -92,6 +99,7 @@ import app.wakora.ui.components.impulse
 import app.wakora.ui.theme.pageIcon
 import app.wakora.ui.theme.GradientThemes
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
@@ -109,6 +117,16 @@ import app.wakora.reliability.Check
 import app.wakora.reliability.CheckResult
 import app.wakora.reliability.Reliability
 import app.wakora.reliability.Status
+import androidx.compose.material3.Checkbox
+import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.delay
+import app.wakora.ui.components.DeleteColor
+import app.wakora.ui.components.UNDO_MS
+import app.wakora.ui.components.holdToDelete
 
 private val okColor = Color(0xFF7CF29C)
 private val problemColor = Color(0xFFFF8A80)
@@ -183,7 +201,8 @@ fun SettingsScreen(
   onDeleteService: (WebhookService) -> Unit,
   onSaveBackup: (Uri, onDone: (Boolean) -> Unit) -> Unit,
   onReadBackup: (Uri, onRead: (ReadBackup?) -> Unit) -> Unit,
-  onRestoreBackup: (Backup, onDone: () -> Unit) -> Unit,
+  onRestoreBackup: (Backup, alarms: Boolean, settings: Boolean, onDone: () -> Unit) -> Unit,
+  kept: KeptBackupsUi = KeptBackupsUi(),
   onStartPage: (Page?) -> Unit,
   onPageOrder: (List<Page>) -> Unit,
   onHiddenPages: (Set<Page>) -> Unit,
@@ -656,8 +675,11 @@ fun SettingsScreen(
           }
         }
       }
+      KeptBackupsCard(settings, kept, onRestoreAsk = { restoreAsk = it })
       restoreAsk?.let { read ->
         val backup = read.backup
+        var restoreAlarms by remember(read) { mutableStateOf(true) }
+        var restoreSettings by remember(read) { mutableStateOf(true) }
         val made = runCatching {
           DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(Instant.parse(backup.createdAt).atZone(ZoneId.systemDefault()))
         }.getOrDefault(backup.createdAt)
@@ -667,6 +689,15 @@ fun SettingsScreen(
           text = {
             Column {
               Text(stringResource(R.string.restore_text, made, backup.alarms.size))
+              // What to take from the backup: the alarms, the settings or both.
+              Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp).clickable { restoreAlarms = !restoreAlarms }) {
+                Checkbox(restoreAlarms, onCheckedChange = { restoreAlarms = it })
+                Text(stringResource(R.string.restore_alarms))
+              }
+              Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { restoreSettings = !restoreSettings }) {
+                Checkbox(restoreSettings, onCheckedChange = { restoreSettings = it })
+                Text(stringResource(R.string.restore_settings))
+              }
               // Which version made it, and what that means for this one.
               val version = when {
                 read.madeWith.isBlank() -> null
@@ -678,9 +709,9 @@ fun SettingsScreen(
             }
           },
           confirmButton = {
-            TextButton(onClick = {
+            TextButton(enabled = restoreAlarms || restoreSettings, onClick = {
               restoreAsk = null
-              onRestoreBackup(backup) { Toast.makeText(context, resources.getString(R.string.restored), Toast.LENGTH_SHORT).show() }
+              onRestoreBackup(backup, restoreAlarms, restoreSettings) { Toast.makeText(context, resources.getString(R.string.restored), Toast.LENGTH_SHORT).show() }
             }) { Text(stringResource(R.string.restore_confirm)) }
           },
           dismissButton = { TextButton(onClick = { restoreAsk = null }) { Text(stringResource(R.string.cancel)) } },
@@ -1053,3 +1084,250 @@ private fun PrivacyLink(modifier: Modifier = Modifier) {
 
 private const val PRIVACY_POLICY_URL = "https://alpheios-one.github.io/Wakora/privacy/"
 
+
+/** What the page "Back up" needs for the backups kept in the app. */
+class KeptBackupsUi(
+  val list: List<StoredBackup> = emptyList(),
+  val refresh: () -> Unit = {},
+  val keepNow: (onDone: (Boolean) -> Unit) -> Unit = {},
+  val delete: (StoredBackup) -> Unit = {},
+  val pin: (StoredBackup, keep: Boolean) -> Unit = { _, _ -> },
+  val read: (StoredBackup, onRead: (ReadBackup?) -> Unit) -> Unit = { _, _ -> },
+  val onAutoBackup: (Boolean) -> Unit = {},
+  val onKeepDays: (Int) -> Unit = {},
+)
+
+/**
+ * The backups kept in the app: back up now, the daily backup and how long its older states stay, and
+ * the list. Of the daily backups only the latest is shown at first; the older ones fold out. A tap on
+ * a backup offers sharing, restoring and deleting it.
+ */
+@Composable
+private fun KeptBackupsCard(settings: AppSettings, kept: KeptBackupsUi, onRestoreAsk: (ReadBackup) -> Unit) {
+  val context = LocalContext.current
+  val resources = LocalResources.current
+  val view = LocalView.current
+  LaunchedEffect(Unit) { kept.refresh() }
+  var chosen by remember { mutableStateOf<StoredBackup?>(null) }
+  // Deleted by holding, but gone only once the time to undo it is over.
+  var deleting by remember { mutableStateOf(setOf<String>()) }
+  var olderOpen by remember { mutableStateOf(false) }
+  val format = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT) }
+  fun whenOf(b: StoredBackup) = format.format(b.createdAt.atZone(ZoneId.systemDefault()))
+  val dayFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+  // What it is and how long it stays: automatic or by hand, deleted on a day or kept for good.
+  @Composable
+  fun labelOf(b: StoredBackup): String {
+    val kind = stringResource(if (b.daily) R.string.backup_daily else R.string.backup_manual)
+    val until = b.deletedOn(settings.backupKeepDays)?.let { stringResource(R.string.backup_deleted_on, dayFormat.format(it)) }
+      ?: stringResource(R.string.backup_kept_for_good)
+    return "$kind · $until"
+  }
+
+  Column(
+    Modifier
+      .padding(top = 12.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .background(Color.Black.copy(alpha = 0.2f))
+      .padding(14.dp)
+  ) {
+    Text(stringResource(R.string.backup_kept_title), color = Color.White, fontSize = 16.sp)
+    Text(stringResource(R.string.backup_kept_text), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+    OutlinedButton(
+      onClick = {
+        view.impulse()
+        kept.keepNow { ok -> Toast.makeText(context, resources.getString(if (ok) R.string.backup_kept_saved else R.string.backup_save_failed), Toast.LENGTH_SHORT).show() }
+      },
+      modifier = Modifier.padding(top = 10.dp),
+    ) { Text(stringResource(R.string.backup_keep_now), color = Color.White) }
+
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+      Column(Modifier.weight(1f)) {
+        Text(stringResource(R.string.backup_auto), color = Color.White, fontSize = 16.sp)
+        Text(stringResource(R.string.backup_auto_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      }
+      Switch(settings.autoBackup, onCheckedChange = kept.onAutoBackup)
+    }
+    // The days to keep apply to all backups in the app, automatic or made by hand.
+    Text(stringResource(R.string.backup_keep_days), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+    KeepDaysChooser(settings.backupKeepDays, kept.onKeepDays, Modifier.padding(top = 6.dp))
+
+    val daily = kept.list.filter { it.daily }
+    val manual = kept.list.filterNot { it.daily }
+    val shown = (daily.take(1) + manual).sortedByDescending { it.createdAt }
+    if (shown.isEmpty()) {
+      Text(stringResource(R.string.backup_none), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
+    }
+    val row: @Composable (StoredBackup) -> Unit = { b ->
+      if (b.name in deleting) {
+        DeletedBackupRow(
+          b, whenOf(b),
+          onUndo = { deleting = deleting - b.name },
+          onGone = { deleting = deleting - b.name; kept.delete(b) },
+        )
+      } else {
+        KeptBackupRow(whenOf(b), labelOf(b), onDelete = { deleting = deleting + b.name }) { view.impulse(); chosen = b }
+      }
+    }
+    shown.forEach { row(it) }
+    val older = daily.drop(1)
+    if (older.isNotEmpty()) {
+      Text(
+        pluralStringResource(R.plurals.backup_older_daily, older.size, older.size),
+        color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp,
+        modifier = Modifier
+          .padding(top = 8.dp)
+          .clip(RoundedCornerShape(8.dp))
+          .clickable { view.impulse(); olderOpen = !olderOpen }
+          .padding(vertical = 6.dp, horizontal = 4.dp),
+      )
+      if (olderOpen) older.forEach { row(it) }
+    }
+    if (kept.list.isNotEmpty()) {
+      Text(stringResource(R.string.backup_hold_hint), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+    }
+  }
+
+  chosen?.let { b ->
+    AlertDialog(
+      onDismissRequest = { chosen = null },
+      title = { Text(stringResource(R.string.backup_actions, whenOf(b))) },
+      text = {
+        Column {
+          Text(labelOf(b))
+          TextButton(onClick = {
+            chosen = null
+            shareBackup(context, b, resources.getString(R.string.backup_share_subject), resources.getString(R.string.backup_share))
+          }, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.backup_share)) }
+          TextButton(onClick = {
+            chosen = null
+            kept.read(b) { read ->
+              if (read == null) Toast.makeText(context, resources.getString(R.string.backup_invalid), Toast.LENGTH_LONG).show() else onRestoreAsk(read)
+            }
+          }) { Text(stringResource(R.string.backup_restore)) }
+          // Only a backup made by hand can be kept for good; automatic ones always follow the days to keep.
+          if (!b.daily) {
+            TextButton(onClick = { chosen = null; kept.pin(b, !b.pinned) }) {
+              Text(stringResource(if (b.pinned) R.string.backup_unpin else R.string.backup_pin))
+            }
+          }
+        }
+      },
+      confirmButton = {},
+      dismissButton = { TextButton(onClick = { chosen = null }) { Text(stringResource(R.string.cancel)) } },
+    )
+  }
+}
+
+/** A backup in the list: a tap offers sharing and restoring, holding deletes it as with an alarm. */
+@Composable
+private fun KeptBackupRow(time: String, label: String, onDelete: () -> Unit, onClick: () -> Unit) {
+  val hold = remember { Animatable(0f) }
+  Row(
+    Modifier
+      .padding(top = 8.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(12.dp))
+      .background(Color.White.copy(alpha = 0.08f))
+      // Holding fills it red from the left until it is deleted.
+      .drawWithContent {
+        drawContent()
+        if (hold.value > 0f) drawRect(DeleteColor.copy(alpha = 0.45f), size = Size(size.width * hold.value, size.height))
+      }
+      .holdToDelete(hold, onDelete)
+      .combinedClickable(hapticFeedbackEnabled = false, onLongClick = {}, onClick = onClick)
+      .padding(horizontal = 12.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(time, color = Color.White, fontSize = 15.sp)
+      Text(label, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+    }
+  }
+}
+
+/** A backup just deleted by holding: crossed out, with "Undo" until it is gone. */
+@Composable
+private fun DeletedBackupRow(backup: StoredBackup, time: String, onUndo: () -> Unit, onGone: () -> Unit) {
+  val gone by rememberUpdatedState(onGone)
+  LaunchedEffect(backup.name) {
+    delay(UNDO_MS)
+    gone()
+  }
+  Row(
+    Modifier
+      .padding(top = 8.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(12.dp))
+      .background(DeleteColor.copy(alpha = 0.22f))
+      .padding(horizontal = 12.dp, vertical = 6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(time, color = Color.White.copy(alpha = 0.45f), fontSize = 15.sp, textDecoration = TextDecoration.LineThrough)
+      Text(stringResource(R.string.backup_deleted), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+    }
+    OutlinedButton(onClick = onUndo) { Text(stringResource(R.string.undo), color = Color.White) }
+  }
+}
+
+/** The days daily backups are kept: a few common choices and a field for any number. */
+@Composable
+private fun KeepDaysChooser(days: Int, onDays: (Int) -> Unit, modifier: Modifier = Modifier) {
+  val view = LocalView.current
+  var text by remember { mutableStateOf(days.toString()) }
+  Column(modifier) {
+    // Four choices share the width, so all of them fit, also with longer words.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      listOf(3, 7, 14, 30).forEach { value ->
+        val isChosen = days == value
+        Text(
+          value.toString(),
+          color = Color.White.copy(alpha = if (isChosen) 1f else 0.75f), fontSize = 14.sp,
+          fontWeight = if (isChosen) FontWeight.Medium else FontWeight.Normal,
+          maxLines = 1,
+          softWrap = false,
+          textAlign = TextAlign.Center,
+          modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = if (isChosen) 0.3f else 0.08f))
+            .clickable {
+              view.impulse()
+              text = value.toString()
+              onDays(value)
+            }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        )
+      }
+    }
+    OutlinedTextField(
+      value = text,
+      onValueChange = { input ->
+        val digits = input.filter { it.isDigit() }.take(2)
+        text = digits
+        // An empty field or 0 changes nothing until a number of days is typed.
+        digits.toIntOrNull()?.takeIf { it > 0 }?.let { onDays(it.coerceIn(1, BackupStore.MAX_KEEP_DAYS)) }
+      },
+      label = { Text(stringResource(R.string.backup_keep_days_custom)) },
+      supportingText = { Text(stringResource(R.string.backup_keep_days_hint)) },
+      singleLine = true,
+      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+      modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+    )
+  }
+}
+
+/** Offers [backup] to other apps (mail, messengers, cloud storage) through the app's file provider. */
+private fun shareBackup(context: Context, backup: StoredBackup, subject: String, chooserTitle: String) {
+  val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", backup.file)
+  val send = Intent(Intent.ACTION_SEND)
+    .setType("application/json")
+    .putExtra(Intent.EXTRA_STREAM, uri)
+    .putExtra(Intent.EXTRA_SUBJECT, subject)
+    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+  // As clip data the read grant reaches the chooser too, which shows the file before it is sent.
+  send.clipData = ClipData.newRawUri(backup.name, uri)
+  context.startActivity(Intent.createChooser(send, chooserTitle).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+}
