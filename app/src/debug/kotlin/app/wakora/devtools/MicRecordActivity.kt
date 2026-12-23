@@ -45,7 +45,7 @@ class MicRecordActivity : Activity() {
     val rate = 16_000
     val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
     @Suppress("MissingPermission")
-    val rec = AudioRecord(MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
+    val rec = AudioRecord(MediaRecorder.AudioSource.UNPROCESSED, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
     val dir = File(filesDir, "mic").apply { mkdirs() }
     val buffer = ByteArray(3200)
     rec.startRecording()
