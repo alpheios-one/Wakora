@@ -32,11 +32,11 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
    Watch for it again.
 7. **Testers Community:** the paid test run for the 12-tester requirement continues. The
    suggestions from its reports of 22.12.2026 are done.
-8. **Development interface: "try it now" over adb** (asked for on 24.12.2026): a command in
-   `tools/wakora-dev.sh` that rings an alarm at once as "Try it now" in the alarm editor does, so
-   tests of the ring (sound, cast device, clock video) need no alarm set minutes ahead.
 
 ## Done
+
+- **24.12.2026:** the development interface rings an alarm at once, as "Try it now" in the alarm
+  editor does (`tools/wakora-dev.sh try <id>`), so tests of the ring need no alarm set ahead.
 
 Versions 0.4.0 to 0.4.22 were built between 21.12. and 23.12.2026; see
 [`distribution/changelog`](../../distribution/changelog) and pull requests #14 to #37.
