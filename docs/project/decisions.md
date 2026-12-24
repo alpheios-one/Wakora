@@ -55,7 +55,8 @@ say so.
   (SIL Open Font License 1.1, no reserved font name; cut down to the digits and renamed "Wakora Clock
   Digits", licence in `app/src/main/assets/licenses`), dark grey cards with a light lower edge and
   a fine slit. Sizes and colours were measured on photos of the display showing its own clock and
-  then a test picture cast from a computer, until both matched within a few pixels.
+  then a test picture cast from a computer, until both matched within a few pixels. The lower edge
+  narrows and fades into the card in the rounded corners, measured with the camera close up.
 - **24.12.2026:** A cast device without a screen gets the sound alone; whether it has one is
   learned when the phone first connects to it, and from then on nothing starts ahead of its ring.
 - **22.12.2026:** Rejected: ringing the phone as well when only the radio stream fails; the cast
