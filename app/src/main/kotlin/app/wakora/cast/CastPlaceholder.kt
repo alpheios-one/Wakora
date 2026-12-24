@@ -315,7 +315,11 @@ class CastPlaceholder(
   private fun ended() {
     if (finished) return
     EventLog.i(TAG, "Ended on the device")
+    val c = client
     release(closeServerAfterMs = 0L)
+    // A pause leaves the paused picture with its play button on the device: close it there.
+    try { c?.stop() } catch (_: Exception) { }
+    castContext?.sessionManager?.endCurrentSession(true)
     listener.onEndedOnDevice()
   }
 
