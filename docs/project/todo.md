@@ -42,5 +42,6 @@ start 45 s ahead and hand-over to the ring with the sound on time (microphone: w
 pause on the Hub = snooze with the clock ahead of the snoozed ring, stop by voice, device unplugged,
 without a charger sound only, the kinds of charger, growing louder with the video, the screen
 turned on for the search. On 24.12.2026: the early-dismiss window with the clock, ended by pause
-on the Hub (the clock leaves the Hub, no start ahead, no ring). Still to do: code review, draft
-pull request and the maintainer's check.
+on the Hub (the clock leaves the Hub, no start ahead, no ring); after the code review, planning
+the alarm anew while the clock runs ahead keeps the clock, and the ring takes it over on time.
+Still to do: draft pull request and the maintainer's check.
