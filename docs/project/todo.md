@@ -46,5 +46,7 @@ pause on the Hub = snooze with the clock ahead of the snoozed ring, stop by voic
 without a charger sound only, the kinds of charger, growing louder with the video, the screen
 turned on for the search. On 24.12.2026: the early-dismiss window with the clock, ended by pause
 on the Hub (the clock leaves the Hub, no start ahead, no ring); after the code review, planning
-the alarm anew while the clock runs ahead keeps the clock, and the ring takes it over on time.
-Still to do: draft pull request and the maintainer's check.
+the alarm anew while the clock runs ahead keeps the clock, and the ring takes it over on time;
+the clock's look matched to the display's own clock on photos (pictures drawn by the phone, cast
+from a computer). Still to do: one live run of the clock video with the new look, draft pull
+request and the maintainer's check.

@@ -60,15 +60,17 @@ class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) 
     val card = createBitmap(cardW, cardH)
     val c = Canvas(card)
     c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, cardW.toFloat(), cardH.toFloat()), radius, radius, Path.Direction.CW) })
-    c.drawColor(BOTTOM)
+    // The light lower edge of the card runs along the bottom and up around both rounded corners:
+    // the card's face lies on it, shorter by the edge and rounded the same.
+    c.drawColor(EDGE)
+    paint.color = BOTTOM
+    c.drawRoundRect(RectF(0f, 0f, cardW.toFloat(), cardH - EDGE_HEIGHT * scale), radius, radius, paint)
     paint.color = TOP
     c.drawRect(0f, 0f, cardW.toFloat(), half.toFloat(), paint)
     if (text.isNotEmpty()) c.drawText(text, cardW / 2f, baseline, digitPaint)
-    // The slit between the two leaves, and the light lower edge of the card.
+    // The slit between the two leaves.
     paint.color = SLIT
     c.drawRect(0f, half - 1f, cardW.toFloat(), half + 1f, paint)
-    paint.color = EDGE
-    c.drawRect(0f, cardH - EDGE_HEIGHT * scale, cardW.toFloat(), cardH.toFloat(), paint)
     val pair = Bitmap.createBitmap(card, 0, 0, cardW, half) to Bitmap.createBitmap(card, 0, half, cardW, cardH - half)
     card.recycle()
     pair

@@ -44,6 +44,15 @@ debug build allows plain HTTP to localhost only).
 - Before `input tap`, check which app is in front; the maintainer may be using the phone.
 - `pm clear` is not permitted on the test phone; reinstall instead.
 
+## The clock video's look
+
+- The test app draws one picture of the clock video in the background, with no screen and no cast
+  device: `adb shell am broadcast -f 0x20 -n app.wakora.debug/app.wakora.devtools.ClockFrameReceiver --es time 09:30`,
+  then `adb exec-out run-as app.wakora.debug cat files/clock/0930.png > clock.png`.
+- To compare it with the smart display's own clock, cast the picture from a computer to the display
+  (Default Media Receiver, `image/png`) and photograph both with the same camera. A smart display
+  adjusts its brightness to the room, so colours in photos taken minutes apart differ by about 10 %.
+
 ## Working with the maintainer
 
 - Set test alarms as close as possible: about 1 minute ahead, about 2 minutes for restart tests.
