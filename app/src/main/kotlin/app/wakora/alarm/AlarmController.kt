@@ -141,6 +141,8 @@ class AlarmController(
     if (System.currentTimeMillis() > ringAtMillis - EARLY_DISMISS_MARGIN_MS) return@withLock false
     val alarm = repository.get(id) ?: return@withLock false
     scheduler.cancel(id, keepSnooze = true)
+    // The clock video ahead of this ring goes too, unless it belongs to a snooze that is kept.
+    if (alarm.snoozedUntil == null) scheduler.cancelPreroll(id)
     if (!alarm.isRepeating) {
       repository.update(alarm.copy(enabled = false))
     } else {

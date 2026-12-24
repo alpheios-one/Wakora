@@ -4,7 +4,9 @@ import app.wakora.data.Alarm
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NextAlarmCalculatorTest {
@@ -139,5 +141,36 @@ class NextAlarmCalculatorTest {
   fun skippedRing_inThePast_changesNothing() {
     val alarm = Alarm(id = 1, hour = 7, minute = 0, days = (1..7).toSet(), skippedRingAt = at(2026, 12, 14, 7, 0).toInstant().toEpochMilli())
     assertEquals(at(2026, 12, 15, 7, 0), NextAlarmCalculator.next(alarm, at(2026, 12, 15, 6, 45)))
+  }
+
+  private fun millis(at: ZonedDateTime) = at.toInstant().toEpochMilli()
+
+  @Test
+  fun ringsAt_theNextRing() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 0)
+    assertTrue(NextAlarmCalculator.ringsAt(alarm, millis(at(2026, 12, 15, 7, 0)), at(2026, 12, 15, 6, 59)))
+  }
+
+  @Test
+  fun ringsAt_notOnceDismissedEarly() {
+    // One-time alarm dismissed early: switched off, so a clock video left over for it does nothing.
+    val off = Alarm(id = 1, hour = 7, minute = 0, enabled = false)
+    assertFalse(NextAlarmCalculator.ringsAt(off, millis(at(2026, 12, 15, 7, 0)), at(2026, 12, 15, 6, 59)))
+    // Repeating alarm dismissed early: that ring is skipped.
+    val skipped = Alarm(id = 1, hour = 7, minute = 0, days = (1..7).toSet(), skippedRingAt = millis(at(2026, 12, 15, 7, 0)))
+    assertFalse(NextAlarmCalculator.ringsAt(skipped, millis(at(2026, 12, 15, 7, 0)), at(2026, 12, 15, 6, 59)))
+  }
+
+  @Test
+  fun ringsAt_notAfterTheTimeWasChanged() {
+    val alarm = Alarm(id = 1, hour = 7, minute = 30)
+    assertFalse(NextAlarmCalculator.ringsAt(alarm, millis(at(2026, 12, 15, 7, 0)), at(2026, 12, 15, 6, 59)))
+  }
+
+  @Test
+  fun ringsAt_theEndOfASnooze() {
+    val end = millis(at(2026, 12, 15, 7, 10))
+    val alarm = Alarm(id = 1, hour = 7, minute = 0, enabled = false, snoozedUntil = end)
+    assertTrue(NextAlarmCalculator.ringsAt(alarm, end, at(2026, 12, 15, 7, 9)))
   }
 }

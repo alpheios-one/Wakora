@@ -38,5 +38,9 @@ object NextAlarmCalculator {
     return (alarms.mapNotNull { next(it, now) } + snoozes).minOrNull()
   }
 
+  /** Whether [alarm] still rings at [atMillis], seen from [now]: as its next ring or as the end of its snooze. */
+  fun ringsAt(alarm: Alarm, atMillis: Long, now: ZonedDateTime): Boolean =
+    alarm.snoozedUntil == atMillis || next(alarm, now)?.toInstant()?.toEpochMilli() == atMillis
+
   private fun Alarm.skips(at: ZonedDateTime) = skippedRingAt == at.toInstant().toEpochMilli()
 }

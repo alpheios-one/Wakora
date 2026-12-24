@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.ZonedDateTime
 
 /** Receives the exact system alarms set by [AlarmScheduler]. */
 class AlarmEventReceiver : BroadcastReceiver() {
@@ -78,6 +79,9 @@ class AlarmEventReceiver : BroadcastReceiver() {
             val power = PhonePower.source(context)
             when {
               alarm?.castDeviceId == null || !on -> Unit
+              // A preroll left over from a ring that was dismissed early or moved does nothing.
+              !NextAlarmCalculator.ringsAt(alarm, ringAt, ZonedDateTime.now()) ->
+                EventLog.i(TAG, "Alarm $alarmId no longer rings at that time: no clock video ahead")
               power == null -> EventLog.i(TAG, "Phone not on a charger: no clock video ahead of alarm $alarmId")
               else -> {
                 EventLog.i(TAG, "Phone on $power: clock video starts ahead of alarm $alarmId")
