@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import app.wakora.alarm.AlarmRingService
 import app.wakora.data.Changelog
 import app.wakora.wakora
 import java.io.FileNotFoundException
@@ -26,6 +27,8 @@ import kotlinx.coroutines.runBlocking
  * - `content write --uri content://<app id>.dev/settings < settings.json`: replaces the settings as
  *   the settings screen saves them.
  * - `content delete --uri content://<app id>.dev/alarm/<id>`: deletes an alarm as the list does.
+ * - `echo <id> | content write --uri content://<app id>.dev/try`: rings an alarm now with all its
+ *   settings, as "Try it now" in the alarm editor does; nothing about the alarm changes.
  *
  * Every change goes through the same code as the screen, so it is planned and stored the same way,
  * and is noted in the [EventLog].
@@ -47,7 +50,8 @@ class DevProvider : ContentProvider() {
       val apply: (String) -> Unit = when (path.firstOrNull()) {
         "alarm" -> ::saveAlarm
         "settings" -> ::saveSettings
-        else -> throw FileNotFoundException("Unknown: ${uri.path}; write alarm or settings")
+        "try" -> ::tryNow
+        else -> throw FileNotFoundException("Unknown: ${uri.path}; write alarm, settings or try")
       }
       receive(apply)
     }
@@ -89,6 +93,14 @@ class DevProvider : ContentProvider() {
     val app = checkNotNull(context).wakora
     runBlocking { app.settings.update { DevStates.decodeSettings(text, it) } }
     EventLog.i(TAG, "Settings saved through the development interface")
+  }
+
+  private fun tryNow(text: String) {
+    val context = checkNotNull(context)
+    val id = requireNotNull(text.trim().toIntOrNull()) { "Write the id of an alarm to try" }
+    if (runBlocking { context.wakora.repository.get(id) } == null) return EventLog.w(TAG, "Alarm $id to try not found")
+    EventLog.i(TAG, "Alarm $id tried now through the development interface")
+    AlarmRingService.tryOut(context, id)
   }
 
   /** A pipe the caller reads [text] from. */
