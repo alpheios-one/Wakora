@@ -19,18 +19,19 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * Draws the flip clock shown on a cast device: two cards (hours and minutes) on black with white
- * digits. When the minute changes, the old upper half falls over the hinge towards the viewer, in
+ * Draws the flip clock shown on a cast device: two dark grey cards (hours and minutes) on black with
+ * white digits, laid out like a smart display's own clock. When the minute changes, the old upper half falls over the hinge towards the viewer, in
  * perspective and slanted, slightly see-through while upright, and the new lower half lands.
  */
-class FlipClockPainter(width: Int, private val height: Int) {
+class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) {
+  // Sizes are given for a height of 720; measured on a smart display's own clock (photos of 24.12.2026).
   private val scale = height / 720f
-  private val marginX = 24 * scale
-  private val marginY = 24 * scale
-  private val gap = max(2f, 12 * scale)
-  private val radius = 22 * scale
+  private val marginX = MARGIN_X * scale
+  private val marginTop = MARGIN_TOP * scale
+  private val gap = max(2f, GAP * scale)
+  private val radius = RADIUS * scale
   private val cardW = ((width - 2 * marginX - gap) / 2).toInt()
-  private val cardH = (height - 2 * marginY).toInt()
+  private val cardH = (height - marginTop - MARGIN_BOTTOM * scale).toInt()
   private val half = cardH / 2
   private val cardX = floatArrayOf(marginX, marginX + cardW + gap)
   private val focal = PERSPECTIVE * half
@@ -38,11 +39,11 @@ class FlipClockPainter(width: Int, private val height: Int) {
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
   private val digitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     color = DIGIT
-    typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+    this.typeface = typeface
     textAlign = Paint.Align.CENTER
     textScaleX = SCALE_X
-    // Digits are about 0.716 of the font size high.
-    textSize = cardH * DIGIT_HEIGHT / 0.716f
+    letterSpacing = LETTER_SPACING
+    textSize = cardH * DIGIT_HEIGHT / DIGIT_EM
   }
   private val baseline: Float = Rect().let {
     digitPaint.getTextBounds("0123456789", 0, 10, it)
@@ -63,9 +64,11 @@ class FlipClockPainter(width: Int, private val height: Int) {
     paint.color = TOP
     c.drawRect(0f, 0f, cardW.toFloat(), half.toFloat(), paint)
     if (text.isNotEmpty()) c.drawText(text, cardW / 2f, baseline, digitPaint)
-    // The slit between the two leaves.
-    paint.color = BACKGROUND
+    // The slit between the two leaves, and the light lower edge of the card.
+    paint.color = SLIT
     c.drawRect(0f, half - 1f, cardW.toFloat(), half + 1f, paint)
+    paint.color = EDGE
+    c.drawRect(0f, cardH - EDGE_HEIGHT * scale, cardW.toFloat(), cardH.toFloat(), paint)
     val pair = Bitmap.createBitmap(card, 0, 0, cardW, half) to Bitmap.createBitmap(card, 0, half, cardW, cardH - half)
     card.recycle()
     pair
@@ -98,7 +101,7 @@ class FlipClockPainter(width: Int, private val height: Int) {
 
   private fun drawCard(canvas: Canvas, index: Int, text: String, old: String?, p: Double) {
     val x = cardX[index]
-    val y = marginY
+    val y = marginTop
     val hinge = y + half
     val (newTop, newBottom) = halvesOf(text)
     paint.alpha = 255
@@ -164,11 +167,23 @@ class FlipClockPainter(width: Int, private val height: Int) {
   companion object {
     // Colours as measured on a smart display at night: black, two dark greys, near white.
     private const val BACKGROUND = 0xFF000000.toInt()
-    private const val TOP = 0xFF0D0D0F.toInt()
-    private const val BOTTOM = 0xFF0B0B0D.toInt()
+    private const val TOP = 0xFF212428.toInt()
+    private const val BOTTOM = 0xFF212428.toInt()
+    private const val SLIT = 0xFF121316.toInt()
+    private const val EDGE = 0xFF424848.toInt()
     private const val DIGIT = 0xFFFAFAFA.toInt()
-    private const val DIGIT_HEIGHT = 0.41f
-    private const val SCALE_X = 0.85f
+    private const val MARGIN_X = 26.4f
+    private const val MARGIN_TOP = 30.6f
+    private const val MARGIN_BOTTOM = 27.6f
+    private const val GAP = 28.8f
+    private const val RADIUS = 14.4f
+    private const val EDGE_HEIGHT = 3.6f
+    /** Height of the digits as part of the card. */
+    private const val DIGIT_HEIGHT = 0.42f
+    /** Height of the digits of the clock font (res/font/wakora_clock_digits) as part of the font size. */
+    private const val DIGIT_EM = 0.732f
+    private const val SCALE_X = 1.04f
+    private const val LETTER_SPACING = -0.05f
     const val FLIP_SECONDS = 0.30
     private const val FALL = 0.33
     private const val SHEAR = 0.6
