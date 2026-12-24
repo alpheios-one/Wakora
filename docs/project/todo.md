@@ -41,5 +41,6 @@ not pushed yet. Tested on the device on 23.12.2026: clock with radio and with th
 start 45 s ahead and hand-over to the ring with the sound on time (microphone: within 0.4 s),
 pause on the Hub = snooze with the clock ahead of the snoozed ring, stop by voice, device unplugged,
 without a charger sound only, the kinds of charger, growing louder with the video, the screen
-turned on for the search. Still to do: the early-dismiss window with the clock (with the screen
-turned on), then code review, draft pull request and the maintainer's check.
+turned on for the search. On 24.12.2026: the early-dismiss window with the clock, ended by pause
+on the Hub (the clock leaves the Hub, no start ahead, no ring). Still to do: code review, draft
+pull request and the maintainer's check.
