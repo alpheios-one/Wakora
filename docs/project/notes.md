@@ -9,6 +9,9 @@ Findings that cost time to learn and are not obvious from the code.
 - With video (a live HLS stream from the phone) the same display shows pause and skip 30 s back
   and forward, still no stop button. Pause arrives as paused, a skip as a short pause and play
   again; the live window is a few seconds, so a skip changes nothing. Probe of 23.12.2026.
+- The display itself only knows pause; snoozing is Wakora's reading of it: pause while ringing
+  snoozes, pause in the early-dismiss window ends the alarm early. After a pause Wakora closes the
+  playback on the device, or the paused picture stays with a play button (seen on 24.12.2026).
 - The Default Media Receiver plays live HLS from the phone (MPEG-TS, H.264 and AAC) once the
   playlist allows any origin (CORS). The device takes about 5 s from loading to playing.
 - A device that loses power is reported by the Cast library only after about 25 s (suspended) and
