@@ -4,8 +4,9 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Versions (as of 24.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.22 (version code 68), since 23.12.2026
-- **Waiting for Google's review:** 0.4.23 (version code 109), together with the store listing
+- **Live in the closed test "Alpha":** 0.4.23 (version code 109), approved on 24.12.2026 together
+  with the store listing
+- **Waiting for Google's review:** nothing
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
   application is around 04.01.2027.
 
@@ -13,8 +14,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 1. **Store listing:** the full descriptions of
    [`distribution/listing`](../../distribution/listing) were entered in the Play Console in all six
-   languages on 24.12.2026 (backups, webhook overlap hint, flip clock) and sent for review with
-   0.4.23. After the next change to the listing, enter it again from the files.
+   languages on 24.12.2026 (backups, webhook overlap hint, flip clock) and approved with 0.4.23.
+   After the next change to the listing, enter it again from the files.
 2. **Apply for production access**, from around 04.01.2027:
    - Questionnaire of 10 questions, each answered with at least 250-300 characters; mention the
      number of builds and the real changes.
@@ -41,7 +42,7 @@ Versions 0.4.0 to 0.4.22 were built between 21.12. and 23.12.2026; see
 [`distribution/changelog`](../../distribution/changelog) and pull requests #14 to #37.
 
 0.4.23 (flip clock video on cast devices while charging) was merged on 24.12.2026 in pull request
-#40 and uploaded to the closed test. Tested on the device on 23.12.2026: clock with radio and with the fallback sound,
+#40 and approved by Google the same day. Tested on the device on 23.12.2026: clock with radio and with the fallback sound,
 start 45 s ahead and hand-over to the ring with the sound on time (microphone: within 0.4 s),
 pause on the Hub = snooze with the clock ahead of the snoozed ring, stop by voice, device unplugged,
 without a charger sound only, the kinds of charger, growing louder with the video, the screen
