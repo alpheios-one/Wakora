@@ -7,6 +7,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
 import java.time.ZonedDateTime
@@ -23,7 +25,16 @@ import kotlin.math.sin
  * white digits, laid out like a smart display's own clock. When the minute changes, the old upper half falls over the hinge towards the viewer, in
  * perspective and slanted, slightly see-through while upright, and the new lower half lands.
  */
-class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) {
+class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface, videoRange: Boolean = true) {
+  // Colours in video range (black 16, white 235) unless [videoRange] is false (a picture): the
+  // encoder marks its output as full range, but a smart display ignores that and reads it as video
+  // range, which turned the dark grey cards almost black (stream checked on 24.12.2026).
+  private val background = tone(BACKGROUND, videoRange)
+  private val top = tone(TOP, videoRange)
+  private val bottom = tone(BOTTOM, videoRange)
+  private val slit = tone(SLIT, videoRange)
+  private val edge = tone(EDGE, videoRange)
+  private val digit = tone(DIGIT, videoRange)
   // Sizes are given for a height of 720; measured on a smart display's own clock (photos of 24.12.2026).
   private val scale = height / 720f
   private val marginX = MARGIN_X * scale
@@ -38,7 +49,7 @@ class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) 
 
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
   private val digitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    color = DIGIT
+    color = digit
     this.typeface = typeface
     textAlign = Paint.Align.CENTER
     textScaleX = SCALE_X
@@ -48,6 +59,11 @@ class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) 
   private val baseline: Float = Rect().let {
     digitPaint.getTextBounds("0123456789", 0, 10, it)
     cardH / 2f - it.exactCenterY()
+  }
+  private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    val fade = (EDGE_FADE * radius / cardW).coerceIn(0f, 0.5f)
+    val clear = edge and 0x00FFFFFF
+    shader = LinearGradient(0f, 0f, cardW.toFloat(), 0f, intArrayOf(clear, edge, edge, clear), floatArrayOf(0f, fade, 1 - fade, 1f), Shader.TileMode.CLAMP)
   }
   private val halves = HashMap<String, Pair<Bitmap, Bitmap>>()
   private val matrix = Matrix()
@@ -60,16 +76,16 @@ class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) 
     val card = createBitmap(cardW, cardH)
     val c = Canvas(card)
     c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, cardW.toFloat(), cardH.toFloat()), radius, radius, Path.Direction.CW) })
-    // The light lower edge of the card runs along the bottom and up around both rounded corners:
-    // the card's face lies on it, shorter by the edge and rounded the same.
-    c.drawColor(EDGE)
-    paint.color = BOTTOM
+    // The light lower edge of the card runs along the bottom and fades out in the rounded corners,
+    // which makes the card look thick: the card's face lies on it, shorter by the edge.
+    c.drawRect(0f, cardH - radius - EDGE_HEIGHT * scale, cardW.toFloat(), cardH.toFloat(), edgePaint)
+    paint.color = bottom
     c.drawRoundRect(RectF(0f, 0f, cardW.toFloat(), cardH - EDGE_HEIGHT * scale), radius, radius, paint)
-    paint.color = TOP
+    paint.color = top
     c.drawRect(0f, 0f, cardW.toFloat(), half.toFloat(), paint)
     if (text.isNotEmpty()) c.drawText(text, cardW / 2f, baseline, digitPaint)
     // The slit between the two leaves.
-    paint.color = SLIT
+    paint.color = slit
     c.drawRect(0f, half - 1f, cardW.toFloat(), half + 1f, paint)
     val pair = Bitmap.createBitmap(card, 0, 0, cardW, half) to Bitmap.createBitmap(card, 0, half, cardW, cardH - half)
     card.recycle()
@@ -85,7 +101,7 @@ class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) 
   }
 
   fun draw(canvas: Canvas, now: ZonedDateTime) {
-    canvas.drawColor(BACKGROUND)
+    canvas.drawColor(background)
     val second = now.second + now.nano / 1e9
     val hours = "%02d".format(now.hour)
     val minutes = "%02d".format(now.minute)
@@ -169,6 +185,13 @@ class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) 
   companion object {
     // Colours as measured on a smart display at night: black, two dark greys, near white.
     private const val BACKGROUND = 0xFF000000.toInt()
+
+    /** [color] squeezed into video range (each channel 16 to 235), or as it is. */
+    fun tone(color: Int, videoRange: Boolean): Int {
+      if (!videoRange) return color
+      fun ch(shift: Int) = (16 + ((color ushr shift) and 0xFF) * 219 / 255) shl shift
+      return (color and 0xFF000000.toInt()) or ch(16) or ch(8) or ch(0)
+    }
     private const val TOP = 0xFF212428.toInt()
     private const val BOTTOM = 0xFF212428.toInt()
     private const val SLIT = 0xFF121316.toInt()
@@ -180,6 +203,8 @@ class FlipClockPainter(width: Int, private val height: Int, typeface: Typeface) 
     private const val GAP = 28.8f
     private const val RADIUS = 14.4f
     private const val EDGE_HEIGHT = 3.6f
+    /** Over this part of the corner radius the lower edge fades out at both ends. */
+    private const val EDGE_FADE = 0.4f
     /** Height of the digits as part of the card. */
     private const val DIGIT_HEIGHT = 0.42f
     /** Height of the digits of the clock font (res/font/wakora_clock_digits) as part of the font size. */

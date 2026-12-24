@@ -160,4 +160,14 @@ class ClockVideoPartsTest {
     assertEquals(PI, FlipClockPainter.angle(1.0), 1e-9)
     assertTrue(FlipClockPainter.angle(0.5) > PI / 2)
   }
+
+  @Test
+  fun colours_squeezedIntoVideoRange() {
+    // A smart display reads the video as video range: black is 16, white 235.
+    assertEquals(0xFF101010.toInt(), FlipClockPainter.tone(0xFF000000.toInt(), videoRange = true))
+    assertEquals(0xFFEBEBEB.toInt(), FlipClockPainter.tone(0xFFFFFFFF.toInt(), videoRange = true))
+    assertEquals(0xFF2C2E32.toInt(), FlipClockPainter.tone(0xFF212428.toInt(), videoRange = true))
+    // A picture keeps its colours.
+    assertEquals(0xFF212428.toInt(), FlipClockPainter.tone(0xFF212428.toInt(), videoRange = false))
+  }
 }

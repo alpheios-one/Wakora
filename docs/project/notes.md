@@ -28,6 +28,12 @@ Findings that cost time to learn and are not obvious from the code.
   wireless chargers are reported within seconds of laying the phone down or taking it away.
 - "Hey Google, stop" arrives as a session end with code 2055, which `CastStatusCodes` does not
   list; Wakora names it `CastDevices.STOPPED_BY_VOICE`.
+- The phone's video encoder (MediaTek) marks its output as full range (`color_range=pc`) and
+  ignores `KEY_COLOR_RANGE`; a Nest Hub ignores that mark and shows the video as video range, so
+  dark greys come out near black. The clock is therefore drawn in video range (16 to 235), while
+  pictures (PNG) keep full range (stream checked with ffprobe on 24.12.2026).
+- While it plays a live stream, a Nest Hub reports its position in steps of about 5 s; the measured
+  delay of the clock video swings between about 10 and 15 s with it (24.12.2026).
 - Only one alarm may hold a cast device at a time: the early-dismiss window of a later alarm waits
   while another alarm rings on the same device (`CastWindowGate`).
 

@@ -26,7 +26,7 @@ class ClockFrameReceiver : BroadcastReceiver() {
     val width = intent.getIntExtra("width", 1024)
     val height = intent.getIntExtra("height", 600)
     val typeface = try { ResourcesCompat.getFont(context, R.font.wakora_clock_digits) } catch (_: Exception) { null } ?: Typeface.SANS_SERIF
-    val painter = FlipClockPainter(width, height, typeface)
+    val painter = FlipClockPainter(width, height, typeface, videoRange = false)
     val bitmap = createBitmap(width, height)
     // A moment well after the flip, so the picture shows the cards at rest.
     painter.draw(Canvas(bitmap), ZonedDateTime.of(2026, 12, 24, h, m, 20, 0, ZoneId.systemDefault()))
