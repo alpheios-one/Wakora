@@ -48,5 +48,5 @@ turned on for the search. On 24.12.2026: the early-dismiss window with the clock
 on the Hub (the clock leaves the Hub, no start ahead, no ring); after the code review, planning
 the alarm anew while the clock runs ahead keeps the clock, and the ring takes it over on time;
 the clock's look matched to the display's own clock on photos (pictures drawn by the phone, cast
-from a computer). Still to do: one live run of the clock video with the new look, draft pull
-request and the maintainer's check.
+from a computer), and in a live run of the video. Still to do: draft pull request and the
+maintainer's check.
