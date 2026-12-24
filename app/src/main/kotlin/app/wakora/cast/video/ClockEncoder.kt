@@ -1,5 +1,6 @@
 package app.wakora.cast.video
 
+import android.graphics.Typeface
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
@@ -24,6 +25,7 @@ class ClockEncoder private constructor(
   val height: Int,
   private val muxer: TsMuxer,
   private val ticks: (Long) -> Long,
+  private val typeface: Typeface,
   private val onFailed: (String) -> Unit,
 ) {
   @Volatile private var running = true
@@ -38,7 +40,7 @@ class ClockEncoder private constructor(
   }
 
   private fun paint() {
-    val painter = FlipClockPainter(width, height)
+    val painter = FlipClockPainter(width, height, typeface)
     val zone = ZoneId.systemDefault()
     val wall0 = System.currentTimeMillis()
     val t0 = System.nanoTime()
@@ -122,7 +124,7 @@ class ClockEncoder private constructor(
     private const val BITRATE = 900_000
 
     /** A started encoder, or null if the phone has none that works. */
-    fun start(muxer: TsMuxer, ticks: (Long) -> Long, onFailed: (String) -> Unit): ClockEncoder? {
+    fun start(muxer: TsMuxer, ticks: (Long) -> Long, typeface: Typeface, onFailed: (String) -> Unit): ClockEncoder? {
       val type = MediaFormat.MIMETYPE_VIDEO_AVC
       val infos = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
         .filter { info -> info.isEncoder && info.supportedTypes.any { it.equals(type, ignoreCase = true) } }
@@ -149,7 +151,7 @@ class ClockEncoder private constructor(
           }
         }
         return try {
-          ClockEncoder(codec, WIDTH, height, muxer, ticks, onFailed).also { Log.i(TAG, "Encoder ${info.name}, ${WIDTH}x$height") }
+          ClockEncoder(codec, WIDTH, height, muxer, ticks, typeface, onFailed).also { Log.i(TAG, "Encoder ${info.name}, ${WIDTH}x$height") }
         } catch (e: Exception) {
           Log.w(TAG, "Encoder ${info.name} did not start", e)
           codec.release()

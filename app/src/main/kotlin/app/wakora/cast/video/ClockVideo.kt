@@ -1,12 +1,15 @@
 package app.wakora.cast.video
 
 import android.content.Context
+import android.graphics.Typeface
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import androidx.core.content.res.ResourcesCompat
+import app.wakora.R
 import app.wakora.cast.LocalAudioServer
 import app.wakora.diagnostics.EventLog
 import java.util.concurrent.ArrayBlockingQueue
@@ -77,6 +80,10 @@ class ClockVideo(private val context: Context, listener: Listener) {
   private var readyLogged = false
 
   /** 90 kHz ticks since this video began, one second ahead so nothing is negative. */
+  /** The digits of the clock (Google Sans, licence in assets/licenses); the phone's own font if they cannot be read. */
+  private fun digits(): Typeface =
+    try { ResourcesCompat.getFont(context, R.font.wakora_clock_digits) } catch (_: Exception) { null } ?: Typeface.SANS_SERIF
+
   private fun ticks(nanos: Long): Long = (nanos - baseNs) * 9 / 100_000 + 90_000
 
   /** Starts making the video with [sound] (null = silence). False if that cannot work here. */
@@ -86,7 +93,7 @@ class ClockVideo(private val context: Context, listener: Listener) {
       store.add(seconds, data)
       android.util.Log.d(TAG, "Segment ${store.count() - 1}: %.2f s, ${data.size / 1024} KB".format(java.util.Locale.ROOT, seconds))
     }
-    val enc = ClockEncoder.start(muxer, ::ticks) { reason -> handler.post { videoFailed(reason) } } ?: return false
+    val enc = ClockEncoder.start(muxer, ::ticks, digits()) { reason -> handler.post { videoFailed(reason) } } ?: return false
     encoder = enc
     server = try { HlsServer(address, store) } catch (e: Exception) {
       EventLog.w(TAG, "Cannot serve the clock video", e)

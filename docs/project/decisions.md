@@ -51,6 +51,13 @@ say so.
   while the device answers, the sound alone on the device as without video; if the device is gone,
   the phone rings as before, or the alarm ends quietly after it played long enough. A failing radio
   under the video is replaced by the fallback sound in the same video.
+- **24.12.2026:** The clock video looks like the smart display's own clock: digits in Google Sans
+  (SIL Open Font License 1.1, no reserved font name; cut down to the digits and renamed "Wakora Clock
+  Digits", licence in `app/src/main/assets/licenses`), dark grey cards with a light lower edge and
+  a fine slit. Sizes and colours were measured on photos of the display showing its own clock and
+  then a test picture cast from a computer, until both matched within a few pixels.
+- **24.12.2026:** A cast device without a screen gets the sound alone; whether it has one is
+  learned when the phone first connects to it, and from then on nothing starts ahead of its ring.
 - **22.12.2026:** Rejected: ringing the phone as well when only the radio stream fails; the cast
   device plays the fallback sound instead.
 - **22.12.2026:** After an update, stored alarms and settings go through the same upgrade steps
