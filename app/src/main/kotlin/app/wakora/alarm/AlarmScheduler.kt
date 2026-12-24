@@ -69,10 +69,11 @@ class AlarmScheduler(private val context: Context) {
     // ahead when the alarm rings. Whether the phone is on a charger is checked when it fires.
     if (alarm.castDeviceId != null && clockVideo()) {
       val startMillis = ringMillis - CLOCK_PREROLL_MS
-      if (startMillis > nowMillis) setAlarmClock(startMillis, prerollIntent(alarm.id, startMillis, ringMillis, PendingIntent.FLAG_UPDATE_CURRENT)!!)
+      if (startMillis > nowMillis) setAlarmClock(startMillis, prerollIntent(alarm.id, startMillis, ringMillis, PendingIntent.FLAG_UPDATE_CURRENT, snooze = false)!!)
     } else {
-      // Switched off or no longer on a cast device: the start ahead goes, so the status bar shows the ring.
-      cancelPreroll(alarm.id)
+      // Switched off or no longer on a cast device: the starts ahead go, so the status bar shows the ring.
+      cancelPreroll(alarm.id, snooze = false)
+      cancelPreroll(alarm.id, snooze = true)
     }
 
     if (alarm.gentleWake) {
@@ -111,10 +112,11 @@ class AlarmScheduler(private val context: Context) {
     )
     // The snoozed ring gets its clock video ahead too; the receiver checks the alarm's cast device.
     val startMillis = atMillis - CLOCK_PREROLL_MS
-    if (clockVideo() && startMillis > System.currentTimeMillis()) setAlarmClock(startMillis, prerollIntent(alarmId, startMillis, atMillis, PendingIntent.FLAG_UPDATE_CURRENT)!!)
+    if (clockVideo() && startMillis > System.currentTimeMillis()) setAlarmClock(startMillis, prerollIntent(alarmId, startMillis, atMillis, PendingIntent.FLAG_UPDATE_CURRENT, snooze = true)!!)
   }
 
   fun cancelSnooze(alarmId: Int) {
+    cancelPreroll(alarmId, snooze = true)
     val pi = PendingIntent.getBroadcast(
       context,
       alarmId * SLOTS + SNOOZE_SLOT,
@@ -152,7 +154,8 @@ class AlarmScheduler(private val context: Context) {
   /** Cancels the system alarms of [alarmId] and ends its early-dismiss window. */
   fun cancel(alarmId: Int, keepSnooze: Boolean = false) {
     earlyDismissNotifier.hide(alarmId)
-    if (!keepSnooze) cancelPreroll(alarmId)
+    cancelPreroll(alarmId, snooze = false)
+    if (!keepSnooze) cancelPreroll(alarmId, snooze = true)
     for (slot in 0 until SLOTS) {
       if (keepSnooze && slot == SNOOZE_SLOT) continue
       // PendingIntents match on action + component, so rebuild the same action per slot.
@@ -169,19 +172,22 @@ class AlarmScheduler(private val context: Context) {
     }
   }
 
-  /** Cancels the clock video start ahead of [alarmId]'s next ring. */
-  fun cancelPreroll(alarmId: Int) {
-    prerollIntent(alarmId, 0L, 0L, PendingIntent.FLAG_NO_CREATE)?.let {
+  /** Cancels the clock video start ahead of [alarmId]'s next ring, or ahead of its snoozed ring. */
+  fun cancelPreroll(alarmId: Int, snooze: Boolean = false) {
+    prerollIntent(alarmId, 0L, 0L, PendingIntent.FLAG_NO_CREATE, snooze)?.let {
       alarmManager.cancel(it)
       it.cancel()
     }
   }
 
-  /** One per alarm, outside the alarm's slots; the ring time travels along. */
-  private fun prerollIntent(alarmId: Int, startMillis: Long, ringMillis: Long, flag: Int): PendingIntent? =
+  /**
+   * Two per alarm, outside the alarm's slots: ahead of its next ring and ahead of its snoozed ring,
+   * which are planned apart and must not replace each other. The ring time travels along.
+   */
+  private fun prerollIntent(alarmId: Int, startMillis: Long, ringMillis: Long, flag: Int, snooze: Boolean): PendingIntent? =
     PendingIntent.getBroadcast(
       context,
-      PREROLL_REQUEST_BASE + alarmId,
+      prerollRequestCode(alarmId, snooze),
       Intent(context, AlarmEventReceiver::class.java)
         .setAction(ACTION_PREFIX + AlarmEvent.CLOCK_PREROLL.name)
         .putExtra(EXTRA_ALARM_ID, alarmId)
@@ -240,6 +246,11 @@ class AlarmScheduler(private val context: Context) {
     private const val TIMER_REQUEST_CODE = 0
     /** Request codes of the clock video starts, far above all alarm slots. */
     private const val PREROLL_REQUEST_BASE = 1_000_000
+    private const val SNOOZE_PREROLL_REQUEST_BASE = 2_000_000
+
+    /** Request code of the clock start ahead of [alarmId]'s next ring or of its snoozed ring. */
+    internal fun prerollRequestCode(alarmId: Int, snooze: Boolean) =
+      (if (snooze) SNOOZE_PREROLL_REQUEST_BASE else PREROLL_REQUEST_BASE) + alarmId
     /** How long before the ring the clock video starts on the cast device. */
     const val CLOCK_PREROLL_MS = 45_000L
     const val ACTION_PREFIX = "app.wakora.alarm."

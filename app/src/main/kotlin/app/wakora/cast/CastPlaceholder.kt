@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouter
 import app.wakora.R
 import app.wakora.cast.video.ClockVideo
+import app.wakora.cast.video.ScreenDevices
 import com.google.android.gms.cast.HlsSegmentFormat
 import com.google.android.gms.cast.HlsVideoSegmentFormat
 import com.google.android.gms.cast.MediaInfo
@@ -66,6 +67,8 @@ class CastPlaceholder(
   private var soundVolume = 0.0
   /** Address of what plays on the device: the clock video or the silence. */
   private val currentUrl: String? get() = clock?.url ?: server?.url
+  /** The clock that failed: the device may still report it for a moment after the silence was loaded. */
+  private var failedUrl: String? = null
   private var castContext: CastContext? = null
   private var router: MediaRouter? = null
   private var client: RemoteMediaClient? = null
@@ -96,6 +99,7 @@ class CastPlaceholder(
   private val clientCallback = object : RemoteMediaClient.Callback() {
     override fun onStatusUpdated() {
       val c = client ?: return
+      if (failedUrl != null && c.mediaInfo?.contentId == failedUrl) return
       // Only the silence counts; a status about anything else on the device is not ours.
       if (c.mediaInfo?.contentId?.let { it != currentUrl } == true) return gone("something else plays on the device")
       Log.i(TAG, "Device status: player ${c.playerState}, idle reason ${c.idleReason}")
@@ -193,6 +197,8 @@ class CastPlaceholder(
     val c = session.remoteMediaClient ?: return gone("no media control")
     client = c
     c.registerCallback(clientCallback)
+    // A speaker without a screen gets the silence instead of the clock.
+    if (!ScreenDevices.learn(context, session.castDevice) && clock != null) return videoFailed("the device has no screen")
     loadMedia()
   }
 
@@ -269,6 +275,7 @@ class CastPlaceholder(
     val v = clock ?: return
     if (finished) return
     EventLog.w(TAG, "Clock video failed ($reason): silence instead")
+    failedUrl = v.url
     clock = null
     v.stop()
     server = LocalAudioServer.start(context, silence()) ?: return gone("not in a home network")
