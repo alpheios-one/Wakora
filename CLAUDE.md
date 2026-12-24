@@ -13,6 +13,7 @@ Wakora has a development interface for a computer connected through adb. It show
   - `alarm <file.json>`: save one alarm as the alarm editor does (`id` 0 adds it)
   - `settings <file.json>`: replace the settings as the settings screen does
   - `delete <id>`: delete an alarm
+  - `try <id>`: ring an alarm now, as "Try it now" in the alarm editor does
 - **Keep it complete.** Every field of `Alarm` and `AppSettings`, now and in future, must be readable and writable through the interface, and every write must go through the same code as the screen (`AlarmController`, `SettingsRepository`). `DevState` holds whole objects for this reason; `DevStateTest` fails when a field is missing. New data the user can see or set, outside these two classes, gets added to the interface in the same pull request.
 - **Worth keeping in the event log:** use `EventLog.i`/`EventLog.w` instead of `Log.i`/`Log.w` for anything that explains afterwards what happened around a ring.
 - **Guarded by `android.permission.DUMP`**, which only the adb shell holds; no app on the phone reaches it. Only the trusted certificates are left out (their number is shown).
