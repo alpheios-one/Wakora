@@ -2,18 +2,19 @@
 
 Updated with every decision, merge and approval by Google. Dates are given as DD.MM.YYYY.
 
-## Versions (as of 23.12.2026)
+## Versions (as of 24.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.16 (version code 58)
-- **Waiting for Google's review:** 0.4.22 (version code 68)
+- **Live in the closed test "Alpha":** 0.4.22 (version code 68), since 23.12.2026
+- **Waiting for Google's review:** 0.4.23 (version code 109), together with the store listing
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
   application is around 04.01.2027.
 
 ## Open tasks
 
-1. **Store listing** (maintainer, by hand): enter the new lines from
-   [`distribution/listing`](../../distribution/listing) (backups, webhook overlap hint) in the
-   Play Console, in all six languages.
+1. **Store listing:** the full descriptions of
+   [`distribution/listing`](../../distribution/listing) were entered in the Play Console in all six
+   languages on 24.12.2026 (backups, webhook overlap hint, flip clock) and sent for review with
+   0.4.23. After the next change to the listing, enter it again from the files.
 2. **Apply for production access**, from around 04.01.2027:
    - Questionnaire of 10 questions, each answered with at least 250-300 characters; mention the
      number of builds and the real changes.
@@ -39,8 +40,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 Versions 0.4.0 to 0.4.22 were built between 21.12. and 23.12.2026; see
 [`distribution/changelog`](../../distribution/changelog) and pull requests #14 to #37.
 
-0.4.23 (flip clock video on cast devices while charging) is on the branch `feature/cast-video-clock`,
-not pushed yet. Tested on the device on 23.12.2026: clock with radio and with the fallback sound,
+0.4.23 (flip clock video on cast devices while charging) was merged on 24.12.2026 in pull request
+#40 and uploaded to the closed test. Tested on the device on 23.12.2026: clock with radio and with the fallback sound,
 start 45 s ahead and hand-over to the ring with the sound on time (microphone: within 0.4 s),
 pause on the Hub = snooze with the clock ahead of the snoozed ring, stop by voice, device unplugged,
 without a charger sound only, the kinds of charger, growing louder with the video, the screen
@@ -49,5 +50,4 @@ on the Hub (the clock leaves the Hub, no start ahead, no ring); after the code r
 the alarm anew while the clock runs ahead keeps the clock, and the ring takes it over on time;
 the clock's look matched to the display's own clock on photos (pictures drawn by the phone, cast
 from a computer), and in a live run of the video. Device test together with the maintainer on
-24.12.2026 (start ahead, hand-over, radio growing louder, stop by voice): passed. Still to do:
-draft pull request and proofreading the release notes.
+24.12.2026 (start ahead, hand-over, radio growing louder, stop by voice): passed.
