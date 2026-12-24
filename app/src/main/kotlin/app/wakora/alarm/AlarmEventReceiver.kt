@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.SystemClock
 import app.wakora.automation.AutomationWorker
 import app.wakora.cast.video.PhonePower
+import app.wakora.cast.video.ScreenDevices
 import app.wakora.data.Alarm
 import app.wakora.data.AutomationTrigger
 import app.wakora.data.AutomationType
@@ -82,6 +83,7 @@ class AlarmEventReceiver : BroadcastReceiver() {
               // A preroll left over from a ring that was dismissed early or moved does nothing.
               !NextAlarmCalculator.ringsAt(alarm, ringAt, ZonedDateTime.now()) ->
                 EventLog.i(TAG, "Alarm $alarmId no longer rings at that time: no clock video ahead")
+              ScreenDevices.noScreen(context, alarm.castDeviceId) -> EventLog.i(TAG, "The cast device of alarm $alarmId has no screen: no clock video ahead")
               power == null -> EventLog.i(TAG, "Phone not on a charger: no clock video ahead of alarm $alarmId")
               else -> {
                 EventLog.i(TAG, "Phone on $power: clock video starts ahead of alarm $alarmId")

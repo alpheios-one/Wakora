@@ -35,6 +35,7 @@ import app.wakora.data.DeviceStorage
 import app.wakora.cast.CastRinger
 import app.wakora.cast.video.ClockVideo
 import app.wakora.cast.video.PhonePower
+import app.wakora.cast.video.ScreenDevices
 import androidx.core.os.HandlerCompat
 import app.wakora.sound.StreamPlayer
 import android.os.SystemClock
@@ -240,8 +241,10 @@ class AlarmRingService : Service() {
     }
     // On a charger the device shows the clock; taking the phone off the charger later changes nothing.
     val power = if (castClockVideo) PhonePower.source(this) else null
-    ringVideo = power != null || handed != null
+    val noScreen = ScreenDevices.noScreen(this, deviceId)
+    ringVideo = (power != null && !noScreen) || handed != null
     if (handed != null) EventLog.i(TAG, "The clock video started ahead goes on for the ring")
+    else if (castClockVideo && noScreen) EventLog.i(TAG, "The cast device has no screen: sound only")
     else if (castClockVideo) EventLog.i(TAG, if (power != null) "Phone on $power: clock video on the cast device" else "Phone not on a charger: sound only on the cast device")
     // Remembered before it starts: a start that fails at once reports back before start() returns.
     val first = castRinger(alarm, deviceId, source, candidates, wanted, retry = false, takeOver = handed)

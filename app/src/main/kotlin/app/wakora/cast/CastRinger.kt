@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.mediarouter.media.MediaRouter
 import app.wakora.cast.video.ClockVideo
+import app.wakora.cast.video.ScreenDevices
 import app.wakora.sound.StreamPlayer
 import com.google.android.gms.cast.HlsSegmentFormat
 import com.google.android.gms.cast.HlsVideoSegmentFormat
@@ -230,6 +231,8 @@ class CastRinger(
     client = c
     c.registerCallback(clientCallback)
     setVolume(volume * levelAt(SystemClock.elapsedRealtime()))
+    // A speaker without a screen gets the sound alone.
+    if (!ScreenDevices.learn(context, castSession.castDevice) && clock != null) return videoFailed("the device has no screen")
     // The clock video taken over plays already: loading it again would throw away what the device has buffered.
     val v = clock
     if (v != null && v.url != null && c.mediaInfo?.contentId == v.url) {
