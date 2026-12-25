@@ -2,6 +2,7 @@
 - Fissa una sveglia: tocca la puntina in alto nella sveglia aperta e passerà su una pagina a parte, a sinistra delle sveglie.
 - La durata del posticipo ha ora un valore predefinito nelle impostazioni; ogni sveglia lo segue o ha il proprio.
 - Preset di automazione: salva i webhook di una sveglia come preset e attivalo in altre. Il loro numero è illimitato e un servizio ne fissa il metodo.
+- Corretto: un arresto anomalo dopo il riavvio, prima dello sblocco.
 
 ## 0.4.23 | 2026-12-23
 - Novità in Dispositivi di trasmissione: mentre il telefono è in carica, con cavo o wireless, un dispositivo con schermo mostra un orologio a palette con il suono della sveglia, anche nel tempo prima della sveglia. Senza caricatore tutto resta come prima. Se l’orologio non si può mostrare, suona solo il suono, e se il dispositivo si guasta, suona il telefono come sempre.

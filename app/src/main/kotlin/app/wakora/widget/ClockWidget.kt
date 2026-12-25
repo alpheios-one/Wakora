@@ -21,6 +21,7 @@ import app.wakora.R
 import app.wakora.alarm.NextAlarmCalculator
 import app.wakora.data.Alarm
 import app.wakora.data.AppSettings
+import app.wakora.data.DeviceStorage
 import app.wakora.data.Page
 import app.wakora.wakora
 import java.time.LocalDate
@@ -77,8 +78,13 @@ class ClockWidget : AppWidgetProvider() {
     /** Size used when the launcher has not told the widget its size yet: the minimum size of the provider. */
     private val DEFAULT_SIZE = SizeF(180f, 110f)
 
-    /** Writes [alarms]' next ring time into every placed widget, fitted to each of its sizes. */
+    /**
+     * Writes [alarms]' next ring time into every placed widget, fitted to each of its sizes. Before the
+     * first unlock after a reboot Android has no widgets and refuses to be asked for them; the
+     * [app.wakora.alarm.SystemEventReceiver] updates them once the phone is unlocked.
+     */
     fun update(context: Context, alarms: List<Alarm>, settings: AppSettings) {
+      if (!DeviceStorage.isUnlocked(context)) return
       val manager = AppWidgetManager.getInstance(context)
       val ids = manager.getAppWidgetIds(ComponentName(context, ClockWidget::class.java))
       planNewDay(context, ids.isNotEmpty())

@@ -8,6 +8,7 @@ import android.os.SystemClock
 import app.wakora.automation.AutomationWorker
 import app.wakora.cast.video.PhonePower
 import app.wakora.cast.video.ScreenDevices
+import app.wakora.data.DailyBackupWorker
 import app.wakora.data.DeviceStorage
 import app.wakora.data.steps
 import app.wakora.widget.ClockWidget
@@ -140,6 +141,8 @@ class SystemEventReceiver : BroadcastReceiver() {
       try {
         context.wakora.controller.rescheduleAll(reportLost)
         ClockWidget.refresh(context)
+        // Left out when the app started before the unlock.
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) DailyBackupWorker.plan(context, context.wakora.settings.settings.first().autoBackup)
       } finally {
         pending.finish()
       }
