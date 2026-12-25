@@ -1180,7 +1180,7 @@ private fun SettingsGroup(title: String, summary: String, content: @Composable C
 }
 
 /** The light tile of one topic inside a [SettingsGroup]. */
-private fun Modifier.groupTile() = padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.15f))
+private fun Modifier.groupTile() = padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.09f))
 
 /** Opens the privacy policy on the web, as Google Play requires it to be reachable from the app. */
 @Composable
