@@ -126,6 +126,8 @@ import app.wakora.reliability.Status
 import androidx.compose.material3.Checkbox
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.ColumnScope
@@ -313,7 +315,7 @@ fun SettingsScreen(
       SettingsGroup(stringResource(R.string.section_pages), stringResource(R.string.section_pages_summary)) {
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.page_order), color = Color.White, fontSize = 16.sp)
@@ -337,7 +339,7 @@ fun SettingsScreen(
         }
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.start_page), color = Color.White, fontSize = 16.sp)
@@ -362,7 +364,7 @@ fun SettingsScreen(
       SettingsGroup(stringResource(R.string.widget_section), stringResource(R.string.widget_section_summary)) {
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           SwitchRow(stringResource(R.string.widget_show_date), settings.widgetDate) { on ->
@@ -393,7 +395,7 @@ fun SettingsScreen(
       SettingsGroup(stringResource(R.string.section_look), stringResource(R.string.section_look_summary)) {
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .clickable(onClick = onThemes)
             .padding(14.dp)
         ) {
@@ -402,7 +404,7 @@ fun SettingsScreen(
         }
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(vertical = 14.dp)
         ) {
           Text(stringResource(R.string.animation), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 14.dp))
@@ -436,7 +438,7 @@ fun SettingsScreen(
       SettingsGroup(stringResource(R.string.section_use), stringResource(R.string.section_use_summary)) {
         Row(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -448,7 +450,7 @@ fun SettingsScreen(
         }
         Row(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -465,7 +467,7 @@ fun SettingsScreen(
       SettingsGroup(stringResource(R.string.section_sound), stringResource(R.string.section_sound_summary)) {
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .clickable { showSounds = true }
             .padding(14.dp)
         ) {
@@ -478,7 +480,7 @@ fun SettingsScreen(
         }
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .clickable { showGentleWakeSounds = true }
             .padding(14.dp)
         ) {
@@ -491,7 +493,7 @@ fun SettingsScreen(
         }
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .clickable { showTimerSounds = true }
             .padding(14.dp)
         ) {
@@ -505,7 +507,7 @@ fun SettingsScreen(
         // How fast alarms grow loud; applies to the phone and to cast devices alike.
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.crescendo), color = Color.White, fontSize = 16.sp)
@@ -532,7 +534,7 @@ fun SettingsScreen(
         // How long a snooze lasts, for alarms without an own duration.
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.snooze_duration), color = Color.White, fontSize = 16.sp)
@@ -542,7 +544,7 @@ fun SettingsScreen(
         // How long alarms ring when nobody reacts: without a limit by default, or a duration chosen freely.
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp)
@@ -554,14 +556,14 @@ fun SettingsScreen(
           )
         }
         // How alarms stay safe with web links and own files: there is always a sound.
-        InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 8.dp))
+        InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.groupTopic(), embedded = true)
       }
 
       SettingsGroup(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary)) {
         // On a charger the phone sends a flip clock to the cast device, with the alarm sound under it.
         Row(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -574,7 +576,7 @@ fun SettingsScreen(
         // After how long on a cast device its loss counts as "the user left": the alarm then ends instead of the phone ringing.
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.cast_success_title), color = Color.White, fontSize = 16.sp)
@@ -588,7 +590,7 @@ fun SettingsScreen(
         // Devices in the home network with a certificate of their own (a smart home hub): never, after asking, or by themselves.
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.local_trust), color = Color.White, fontSize = 16.sp)
@@ -646,7 +648,7 @@ fun SettingsScreen(
         var editService by remember { mutableStateOf<WebhookService?>(null) }
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.webhook_services), color = Color.White, fontSize = 16.sp)
@@ -683,7 +685,7 @@ fun SettingsScreen(
         var editPreset by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(null) }
         Column(
           Modifier
-            .groupTile()
+            .groupTopic()
             .padding(14.dp)
         ) {
           Text(stringResource(R.string.presets), color = Color.White, fontSize = 16.sp)
@@ -931,7 +933,7 @@ private fun StartPageTile(colors: List<Color>, icon: Int, label: String, selecte
 }
 
 private val ORDER_TILE = 60.dp
-// Four tiles must fit into a tile of a group on a phone 360 dp wide.
+// Four tiles must fit into a group on a phone 360 dp wide.
 private val ORDER_GAP = 10.dp
 
 /**
@@ -1162,7 +1164,7 @@ private fun PageIntro(text: String) {
   Text(text, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
 }
 
-/** A group of settings: a dark frame with its title at the top, which holds the tiles that belong together. */
+/** A group of settings: a dark frame with its title at the top, which holds the topics that belong together. */
 @Composable
 private fun SettingsGroup(title: String, summary: String, content: @Composable ColumnScope.() -> Unit) {
   Column(
@@ -1171,16 +1173,19 @@ private fun SettingsGroup(title: String, summary: String, content: @Composable C
       .fillMaxWidth()
       .clip(RoundedCornerShape(22.dp))
       .background(Color.Black.copy(alpha = 0.25f))
-      .padding(start = 8.dp, end = 8.dp, top = 13.dp, bottom = 8.dp)
+      .padding(top = 14.dp, bottom = 4.dp)
   ) {
-    Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() })
-    Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 2.dp))
+    Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 14.dp).semantics { heading() })
+    Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 12.dp))
     content()
   }
 }
 
-/** The light tile of one topic inside a [SettingsGroup]. */
-private fun Modifier.groupTile() = padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.09f))
+/** One topic inside a [SettingsGroup]: part of the frame, with a fine line above it. */
+private fun Modifier.groupTopic() = fillMaxWidth().drawBehind {
+  val inset = 14.dp.toPx()
+  drawLine(Color.White.copy(alpha = 0.16f), Offset(inset, 0f), Offset(size.width - inset, 0f), strokeWidth = 1.dp.toPx())
+}
 
 /** Opens the privacy policy on the web, as Google Play requires it to be reachable from the app. */
 @Composable
