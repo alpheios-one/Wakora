@@ -5,25 +5,20 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 ## Versions (as of 25.12.2026)
 
 - **Live in the closed test "Alpha":** 0.4.24 (version code 121), approved on 25.12.2026
-- **Waiting for Google's review:** nothing
-- **In progress:** 0.4.25 (sound for Gentle Wake, phone rings along normally, presets edited from the
-  alarm, https:// given, overlap hint after changes in the settings, smoother transitions, new built-in tone)
-  Device test passed on the phone, also after the code review; ringing along normally while a cast device really plays was not
-  tried (no device around), the maintainer accepts that. Watch it at the next ring on the Nest Hub.
-  The new tone was approved by the maintainer on 25.12.2026 (heard and measured on the phone). It is an
-  MP3 file now (before: WAV) and has not been cast yet: listen to it on the Nest Hub, too.
-  Also fixed: a ring could keep the notification without buttons (seen on 25.12.2026). Android puts
-  the first of two notifications of a service back when the second comes within a few milliseconds;
-  the service now checks which one is shown and posts it again. The event log says when it happened.
+- **Waiting for Google's review:** 0.4.25 (version code 131), uploaded on 25.12.2026
+- **To watch:** the new built-in tone (an MP3 file now, before: WAV) has not been cast yet, and the phone
+  ringing along as usual was not tried while a cast device really plays: listen to both on the Nest Hub.
+  A ring that kept the notification without buttons is fixed in 0.4.25; the event log says when the
+  service had to post it again.
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
   application is around 04.01.2027.
 
 ## Open tasks
 
-1. **Store listing:** the full descriptions of
-   [`distribution/listing`](../../distribution/listing) were entered in the Play Console in all six
-   languages on 24.12.2026 (backups, webhook overlap hint, flip clock) and approved with 0.4.23.
-   **To enter again with 0.4.25:** the line on separate sounds changed in all six languages.
+1. **Store listing:** goes to Google's review only at the very end, when the app is released to
+   production (decision of 25.12.2026). Until then changes are collected in
+   [`distribution/listing`](../../distribution/listing). Live are the texts of 24.12.2026; the changed line
+   on separate sounds (0.4.25) is saved in the Play Console as a draft in all six languages, not submitted.
 2. **Apply for production access**, from around 04.01.2027:
    - Questionnaire of 10 questions, each answered with at least 250-300 characters; mention the
      number of builds and the real changes.
@@ -43,6 +38,9 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **25.12.2026, for 0.4.25:** new built-in tone, sound for Gentle Wake, phone rings along as usual,
+  presets edited from the alarm, https:// given, overlap hint after changes in the settings, smoother
+  transitions; fixed a ring that kept the notification without buttons. Device test passed.
 - **25.12.2026, for 0.4.24:** pinned alarms on a page of their own, snooze duration with a default in
   the settings, automation presets, any number of webhooks per alarm, HTTP method set on the webhook
   service. Everything is readable and writable through the development interface. Device test passed.

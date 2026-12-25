@@ -21,6 +21,8 @@ say so.
   (device test together, release notes proofread).
 - **22.12.2026:** Pull requests are merged in order, each after Google has approved the version
   uploaded before. The maintainer can explicitly waive the wait.
+- **25.12.2026:** Changes of the store listing are submitted to Google only at the end, when the app is
+  released to production; until then they are collected in the repository.
 - **25.12.2026:** Every pull request gets a code review on the whole diff before it is opened; the
   device test comes after its findings are fixed.
 
