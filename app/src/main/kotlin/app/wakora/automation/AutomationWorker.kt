@@ -54,20 +54,21 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
   override suspend fun doWork(): Result {
     val alarmId = inputData.getInt(KEY_ALARM_ID, -1)
     // Work enqueued by 0.4.23 and older names an own webhook by its position.
-    val step = inputData.getString(KEY_STEP) ?: inputData.getInt(KEY_INDEX, -1).toString()
+    val step = inputData.getString(KEY_STEP) ?: "$alarmId.${inputData.getInt(KEY_INDEX, -1)}"
     val ringAt = inputData.getLong(KEY_RING_AT, 0L)
     val trigger = inputData.getString(KEY_TRIGGER)?.let { runCatching { AutomationTrigger.valueOf(it) }.getOrNull() } ?: AutomationTrigger.BEFORE_RING
     val alarm = applicationContext.wakora.repository.get(alarmId) ?: return Result.failure()
-    val presets = applicationContext.wakora.settings.settings.first().automationPresets
-    val automation = alarm.steps(presets).firstOrNull { it.key == step }?.automation ?: return Result.failure()
+    val found = alarm.steps(applicationContext.wakora.settings.settings.first()).firstOrNull { step in it.keys } ?: return Result.failure()
+    val automation = found.automation
 
     // Retrying long after the alarm makes no sense.
     if (System.currentTimeMillis() > ringAt + GIVE_UP_AFTER_MS) return Result.failure()
 
     // Each automation runs once per ring time, however often the alarm is planned again.
     val sent = sentLog(applicationContext)
-    val key = "$alarmId-$step-$ringAt-$trigger"
-    if (sent.contains(key)) return Result.success()
+    fun logged(key: String) = "$alarmId-$key-$ringAt-$trigger"
+    // Also under the key of one doing the same, and by position as 0.4.23 and older noted it.
+    if (found.keys.any { sent.contains(logged(it)) || sent.contains(logged(it.removePrefix("$alarmId."))) }) return Result.success()
 
     val result = when (automation.type) {
       AutomationType.WEBHOOK -> callWebhook(alarm, automation, ringAt, trigger)
@@ -79,7 +80,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
       val old = System.currentTimeMillis() - KEEP_SENT_MS
       sent.edit {
         sent.all.forEach { (k, v) -> if (v is Long && v < old) remove(k) }
-        putLong(key, ringAt)
+        (found.keys + step).forEach { putLong(logged(it), ringAt) }
       }
     }
     return result

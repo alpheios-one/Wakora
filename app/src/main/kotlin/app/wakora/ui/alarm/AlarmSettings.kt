@@ -74,7 +74,7 @@ import app.wakora.ui.components.edgeBump
 import app.wakora.data.Alarm
 import app.wakora.data.AutomationPreset
 import app.wakora.data.effectiveMethod
-import app.wakora.data.steps
+import app.wakora.data.activeWebhooks
 import app.wakora.data.targetUrl
 import app.wakora.data.WebhookServices
 import app.wakora.data.WebhookService
@@ -309,7 +309,7 @@ fun AlarmSettingsPanel(
       if (automationPresets.isNotEmpty()) {
         PresetChooser(automationPresets, draft.presetIds, onChange = { draft = draft.copy(presetIds = it) })
         // A preset alone cannot tell whether the alarm has a window to end it early; here it shows.
-        val early = draft.steps(automationPresets).any { it.key.contains('.') && AutomationTrigger.EARLY_DISMISS in it.automation.triggers }
+        val early = draft.copy(automations = emptyList()).activeWebhooks(automationPresets).any { AutomationTrigger.EARLY_DISMISS in it.triggers }
         if (early && EarlyDismiss.leadMinutes(draft, automationPresets) == null) {
           Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
@@ -435,7 +435,7 @@ fun AlarmSettingsPanel(
           val preset = AutomationPreset(UUID.randomUUID().toString(), name.trim(), draft.automations)
           onSavePreset(preset)
           // The alarm uses the preset from now on, in place of its own webhooks.
-          draft = draft.copy(automations = emptyList(), presetIds = draft.presetIds + preset.id)
+          draft = draft.copy(automations = emptyList(), presetIds = listOf(preset.id) + draft.presetIds)
         }) { Text(stringResource(R.string.save)) }
       },
       dismissButton = { TextButton(onClick = { showSavePreset = false }) { Text(stringResource(R.string.cancel)) } },
@@ -694,7 +694,7 @@ internal fun AutomationList(
   OutlinedButton(
     onClick = {
       openHooks = openHooks + automations.size
-      onChange(automations + Automation(AutomationType.WEBHOOK))
+      onChange(automations + Automation(AutomationType.WEBHOOK, id = UUID.randomUUID().toString()))
     },
     modifier = Modifier.padding(top = 8.dp),
   ) { Text(stringResource(R.string.add_webhook), color = Color.White) }

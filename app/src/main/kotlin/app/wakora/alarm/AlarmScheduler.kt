@@ -10,7 +10,7 @@ import app.wakora.MainActivity
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.Alarm
 import app.wakora.data.Automation
-import app.wakora.data.AutomationPreset
+import app.wakora.data.AppSettings
 import app.wakora.data.steps
 import app.wakora.data.DeviceStorage
 import java.time.ZonedDateTime
@@ -40,8 +40,8 @@ class AlarmScheduler(private val context: Context) {
    */
   var clockVideo: () -> Boolean = { false }
 
-  /** The automation presets from the settings, for alarms that use them. */
-  var presets: suspend () -> List<AutomationPreset> = { emptyList() }
+  /** The settings, for the presets and webhook services alarms use. */
+  var settings: suspend () -> AppSettings = { AppSettings() }
 
   private val alarmManager = context.getSystemService(AlarmManager::class.java)
   private val earlyDismissNotifier = EarlyDismissNotifier(context)
@@ -89,8 +89,8 @@ class AlarmScheduler(private val context: Context) {
 
     // One system alarm per minute at which webhooks fire, however many share it: so an alarm can have
     // any number of webhooks without using up the system alarms Android grants an app.
-    val presets = presets()
-    alarm.steps(presets).filter { it.leadMinutes != null }.groupBy { it.leadMinutes!! }.forEach { (minutes, steps) ->
+    val settings = settings()
+    alarm.steps(settings).filter { it.leadMinutes != null }.groupBy { it.leadMinutes!! }.forEach { (minutes, steps) ->
       val fireMillis = ringMillis - minutes * 60_000L
       if (fireMillis > nowMillis) {
         setAlarmClock(fireMillis, automationIntent(alarm.id, minutes, ringMillis, PendingIntent.FLAG_UPDATE_CURRENT)!!)
@@ -99,7 +99,7 @@ class AlarmScheduler(private val context: Context) {
         // The worker remembers what it sent, so planning again (app start, reboot) sends nothing twice.
         steps.forEach { AutomationWorker.enqueue(context, alarm.id, it.key, ringMillis) }
         // Its early-dismiss window is open already: show it (again, after a reboot or an edit).
-        if (EarlyDismiss.opensWindow(alarm, presets, minutes)) earlyDismissNotifier.show(alarm, ringMillis)
+        if (EarlyDismiss.opensWindow(alarm, settings.automationPresets, minutes)) earlyDismissNotifier.show(alarm, ringMillis)
       }
     }
     return ringAt

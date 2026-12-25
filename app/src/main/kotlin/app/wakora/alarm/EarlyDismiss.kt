@@ -15,6 +15,9 @@ import app.wakora.data.Alarm
 import app.wakora.data.AutomationPreset
 import app.wakora.data.AutomationStep
 import app.wakora.data.AutomationTrigger
+import app.wakora.data.AppSettings
+import app.wakora.data.activeWebhooks
+import app.wakora.data.leadMinutes
 import app.wakora.data.steps
 import app.wakora.data.Challenge
 import app.wakora.data.DeviceStorage
@@ -34,17 +37,17 @@ object EarlyDismiss {
 
   /** Minutes before the ring at which the window opens, or null if [alarm], with its [presets], has none. */
   fun leadMinutes(alarm: Alarm, presets: List<AutomationPreset>): Int? {
-    val steps = alarm.steps(presets)
-    if (steps.none { AutomationTrigger.EARLY_DISMISS in it.automation.triggers }) return null
-    return steps.mapNotNull { it.leadMinutes }.filter { it > 0 }.maxOrNull()
+    val webhooks = alarm.activeWebhooks(presets)
+    if (webhooks.none { AutomationTrigger.EARLY_DISMISS in it.triggers }) return null
+    return webhooks.mapNotNull { it.leadMinutes }.filter { it > 0 }.maxOrNull()
   }
 
   /** Whether the webhooks of [alarm] that fire [minutes] before the ring open the window. */
   fun opensWindow(alarm: Alarm, presets: List<AutomationPreset>, minutes: Int): Boolean = leadMinutes(alarm, presets) == minutes
 
   /** The webhooks of [alarm] that fire when it is ended early. */
-  fun earlyDismissWebhooks(alarm: Alarm, presets: List<AutomationPreset>): List<AutomationStep> =
-    alarm.steps(presets).filter { AutomationTrigger.EARLY_DISMISS in it.automation.triggers }
+  fun earlyDismissWebhooks(alarm: Alarm, settings: AppSettings): List<AutomationStep> =
+    alarm.steps(settings).filter { AutomationTrigger.EARLY_DISMISS in it.automation.triggers }
 }
 
 /** Shows the window of [EarlyDismiss]: the coming alarm with a countdown and "Dismiss", also on the lock screen. */
@@ -121,7 +124,7 @@ class EarlyDismissReceiver : BroadcastReceiver() {
           return@launch
         }
         if (DeviceStorage.isUnlocked(context)) {
-          EarlyDismiss.earlyDismissWebhooks(alarm, context.wakora.settings.settings.first().automationPresets).forEach { step ->
+          EarlyDismiss.earlyDismissWebhooks(alarm, context.wakora.settings.settings.first()).forEach { step ->
             AutomationWorker.enqueue(context, alarmId, step.key, ringAt, AutomationTrigger.EARLY_DISMISS)
           }
         }

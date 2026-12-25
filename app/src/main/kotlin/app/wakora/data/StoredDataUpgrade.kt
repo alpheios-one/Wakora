@@ -51,8 +51,9 @@ object StoredDataUpgrade {
       val settings = read(settingsFile)
       if (alarms != null || settings != null) {
         val (newAlarms, newSettings) = apply(alarms, settings, steps)
-        if (alarms != null && newAlarms != null && newAlarms != alarms) write(alarmsFile, newAlarms)
+        // The settings first: they tell a step what it already did, should writing the alarms fail.
         if (settings != null && newSettings != null && newSettings != settings) write(settingsFile, newSettings)
+        if (alarms != null && newAlarms != null && newAlarms != alarms) write(alarmsFile, newAlarms)
       }
     }
     storeDir.mkdirs()

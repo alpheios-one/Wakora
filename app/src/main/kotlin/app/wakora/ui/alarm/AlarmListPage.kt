@@ -5,7 +5,6 @@ import app.wakora.ui.tour.TourTargets
 import app.wakora.ui.tour.tourTarget
 
 import app.wakora.ui.components.DeleteColor
-import app.wakora.ui.components.UNDO_MS
 import app.wakora.ui.components.holdToDelete
 
 import android.text.format.DateFormat
@@ -17,7 +16,6 @@ import java.time.Duration
 import app.wakora.alarm.NextAlarmCalculator
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.OutlinedButton
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -28,7 +26,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.composed
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -126,7 +123,6 @@ fun AlarmListPage(
   onDelete: (Alarm) -> Unit = {},
   deleted: List<Alarm> = emptyList(),
   onUndo: (Alarm) -> Unit = {},
-  onDeletedGone: (Alarm) -> Unit = {},
   onOpen: ((Alarm, Rect) -> Unit)? = null,
   /** The card of an alarm came to lie elsewhere on the screen, e.g. after it was pinned. */
   onMoved: (Alarm, Rect) -> Unit = { _, _ -> },
@@ -156,7 +152,7 @@ fun AlarmListPage(
     if (onAdd != null) item(key = ADD_KEY) { AddAlarmCard(onAdd, Modifier.animateItem().tourTarget(TourTarget.ADD_ALARM, tourTargets)) }
     items(shown.asReversed(), key = { it.id }) { alarm ->
       if (alarm.id in deletedIds) {
-        DeletedAlarmCard(alarm, is24h, onUndo = { onUndo(alarm) }, onGone = { onDeletedGone(alarm) }, modifier = Modifier.animateItem())
+        DeletedAlarmCard(alarm, is24h, onUndo = { onUndo(alarm) }, modifier = Modifier.animateItem())
       } else {
         AlarmCard(alarm, is24h, now, isNewest = alarm.id == newest, onToggle, onDelete, onOpen, onMoved, tourTargets, Modifier.animateItem())
       }
@@ -270,16 +266,9 @@ private fun ringsInText(now: ZonedDateTime, at: ZonedDateTime): String {
   }
 }
 
-/** How long a deleted alarm can be brought back from its place in the list. */
-
 /** A deleted alarm in its old place: the time struck through, and a way back for a few seconds. */
 @Composable
-private fun DeletedAlarmCard(alarm: Alarm, is24h: Boolean, onUndo: () -> Unit, onGone: () -> Unit, modifier: Modifier = Modifier) {
-  val gone by rememberUpdatedState(onGone)
-  LaunchedEffect(alarm.id) {
-    delay(UNDO_MS)
-    gone()
-  }
+private fun DeletedAlarmCard(alarm: Alarm, is24h: Boolean, onUndo: () -> Unit, modifier: Modifier = Modifier) {
   val (time, suffix) = formatAlarmTime(alarm.hour, alarm.minute, is24h)
   Row(
     modifier

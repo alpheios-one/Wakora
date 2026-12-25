@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -121,8 +120,7 @@ fun MainScreen(
   val initialPage = startPage ?: return
   // Nor until the alarms are known: they decide whether there is a page of pinned ones.
   val allAlarms = alarms ?: return
-  /** Alarms just deleted; their cards show "deleted, undo" in place for a few seconds. */
-  val recentlyDeleted = remember { mutableStateListOf<Alarm>() }
+  val recentlyDeleted by vm.recentlyDeleted.collectAsStateWithLifecycle()
   val tabs = mainTabs(settings.shownPages, hasPinned = allAlarms.any { it.pinned } || recentlyDeleted.any { it.pinned })
   val currentTabs by rememberUpdatedState(tabs)
   val pagerState = rememberPagerState(initialPage = tabs.indexOf(MainTab.of(initialPage)).coerceAtLeast(0)) { tabs.size }
@@ -211,14 +209,6 @@ fun MainScreen(
     if (openPinned != null) currentTabs.indexOf(if (openPinned) MainTab.PINNED else MainTab.ALARM).takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) }
   }
 
-  LaunchedEffect(Unit) {
-    vm.events.collect { event ->
-      when (event) {
-        is UiEvent.AlarmDeleted -> recentlyDeleted += event.alarm
-      }
-    }
-  }
-
   val view = LocalView.current
   val edgeHaptics = rememberEdgeHaptics()
   // A small impulse whenever another page comes in.
@@ -285,11 +275,7 @@ fun MainScreen(
             onAdd = if (tab == MainTab.ALARM) { { editTimeOf = NEW_ALARM } } else null,
             onDelete = { vm.delete(it.id) },
             deleted = recentlyDeleted.filter { it.pinned == (tab == MainTab.PINNED) },
-            onUndo = { a ->
-              recentlyDeleted.remove(a)
-              vm.undoDelete(a)
-            },
-            onDeletedGone = { recentlyDeleted.remove(it) },
+            onUndo = { vm.undoDelete(it) },
             onOpen = { a, bounds ->
               zoomFrom = bounds
               openAlarm = a.id

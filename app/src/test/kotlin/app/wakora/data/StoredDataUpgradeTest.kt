@@ -62,7 +62,7 @@ class StoredDataUpgradeTest {
   @Test
   fun storesWithoutAVersionGetEveryStepAndStoresAlreadyCurrentStayAsTheyAre() {
     val dir = dir()
-    val current = """{"newName":7}"""
+    val current = """{"newName":7,"snoozeMinutes":10}"""
     File(dir, "settings.json").writeText(current)
 
     StoredDataUpgrade.upgrade(dir, "0.5.0", changes)
@@ -85,6 +85,24 @@ class StoredDataUpgradeTest {
     StoredDataUpgrade.upgrade(dir, "0.5.0", changes)
     assertEquals(old, File(dir, "settings.json").readText())
     assertEquals("0.6.0", dir.version())
+  }
+
+  @Test
+  fun theFormerFixedSnoozeIsTurnedIntoTheDefaultOnlyOnce() {
+    val dir = dir()
+    File(dir, "alarms.json").writeText("""{"alarms":[{"id":1,"hour":6,"minute":30,"snoozeMinutes":10}],"nextId":2}""")
+    File(dir, "settings.json").writeText("""{"ringMinutes":15}""")
+    File(dir, StoredDataUpgrade.VERSION_FILE).writeText("0.4.23")
+    StoredDataUpgrade.upgrade(dir, "0.4.24")
+    assertFalse("snoozeMinutes" in (dir.json("alarms.json").getValue("alarms") as kotlinx.serialization.json.JsonArray).single().jsonObject)
+    assertEquals("10", dir.json("settings.json").getValue("snoozeMinutes").jsonPrimitive.content)
+
+    // The version could not be noted, and the user chose 10 for the alarm since: that stays.
+    val own = """{"alarms":[{"id":1,"hour":6,"minute":30,"snoozeMinutes":10}],"nextId":2}"""
+    File(dir, "alarms.json").writeText(own)
+    File(dir, StoredDataUpgrade.VERSION_FILE).writeText("0.4.23")
+    StoredDataUpgrade.upgrade(dir, "0.4.24")
+    assertEquals(own, File(dir, "alarms.json").readText())
   }
 
   @Test

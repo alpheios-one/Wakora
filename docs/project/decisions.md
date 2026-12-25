@@ -21,6 +21,8 @@ say so.
   (device test together, release notes proofread).
 - **22.12.2026:** Pull requests are merged in order, each after Google has approved the version
   uploaded before. The maintainer can explicitly waive the wait.
+- **25.12.2026:** Every pull request gets a code review on the whole diff before it is opened; the
+  device test comes after its findings are fixed.
 
 ## How the app behaves
 
@@ -30,6 +32,10 @@ say so.
   Existing webhooks are not turned into presets by themselves; "Save as preset" in the alarm does it.
 - **25.12.2026:** A webhook of a preset that does the same as one the alarm holds itself (whatever
   their names) fires only once, so a preset can be switched on before the alarm's own are removed.
+  What counts is the call really made: address, method, body (not with GET), triggers and lead time.
+- **25.12.2026:** Every webhook has an id of its own (`Automation.id`) that it keeps when it moves
+  between an alarm and a preset. What was already sent for a ring is noted under it, so saving as a
+  preset, deleting one or changing it within the lead time neither repeats nor drops a webhook.
 - **25.12.2026:** No limit on webhooks per alarm (was 6). The phone plans one system alarm per minute
   before the ring at which webhooks fire, at most 31 per alarm, instead of one per webhook. The
   request codes of rings stay as they were, so alarms planned before the update are found again.

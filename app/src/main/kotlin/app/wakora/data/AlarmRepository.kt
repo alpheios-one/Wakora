@@ -9,9 +9,10 @@ import kotlinx.coroutines.flow.map
 /** Persists alarms. All writes are atomic through DataStore. */
 class AlarmRepository(private val store: DataStore<AlarmStore>) {
 
-  val alarms: Flow<List<Alarm>> = store.data.map { s -> s.alarms.sortedBy { it.hour * 60 + it.minute } }
+  // Webhooks always come and are stored with an id, see [withAutomationIds].
+  val alarms: Flow<List<Alarm>> = store.data.map { s -> s.alarms.map(Alarm::withAutomationIds).sortedBy { it.hour * 60 + it.minute } }
 
-  suspend fun all(): List<Alarm> = store.data.first().alarms
+  suspend fun all(): List<Alarm> = store.data.first().alarms.map(Alarm::withAutomationIds)
 
   /** Id the next new alarm gets. */
   suspend fun nextId(): Int = store.data.first().nextId
@@ -22,7 +23,7 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
   suspend fun add(build: (id: Int) -> Alarm): Alarm {
     var created: Alarm? = null
     store.updateData { s ->
-      val alarm = build(s.nextId)
+      val alarm = build(s.nextId).withAutomationIds()
       created = alarm
       s.copy(alarms = s.alarms + alarm, nextId = s.nextId + 1)
     }
@@ -30,7 +31,7 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
   }
 
   suspend fun update(alarm: Alarm) {
-    store.updateData { s -> s.copy(alarms = s.alarms.map { if (it.id == alarm.id) alarm else it }) }
+    store.updateData { s -> s.copy(alarms = s.alarms.map { if (it.id == alarm.id) alarm.withAutomationIds() else it }) }
   }
 
   suspend fun delete(id: Int): Alarm? {
@@ -48,14 +49,14 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
     store.updateData { s ->
       if (s.alarms.none { a -> a.automations.any { it.type != AutomationType.WEBHOOK } }) return@updateData s
       changed = true
-      s.copy(alarms = s.alarms.map { a -> a.copy(automations = a.automations.filter { it.type == AutomationType.WEBHOOK }) })
+      s.copy(alarms = s.alarms.map(Alarm::withAutomationIds).map { a -> a.copy(automations = a.automations.filter { it.type == AutomationType.WEBHOOK }) })
     }
     return changed
   }
 
   /** Changes every alarm with [transform]. */
   suspend fun updateAll(transform: (Alarm) -> Alarm) {
-    store.updateData { s -> s.copy(alarms = s.alarms.map(transform)) }
+    store.updateData { s -> s.copy(alarms = s.alarms.map { transform(it.withAutomationIds()).withAutomationIds() }) }
   }
 
   /** Changes the automations of every alarm with [transform]; returns how many changed. */
@@ -63,7 +64,7 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
     var changed = 0
     store.updateData { s ->
       changed = 0
-      s.copy(alarms = s.alarms.map { a ->
+      s.copy(alarms = s.alarms.map(Alarm::withAutomationIds).map { a ->
         val next = transform(a.automations)
         changed += next.zip(a.automations).count { (n, o) -> n != o }
         if (next == a.automations) a else a.copy(automations = next)
@@ -74,7 +75,7 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
 
     /** Replaces all alarms, e.g. from a backup. */
   suspend fun replaceAll(alarms: List<Alarm>, nextId: Int) {
-    store.updateData { AlarmStore(alarms = alarms, nextId = nextId) }
+    store.updateData { AlarmStore(alarms = alarms.map(Alarm::withAutomationIds), nextId = nextId) }
   }
 
   /** Re-inserts a previously deleted alarm (undo). */
