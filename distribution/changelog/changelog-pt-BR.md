@@ -1,3 +1,9 @@
+## 0.4.26 | 2026-12-25
+- Configurações mais claras: cada grupo fica com seu título em um só quadro.
+- As explicações longas ficam atrás de um ponto de interrogação: toque para abrir e fechar, também nos alarmes.
+- Setas mostram quais linhas podem ser tocadas.
+- Corrigido: nas configurações, a mesma página não podia ser movida duas vezes seguidas.
+
 ## 0.4.25 | 2026-12-25
 - O toque Wakora integrado é novo: começa calmo e fica rítmico.
 - Despertar suave com som próprio, também arquivo ou rádio.

@@ -1,3 +1,9 @@
+## 0.4.26 | 2026-12-25
+- Clearer settings: each group now sits in one frame together with its title.
+- Long explanations are behind a question mark: tap to fold them out and in again, in alarms too.
+- Arrows show which rows you can tap.
+- Fixed: the same page could not be moved twice in a row in the settings.
+
 ## 0.4.25 | 2026-12-25
 - The built-in Wakora tone is new: it starts calmly and turns rhythmic.
 - Gentle Wake with a sound of its own, also a file or radio.

@@ -1,3 +1,9 @@
+## 0.4.26 | 2026-12-25
+- Réglages plus clairs : chaque groupe est réuni avec son titre dans un même cadre.
+- Les longues explications sont derrière un point d'interrogation : touche-le pour les afficher ou les masquer, aussi dans les alarmes.
+- Des flèches indiquent les lignes à toucher.
+- Corrigé : une même page ne pouvait pas être déplacée deux fois de suite dans les réglages.
+
 ## 0.4.25 | 2026-12-25
 - Nouvelle sonnerie Wakora intégrée : calme au début, puis rythmée.
 - Réveil en douceur avec son propre son, fichier ou radio.

@@ -1,8 +1,5 @@
-Nouveau dans la version 0.4.25 :
-• Nouvelle sonnerie Wakora intégrée : calme au début, puis rythmée.
-• Réveil en douceur avec son propre son, fichier ou radio.
-• Le téléphone peut sonner normalement à côté de l’appareil Cast.
-• Préréglages modifiables depuis l’alarme ; question avant d’en supprimer un utilisé.
-• Webhooks : https:// déjà là ; avis de chevauchement aussi après un changement des réglages.
-• Transitions plus douces.
-• Corrigé : bouton d’arrêt parfois absent.
+Nouveau dans la version 0.4.26 :
+• Réglages plus clairs : chaque groupe est réuni avec son titre dans un même cadre.
+• Les longues explications sont derrière un point d'interrogation : touche-le pour les afficher ou les masquer, aussi dans les alarmes.
+• Des flèches indiquent les lignes à toucher.
+• Corrigé : une même page ne pouvait pas être déplacée deux fois de suite dans les réglages.

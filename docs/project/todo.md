@@ -4,8 +4,9 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Versions (as of 25.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.24 (version code 121), approved on 25.12.2026
-- **Waiting for Google's review:** 0.4.25 (version code 131), uploaded on 25.12.2026
+- **Live in the closed test "Alpha":** 0.4.25 (version code 131), approved on 25.12.2026
+- **Waiting for Google's review:** 0.4.26 (settings in frames, explanations that fold out), uploaded with its
+  merge on 25.12.2026
 - **To watch:** the new built-in tone (an MP3 file now, before: WAV) has not been cast yet, and the phone
   ringing along as usual was not tried while a cast device really plays: listen to both on the Nest Hub.
   A ring that kept the notification without buttons is fixed in 0.4.25; the event log says when the
@@ -38,6 +39,9 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **25.12.2026, for 0.4.26:** each group of the settings in one frame with its title, long explanations
+  fold out below a question mark, arrows on rows that open something; fixed moving the same page twice
+  in a row. Checked on the phone; the folding out was tried by the maintainer.
 - **25.12.2026, for 0.4.25:** new built-in tone, sound for Gentle Wake, phone rings along as usual,
   presets edited from the alarm, https:// given, overlap hint after changes in the settings, smoother
   transitions; fixed a ring that kept the notification without buttons. Device test passed.

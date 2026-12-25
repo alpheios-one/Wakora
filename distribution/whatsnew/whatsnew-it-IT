@@ -1,8 +1,5 @@
-Novità nella versione 0.4.25:
-• Il suono Wakora integrato è nuovo: inizia calmo e diventa ritmico.
-• Risveglio dolce con un suono proprio, anche file o radio.
-• Il telefono può suonare normalmente accanto al dispositivo Cast.
-• Modifica i preset dalla sveglia; Wakora chiede prima di eliminarne uno in uso.
-• Webhook: https:// già presente; avviso di sovrapposizione anche dopo modifiche nelle impostazioni.
-• Transizioni più morbide.
-• Corretto: a volte mancava il pulsante per spegnere la sveglia.
+Novità nella versione 0.4.26:
+• Impostazioni più chiare: ogni gruppo sta con il suo titolo in un unico riquadro.
+• Le spiegazioni lunghe sono dietro un punto interrogativo: tocca per aprirle e richiuderle, anche nelle sveglie.
+• Le frecce mostrano quali righe si possono toccare.
+• Corretto: nelle impostazioni la stessa pagina non si poteva spostare due volte di seguito.

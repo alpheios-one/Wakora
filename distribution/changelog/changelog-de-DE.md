@@ -1,3 +1,9 @@
+## 0.4.26 | 2026-12-25
+- Einstellungen übersichtlicher: Jede Gruppe steht mit ihrem Titel in einem gemeinsamen Rahmen.
+- Lange Erklärungen stecken hinter einem Fragezeichen: Antippen klappt sie auf und wieder ein, auch im Wecker.
+- Pfeile zeigen, welche Zeilen sich antippen lassen.
+- Behoben: Dieselbe Seite liess sich in den Einstellungen nicht zweimal hintereinander verschieben.
+
 ## 0.4.25 | 2026-12-25
 - Der eingebaute Wakora-Ton ist neu: beginnt ruhig, wird rhythmisch.
 - Sanftes Erwachen mit eigenem Klang, auch Datei oder Radio.
