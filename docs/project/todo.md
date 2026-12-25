@@ -32,6 +32,14 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
    Watch for it again.
 7. **Testers Community:** the paid test run for the 12-tester requirement continues. The
    suggestions from its reports of 22.12.2026 are done.
+8. **Pin alarms to the top** (asked for on 25.12.2026, not started): a pin in the header of the
+   opened alarm, left of the on/off switch, pins or unpins it (filled when pinned, outline when not).
+   Pinned alarms stay fixed at the top of the alarm page, right below its header, and do not scroll;
+   the other alarms scroll below them as now. A pinned card shows a small pin. With many pinned
+   alarms the fixed area takes at most about half the height and scrolls inside. A long press on a
+   card already deletes it, so it is not used for pinning. Open: order among pinned alarms (by time
+   is proposed). Needs a field in `Alarm` with a `BackupChanges` entry; to be released as 0.4.24
+   together with the waiting branch `feature/dev-try-now`.
 
 ## Done
 
