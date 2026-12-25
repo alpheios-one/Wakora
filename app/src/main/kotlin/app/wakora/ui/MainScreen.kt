@@ -205,14 +205,10 @@ fun MainScreen(
   val tour by vm.tour.collectAsStateWithLifecycle()
   val tourTargets = rememberTourTargets()
 
-  // Pinned or released while open: the main screen follows the alarm to its new page, so it closes there.
+  // The main screen stays on the page of the open alarm (pinned, released or just copied), so it closes there.
   val openPinned = openAlarm?.let { id -> allAlarms.firstOrNull { it.id == id }?.pinned }
-  var shownPinned by remember(openAlarm) { mutableStateOf(openPinned) }
-  LaunchedEffect(openPinned, tabs) {
-    if (openPinned == null || openPinned == shownPinned) return@LaunchedEffect
-    val before = shownPinned
-    shownPinned = openPinned
-    if (before != null) tabs.indexOf(if (openPinned) MainTab.PINNED else MainTab.ALARM).takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) }
+  LaunchedEffect(openAlarm, openPinned) {
+    if (openPinned != null) currentTabs.indexOf(if (openPinned) MainTab.PINNED else MainTab.ALARM).takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) }
   }
 
   LaunchedEffect(Unit) {
