@@ -1,8 +1,5 @@
-Neu in Version 0.4.25:
-• Der eingebaute Wakora-Ton ist neu: beginnt ruhig, wird rhythmisch.
-• Sanftes Erwachen mit eigenem Klang, auch Datei oder Radio.
-• Das Handy kann neben dem Cast-Gerät normal mitklingeln.
-• Presets aus dem Wecker heraus bearbeiten; Rückfrage vor dem Löschen verwendeter.
-• Webhooks: https:// steht schon da; Hinweis auf Überschneidungen auch nach Änderungen in den Einstellungen.
-• Weichere Seitenübergänge.
-• Behoben: Selten fehlte beim Klingeln der Knopf zum Beenden.
+Neu in Version 0.4.26:
+• Einstellungen übersichtlicher: Jede Gruppe steht mit ihrem Titel in einem gemeinsamen Rahmen.
+• Lange Erklärungen stecken hinter einem Fragezeichen: Antippen klappt sie auf und wieder ein, auch im Wecker.
+• Pfeile zeigen, welche Zeilen sich antippen lassen.
+• Behoben: Dieselbe Seite liess sich in den Einstellungen nicht zweimal hintereinander verschieben.

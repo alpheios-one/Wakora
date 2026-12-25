@@ -1,8 +1,5 @@
-Novedades de la versión 0.4.25:
-• El tono Wakora integrado es nuevo: empieza tranquilo y se vuelve rítmico.
-• Despertar suave con sonido propio, también archivo o radio.
-• El teléfono puede sonar normal junto al dispositivo Cast.
-• Edita preajustes desde la alarma; Wakora pregunta antes de borrar uno en uso.
-• Webhooks: https:// ya está puesto; aviso de solapes también tras cambios en los ajustes.
-• Transiciones más suaves.
-• Corregido: a veces faltaba el botón para apagar la alarma.
+Novedades de la versión 0.4.26:
+• Ajustes más claros: cada grupo está junto a su título en un mismo recuadro.
+• Las explicaciones largas están tras un signo de interrogación: toca para mostrarlas u ocultarlas, también en las alarmas.
+• Las flechas indican qué filas se pueden tocar.
+• Corregido: en los ajustes no se podía mover la misma página dos veces seguidas.

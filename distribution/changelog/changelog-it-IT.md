@@ -1,3 +1,9 @@
+## 0.4.26 | 2026-12-25
+- Impostazioni più chiare: ogni gruppo sta con il suo titolo in un unico riquadro.
+- Le spiegazioni lunghe sono dietro un punto interrogativo: tocca per aprirle e richiuderle, anche nelle sveglie.
+- Le frecce mostrano quali righe si possono toccare.
+- Corretto: nelle impostazioni la stessa pagina non si poteva spostare due volte di seguito.
+
 ## 0.4.25 | 2026-12-25
 - Il suono Wakora integrato è nuovo: inizia calmo e diventa ritmico.
 - Risveglio dolce con un suono proprio, anche file o radio.

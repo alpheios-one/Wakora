@@ -1,3 +1,9 @@
+## 0.4.26 | 2026-12-25
+- Ajustes más claros: cada grupo está junto a su título en un mismo recuadro.
+- Las explicaciones largas están tras un signo de interrogación: toca para mostrarlas u ocultarlas, también en las alarmas.
+- Las flechas indican qué filas se pueden tocar.
+- Corregido: en los ajustes no se podía mover la misma página dos veces seguidas.
+
 ## 0.4.25 | 2026-12-25
 - El tono Wakora integrado es nuevo: empieza tranquilo y se vuelve rítmico.
 - Despertar suave con sonido propio, también archivo o radio.
