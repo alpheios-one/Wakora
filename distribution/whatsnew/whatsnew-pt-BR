@@ -5,3 +5,4 @@ Novidades na versão 0.4.25:
 • Predefinições podem ser editadas a partir do alarme; o Wakora pergunta antes de excluir uma em uso.
 • O aviso de webhooks sobrepostos também vem após mudanças nas configurações.
 • Transições mais suaves.
+• Corrigido: às vezes faltava o botão para encerrar o alarme.

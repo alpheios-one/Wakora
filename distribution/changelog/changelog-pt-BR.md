@@ -5,6 +5,7 @@
 - Predefinições podem ser editadas a partir do alarme; o Wakora pergunta antes de excluir uma em uso.
 - O aviso de webhooks sobrepostos também vem após mudanças nas configurações.
 - Transições mais suaves.
+- Corrigido: às vezes faltava o botão para encerrar o alarme.
 
 ## 0.4.24 | 2026-12-25
 - Fixe um alarme: toque no alfinete no topo do alarme aberto e ele vai para uma página própria, à esquerda dos alarmes.

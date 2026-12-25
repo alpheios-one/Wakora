@@ -5,3 +5,4 @@ Nouveau dans la version 0.4.25 :
 • Les préréglages se modifient depuis l’alarme ; Wakora demande avant d’en supprimer un utilisé.
 • L’avertissement sur les webhooks qui se chevauchent vient aussi après un changement des réglages.
 • Transitions plus douces.
+• Corrigé : bouton d’arrêt parfois absent.

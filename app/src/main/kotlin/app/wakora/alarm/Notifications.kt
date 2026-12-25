@@ -21,6 +21,11 @@ object Notifications {
   /** The early-dismiss window of an alarm uses this plus the alarm id. */
   const val ID_EARLY_DISMISS_BASE = 2000
 
+  /** Tells which ring a notification belongs to; the placeholder of a starting ring has none. */
+  const val EXTRA_RING = "app.wakora.ring"
+
+  fun ringKey(alarmId: Int, mode: AlarmRingService.Mode): String = "$mode $alarmId"
+
   fun createChannels(context: Context) {
     val manager = context.getSystemService(NotificationManager::class.java)
     manager.createNotificationChannels(

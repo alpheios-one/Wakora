@@ -5,6 +5,7 @@
 - I preset si modificano dalla sveglia; Wakora chiede prima di eliminarne uno in uso.
 - L’avviso sui webhook sovrapposti arriva anche dopo modifiche nelle impostazioni.
 - Transizioni più morbide.
+- Corretto: a volte mancava il pulsante per spegnere la sveglia.
 
 ## 0.4.24 | 2026-12-25
 - Fissa una sveglia: tocca la puntina in alto nella sveglia aperta e passerà su una pagina a parte, a sinistra delle sveglie.

@@ -15,6 +15,7 @@ import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -51,6 +52,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -154,6 +156,7 @@ class AlarmRingService : Service() {
       webhookSettings = settings
       _state.value = RingingState(alarm, mode)
       startForeground(buildNotification(alarm, mode))
+      launch { keepNotification(alarm, mode) }
       crescendoSeconds = settings.crescendoSeconds
       ringLimitMinutes = alarm.ringLimitMinutes(settings.ringMinutes)
       snoozeMinutes = alarm.snoozeFor(settings.snoozeMinutes)
@@ -195,6 +198,24 @@ class AlarmRingService : Service() {
   private fun startForeground(notification: Notification) {
     val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
     ServiceCompat.startForeground(this, Notifications.ID_RINGING, notification, type)
+  }
+
+  /**
+   * Makes sure the notification of this ring is the one shown. When a service posts two of them
+   * within a few milliseconds, Android can put the first one back (ServiceRecord.postNotification
+   * writes it back after showing it): the placeholder would stay, without a way to end the alarm.
+   */
+  private suspend fun keepNotification(alarm: Alarm, mode: Mode) {
+    val manager = getSystemService(NotificationManager::class.java)
+    for (wait in NOTIFICATION_CHECKS_MS) {
+      delay(wait)
+      val ringing = _state.value
+      if (ringing?.alarm?.id != alarm.id || ringing.mode != mode) return
+      val shown = manager.activeNotifications.firstOrNull { it.id == Notifications.ID_RINGING } ?: continue
+      if (shown.notification.extras.getString(Notifications.EXTRA_RING) == Notifications.ringKey(alarm.id, mode)) continue
+      EventLog.w(TAG, "Alarm ${alarm.id}: the notification without buttons stayed, shown again")
+      startForeground(buildNotification(alarm, mode))
+    }
   }
 
   /**
@@ -721,6 +742,7 @@ class AlarmRingService : Service() {
       .setContentText(if (mode == Mode.RING) time else getString(R.string.gentle_wake_running, time))
       .setOngoing(true)
       .setContentIntent(ringIntent)
+      .addExtras(Bundle().apply { putString(Notifications.EXTRA_RING, Notifications.ringKey(alarm.id, mode)) })
       // With a challenge, "dismiss" opens the alarm screen instead of stopping the sound.
       // Gentle Wake offers "skip": it ends the soft sound, the alarm still rings.
       .addAction(
@@ -757,6 +779,8 @@ class AlarmRingService : Service() {
     private const val ACTION_SNOOZE = "app.wakora.ring.SNOOZE"
     /** How long a radio stream may stay without sound before the fallback rings. */
     private const val STREAM_GRACE_MS = 10_000L
+    /** When to check that the full notification is shown: soon, and twice more to be sure. */
+    private val NOTIFICATION_CHECKS_MS = longArrayOf(150L, 600L, 2_000L)
     /** Phone volume while the alarm plays on a cast device and the phone rings along quietly. */
     /** While the phone rings instead of the cast device, how often it looks for the device again. */
     private const val CAST_RETRY_MS = 10_000L

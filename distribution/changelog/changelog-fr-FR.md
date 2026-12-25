@@ -5,6 +5,7 @@
 - Les préréglages se modifient depuis l’alarme ; Wakora demande avant d’en supprimer un utilisé.
 - L’avertissement sur les webhooks qui se chevauchent vient aussi après un changement des réglages.
 - Transitions plus douces.
+- Corrigé : bouton d’arrêt parfois absent.
 
 ## 0.4.24 | 2026-12-25
 - Épingler un réveil : touche la punaise en haut du réveil ouvert, et il passe sur sa propre page, à gauche des réveils.
