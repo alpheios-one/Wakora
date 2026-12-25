@@ -2,6 +2,7 @@
 - Fixe um alarme: toque no alfinete no topo do alarme aberto e ele vai para uma página própria, à esquerda dos alarmes.
 - A duração da soneca agora tem um padrão nas configurações; cada alarme o segue ou tem a sua.
 - Predefinições: salve os webhooks de um alarme como predefinição e ative-a em outros. O número é ilimitado, e um serviço define o método deles.
+- Corrigido: uma falha após reiniciar, antes de desbloquear o celular.
 
 ## 0.4.23 | 2026-12-23
 - Novo em Dispositivos de transmissão: enquanto o telefone está no carregador, com fio ou sem fio, um dispositivo com tela mostra um relógio de paletas com o som do alarme, também no tempo antes do alarme. Sem carregador tudo fica como antes. Se o relógio não puder ser mostrado, toca só o som, e se o dispositivo falhar, o telefone toca como sempre.

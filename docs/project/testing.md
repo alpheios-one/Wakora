@@ -33,6 +33,9 @@ debug build allows plain HTTP to localhost only).
 
 ## Pitfalls
 
+- Anything the app does at its start also runs after a reboot before the first unlock (Direct Boot),
+  where widgets and WorkManager are not available. Check `DeviceStorage.isUnlocked` first, and test
+  a change to `WakoraApp.onCreate` with a reboot; `adb logcat -b crash` shows a crash there.
 - A freshly installed test app lacks "Nearby devices" (local network access). Without it no cast
   device plays and the phone takes over after 15 seconds. It can only be granted in the app's
   settings screen, not through adb.

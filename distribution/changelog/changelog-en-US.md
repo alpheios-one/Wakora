@@ -2,6 +2,7 @@
 - Pin an alarm: tap the pin at the top of the opened alarm, and it moves to a page of its own, left of the alarms.
 - The snooze duration now has a default in the settings; each alarm follows it or has its own.
 - Automation presets: save an alarm’s webhooks as a preset, or create one in the settings, and switch it on in any alarm. The number of webhooks is unlimited, and a service sets their method.
+- Fixed: a crash after a restart, before the phone was unlocked.
 
 ## 0.4.23 | 2026-12-23
 - New under Cast devices: while the phone is on a charger, by cable or wireless, a cast device with a screen shows a flip clock with the alarm sound, also in the time before the alarm. Without a charger everything stays as before. If the clock cannot be shown, the sound plays alone, and if the device fails, the phone rings as always.

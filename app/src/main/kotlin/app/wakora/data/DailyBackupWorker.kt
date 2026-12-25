@@ -33,8 +33,13 @@ class DailyBackupWorker(context: Context, params: WorkerParameters) : CoroutineW
     private const val TAG = "DailyBackup"
     private const val WORK = "daily-backup"
 
-    /** Plans the daily backup, or stops it, as [on] says; planning it again keeps its rhythm. */
+    /**
+     * Plans the daily backup, or stops it, as [on] says; planning it again keeps its rhythm. Background
+     * work is not available before the first unlock after a reboot; the
+     * [app.wakora.alarm.SystemEventReceiver] plans it once the phone is unlocked.
+     */
     fun plan(context: Context, on: Boolean) {
+      if (!DeviceStorage.isUnlocked(context)) return
       val work = WorkManager.getInstance(context)
       if (!on) return work.cancelUniqueWork(WORK).let { }
       val request = PeriodicWorkRequestBuilder<DailyBackupWorker>(1, TimeUnit.DAYS).build()

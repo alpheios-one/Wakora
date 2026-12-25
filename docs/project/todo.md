@@ -37,7 +37,9 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 - **25.12.2026, for 0.4.24:** pinned alarms on a page of their own, snooze duration with a default in
   the settings, automation presets, any number of webhooks per alarm, HTTP method set on the webhook
-  service. Everything is readable and writable through the development interface.
+  service. Everything is readable and writable through the development interface. Device test passed.
+- **25.12.2026, for 0.4.24:** fixed a crash after a reboot before the first unlock: the widget and the
+  planning of the daily backup asked for services Android does not offer yet then.
 - **24.12.2026:** the development interface rings an alarm at once, as "Try it now" in the alarm
   editor does (`tools/wakora-dev.sh try <id>`), so tests of the ring need no alarm set ahead.
 

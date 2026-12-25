@@ -2,3 +2,4 @@ Nouveau dans la version 0.4.24 :
 • Épingler un réveil : touche la punaise en haut du réveil ouvert, et il passe sur sa propre page, à gauche des réveils.
 • La durée de répétition a maintenant une valeur par défaut dans les réglages ; chaque réveil la suit ou a la sienne.
 • Préréglages : enregistre les webhooks d'un réveil comme préréglage et active-le dans d'autres. Leur nombre est illimité et un service fixe leur méthode.
+• Corrigé : un plantage après un redémarrage, avant le déverrouillage.
