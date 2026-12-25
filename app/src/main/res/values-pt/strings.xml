@@ -70,9 +70,9 @@
     <string name="delete_alarm">Excluir alarme</string>
     <string name="set_time">Definir hora</string>
     <string name="open_alarm_settings">Abrir configurações do alarme</string>
-    <string name="pin_alarm">Fixar alarme no topo</string>
+    <string name="pin_alarm">Fixar alarme</string>
     <string name="unpin_alarm">Desafixar alarme</string>
-    <string name="alarm_pinned">Fixado</string>
+    <string name="page_pinned">Alarmes fixados</string>
     <string name="alarm_deleted">Alarme excluído</string>
     <string name="duplicate_alarm">Duplicar alarme</string>
     <string name="alarm_duplicated">Cópia criada, desativada por enquanto</string>

@@ -70,9 +70,9 @@
     <string name="delete_alarm">Delete alarm</string>
     <string name="set_time">Set time</string>
     <string name="open_alarm_settings">Open alarm settings</string>
-    <string name="pin_alarm">Pin alarm to the top</string>
+    <string name="pin_alarm">Pin alarm</string>
     <string name="unpin_alarm">Unpin alarm</string>
-    <string name="alarm_pinned">Pinned</string>
+    <string name="page_pinned">Pinned alarms</string>
     <string name="alarm_deleted">Alarm deleted</string>
     <string name="duplicate_alarm">Duplicate alarm</string>
     <string name="alarm_duplicated">Copy created, switched off for now</string>

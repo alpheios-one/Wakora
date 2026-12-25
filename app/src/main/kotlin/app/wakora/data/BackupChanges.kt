@@ -37,7 +37,7 @@ object BackupChanges {
     BackupChange("0.4.18", "2026-12-23", "Settings autoBackup (a daily backup kept in the app; on in older files) and backupKeepDays (7 in older files)."),
     BackupChange("0.4.20", "2026-12-23", "Setting confirmExit (the back key asks before closing the app); on in older files."),
     BackupChange("0.4.23", "2026-12-23", "Setting castClockVideo (flip clock video on cast devices while the phone charges); off in older files."),
-    BackupChange("0.4.24", "2026-12-25", "Alarms can be pinned to the top of the alarm page (alarm.pinned); not pinned in older files."),
+    BackupChange("0.4.24", "2026-12-25", "Alarms can be pinned to a page of their own (alarm.pinned); not pinned in older files."),
     BackupChange("0.4.24", "2026-12-25", "Automation presets (settings.automationPresets, alarm.presetIds); none in older files."),
     BackupChange(
       "0.4.24", "2026-12-25",

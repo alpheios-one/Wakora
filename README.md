@@ -10,7 +10,8 @@ Wakora has no account, no advertising and no tracking. Everything stays on your 
 ## Features
 
 **Alarms**
-- Once or on chosen weekdays, with snooze
+- Once or on chosen weekdays, with snooze; its duration set for all alarms or per alarm
+- Pin alarms to a page of their own
 - Gentle Wake: a soft sound that slowly grows louder before the alarm
 - Wake-up challenges: shake, maths, a pattern or matching pairs
 - Volume grows over a set time; after a snooze the alarm rings at full volume
@@ -29,6 +30,7 @@ Wakora has no account, no advertising and no tracking. Everything stays on your 
 
 **Automations**
 - Webhooks before the alarm rings, on snooze or on dismiss, for example to switch on a light
+- Automation presets: put webhooks together once and switch them on in any alarm
 - HTTPS only
 
 **Reliability**
