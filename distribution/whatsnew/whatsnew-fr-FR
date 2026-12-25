@@ -1,8 +1,8 @@
 Nouveau dans la version 0.4.25 :
-• Nouveau : son du réveil en douceur au choix, aussi un fichier ou une radio.
-• À côté de l’appareil Cast, le téléphone peut aussi sonner normalement.
-• https:// est déjà là pour les webhooks.
-• Les préréglages se modifient depuis l’alarme ; Wakora demande avant d’en supprimer un utilisé.
-• L’avertissement sur les webhooks qui se chevauchent vient aussi après un changement des réglages.
+• Nouvelle sonnerie Wakora intégrée : calme au début, puis rythmée.
+• Réveil en douceur avec son propre son, fichier ou radio.
+• Le téléphone peut sonner normalement à côté de l’appareil Cast.
+• Préréglages modifiables depuis l’alarme ; question avant d’en supprimer un utilisé.
+• Webhooks : https:// déjà là ; avis de chevauchement aussi après un changement des réglages.
 • Transitions plus douces.
 • Corrigé : bouton d’arrêt parfois absent.

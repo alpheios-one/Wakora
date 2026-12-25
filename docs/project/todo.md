@@ -7,9 +7,11 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 - **Live in the closed test "Alpha":** 0.4.24 (version code 121), approved on 25.12.2026
 - **Waiting for Google's review:** nothing
 - **In progress:** 0.4.25 (sound for Gentle Wake, phone rings along normally, presets edited from the
-  alarm, https:// given, overlap hint after changes in the settings, smoother transitions)
+  alarm, https:// given, overlap hint after changes in the settings, smoother transitions, new built-in tone)
   Device test passed on the phone; ringing along normally while a cast device really plays was not
   tried (no device around), the maintainer accepts that. Watch it at the next ring on the Nest Hub.
+  The new tone was approved by the maintainer on 25.12.2026 (heard and measured on the phone). It is an
+  MP3 file now (before: WAV) and has not been cast yet: listen to it on the Nest Hub, too.
   Also fixed: a ring could keep the notification without buttons (seen on 25.12.2026). Android puts
   the first of two notifications of a service back when the second comes within a few milliseconds;
   the service now checks which one is shown and posts it again. The event log says when it happened.
