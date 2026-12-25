@@ -17,7 +17,7 @@ enum class AutomationTrigger {
 
 /** What the phone does while the alarm plays on a cast device. */
 @Serializable
-enum class PhoneDuringCast { SILENT, QUIET }
+enum class PhoneDuringCast { SILENT, QUIET, NORMAL }
 
 /** Wake-up challenge that must be solved before an alarm can be dismissed. */
 @Serializable
@@ -84,6 +84,8 @@ data class Alarm(
   val vibrate: Boolean = true,
   /** Plays a quiet, slowly rising sound [GENTLE_WAKE_MINUTES] before the alarm. */
   val gentleWake: Boolean = false,
+  /** Sound of Gentle Wake; null follows [AppSettings.gentleWakeSound]. See [gentleWakeSounds]. */
+  val gentleWakeSound: String? = null,
   val challenge: Challenge = Challenge.NONE,
   /** Minutes a snooze lasts (1..[MAX_SNOOZE_MINUTES]); null follows [AppSettings.snoozeMinutes]. */
   val snoozeMinutes: Int? = null,
@@ -149,3 +151,12 @@ data class AlarmStore(
   val alarms: List<Alarm> = emptyList(),
   val nextId: Int = 1,
 )
+
+/** The sounds chosen for the ring of this alarm, in the order they are tried: its own, then the default. */
+fun Alarm.ringSounds(settings: AppSettings): List<String> = listOfNotNull(ringtoneUri, settings.defaultSound)
+
+/**
+ * The sounds chosen for Gentle Wake, in the order they are tried: the alarm's own, the one from the
+ * settings, then those of the ring. Without a choice it sounds like the alarm.
+ */
+fun Alarm.gentleWakeSounds(settings: AppSettings): List<String> = listOfNotNull(gentleWakeSound, settings.gentleWakeSound) + ringSounds(settings)

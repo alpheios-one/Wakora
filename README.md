@@ -19,7 +19,7 @@ Wakora has no account, no advertising and no tracking. Everything stays on your 
 
 **Sounds**
 - Built-in Wakora sound, phone sounds, your own audio files and internet radio streams
-- Separate sound for the timer
+- Separate sounds for the timer and for Gentle Wake
 - A fallback that always rings, also when a stream or file fails
 
 **Casting**

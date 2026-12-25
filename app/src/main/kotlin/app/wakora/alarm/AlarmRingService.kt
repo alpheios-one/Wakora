@@ -28,6 +28,8 @@ import androidx.core.content.ContextCompat
 import app.wakora.R
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.AutomationTrigger
+import app.wakora.data.gentleWakeSounds
+import app.wakora.data.ringSounds
 import app.wakora.data.steps
 import app.wakora.data.MAX_CAST_SUCCESS_MINUTES
 import app.wakora.data.PhoneDuringCast
@@ -111,6 +113,8 @@ class AlarmRingService : Service() {
    */
   private var levelBeforeTakeover: Int? = null
   private var takeoverVibration = false
+  /** Whether the phone rings in full right now because the cast device is gone. */
+  private var standingIn = false
   private var loadJob: Job? = null
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -155,17 +159,19 @@ class AlarmRingService : Service() {
       snoozeMinutes = alarm.snoozeFor(settings.snoozeMinutes)
       castSuccessMinutes = settings.castSuccessMinutes.coerceIn(0, MAX_CAST_SUCCESS_MINUTES)
       castClockVideo = settings.castClockVideo
-      // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
-      val defaultSound = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) null else settings.defaultSound
-      // The timer has a sound of its own if one is chosen; like an alarm without one it falls back to the default.
-      val own = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) settings.timerSound else alarm.ringtoneUri
-      val candidates = withContext(Dispatchers.IO) { Sounds.candidates(this@AlarmRingService, own, defaultSound) }
+      val chosen = when {
+        // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
+        alarmId == AlarmScheduler.TIMER_ALARM_ID -> listOfNotNull(settings.timerSound)
+        mode == Mode.GENTLE_WAKE -> alarm.gentleWakeSounds(settings)
+        else -> alarm.ringSounds(settings)
+      }
+      val candidates = withContext(Dispatchers.IO) { Sounds.candidates(this@AlarmRingService, chosen) }
       EventLog.i(
         TAG,
         "Alarm ${alarm.id} (%02d:%02d) rings: $mode${if (tryingOut) ", trying out" else ""}${if (afterSnooze) ", after snooze" else ""}"
           .format(alarm.hour, alarm.minute) + (alarm.castDeviceId?.let { ", cast device ${alarm.castDeviceName.ifBlank { it }}" } ?: ", on the phone"),
       )
-      play(alarm, mode, candidates, wanted = own ?: defaultSound)
+      play(alarm, mode, candidates, wanted = chosen.firstOrNull())
     }
     return START_NOT_STICKY
   }
@@ -234,16 +240,20 @@ class AlarmRingService : Service() {
   }
 
   /**
-   * Plays the alarm on the cast device [deviceId]. The phone stays silent or rings quietly, as set
-   * for the alarm; whatever goes wrong with the device, the phone rings in full.
+   * Plays the alarm on the cast device [deviceId]. The phone stays silent, rings quietly or rings as
+   * usual, as set for the alarm; whatever goes wrong with the device, the phone rings in full.
    */
   private fun startCast(alarm: Alarm, deviceId: String, candidates: List<Uri>, wanted: String?, handed: ClockVideo? = null) {
     val source = if (Sounds.isStream(wanted)) Uri.parse(wanted) else candidates.firstOrNull()
     if (source == null) return ringPhone(candidates, wanted)
-    if (alarm.phoneDuringCast == PhoneDuringCast.QUIET) {
+    when (alarm.phoneDuringCast) {
+      PhoneDuringCast.SILENT -> Unit
       // Quietly along with the same sound; if the device fails, this sound simply grows loud.
-      volume = QUIET_VOLUME
-      startPhoneSound(candidates, wanted)
+      PhoneDuringCast.QUIET -> {
+        volume = QUIET_VOLUME
+        startPhoneSound(candidates, wanted)
+      }
+      PhoneDuringCast.NORMAL -> ringPhone(candidates, wanted)
     }
     // On a charger the device shows the clock; taking the phone off the charger later changes nothing.
     val power = if (castClockVideo) PhonePower.source(this) else null
@@ -261,7 +271,7 @@ class AlarmRingService : Service() {
   /**
    * One attempt to play on the cast device. If the first one fails, the phone rings in full and
    * Wakora keeps looking for the device; as soon as it plays again, the phone goes back to being
-   * silent or quiet, as set. Failed retries change nothing on the phone.
+   * silent, quiet or as usual, as set. Failed retries change nothing on the phone.
    */
   private fun castRinger(alarm: Alarm, deviceId: String, source: Uri, candidates: List<Uri>, wanted: String?, retry: Boolean, takeOver: ClockVideo? = null): CastRinger =
     CastRinger(
@@ -279,7 +289,7 @@ class AlarmRingService : Service() {
       listener = object : CastRinger.Listener {
         override fun onPlaying() {
           EventLog.i(TAG, "Playing on cast device")
-          if (retry) phoneBackBehindCast(alarm.phoneDuringCast)
+          if (retry) phoneBackBehindCast(alarm.phoneDuringCast, candidates, wanted)
         }
         override fun onFailed(reason: String) {
           castRinger = null
@@ -287,7 +297,7 @@ class AlarmRingService : Service() {
             notifyCastFailed(alarm.castDeviceName)
             phoneTakesOver()
             ringPhone(candidates, wanted)
-          } else if (player == null && stream == null && toneGenerator == null) {
+          } else if (!standingIn) {
             // The device had come back and is gone again: the phone takes over once more.
             phoneTakesOver()
             ringPhone(candidates, wanted)
@@ -327,6 +337,7 @@ class AlarmRingService : Service() {
    */
   private fun phoneTakesOver() {
     EventLog.w(TAG, "The phone takes over from the cast device")
+    standingIn = true
     val audio = getSystemService(AudioManager::class.java)
     val current = audio.getStreamVolume(AudioManager.STREAM_ALARM)
     val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
@@ -347,8 +358,9 @@ class AlarmRingService : Service() {
     }
   }
 
-  /** The cast device plays again: the phone stops ringing in full and goes back to silent or quiet. */
-  private fun phoneBackBehindCast(mode: PhoneDuringCast) {
+  /** The cast device plays again: the phone stops standing in and goes back to silent, quiet or ringing as usual. */
+  private fun phoneBackBehindCast(mode: PhoneDuringCast, candidates: List<Uri>, wanted: String?) {
+    standingIn = false
     handler.removeCallbacksAndMessages(RAMP)
     // The exceptional case is over: the volume and the vibration go back to how the alarm is set.
     levelBeforeTakeover?.let { level ->
@@ -363,18 +375,23 @@ class AlarmRingService : Service() {
       vibrator = null
       takeoverVibration = false
     }
-    if (mode == PhoneDuringCast.QUIET) {
-      volume = QUIET_VOLUME
-      player?.setVolume(volume, volume)
-      stream?.volume = volume
-    } else {
-      try { player?.stop() } catch (_: IllegalStateException) { }
-      player?.release()
-      player = null
-      stream?.release()
-      stream = null
-      toneGenerator?.release()
-      toneGenerator = null
+    when (mode) {
+      PhoneDuringCast.QUIET -> {
+        volume = QUIET_VOLUME
+        player?.setVolume(volume, volume)
+        stream?.volume = volume
+      }
+      // Rings on, growing louder from where it stands.
+      PhoneDuringCast.NORMAL -> ringPhone(candidates, wanted)
+      PhoneDuringCast.SILENT -> {
+        try { player?.stop() } catch (_: IllegalStateException) { }
+        player?.release()
+        player = null
+        stream?.release()
+        stream = null
+        toneGenerator?.release()
+        toneGenerator = null
+      }
     }
   }
 
@@ -668,6 +685,7 @@ class AlarmRingService : Service() {
     restoreAlarmVolume = null
     levelBeforeTakeover = null
     takeoverVibration = false
+    standingIn = false
     vibrator?.cancel()
     vibrator = null
   }
@@ -743,9 +761,10 @@ class AlarmRingService : Service() {
      * the phone that works. Null if there is none.
      */
     suspend fun castSoundOf(context: Context, alarm: Alarm, settings: AppSettings): Uri? {
-      val wanted = alarm.ringtoneUri ?: settings.defaultSound
+      val chosen = alarm.ringSounds(settings)
+      val wanted = chosen.firstOrNull()
       if (Sounds.isStream(wanted)) return Uri.parse(wanted)
-      return withContext(Dispatchers.IO) { Sounds.candidates(context, alarm.ringtoneUri, settings.defaultSound) }.firstOrNull()
+      return withContext(Dispatchers.IO) { Sounds.candidates(context, chosen) }.firstOrNull()
     }
 
     fun start(context: Context, alarmId: Int, mode: Mode, afterSnooze: Boolean = false, earlyRingAt: Long? = null) {

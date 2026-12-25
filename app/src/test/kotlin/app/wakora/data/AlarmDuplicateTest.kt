@@ -17,6 +17,7 @@ class AlarmDuplicateTest {
     days = setOf(1, 2, 3, 4, 5),
     label = "Work",
     ringtoneUri = "content://sound/1",
+    gentleWakeSound = "content://sound/2",
     vibrate = false,
     gentleWake = true,
     challenge = Challenge.MATH,

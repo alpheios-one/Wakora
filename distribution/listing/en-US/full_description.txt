@@ -11,7 +11,7 @@ ALARMS
 
 SOUNDS
 • The built-in Wakora tone, your phone's sounds, your own audio files or internet radio
-• A separate sound for the timer
+• Separate sounds for the timer and for Gentle Wake
 • Always a fallback: if a stream or file fails, Wakora still rings
 
 PLAY ON A SPEAKER OR DISPLAY

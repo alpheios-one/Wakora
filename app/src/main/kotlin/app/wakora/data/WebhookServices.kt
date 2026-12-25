@@ -56,13 +56,24 @@ object WebhookServices {
 
   /**
    * [input] as an address: trimmed, with the scheme in lower case, so that a keyboard writing
-   * "Http://" at the start of a field does not make a valid address invalid.
+   * "Http://" at the start of a field does not make a valid address invalid. Without a scheme it
+   * gets https://, the only one webhooks use; nobody has to type it.
    */
   fun normalizeUrl(input: String): String {
     val trimmed = input.trim()
     val colon = trimmed.indexOf("://")
-    return if (colon > 0 && trimmed.substring(0, colon).all { it.isLetter() }) trimmed.substring(0, colon).lowercase() + trimmed.substring(colon) else trimmed
+    val url = if (colon > 0 && trimmed.substring(0, colon).all { it.isLetter() }) trimmed.substring(0, colon).lowercase() + trimmed.substring(colon) else HTTPS + trimmed
+    // Only the scheme is no address yet.
+    return if (url == HTTPS) "" else url
   }
+
+  /** [url] as an input field shows it behind a fixed https://. */
+  fun withoutHttps(url: String): String = url.removePrefix(HTTPS)
+
+  /** Whether an input field shows https:// before [url]: always, except for an address with another scheme. */
+  fun showsHttps(url: String): Boolean = url.isEmpty() || url.startsWith(HTTPS)
+
+  const val HTTPS = "https://"
 
   /** The host of [baseUrl] for showing, without the key or the path. */
   fun host(baseUrl: String): String =

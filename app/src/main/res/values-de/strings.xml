@@ -87,6 +87,9 @@
     <string name="gentle_wake">Sanftes Erwachen</string>
     <string name="gentle_wake_summary">Leiser Klang, der vor dem Wecker langsam lauter wird</string>
     <string name="gentle_wake_help" tools:ignore="PluralsCandidate">Ab %1$d Minuten vor dem Wecker spielt Wakora einen sehr leisen Klang, der langsam lauter wird. Bist du gerade in einer leichten Schlafphase, kann er dich sanft wecken, noch bevor der eigentliche Wecker klingelt.</string>
+    <string name="gentle_wake_sound">Klang beim sanften Erwachen</string>
+    <string name="gentle_wake_sound_summary">Für alle Wecker mit sanftem Erwachen, die dafür keinen eigenen Klang haben.</string>
+    <string name="gentle_wake_sound_like_alarm">Wie der Wecker</string>
     <string name="challenge">Aufwach-Aufgabe</string>
     <string name="challenge_none">Keine</string>
     <string name="challenge_shake">Handy schütteln</string>
@@ -104,7 +107,7 @@
     <string name="webhook">Webhook</string>
     <string name="offset_at_ring">Zur Weckzeit</string>
     <string name="offset_before" tools:ignore="PluralsCandidate">%1$d Min. vor dem Wecker</string>
-    <string name="webhook_url">URL (https://…)</string>
+    <string name="webhook_url">URL</string>
     <string name="webhook_https_only">Nur https://-Adressen sind erlaubt</string>
     <string name="webhook_body">Inhalt (optional)</string>
     <string name="webhook_body_hint">Leer sendet die Weckerdaten als JSON</string>
@@ -328,6 +331,9 @@
     <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks: %1$d</string>
     <string name="preset_delete">Preset löschen</string>
     <string name="preset_delete_hint">Wecker mit diesem Preset behalten seine Webhooks als eigene.</string>
+    <string name="preset_delete_used">«%1$s» wird verwendet von: %2$s. Diese Wecker behalten seine Webhooks als eigene.</string>
+    <string name="preset_edit">Preset bearbeiten</string>
+    <string name="preset_edit_general">Du bist jetzt in den allgemeinen Einstellungen und änderst das Preset, nicht nur diesen Wecker. Änderungen gelten für alle Wecker, die es verwenden: %1$s</string>
     <string name="webhook_service_method">Methode</string>
     <string name="webhook_service_method_hint">Gilt für alle Webhooks dieses Dienstes.</string>
     <string name="webhook_target">Ziel</string>
@@ -425,6 +431,7 @@
     <string name="cast_phone">Das Handy dabei</string>
     <string name="cast_phone_silent">Still</string>
     <string name="cast_phone_quiet">Klingelt leise mit</string>
+    <string name="cast_phone_normal">Klingelt normal mit</string>
     <string name="cast_safety">Fällt der Radio-Stream aus, spielt das Gerät deinen Standardklang vom Handy. Ist das Gerät nicht erreichbar, spielt nicht innert 15 Sekunden oder verstummt, klingelt das Handy mit voller Lautstärke und Vibration, auch wenn es sonst still bleiben oder nicht vibrieren soll. Zum Schlummern am Gerät: bei Radio einmal Pause, bei Klängen vom Handy zweimal (der erste Druck startet den Klang zur Sicherheit neu). «Hey Google, stopp» beendet den Wecker.</string>
     <string name="cast_needs_permission">Ohne Zugriff auf Geräte im Heimnetz findet Wakora keine Cast-Geräte. Du kannst ihn in den Android-Einstellungen der App erlauben.</string>
     <string name="check_local_network">Geräte im Heimnetz</string>

@@ -89,6 +89,9 @@
     <string name="gentle_wake">Gentle Wake</string>
     <string name="gentle_wake_summary">A quiet sound that slowly grows before the alarm</string>
     <string name="gentle_wake_help" tools:ignore="PluralsCandidate">Starting %1$d minutes before your alarm, Wakora plays a very quiet sound that slowly grows louder. If you are in a light sleep phase, it can wake you gently before the actual alarm.</string>
+    <string name="gentle_wake_sound">Gentle Wake sound</string>
+    <string name="gentle_wake_sound_summary">For every alarm with Gentle Wake that has no sound of its own for it.</string>
+    <string name="gentle_wake_sound_like_alarm">Like the alarm</string>
     <string name="challenge">Wake-up challenge</string>
     <string name="challenge_none">None</string>
     <string name="challenge_shake">Shake the phone</string>
@@ -106,7 +109,7 @@
     <string name="webhook">Webhook</string>
     <string name="offset_at_ring">At ring time</string>
     <string name="offset_before" tools:ignore="PluralsCandidate">%1$d min before the alarm</string>
-    <string name="webhook_url">URL (https://…)</string>
+    <string name="webhook_url">URL</string>
     <string name="webhook_https_only">Only https:// addresses are allowed</string>
     <string name="webhook_body">Body (optional)</string>
     <string name="webhook_body_hint">Empty sends alarm details as JSON</string>
@@ -330,6 +333,9 @@
     <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks: %1$d</string>
     <string name="preset_delete">Delete preset</string>
     <string name="preset_delete_hint">Alarms using this preset keep its webhooks as their own.</string>
+    <string name="preset_delete_used">“%1$s” is used by: %2$s. These alarms keep its webhooks as their own.</string>
+    <string name="preset_edit">Edit preset</string>
+    <string name="preset_edit_general">You are now in the general settings and edit the preset, not just this alarm. Changes apply to all alarms using it: %1$s</string>
     <string name="webhook_service_method">Method</string>
     <string name="webhook_service_method_hint">Applies to all webhooks of this service.</string>
     <string name="webhook_target">Target</string>
@@ -427,6 +433,7 @@
     <string name="cast_phone">The phone meanwhile</string>
     <string name="cast_phone_silent">Silent</string>
     <string name="cast_phone_quiet">Rings quietly along</string>
+    <string name="cast_phone_normal">Rings along normally</string>
     <string name="cast_safety">If the radio stream fails, the device plays your default sound from the phone. If the device cannot be reached, does not play within 15 seconds or goes silent, the phone rings at full volume and vibrates, even if it is set to stay silent or not to vibrate. To snooze on the device: with radio press pause once, with sounds from the phone twice (the first press restarts the sound to be safe). “Hey Google, stop” ends the alarm.</string>
     <string name="cast_needs_permission">Without access to devices in the home network, Wakora cannot find any cast device. You can allow it in the app’s Android settings.</string>
     <string name="check_local_network">Devices in the home network</string>

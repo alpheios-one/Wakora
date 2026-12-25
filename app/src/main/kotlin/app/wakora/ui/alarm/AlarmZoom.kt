@@ -73,6 +73,8 @@ fun AlarmZoom(
   from: Rect?,
   theme: GradientTheme,
   defaultSound: String?,
+  /** Gentle Wake sound from the settings; null sounds like the alarm. */
+  defaultGentleWakeSound: String?,
   /** Ring duration from the settings, for alarms set to the default; 0 = without a limit. */
   defaultRingMinutes: Int,
   /** Snooze duration from the settings, for alarms set to the default. */
@@ -82,6 +84,9 @@ fun AlarmZoom(
   /** Automation presets from the settings, for the alarm to use. */
   automationPresets: List<AutomationPreset>,
   onSavePreset: (AutomationPreset) -> Unit,
+  onDeletePreset: (String) -> Unit,
+  /** All alarms, to tell which ones use a preset. */
+  alarms: List<Alarm>,
   onToggle: (Boolean) -> Unit,
   onPin: (Boolean) -> Unit,
   onEditTime: () -> Unit,
@@ -186,7 +191,7 @@ fun AlarmZoom(
         if (suffix != null) Text(suffix, color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp))
       }
       Spacer(Modifier.height(8.dp))
-      AlarmSettingsPanel(alarm, defaultSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors, onDuplicate = onDuplicate, defaultRingMinutes = defaultRingMinutes, defaultSnoozeMinutes = defaultSnoozeMinutes, webhookServices = webhookServices, automationPresets = automationPresets, onSavePreset = onSavePreset)
+      AlarmSettingsPanel(alarm, defaultSound, defaultGentleWakeSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors, onDuplicate = onDuplicate, defaultRingMinutes = defaultRingMinutes, defaultSnoozeMinutes = defaultSnoozeMinutes, webhookServices = webhookServices, automationPresets = automationPresets, onSavePreset = onSavePreset, onDeletePreset = onDeletePreset, alarms = alarms)
       Spacer(Modifier.height(32.dp))
     }
   }

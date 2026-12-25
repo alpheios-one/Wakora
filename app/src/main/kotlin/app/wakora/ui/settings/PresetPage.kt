@@ -12,9 +12,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +53,9 @@ internal val PresetSaver = Saver<AutomationPreset?, String>(
 
 /**
  * One automation preset on a page of its own: its name and its webhooks, edited as in an alarm. Alarms
- * follow only once it is confirmed, so nothing half entered is planned.
+ * follow only once it is confirmed, so nothing half entered is planned. [usedBy] are the alarms using
+ * it: deleting asks first if there are any. [fromAlarm]: opened from an alarm, so it says at the top
+ * that this is no setting of that alarm but of the preset, for all of them.
  */
 @Composable
 internal fun PresetPage(
@@ -62,7 +66,11 @@ internal fun PresetPage(
   onSave: (AutomationPreset) -> Unit,
   onDelete: () -> Unit,
   onDismiss: () -> Unit,
+  usedBy: List<Alarm> = emptyList(),
+  fromAlarm: Boolean = false,
 ) {
+  val usedByText = usedBy.joinToString { "%02d:%02d %s".format(it.hour, it.minute, it.label).trim() }
+  var askDelete by rememberSaveable { mutableStateOf(false) }
   var draft by rememberSaveable(preset.id, stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(preset) }
   val shown = draft ?: preset
   Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -71,6 +79,13 @@ internal fun PresetPage(
       Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
         Text(stringResource(R.string.preset), color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
         Column(Modifier.weight(1f).nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+          if (fromAlarm) {
+            Text(
+              stringResource(R.string.preset_edit_general, usedByText),
+              color = Color.White, fontSize = 14.sp,
+              modifier = Modifier.padding(bottom = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.22f)).padding(14.dp),
+            )
+          }
           OutlinedTextField(
             value = shown.name,
             onValueChange = { draft = shown.copy(name = it.take(40)) },
@@ -94,7 +109,7 @@ internal fun PresetPage(
           }
           if (!isNew) {
             Text(stringResource(R.string.preset_delete_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 20.dp))
-            OutlinedButton(onClick = onDelete, modifier = Modifier.padding(top = 6.dp, bottom = 16.dp).align(Alignment.CenterHorizontally)) {
+            OutlinedButton(onClick = { if (usedBy.isEmpty()) onDelete() else askDelete = true }, modifier = Modifier.padding(top = 6.dp, bottom = 16.dp).align(Alignment.CenterHorizontally)) {
               Text(stringResource(R.string.preset_delete), color = Color.White)
             }
           }
@@ -102,5 +117,14 @@ internal fun PresetPage(
         ConfirmBar(onCancel = onDismiss, onConfirm = { onSave(shown.copy(name = shown.name.trim())) }, confirmEnabled = shown.name.isNotBlank())
       }
     }
+  }
+  if (askDelete) {
+    AlertDialog(
+      onDismissRequest = { askDelete = false },
+      title = { Text(stringResource(R.string.preset_delete)) },
+      text = { Text(stringResource(R.string.preset_delete_used, preset.name, usedByText), Modifier.verticalScroll(rememberScrollState())) },
+      confirmButton = { TextButton(onClick = { askDelete = false; onDelete() }) { Text(stringResource(R.string.delete)) } },
+      dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.cancel)) } },
+    )
   }
 }

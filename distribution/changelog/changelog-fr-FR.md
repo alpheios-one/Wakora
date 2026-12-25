@@ -1,5 +1,10 @@
 ## 0.4.25 | 2026-12-25
-- L’avertissement sur les webhooks qui se chevauchent apparaît maintenant aussi quand tu modifies un préréglage ou la durée de sonnerie dans les réglages.
+- Nouveau : son du réveil en douceur au choix, aussi un fichier ou une radio.
+- À côté de l’appareil Cast, le téléphone peut aussi sonner normalement.
+- https:// est déjà là pour les webhooks.
+- Les préréglages se modifient depuis l’alarme ; Wakora demande avant d’en supprimer un utilisé.
+- L’avertissement sur les webhooks qui se chevauchent vient aussi après un changement des réglages.
+- Transitions plus douces.
 
 ## 0.4.24 | 2026-12-25
 - Épingler un réveil : touche la punaise en haut du réveil ouvert, et il passe sur sa propre page, à gauche des réveils.

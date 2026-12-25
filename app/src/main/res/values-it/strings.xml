@@ -89,6 +89,9 @@
     <string name="gentle_wake">Risveglio dolce</string>
     <string name="gentle_wake_summary">Un suono lieve che cresce piano prima della sveglia</string>
     <string name="gentle_wake_help" tools:ignore="PluralsCandidate,Typos">A partire da %1$d minuti prima della sveglia, Wakora riproduce un suono molto lieve che diventa piano piano più forte. Se sei in una fase di sonno leggero, può svegliarti dolcemente ancora prima della sveglia vera e propria.</string>
+    <string name="gentle_wake_sound">Suono del risveglio dolce</string>
+    <string name="gentle_wake_sound_summary">Per ogni sveglia con risveglio dolce che non ha un suono proprio per questo.</string>
+    <string name="gentle_wake_sound_like_alarm">Come la sveglia</string>
     <string name="challenge">Sfida di risveglio</string>
     <string name="challenge_none">Nessuna</string>
     <string name="challenge_shake">Scuoti il telefono</string>
@@ -106,7 +109,7 @@
     <string name="webhook">Webhook</string>
     <string name="offset_at_ring">All\'ora della sveglia</string>
     <string name="offset_before" tools:ignore="PluralsCandidate">%1$d min prima della sveglia</string>
-    <string name="webhook_url">URL (https://…)</string>
+    <string name="webhook_url">URL</string>
     <string name="webhook_https_only">Sono consentiti solo indirizzi https://</string>
     <string name="webhook_body">Contenuto (facoltativo)</string>
     <string name="webhook_body_hint">Se vuoto, invia i dati della sveglia come JSON</string>
@@ -331,6 +334,9 @@
     <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhook: %1$d</string>
     <string name="preset_delete">Elimina preset</string>
     <string name="preset_delete_hint">Le sveglie con questo preset mantengono i suoi webhook come propri.</string>
+    <string name="preset_delete_used">«%1$s» è usato da: %2$s. Queste sveglie mantengono i suoi webhook come propri.</string>
+    <string name="preset_edit">Modifica preset</string>
+    <string name="preset_edit_general">Ora sei nelle impostazioni generali e modifichi il preset, non solo questa sveglia. Le modifiche valgono per tutte le sveglie che lo usano: %1$s</string>
     <string name="webhook_service_method">Metodo</string>
     <string name="webhook_service_method_hint">Vale per tutti i webhook di questo servizio.</string>
     <string name="webhook_target">Destinazione</string>
@@ -429,6 +435,7 @@
     <string name="cast_phone">Nel frattempo il telefono</string>
     <string name="cast_phone_silent">Muto</string>
     <string name="cast_phone_quiet">Suona piano insieme</string>
+    <string name="cast_phone_normal">Suona insieme a volume normale</string>
     <string name="cast_safety">Se lo stream radio non funziona, il dispositivo riproduce il tuo suono predefinito dal telefono. Se il dispositivo non è raggiungibile, non riproduce entro 15 secondi o ammutolisce, suona il telefono al volume massimo e con vibrazione, anche se di solito deve restare muto o non vibrare. Per posticipare sul dispositivo: con la radio premi una volta pausa, con i suoni del telefono due volte (la prima pressione riavvia il suono, per sicurezza). «Hey Google, stop» termina la sveglia.</string>
     <string name="cast_needs_permission">Senza accesso ai dispositivi nella rete domestica, Wakora non trova nessun dispositivo Cast. Puoi consentirlo nelle impostazioni Android dell\'app.</string>
     <string name="check_local_network">Dispositivi nella rete domestica</string>

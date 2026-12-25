@@ -72,6 +72,23 @@ class WebhookServicesTest {
   fun addressSchemeIsWrittenInLowerCase() {
     assertEquals("https://Hub.example/A?b=C", WebhookServices.normalizeUrl("  Https://Hub.example/A?b=C "))
     assertEquals("http://127.0.0.1:8787/x", WebhookServices.normalizeUrl("HTTP://127.0.0.1:8787/x"))
-    assertEquals("not an address", WebhookServices.normalizeUrl("not an address"))
+  }
+
+  @Test
+  fun httpsIsAddedWhereNoSchemeIsTyped() {
+    assertEquals("https://hub.example:7681/api?event=", WebhookServices.normalizeUrl(" hub.example:7681/api?event= "))
+    assertEquals("https://192.168.1.20/x?to=http://a", WebhookServices.normalizeUrl("192.168.1.20/x?to=http://a"))
+    assertEquals("", WebhookServices.normalizeUrl(" "))
+    assertEquals("", WebhookServices.normalizeUrl("https://"))
+  }
+
+  /** Letter by letter as in the field, which shows https:// itself: typing the scheme anyway changes nothing. */
+  @Test
+  fun typingAnAddressGivesTheSameWithAndWithoutTheScheme() {
+    fun type(text: String) = text.fold("") { url, c -> WebhookServices.normalizeUrl(WebhookServices.withoutHttps(url) + c) }
+    assertEquals("https://hub.example/x", type("hub.example/x"))
+    assertEquals("https://hub.example/x", type("https://hub.example/x"))
+    assertEquals("http://hub.example/x", type("http://hub.example/x"))
+    assertEquals(false, WebhookServices.showsHttps(type("http://hub.example/x")))
   }
 }

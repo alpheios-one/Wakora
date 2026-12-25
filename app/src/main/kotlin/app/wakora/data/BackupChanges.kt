@@ -46,6 +46,8 @@ object BackupChanges {
         "Webhook services hold the HTTP method (webhookService.method); they take over the one all their webhooks share.",
       { file -> servicesTakeTheMethodOfTheirWebhooks(snoozeFollowsTheSetting(file)) },
     ),
+    BackupChange("0.4.25", "2026-12-25", "Gentle Wake has a sound of its own (settings.gentleWakeSound, alarm.gentleWakeSound); the sound of the alarm in older files."),
+    BackupChange("0.4.25", "2026-12-25", "alarm.phoneDuringCast can be NORMAL (the phone rings along at its normal volume); older apps read it as SILENT."),
   )
 
   /**

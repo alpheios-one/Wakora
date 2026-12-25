@@ -11,7 +11,7 @@ ALARMES
 
 SONS
 • O som Wakora integrado, os sons do celular, seus próprios arquivos de áudio ou rádio online
-• Um som separado para o timer
+• Sons separados para o timer e o despertar suave
 • Sempre um plano B: se uma transmissão ou um arquivo falhar, o Wakora toca mesmo assim
 
 EM UM ALTO-FALANTE OU TELA

@@ -15,6 +15,7 @@ import androidx.compose.material3.OutlinedTextField
 import android.widget.Toast
 import java.util.UUID
 import app.wakora.automation.AutomationWorker
+import app.wakora.data.Alarm
 import app.wakora.data.AutomationPreset
 import app.wakora.data.WebhookServices
 import app.wakora.ui.components.MethodChooser
@@ -115,6 +116,7 @@ import app.wakora.data.Changelog
 import app.wakora.data.ReadBackup
 import app.wakora.sound.Sounds
 import app.wakora.ui.sound.SoundMissingColor
+import app.wakora.ui.components.WebhookUrlField
 import app.wakora.ui.sound.SoundPickerDialog
 import app.wakora.ui.sound.soundSummary
 import app.wakora.reliability.Check
@@ -193,6 +195,7 @@ fun ReliabilityBanner(lostAlarms: Int, onOpen: () -> Unit, modifier: Modifier = 
 fun SettingsScreen(
   settings: AppSettings,
   onDefaultSound: (String?) -> Unit,
+  onGentleWakeSound: (String?) -> Unit,
   onTimerSound: (String?) -> Unit,
   onThemes: () -> Unit,
   onAppHaptics: (Boolean) -> Unit,
@@ -209,6 +212,8 @@ fun SettingsScreen(
   onDeleteService: (WebhookService) -> Unit,
   onSavePreset: (AutomationPreset) -> Unit,
   onDeletePreset: (String) -> Unit,
+  /** All alarms, to tell which ones use a preset. */
+  alarms: List<Alarm> = emptyList(),
   onSaveBackup: (Uri, onDone: (Boolean) -> Unit) -> Unit,
   onReadBackup: (Uri, onRead: (ReadBackup?) -> Unit) -> Unit,
   onRestoreBackup: (Backup, alarms: Boolean, settings: Boolean, onDone: () -> Unit) -> Unit,
@@ -232,6 +237,7 @@ fun SettingsScreen(
   val results = rememberReliability()
   val pageColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
   var showSounds by rememberSaveable { mutableStateOf(false) }
+  var showGentleWakeSounds by rememberSaveable { mutableStateOf(false) }
   var showTimerSounds by rememberSaveable { mutableStateOf(false) }
   /**
    * The checks of everything alarms need, with their fixes. [all]: the reliability page, with one line
@@ -493,6 +499,22 @@ fun SettingsScreen(
           .fillMaxWidth()
           .clip(RoundedCornerShape(16.dp))
           .background(Color.Black.copy(alpha = 0.2f))
+          .clickable { showGentleWakeSounds = true }
+          .padding(14.dp)
+      ) {
+        Text(stringResource(R.string.gentle_wake_sound), color = Color.White, fontSize = 16.sp)
+        Text(soundSummary(context, settings.gentleWakeSound, alarmMode = true, settings.defaultSound, defaultName = stringResource(R.string.gentle_wake_sound_like_alarm)), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+        if (!Sounds.isAvailable(context, settings.gentleWakeSound)) {
+          Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+        }
+        Text(stringResource(R.string.gentle_wake_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      }
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
           .clickable { showTimerSounds = true }
           .padding(14.dp)
       ) {
@@ -731,6 +753,7 @@ fun SettingsScreen(
           onSave = { editPreset = null; onSavePreset(it) },
           onDelete = { editPreset = null; onDeletePreset(preset.id) },
           onDismiss = { editPreset = null },
+          usedBy = alarms.filter { preset.id in it.presetIds },
         )
       }
 
@@ -850,6 +873,23 @@ fun SettingsScreen(
       PrivacyLink(Modifier.padding(top = 12.dp))
     }
     Spacer(Modifier.height(48.dp))
+  }
+
+  if (showGentleWakeSounds) {
+    SoundPickerDialog(
+      current = settings.gentleWakeSound,
+      // Without a choice it sounds like the alarm; listening plays the sound alarms have by default.
+      alarmMode = true,
+      defaultSound = settings.defaultSound,
+      defaultName = stringResource(R.string.gentle_wake_sound_like_alarm),
+      title = stringResource(R.string.gentle_wake_sound),
+      colors = pageColors,
+      onPick = {
+        onGentleWakeSound(it)
+        showGentleWakeSounds = false
+      },
+      onDismiss = { showGentleWakeSounds = false },
+    )
   }
 
   if (showTimerSounds) {
@@ -1066,13 +1106,12 @@ private fun ServiceDialog(service: WebhookService, isNew: Boolean, onSave: (Webh
           singleLine = true,
           modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
-          value = base,
-          onValueChange = { base = WebhookServices.normalizeUrl(it) },
-          label = { Text(stringResource(R.string.webhook_service_base)) },
-          isError = base.isNotEmpty() && !baseOk,
-          supportingText = { Text(stringResource(if (base.isNotEmpty() && !baseOk) R.string.webhook_https_only else R.string.webhook_service_base_hint)) },
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
+        WebhookUrlField(
+          url = base,
+          onUrl = { base = it },
+          label = stringResource(R.string.webhook_service_base),
+          hint = stringResource(R.string.webhook_service_base_hint),
+          singleLine = false,
           modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         )
         Text(stringResource(R.string.webhook_service_method), fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))

@@ -11,7 +11,7 @@ ALARMAS
 
 SONIDOS
 • El sonido Wakora integrado, los sonidos del móvil, tus propios archivos de audio o la radio por Internet
-• Un sonido aparte para el temporizador
+• Sonidos propios para el temporizador y el despertar suave
 • Siempre hay un plan B: si falla una emisión o un archivo, Wakora suena igualmente
 
 EN UN ALTAVOZ O UNA PANTALLA

@@ -11,7 +11,7 @@ SVEGLIE
 
 SUONI
 • Il suono Wakora integrato, i suoni del telefono, i tuoi file audio o la radio Internet
-• Un suono separato per il timer
+• Suoni separati per il timer e il risveglio dolce
 • Sempre un'alternativa: se uno stream o un file non funziona, Wakora suona comunque
 
 SU ALTOPARLANTE O DISPLAY

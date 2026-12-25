@@ -1,5 +1,10 @@
 ## 0.4.25 | 2026-12-25
-- El aviso de webhooks que se solapan aparece ahora también al cambiar un preajuste o la duración del timbre en los ajustes.
+- Nuevo: elige el sonido del despertar suave, también un archivo propio o radio.
+- Junto al dispositivo Cast, el teléfono también puede sonar normal.
+- https:// ya está puesto en los webhooks.
+- Los preajustes se editan desde la alarma; Wakora pregunta antes de borrar uno en uso.
+- El aviso de webhooks solapados llega también tras cambios en los ajustes.
+- Transiciones más suaves.
 
 ## 0.4.24 | 2026-12-25
 - Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y pasará a una página propia, a la izquierda de las alarmas.

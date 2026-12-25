@@ -11,7 +11,7 @@ WECKER
 
 KLÄNGE
 • Der eingebaute Wakora-Klang, Klänge des Handys, eigene Audiodateien oder Internetradio
-• Ein eigener Klang für den Timer
+• Eigene Klänge für den Timer und das sanfte Erwachen
 • Immer eine Rückfallebene: Fällt ein Stream oder eine Datei aus, klingelt Wakora trotzdem
 
 AUF LAUTSPRECHER ODER DISPLAY

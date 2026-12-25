@@ -107,6 +107,20 @@ say so.
 
 ## Screens
 
+- **25.12.2026:** A preset listed in an alarm opens its page of the settings with a tap; a note at the
+  top says that this changes the preset for all alarms using it, and names them. Back leads to the alarm.
+- **25.12.2026:** Deleting a preset in use asks first and names its alarms; they keep its webhooks as
+  their own, as before. One no alarm uses is deleted without asking.
+- **25.12.2026:** Pages slide in from the right and out again on the way back, also with the back
+  gesture (before: the page shrank and faded).
+- **25.12.2026:** https:// stands fixed before the address of a webhook, so nobody types it; a pasted
+  one may bring it along. It is never http://: webhooks stay HTTPS only (decision of 15.12.2026).
+- **25.12.2026:** Gentle Wake has a sound of its own, chosen like the alarm sound: a default in the
+  settings and one per alarm. Without a choice it sounds like the alarm. If it cannot play, the
+  sounds of the alarm follow, then the usual fallbacks.
+- **25.12.2026:** While the alarm plays on a cast device the phone is silent, rings quietly or rings
+  as usual (its normal volume, growing louder). If the device fails, the phone still takes over at
+  full volume, whatever is set; also when it fails again after coming back.
 - **25.12.2026:** Pinned alarms have a page of their own directly left of the alarm page, built from
   the bottom like that one and sorted by time. It is there only while an alarm is pinned, and has no
   place of its own in the page settings. The pin sits in the header of the opened alarm; pinning or
