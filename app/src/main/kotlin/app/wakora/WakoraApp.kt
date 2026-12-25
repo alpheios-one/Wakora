@@ -2,7 +2,7 @@ package app.wakora
 
 import app.wakora.automation.LocalTrust
 import app.wakora.data.AutomationPresets
-import app.wakora.data.steps
+import app.wakora.data.activeWebhooks
 import app.wakora.data.targetUrl
 import android.app.Application
 import android.content.Context
@@ -46,7 +46,7 @@ class WakoraApp : Application() {
   val repository: AlarmRepository by lazy { AlarmRepository.create(this) }
   val scheduler: AlarmScheduler by lazy { AlarmScheduler(this).also {
     it.clockVideo = ::clockVideoOn
-    it.presets = { settings.settings.first().automationPresets }
+    it.settings = { settings.settings.first() }
   } }
 
   /** The setting for the clock video, as last read; null until read once. */
@@ -106,7 +106,7 @@ class WakoraApp : Application() {
         .collect { (alarms, s) ->
           Reliability.castInUse = alarms.any { it.enabled && it.castDeviceId != null }
           Reliability.localWebhooksInUse = alarms.any { alarm ->
-            alarm.enabled && alarm.steps(s.automationPresets).any { LocalTrust.looksLocal(it.automation.targetUrl(s.webhookServices)) }
+            alarm.enabled && alarm.activeWebhooks(s.automationPresets).any { LocalTrust.looksLocal(it.targetUrl(s.webhookServices)) }
           }
           ClockWidget.update(this@WakoraApp, alarms, s)
         }

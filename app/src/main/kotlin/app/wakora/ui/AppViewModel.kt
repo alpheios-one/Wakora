@@ -25,23 +25,20 @@ import app.wakora.data.AutomationPresets
 import app.wakora.data.WebhookServices
 import app.wakora.data.WebhookService
 import app.wakora.sound.Sounds
+import app.wakora.ui.components.UNDO_MS
 import app.wakora.wakora
 import java.time.ZonedDateTime
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import app.wakora.data.Page
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-/** One-off UI messages (snackbars). */
-sealed interface UiEvent {
-  data class AlarmDeleted(val alarm: Alarm) : UiEvent
-}
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
   private val wakora = app.wakora
@@ -132,8 +129,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   fun dismissLostAlarms() = wakora.controller.acknowledgeLostAlarms()
 
-  private val _events = Channel<UiEvent>(Channel.BUFFERED)
-  val events = _events.receiveAsFlow()
+  /** Alarms just deleted; their cards show "deleted, undo" in place for [UNDO_MS]. */
+  private val _recentlyDeleted = MutableStateFlow<List<Alarm>>(emptyList())
+  val recentlyDeleted: StateFlow<List<Alarm>> = _recentlyDeleted
+
+  /** Ends the time to undo of each alarm in [recentlyDeleted], also while its card is out of view. */
+  private val undoEnds = mutableMapOf<Int, Job>()
 
   fun save(alarm: Alarm) = viewModelScope.launch {
     val isNew = wakora.repository.get(alarm.id) == null
@@ -184,7 +185,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
   fun setPinned(id: Int, pinned: Boolean) = viewModelScope.launch { wakora.controller.setPinned(id, pinned) }
 
   fun delete(id: Int) = viewModelScope.launch {
-    wakora.controller.delete(id)?.let { _events.send(UiEvent.AlarmDeleted(it)) }
+    val alarm = wakora.repository.get(id) ?: return@launch
+    // Noted before it is gone, so its page never disappears in between.
+    _recentlyDeleted.update { list -> list.filterNot { it.id == id } + alarm.copy(snoozedUntil = null) }
+    undoEnds.remove(id)?.cancel()
+    undoEnds[id] = viewModelScope.launch {
+      delay(UNDO_MS)
+      forgetDeleted(id)
+    }
+    wakora.controller.delete(id)
+  }
+
+  private fun forgetDeleted(id: Int) {
+    undoEnds.remove(id)
+    _recentlyDeleted.update { list -> list.filterNot { it.id == id } }
   }
 
   /**
@@ -197,7 +211,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     onCreated(copy.id)
   }
 
-  fun undoDelete(alarm: Alarm) = viewModelScope.launch { wakora.controller.restore(alarm) }
+  fun undoDelete(alarm: Alarm) = viewModelScope.launch {
+    undoEnds.remove(alarm.id)?.cancel()
+    wakora.controller.restore(alarm)
+    // Only once it is back in the list, so the page of the pinned alarms stays meanwhile.
+    alarms.first { list -> list.orEmpty().any { it.id == alarm.id } }
+    forgetDeleted(alarm.id)
+  }
 
   fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch { wakora.settings.update(transform) }
 
@@ -285,12 +305,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val current = wakora.settings.settings.first()
     // Presets that end up missing become the alarms' own webhooks, so none stops firing.
     if (settings) {
-      if (!alarms) wakora.repository.updateAll { AutomationPresets.dissolveMissing(it, available = backup.settings.automationPresets, known = current.automationPresets) }
+      if (!alarms) wakora.repository.updateAll { AutomationPresets.dissolveMissing(it, available = backup.settings.automationPresets, known = current.automationPresets, services = current.webhookServices) }
       wakora.settings.update { Backups.restoredSettings(backup, current) }
     }
     if (alarms) {
       val available = if (settings) backup.settings.automationPresets else current.automationPresets
-      wakora.controller.replaceAll(backup.alarms.map { AutomationPresets.dissolveMissing(it, available, known = backup.settings.automationPresets) }, Backups.nextId(backup))
+      wakora.controller.replaceAll(backup.alarms.map { AutomationPresets.dissolveMissing(it, available, known = backup.settings.automationPresets, services = backup.settings.webhookServices) }, Backups.nextId(backup))
       wakora.controller.rescheduleAll(reportLost = false)
     }
     onDone()
@@ -315,8 +335,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   /** Removes an automation preset; the alarms that used it keep its webhooks as their own. */
   fun deletePreset(id: String) = viewModelScope.launch {
-    val preset = wakora.settings.settings.first().automationPresets.firstOrNull { it.id == id } ?: return@launch
-    wakora.repository.updateAll { AutomationPresets.dissolve(it, preset) }
+    val settings = wakora.settings.settings.first()
+    val preset = settings.automationPresets.firstOrNull { it.id == id } ?: return@launch
+    wakora.repository.updateAll { AutomationPresets.dissolve(it, preset, settings.webhookServices) }
     wakora.settings.update { s -> s.copy(automationPresets = s.automationPresets.filterNot { it.id == id }) }
   }
 }

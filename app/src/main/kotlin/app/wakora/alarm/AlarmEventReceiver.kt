@@ -41,8 +41,8 @@ class AlarmEventReceiver : BroadcastReceiver() {
               // other triggers, which could drop them before they fire. Start them here instead; the
               // unique work name keeps a trigger that still arrives from running them twice.
               if (DeviceStorage.isUnlocked(context)) {
-                val presets = context.wakora.settings.settings.first().automationPresets
-                context.wakora.repository.get(alarmId)?.steps(presets)?.filter { it.leadMinutes == 0 }?.forEach { AutomationWorker.enqueue(context, alarmId, it.key, ringAt) }
+                val settings = context.wakora.settings.settings.first()
+                context.wakora.repository.get(alarmId)?.steps(settings)?.filter { it.leadMinutes == 0 }?.forEach { AutomationWorker.enqueue(context, alarmId, it.key, ringAt) }
               }
               context.wakora.controller.onRang(alarmId, ringAt)
             }
@@ -104,12 +104,13 @@ class AlarmEventReceiver : BroadcastReceiver() {
         scope.launch {
           try {
             val alarm = context.wakora.repository.get(alarmId) ?: return@launch
-            val presets = context.wakora.settings.settings.first().automationPresets
+            val settings = context.wakora.settings.settings.first()
+            val steps = alarm.steps(settings)
             // Planned by 0.4.23 or older: one webhook, by its position.
-            val lead = if (minutes >= 0) minutes else alarm.steps(presets).firstOrNull { it.key == "$index" }?.leadMinutes ?: return@launch
-            alarm.steps(presets).filter { it.leadMinutes == lead }.forEach { AutomationWorker.enqueue(context, alarmId, it.key, ringAt) }
+            val lead = if (minutes >= 0) minutes else steps.firstOrNull { "$alarmId.$index" in it.keys }?.leadMinutes ?: return@launch
+            steps.filter { it.leadMinutes == lead }.forEach { AutomationWorker.enqueue(context, alarmId, it.key, ringAt) }
             // The earliest webhooks before the ring open the early-dismiss window, if the alarm has one.
-            if (EarlyDismiss.opensWindow(alarm, presets, lead)) EarlyDismissNotifier(context).show(alarm, ringAt)
+            if (EarlyDismiss.opensWindow(alarm, settings.automationPresets, lead)) EarlyDismissNotifier(context).show(alarm, ringAt)
           } finally {
             pending.finish()
           }

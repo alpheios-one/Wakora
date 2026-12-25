@@ -37,6 +37,8 @@ enum class AutomationType { WEBHOOK, GEMINI }
 @Serializable
 data class Automation(
   val type: AutomationType,
+  /** Names it within its alarm or preset, whatever its place there; see [withAutomationIds]. */
+  val id: String = "",
   val enabled: Boolean = true,
   /** A name the user gave it, to tell several apart; empty shows "Webhook". */
   val label: String = "",
@@ -121,9 +123,10 @@ data class Alarm(
   /**
    * A copy with all settings and webhooks, switched off so that it does not ring (and fire its
    * webhooks) together with this alarm. A pending snooze, an early dismiss and the pin stay with this alarm.
-   * The id is assigned when the copy is stored.
+   * Its id, and those of its webhooks, are assigned when the copy is stored.
    */
-  fun duplicate(): Alarm = copy(enabled = false, snoozedUntil = null, skippedRingAt = null, pinned = false)
+  fun duplicate(): Alarm =
+    copy(enabled = false, snoozedUntil = null, skippedRingAt = null, pinned = false, automations = automations.map { it.copy(id = "") })
 
   /** Minutes this alarm rings when nobody reacts, with [defaultMinutes] from the settings; 0 = without a limit. */
   fun ringLimitMinutes(defaultMinutes: Int): Int = (ringMinutes ?: defaultMinutes).coerceIn(0, MAX_RING_MINUTES)

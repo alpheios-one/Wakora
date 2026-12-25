@@ -3,6 +3,7 @@ package app.wakora.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 
 /** The swipeable pages of the main screen, in display order. */
@@ -129,11 +130,14 @@ const val DEFAULT_CAST_SUCCESS_MINUTES = 30
 const val MAX_CAST_SUCCESS_MINUTES = 600
 
 class SettingsRepository(private val store: DataStore<AppSettings>) {
-  val settings: Flow<AppSettings> = store.data
+  // Webhooks of presets always come and are stored with an id, see [withAutomationIds].
+  val settings: Flow<AppSettings> = store.data.map { it.withIds() }
 
   suspend fun update(transform: (AppSettings) -> AppSettings) {
-    store.updateData(transform)
+    store.updateData { transform(it.withIds()).withIds() }
   }
+
+  private fun AppSettings.withIds() = copy(automationPresets = automationPresets.map(AutomationPreset::withAutomationIds))
 
   companion object {
     fun create(context: Context) = SettingsRepository(jsonDataStore(context, "settings.json", AppSettings.serializer(), AppSettings()))

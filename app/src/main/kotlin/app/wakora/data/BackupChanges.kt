@@ -39,6 +39,7 @@ object BackupChanges {
     BackupChange("0.4.23", "2026-12-23", "Setting castClockVideo (flip clock video on cast devices while the phone charges); off in older files."),
     BackupChange("0.4.24", "2026-12-25", "Alarms can be pinned to a page of their own (alarm.pinned); not pinned in older files."),
     BackupChange("0.4.24", "2026-12-25", "Automation presets (settings.automationPresets, alarm.presetIds); none in older files."),
+    BackupChange("0.4.24", "2026-12-25", "Webhooks carry an id (automation.id); given by their position in older files."),
     BackupChange(
       "0.4.24", "2026-12-25",
       "Setting snoozeMinutes (10 in older files); alarms follow it unless they have an own value. Alarms with the former fixed value of 10 follow it from now on. " +
@@ -47,10 +48,16 @@ object BackupChanges {
     ),
   )
 
-  /** Until 0.4.23 every alarm held its snooze minutes, 10 unless changed: those become "default". */
+  /**
+   * Until 0.4.23 every alarm held its snooze minutes, 10 unless changed: those become "default". Once
+   * the settings hold the default this was done, and 10 is a value the user chose.
+   */
   private fun snoozeFollowsTheSetting(file: JsonObject): JsonObject {
-    val alarms = file["alarms"] as? JsonArray ?: return file
-    return JsonObject(file + ("alarms" to JsonArray(alarms.map { alarm ->
+    val settings = file["settings"] as? JsonObject
+    if (settings != null && "snoozeMinutes" in settings) return file
+    val done = if (settings == null) file else JsonObject(file + ("settings" to JsonObject(settings + ("snoozeMinutes" to JsonPrimitive(Alarm.DEFAULT_SNOOZE_MINUTES)))))
+    val alarms = file["alarms"] as? JsonArray ?: return done
+    return JsonObject(done + ("alarms" to JsonArray(alarms.map { alarm ->
       if (alarm is JsonObject && (alarm["snoozeMinutes"] as? JsonPrimitive)?.intOrNull == Alarm.DEFAULT_SNOOZE_MINUTES) JsonObject(alarm - "snoozeMinutes") else alarm
     })))
   }

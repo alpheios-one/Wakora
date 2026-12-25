@@ -1,6 +1,7 @@
 package app.wakora.alarm
 
 import app.wakora.data.Alarm
+import app.wakora.data.AppSettings
 import app.wakora.data.Automation
 import app.wakora.data.AutomationPreset
 import app.wakora.data.AutomationTrigger.BEFORE_RING
@@ -44,7 +45,7 @@ class EarlyDismissTest {
     val a = alarm(webhook(BEFORE_RING, EARLY_DISMISS, offset = 20))
     assertEquals(20, EarlyDismiss.leadMinutes(a, emptyList()))
     assertTrue(EarlyDismiss.opensWindow(a, emptyList(), 20))
-    assertEquals(listOf("0"), EarlyDismiss.earlyDismissWebhooks(a, emptyList()).map { it.key })
+    assertEquals(listOf("1.0"), EarlyDismiss.earlyDismissWebhooks(a, AppSettings()).map { it.key })
   }
 
   @Test
@@ -53,7 +54,7 @@ class EarlyDismissTest {
     val presets = listOf(AutomationPreset("p", "Light", listOf(webhook(BEFORE_RING, offset = 25), webhook(EARLY_DISMISS))))
     assertNull(EarlyDismiss.leadMinutes(a, emptyList()))
     assertEquals(25, EarlyDismiss.leadMinutes(a, presets))
-    assertEquals(listOf("p.1"), EarlyDismiss.earlyDismissWebhooks(a, presets).map { it.key })
+    assertEquals(listOf("p.1"), EarlyDismiss.earlyDismissWebhooks(a, AppSettings(automationPresets = presets)).map { it.key })
   }
 
   @Test
@@ -65,6 +66,6 @@ class EarlyDismissTest {
   @Test
   fun earlyDismissWebhooks_listsOnlyThose() {
     val a = alarm(webhook(BEFORE_RING, offset = 30), webhook(EARLY_DISMISS), webhook(DISMISS, EARLY_DISMISS), webhook(EARLY_DISMISS, enabled = false))
-    assertEquals(listOf("1", "2"), EarlyDismiss.earlyDismissWebhooks(a, emptyList()).map { it.key })
+    assertEquals(listOf("1.1", "1.2"), EarlyDismiss.earlyDismissWebhooks(a, AppSettings()).map { it.key })
   }
 }

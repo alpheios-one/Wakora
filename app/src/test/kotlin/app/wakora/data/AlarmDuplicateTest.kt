@@ -38,8 +38,11 @@ class AlarmDuplicateTest {
   fun copyKeepsEverySetting() {
     val copy = original.duplicate()
     // Apart from the switch and the running state, the copy is the same alarm.
-    assertEquals(original.copy(enabled = false, snoozedUntil = null, skippedRingAt = null, pinned = false), copy)
+    assertEquals(original.copy(enabled = false, snoozedUntil = null, skippedRingAt = null, pinned = false, automations = copy.automations), copy)
+    // Its webhooks are the same, but get ids of their own.
     assertEquals(original.automations, copy.automations)
+    val stored = original.withAutomationIds().duplicate().copy(id = 9).withAutomationIds()
+    assertEquals(listOf("9.0", "9.1"), stored.automations.map { it.id })
   }
 
   @Test

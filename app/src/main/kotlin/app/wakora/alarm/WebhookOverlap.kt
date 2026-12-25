@@ -2,7 +2,8 @@ package app.wakora.alarm
 
 import app.wakora.data.Alarm
 import app.wakora.data.AutomationPreset
-import app.wakora.data.steps
+import app.wakora.data.activeWebhooks
+import app.wakora.data.leadMinutes
 import java.time.Duration
 import java.time.ZonedDateTime
 
@@ -41,13 +42,13 @@ object WebhookOverlap {
     return if (overlaps.isEmpty()) null else Result(alarm, unlimited(alarm, defaultRingMinutes), overlaps)
   }
 
-  private fun hasWebhooks(alarm: Alarm, presets: List<AutomationPreset>) = alarm.steps(presets).isNotEmpty()
+  private fun hasWebhooks(alarm: Alarm, presets: List<AutomationPreset>) = alarm.activeWebhooks(presets).isNotEmpty()
 
   private fun unlimited(alarm: Alarm, defaultRingMinutes: Int) = alarm.ringLimitMinutes(defaultRingMinutes) == 0
 
   /** The spans [alarm] takes up over the coming week, as from-to pairs. */
   internal fun spans(alarm: Alarm, defaultRingMinutes: Int, now: ZonedDateTime, presets: List<AutomationPreset>): List<Pair<ZonedDateTime, ZonedDateTime>> {
-    val before = alarm.steps(presets).mapNotNull { it.leadMinutes?.toLong() }.maxOrNull() ?: 0L
+    val before = alarm.activeWebhooks(presets).mapNotNull { it.leadMinutes?.toLong() }.maxOrNull() ?: 0L
     val ringFor = alarm.ringLimitMinutes(defaultRingMinutes).toLong().takeIf { it > 0 } ?: UNLIMITED_MINUTES
     val until = now.plus(AHEAD)
     val result = mutableListOf<Pair<ZonedDateTime, ZonedDateTime>>()
