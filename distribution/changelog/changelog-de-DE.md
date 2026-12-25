@@ -1,6 +1,7 @@
 ## 0.4.24 | 2026-12-25
 - Wecker anpinnen: Tippe im geöffneten Wecker oben auf die Stecknadel, und er bleibt zuoberst auf der Weckerseite stehen, während die anderen darunter scrollen.
 - Die Schlummerdauer hat jetzt einen Standard in den Einstellungen; jeder Wecker folgt ihm oder hat eine eigene.
+- Automations-Presets: Speichere Webhooks eines Weckers als Preset oder lege es in den Einstellungen an und schalte es in jedem Wecker ein. Webhooks sind unbegrenzt, ein Dienst legt ihre Methode fest.
 
 ## 0.4.23 | 2026-12-23
 - Neu unter Cast-Geräte: Hängt das Handy am Ladegerät, mit Kabel oder kabellos, zeigt ein Cast-Gerät mit Bildschirm eine Klappuhr mit dem Weckton, auch schon in der Zeit vor dem Wecker. Ohne Ladegerät bleibt alles wie bisher. Klappt die Uhr nicht, kommt der Ton allein, und fällt das Gerät aus, klingelt wie immer das Handy.

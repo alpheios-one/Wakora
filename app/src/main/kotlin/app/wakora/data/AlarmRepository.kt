@@ -53,6 +53,11 @@ class AlarmRepository(private val store: DataStore<AlarmStore>) {
     return changed
   }
 
+  /** Changes every alarm with [transform]. */
+  suspend fun updateAll(transform: (Alarm) -> Alarm) {
+    store.updateData { s -> s.copy(alarms = s.alarms.map(transform)) }
+  }
+
   /** Changes the automations of every alarm with [transform]; returns how many changed. */
   suspend fun updateAutomations(transform: (List<Automation>) -> List<Automation>): Int {
     var changed = 0

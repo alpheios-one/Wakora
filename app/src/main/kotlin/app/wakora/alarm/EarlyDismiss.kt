@@ -12,13 +12,16 @@ import app.wakora.MainActivity
 import app.wakora.R
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.Alarm
+import app.wakora.data.AutomationPreset
+import app.wakora.data.AutomationStep
 import app.wakora.data.AutomationTrigger
+import app.wakora.data.steps
 import app.wakora.data.Challenge
-import app.wakora.data.AutomationType
 import app.wakora.data.DeviceStorage
 import app.wakora.widget.ClockWidget
 import app.wakora.wakora
 import java.util.Date
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -29,28 +32,19 @@ import kotlinx.coroutines.launch
  */
 object EarlyDismiss {
 
-  /** Minutes before the ring at which the window opens, or null if [alarm] has none. */
-  fun leadMinutes(alarm: Alarm): Int? {
-    val webhooks = activeWebhooks(alarm)
-    if (webhooks.none { (_, it) -> AutomationTrigger.EARLY_DISMISS in it.triggers }) return null
-    return webhooks.filter { (_, it) -> AutomationTrigger.BEFORE_RING in it.triggers && it.offsetMinutes > 0 }
-      .maxOfOrNull { (_, it) -> it.offsetMinutes }
+  /** Minutes before the ring at which the window opens, or null if [alarm], with its [presets], has none. */
+  fun leadMinutes(alarm: Alarm, presets: List<AutomationPreset>): Int? {
+    val steps = alarm.steps(presets)
+    if (steps.none { AutomationTrigger.EARLY_DISMISS in it.automation.triggers }) return null
+    return steps.mapNotNull { it.leadMinutes }.filter { it > 0 }.maxOrNull()
   }
 
-  /** Whether the webhook at [index] of [alarm] is the one that opens the window. */
-  fun opensWindow(alarm: Alarm, index: Int): Boolean {
-    val lead = leadMinutes(alarm) ?: return false
-    return activeWebhooks(alarm).firstOrNull { (_, it) -> AutomationTrigger.BEFORE_RING in it.triggers && it.offsetMinutes == lead }?.first == index
-  }
+  /** Whether the webhooks of [alarm] that fire [minutes] before the ring open the window. */
+  fun opensWindow(alarm: Alarm, presets: List<AutomationPreset>, minutes: Int): Boolean = leadMinutes(alarm, presets) == minutes
 
-  /** Indexes of the webhooks of [alarm] that fire when it is ended early. */
-  fun earlyDismissWebhooks(alarm: Alarm): List<Int> =
-    activeWebhooks(alarm).filter { (_, it) -> AutomationTrigger.EARLY_DISMISS in it.triggers }.map { it.first }
-
-  private fun activeWebhooks(alarm: Alarm) =
-    alarm.automations.take(Alarm.MAX_AUTOMATIONS).withIndex()
-      .filter { it.value.enabled && it.value.type == AutomationType.WEBHOOK }
-      .map { it.index to it.value }
+  /** The webhooks of [alarm] that fire when it is ended early. */
+  fun earlyDismissWebhooks(alarm: Alarm, presets: List<AutomationPreset>): List<AutomationStep> =
+    alarm.steps(presets).filter { AutomationTrigger.EARLY_DISMISS in it.automation.triggers }
 }
 
 /** Shows the window of [EarlyDismiss]: the coming alarm with a countdown and "Dismiss", also on the lock screen. */
@@ -127,8 +121,8 @@ class EarlyDismissReceiver : BroadcastReceiver() {
           return@launch
         }
         if (DeviceStorage.isUnlocked(context)) {
-          EarlyDismiss.earlyDismissWebhooks(alarm).forEach { index ->
-            AutomationWorker.enqueue(context, alarmId, index, ringAt, AutomationTrigger.EARLY_DISMISS)
+          EarlyDismiss.earlyDismissWebhooks(alarm, context.wakora.settings.settings.first().automationPresets).forEach { step ->
+            AutomationWorker.enqueue(context, alarmId, step.key, ringAt, AutomationTrigger.EARLY_DISMISS)
           }
         }
         // Gentle Wake may already be playing for this ring: it ends too.

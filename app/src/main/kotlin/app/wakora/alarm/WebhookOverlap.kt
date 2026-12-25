@@ -1,8 +1,8 @@
 package app.wakora.alarm
 
 import app.wakora.data.Alarm
-import app.wakora.data.AutomationTrigger
-import app.wakora.data.AutomationType
+import app.wakora.data.AutomationPreset
+import app.wakora.data.steps
 import java.time.Duration
 import java.time.ZonedDateTime
 
@@ -28,31 +28,26 @@ object WebhookOverlap {
   /**
    * The enabled alarms among [others] whose webhook spans meet those of [alarm], over the coming
    * week from [now]; null if [alarm] is off, has no webhooks or meets none. [defaultRingMinutes]
-   * is the ring duration from the settings (0 = without a limit).
+   * is the ring duration from the settings (0 = without a limit), [presets] the automation presets there.
    */
-  fun check(alarm: Alarm, others: List<Alarm>, defaultRingMinutes: Int, now: ZonedDateTime): Result? {
-    if (!alarm.enabled || !hasWebhooks(alarm)) return null
-    val mine = spans(alarm, defaultRingMinutes, now)
+  fun check(alarm: Alarm, others: List<Alarm>, defaultRingMinutes: Int, now: ZonedDateTime, presets: List<AutomationPreset>): Result? {
+    if (!alarm.enabled || !hasWebhooks(alarm, presets)) return null
+    val mine = spans(alarm, defaultRingMinutes, now, presets)
     if (mine.isEmpty()) return null
     val overlaps = others
-      .filter { it.id != alarm.id && it.enabled && hasWebhooks(it) }
-      .filter { other -> spans(other, defaultRingMinutes, now).any { o -> mine.any { m -> m.first < o.second && o.first < m.second } } }
+      .filter { it.id != alarm.id && it.enabled && hasWebhooks(it, presets) }
+      .filter { other -> spans(other, defaultRingMinutes, now, presets).any { o -> mine.any { m -> m.first < o.second && o.first < m.second } } }
       .map { Overlap(it, unlimited(it, defaultRingMinutes)) }
     return if (overlaps.isEmpty()) null else Result(alarm, unlimited(alarm, defaultRingMinutes), overlaps)
   }
 
-  private fun hasWebhooks(alarm: Alarm) = activeWebhooks(alarm).isNotEmpty()
-
-  private fun activeWebhooks(alarm: Alarm) =
-    alarm.automations.take(Alarm.MAX_AUTOMATIONS).filter { it.enabled && it.type == AutomationType.WEBHOOK }
+  private fun hasWebhooks(alarm: Alarm, presets: List<AutomationPreset>) = alarm.steps(presets).isNotEmpty()
 
   private fun unlimited(alarm: Alarm, defaultRingMinutes: Int) = alarm.ringLimitMinutes(defaultRingMinutes) == 0
 
   /** The spans [alarm] takes up over the coming week, as from-to pairs. */
-  internal fun spans(alarm: Alarm, defaultRingMinutes: Int, now: ZonedDateTime): List<Pair<ZonedDateTime, ZonedDateTime>> {
-    val before = activeWebhooks(alarm)
-      .filter { AutomationTrigger.BEFORE_RING in it.triggers }
-      .maxOfOrNull { it.offsetMinutes.toLong() } ?: 0L
+  internal fun spans(alarm: Alarm, defaultRingMinutes: Int, now: ZonedDateTime, presets: List<AutomationPreset>): List<Pair<ZonedDateTime, ZonedDateTime>> {
+    val before = alarm.steps(presets).mapNotNull { it.leadMinutes?.toLong() }.maxOrNull() ?: 0L
     val ringFor = alarm.ringLimitMinutes(defaultRingMinutes).toLong().takeIf { it > 0 } ?: UNLIMITED_MINUTES
     val until = now.plus(AHEAD)
     val result = mutableListOf<Pair<ZonedDateTime, ZonedDateTime>>()

@@ -53,7 +53,7 @@ data class Automation(
   val serviceId: String? = null,
   /** With a [serviceId]: what to trigger there, as typed (encoded when called). */
   val event: String = "",
-  /** HTTP method for webhooks, e.g. POST or GET. */
+  /** HTTP method for webhooks, e.g. POST or GET; a service may set it for all its webhooks, see [effectiveMethod]. */
   val method: String = "POST",
   /** Optional request body for webhooks; empty sends the default JSON payload. */
   val body: String = "",
@@ -91,6 +91,8 @@ data class Alarm(
    */
   val ringMinutes: Int? = null,
   val automations: List<Automation> = emptyList(),
+  /** Presets from the settings ([AppSettings.automationPresets]) whose webhooks this alarm fires too; see [steps]. */
+  val presetIds: List<String> = emptyList(),
   /** Cast device the alarm plays on (its Cast device id); null plays on the phone. */
   val castDeviceId: String? = null,
   /** Name of [castDeviceId] as last seen, to show it while the device is not around. */
@@ -136,8 +138,6 @@ data class Alarm(
     const val DEFAULT_SNOOZE_MINUTES = 10
     /** Longest snooze that can be set. */
     const val MAX_SNOOZE_MINUTES = 30
-    /** Per alarm the scheduler reserves this many PendingIntent slots for automations. */
-    const val MAX_AUTOMATIONS = 6
   }
 }
 

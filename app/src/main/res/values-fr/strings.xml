@@ -322,6 +322,18 @@
     <string name="webhook_service_base">Adresse de base</string>
     <string name="webhook_service_base_hint">L\'adresse jusqu\'au signe égal avant l\'événement inclus, p. ex. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
     <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhooks liés à %2$s</string>
+    <string name="presets">Préréglages d\'automatisation</string>
+    <string name="presets_summary">Rassemble des webhooks une seule fois sous un nom, comme dans une alarme. Dans chaque alarme, tu actives ensuite le préréglage d\'un toucher. Si tu le modifies ici, cela s\'applique à toutes les alarmes qui l\'utilisent.</string>
+    <string name="preset">Préréglage</string>
+    <string name="preset_add">+ Préréglage</string>
+    <string name="preset_save_as">Enregistrer comme préréglage</string>
+    <string name="preset_save_as_hint">Les webhooks de cette alarme passent dans le préréglage, que l\'alarme utilise désormais. Tu peux ensuite l\'activer aussi dans d\'autres alarmes.</string>
+    <string name="preset_name_hint">p. ex. Lumière du matin</string>
+    <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks : %1$d</string>
+    <string name="preset_delete">Supprimer le préréglage</string>
+    <string name="preset_delete_hint">Les alarmes avec ce préréglage gardent ses webhooks comme les leurs.</string>
+    <string name="webhook_service_method">Méthode</string>
+    <string name="webhook_service_method_hint">S\'applique à tous les webhooks de ce service.</string>
     <string name="webhook_target">Cible</string>
     <string name="webhook_target_own">Adresse propre</string>
     <string name="webhook_event">Événement</string>

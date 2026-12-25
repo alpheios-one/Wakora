@@ -321,6 +321,18 @@
     <string name="webhook_service_base">Dirección base</string>
     <string name="webhook_service_base_hint">La dirección hasta el signo igual antes del evento incluido, p. ej. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
     <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhooks vinculados con %2$s</string>
+    <string name="presets">Preajustes de automatización</string>
+    <string name="presets_summary">Reúne webhooks una sola vez con un nombre, como en una alarma. Luego activas el preajuste en cualquier alarma con un toque. Si lo cambias aquí, se aplica a todas las alarmas que lo usan.</string>
+    <string name="preset">Preajuste</string>
+    <string name="preset_add">+ Preajuste</string>
+    <string name="preset_save_as">Guardar como preajuste</string>
+    <string name="preset_save_as_hint">Los webhooks de esta alarma pasan al preajuste y la alarma lo usa a partir de ahora. Después puedes activarlo también en otras alarmas.</string>
+    <string name="preset_name_hint">p. ej. Luz de la mañana</string>
+    <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks: %1$d</string>
+    <string name="preset_delete">Eliminar preajuste</string>
+    <string name="preset_delete_hint">Las alarmas con este preajuste conservan sus webhooks como propios.</string>
+    <string name="webhook_service_method">Método</string>
+    <string name="webhook_service_method_hint">Se aplica a todos los webhooks de este servicio.</string>
     <string name="webhook_target">Destino</string>
     <string name="webhook_target_own">Dirección propia</string>
     <string name="webhook_event">Evento</string>

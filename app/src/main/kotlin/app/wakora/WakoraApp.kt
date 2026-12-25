@@ -1,7 +1,8 @@
 package app.wakora
 
 import app.wakora.automation.LocalTrust
-import app.wakora.data.AutomationType
+import app.wakora.data.AutomationPresets
+import app.wakora.data.steps
 import app.wakora.data.targetUrl
 import android.app.Application
 import android.content.Context
@@ -26,6 +27,7 @@ import java.io.File
 import app.wakora.ui.components.AppHaptics
 import app.wakora.widget.ClockWidget
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -42,7 +44,10 @@ import androidx.datastore.core.DataStore
 class WakoraApp : Application() {
 
   val repository: AlarmRepository by lazy { AlarmRepository.create(this) }
-  val scheduler: AlarmScheduler by lazy { AlarmScheduler(this).also { it.clockVideo = ::clockVideoOn } }
+  val scheduler: AlarmScheduler by lazy { AlarmScheduler(this).also {
+    it.clockVideo = ::clockVideoOn
+    it.presets = { settings.settings.first().automationPresets }
+  } }
 
   /** The setting for the clock video, as last read; null until read once. */
   @Volatile private var clockVideo: Boolean? = null
@@ -88,6 +93,10 @@ class WakoraApp : Application() {
         if (before != null && before != on) controller.rescheduleAll(reportLost = false)
       }
     }
+    // Webhooks of a preset added, removed or moved in time: the alarms using it are planned anew.
+    appScope.launch {
+      settings.settings.map { AutomationPresets.planned(it.automationPresets) }.distinctUntilChanged().drop(1).collect { controller.rescheduleAll(reportLost = false) }
+    }
     // The Gemini automation was retired: clear it from stored alarms and plan them again, since the
     // automations' positions (part of their triggers) may have moved.
     appScope.launch { if (repository.dropRetiredAutomations()) controller.rescheduleAll(reportLost = false) }
@@ -97,7 +106,7 @@ class WakoraApp : Application() {
         .collect { (alarms, s) ->
           Reliability.castInUse = alarms.any { it.enabled && it.castDeviceId != null }
           Reliability.localWebhooksInUse = alarms.any { alarm ->
-            alarm.enabled && alarm.automations.any { it.enabled && it.type == AutomationType.WEBHOOK && LocalTrust.looksLocal(it.targetUrl(s.webhookServices)) }
+            alarm.enabled && alarm.steps(s.automationPresets).any { LocalTrust.looksLocal(it.automation.targetUrl(s.webhookServices)) }
           }
           ClockWidget.update(this@WakoraApp, alarms, s)
         }

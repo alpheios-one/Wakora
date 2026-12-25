@@ -24,32 +24,32 @@ class WebhookOverlapTest {
     // 6:00 without a ring limit counts until 7:00; the light of 7:00 starts at 6:30.
     val six = alarm(1, 6)
     val seven = alarm(8, 7)
-    val result = WebhookOverlap.check(seven, listOf(six, seven), defaultRingMinutes = 0, now = now)!!
+    val result = WebhookOverlap.check(seven, listOf(six, seven), defaultRingMinutes = 0, now = now, presets = emptyList())!!
     assertEquals(listOf(1), result.overlaps.map { it.other.id })
     assertTrue(result.overlaps.single().otherUnlimited)
     // Seen from the other side it is the same overlap.
-    assertEquals(listOf(8), WebhookOverlap.check(six, listOf(six, seven), 0, now)!!.overlaps.map { it.other.id })
+    assertEquals(listOf(8), WebhookOverlap.check(six, listOf(six, seven), 0, now, emptyList())!!.overlaps.map { it.other.id })
   }
 
   @Test
   fun aRingLimitThatEndsBeforeTheOtherWebhooksIsNoOverlap() {
     val six = alarm(1, 6, ringMinutes = 20)
     val seven = alarm(8, 7)
-    assertNull(WebhookOverlap.check(seven, listOf(six, seven), defaultRingMinutes = 0, now = now))
+    assertNull(WebhookOverlap.check(seven, listOf(six, seven), defaultRingMinutes = 0, now = now, presets = emptyList()))
   }
 
   @Test
   fun alarmsSwitchedOffOrWithoutWebhooksAreLeftOut() {
     val seven = alarm(8, 7)
-    assertNull(WebhookOverlap.check(seven, listOf(alarm(1, 6, enabled = false), seven), 0, now))
-    assertNull(WebhookOverlap.check(seven, listOf(alarm(1, 6, before = null), seven), 0, now))
-    assertNull(WebhookOverlap.check(alarm(8, 7, before = null), listOf(alarm(1, 6)), 0, now))
+    assertNull(WebhookOverlap.check(seven, listOf(alarm(1, 6, enabled = false), seven), 0, now, emptyList()))
+    assertNull(WebhookOverlap.check(seven, listOf(alarm(1, 6, before = null), seven), 0, now, emptyList()))
+    assertNull(WebhookOverlap.check(alarm(8, 7, before = null), listOf(alarm(1, 6)), 0, now, emptyList()))
   }
 
   @Test
   fun differentWeekdaysDoNotMeet() {
     val weekdays = alarm(1, 6).copy(days = (1..5).toSet())
     val weekend = alarm(8, 7).copy(days = setOf(6, 7))
-    assertNull(WebhookOverlap.check(weekend, listOf(weekdays, weekend), 0, now))
+    assertNull(WebhookOverlap.check(weekend, listOf(weekdays, weekend), 0, now, emptyList()))
   }
 }

@@ -268,7 +268,7 @@ class EarlyCastService : Service() {
       main.post {
         val running = instance
         val device = alarm.castDeviceId
-        if (device == null || EarlyDismiss.leadMinutes(alarm) == null) {
+        if (device == null) {
           // No longer on a cast device: the window goes on in the notification only.
           running?.takeIf { it.alarmId == alarm.id }?.closeNow(removeNotification = false)
           return@post

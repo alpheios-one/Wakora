@@ -72,6 +72,8 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
         onForgetDevice = { device -> vm.updateSettings { it.copy(trustedDevices = it.trustedDevices - device) } },
         onSaveService = { service, onLinked -> vm.saveService(service, onLinked) },
         onDeleteService = vm::deleteService,
+        onSavePreset = vm::savePreset,
+        onDeletePreset = vm::deletePreset,
         onSaveBackup = { uri, onDone -> vm.saveBackup(uri, onDone) },
         onReadBackup = { uri, onRead -> vm.readBackup(uri, onRead) },
         onRestoreBackup = { backup, alarms, settings, onDone -> vm.restoreBackup(backup, alarms, settings, onDone) },

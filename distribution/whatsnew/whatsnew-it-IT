@@ -1,3 +1,4 @@
 Novità nella versione 0.4.24:
 • Fissa una sveglia: tocca la puntina in alto nella sveglia aperta e resterà in cima alla pagina delle sveglie, mentre le altre scorrono sotto.
 • La durata del posticipo ha ora un valore predefinito nelle impostazioni; ogni sveglia lo segue o ha il proprio.
+• Preset di automazione: salva i webhook di una sveglia come preset e attivalo in altre. Il loro numero è illimitato e un servizio ne fissa il metodo.

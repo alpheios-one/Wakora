@@ -1,6 +1,7 @@
 ## 0.4.24 | 2026-12-25
 - Épingler un réveil : touche la punaise en haut du réveil ouvert, et il reste fixé en haut de la page des réveils pendant que les autres défilent en dessous.
 - La durée de répétition a maintenant une valeur par défaut dans les réglages ; chaque réveil la suit ou a la sienne.
+- Préréglages : enregistre les webhooks d'un réveil comme préréglage et active-le dans d'autres. Leur nombre est illimité et un service fixe leur méthode.
 
 ## 0.4.23 | 2026-12-23
 - Nouveau sous Appareils de diffusion : tant que le téléphone est sur un chargeur, par câble ou sans fil, un appareil avec écran affiche une horloge à palettes avec le son de l’alarme, déjà dans le temps avant l’alarme. Sans chargeur, rien ne change. Si l’horloge ne peut pas s’afficher, le son joue seul, et si l’appareil tombe en panne, le téléphone sonne comme toujours.

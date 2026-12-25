@@ -337,6 +337,8 @@ fun MainScreen(
       defaultRingMinutes = settings.ringMinutes,
       defaultSnoozeMinutes = settings.snoozeMinutes,
       webhookServices = settings.webhookServices,
+      automationPresets = settings.automationPresets,
+      onSavePreset = vm::savePreset,
       onToggle = { on -> vm.setEnabled(alarm.id, on) },
       onPin = { pinned -> vm.setPinned(alarm.id, pinned) },
       onEditTime = { editTimeOf = alarm.id },

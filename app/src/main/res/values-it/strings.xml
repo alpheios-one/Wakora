@@ -321,6 +321,18 @@
     <string name="webhook_service_base">Indirizzo di base</string>
     <string name="webhook_service_base_hint">L\'indirizzo fino al segno di uguale prima dell\'evento compreso, ad es. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
     <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhook collegati a %2$s</string>
+    <string name="presets">Preset di automazione</string>
+    <string name="presets_summary">Raccogli i webhook una sola volta sotto un nome, come in una sveglia. In ogni sveglia attivi poi il preset con un tocco. Se lo cambi qui, vale per tutte le sveglie che lo usano.</string>
+    <string name="preset">Preset</string>
+    <string name="preset_add">+ Preset</string>
+    <string name="preset_save_as">Salva come preset</string>
+    <string name="preset_save_as_hint">I webhook di questa sveglia passano nel preset e la sveglia lo usa da ora in poi. Poi puoi attivarlo anche in altre sveglie.</string>
+    <string name="preset_name_hint">ad es. Luce del mattino</string>
+    <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhook: %1$d</string>
+    <string name="preset_delete">Elimina preset</string>
+    <string name="preset_delete_hint">Le sveglie con questo preset mantengono i suoi webhook come propri.</string>
+    <string name="webhook_service_method">Metodo</string>
+    <string name="webhook_service_method_hint">Vale per tutti i webhook di questo servizio.</string>
     <string name="webhook_target">Destinazione</string>
     <string name="webhook_target_own">Indirizzo proprio</string>
     <string name="webhook_event">Evento</string>

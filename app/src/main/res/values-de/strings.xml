@@ -318,6 +318,18 @@
     <string name="webhook_service_base">Grundadresse</string>
     <string name="webhook_service_base_hint">Die Adresse bis und mit dem Gleichheitszeichen vor dem Ereignis, z. B. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
     <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d Webhooks mit %2$s verknüpft</string>
+    <string name="presets">Automations-Presets</string>
+    <string name="presets_summary">Stelle Webhooks einmal unter einem Namen zusammen, wie in einem Wecker. In jedem Wecker schaltest du das Preset dann mit einem Tippen ein. Änderst du es hier, gilt das für alle Wecker, die es verwenden.</string>
+    <string name="preset">Preset</string>
+    <string name="preset_add">+ Preset</string>
+    <string name="preset_save_as">Als Preset speichern</string>
+    <string name="preset_save_as_hint">Die Webhooks dieses Weckers kommen in das Preset, und der Wecker verwendet es ab jetzt. Danach kannst du das Preset auch in anderen Weckern einschalten.</string>
+    <string name="preset_name_hint">z. B. Licht am Morgen</string>
+    <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks: %1$d</string>
+    <string name="preset_delete">Preset löschen</string>
+    <string name="preset_delete_hint">Wecker mit diesem Preset behalten seine Webhooks als eigene.</string>
+    <string name="webhook_service_method">Methode</string>
+    <string name="webhook_service_method_hint">Gilt für alle Webhooks dieses Dienstes.</string>
     <string name="webhook_target">Ziel</string>
     <string name="webhook_target_own">Eigene Adresse</string>
     <string name="webhook_event">Ereignis</string>
