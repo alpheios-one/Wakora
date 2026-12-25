@@ -136,6 +136,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import app.wakora.ui.components.DeleteColor
+import app.wakora.ui.components.TitleWithInfo
 import app.wakora.ui.components.UNDO_MS
 import app.wakora.ui.components.holdToDelete
 
@@ -393,12 +394,7 @@ fun SettingsScreen(
       }
 
       SettingsGroup(stringResource(R.string.section_look), stringResource(R.string.section_look_summary)) {
-        Column(
-          Modifier
-            .groupTopic()
-            .clickable(onClick = onThemes)
-            .padding(14.dp)
-        ) {
+        TapTopic(onClick = onThemes) {
           Text(stringResource(R.string.themes), color = Color.White, fontSize = 16.sp)
           Text(stringResource(R.string.themes_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
@@ -465,12 +461,7 @@ fun SettingsScreen(
     if (page == SettingsPage.WAKE) {
       PageIntro(stringResource(R.string.settings_wake_intro))
       SettingsGroup(stringResource(R.string.section_sound), stringResource(R.string.section_sound_summary)) {
-        Column(
-          Modifier
-            .groupTopic()
-            .clickable { showSounds = true }
-            .padding(14.dp)
-        ) {
+        TapTopic(onClick = { showSounds = true }) {
           Text(stringResource(R.string.default_sound), color = Color.White, fontSize = 16.sp)
           Text(soundSummary(context, settings.defaultSound, alarmMode = false, defaultSound = null), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
           if (!Sounds.isAvailable(context, settings.defaultSound)) {
@@ -478,12 +469,7 @@ fun SettingsScreen(
           }
           Text(stringResource(R.string.default_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
-        Column(
-          Modifier
-            .groupTopic()
-            .clickable { showGentleWakeSounds = true }
-            .padding(14.dp)
-        ) {
+        TapTopic(onClick = { showGentleWakeSounds = true }) {
           Text(stringResource(R.string.gentle_wake_sound), color = Color.White, fontSize = 16.sp)
           Text(soundSummary(context, settings.gentleWakeSound, alarmMode = true, settings.defaultSound, defaultName = stringResource(R.string.gentle_wake_sound_like_alarm)), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
           if (!Sounds.isAvailable(context, settings.gentleWakeSound)) {
@@ -491,12 +477,7 @@ fun SettingsScreen(
           }
           Text(stringResource(R.string.gentle_wake_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
-        Column(
-          Modifier
-            .groupTopic()
-            .clickable { showTimerSounds = true }
-            .padding(14.dp)
-        ) {
+        TapTopic(onClick = { showTimerSounds = true }) {
           Text(stringResource(R.string.timer_sound), color = Color.White, fontSize = 16.sp)
           Text(soundSummary(context, settings.timerSound, alarmMode = false, defaultSound = null, timer = true), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
           if (!Sounds.isAvailable(context, settings.timerSound)) {
@@ -510,8 +491,7 @@ fun SettingsScreen(
             .groupTopic()
             .padding(14.dp)
         ) {
-          Text(stringResource(R.string.crescendo), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.crescendo_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          TitleWithInfo(stringResource(R.string.crescendo), stringResource(R.string.crescendo_summary))
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
             listOf(0, 10, 30, 60).forEach { seconds ->
               val chosen = settings.crescendoSeconds == seconds
@@ -537,8 +517,7 @@ fun SettingsScreen(
             .groupTopic()
             .padding(14.dp)
         ) {
-          Text(stringResource(R.string.snooze_duration), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.snooze_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          TitleWithInfo(stringResource(R.string.snooze_duration), stringResource(R.string.snooze_duration_summary))
           SnoozeDurationChooser(minutes = settings.snoozeMinutes, onMinutes = { if (it != null) onSnoozeMinutes(it) })
         }
         // How long alarms ring when nobody reacts: without a limit by default, or a duration chosen freely.
@@ -547,8 +526,7 @@ fun SettingsScreen(
             .groupTopic()
             .padding(14.dp)
         ) {
-          Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.ring_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          TitleWithInfo(stringResource(R.string.ring_duration), stringResource(R.string.ring_duration_summary))
           RingDurationChooser(
             minutes = settings.ringMinutes,
             onMinutes = { onRingMinutes(it ?: 0) },
@@ -568,8 +546,7 @@ fun SettingsScreen(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.cast_clock_video), color = Color.White, fontSize = 16.sp)
-            Text(stringResource(R.string.cast_clock_video_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            TitleWithInfo(stringResource(R.string.cast_clock_video), stringResource(R.string.cast_clock_video_summary))
           }
           Switch(settings.castClockVideo, onCheckedChange = onCastClockVideo)
         }
@@ -579,8 +556,7 @@ fun SettingsScreen(
             .groupTopic()
             .padding(14.dp)
         ) {
-          Text(stringResource(R.string.cast_success_title), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.cast_success_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          TitleWithInfo(stringResource(R.string.cast_success_title), stringResource(R.string.cast_success_summary))
           CastSuccessChooser(minutes = settings.castSuccessMinutes, onMinutes = onCastSuccess, modifier = Modifier.padding(top = 10.dp))
         }
       }
@@ -593,8 +569,7 @@ fun SettingsScreen(
             .groupTopic()
             .padding(14.dp)
         ) {
-          Text(stringResource(R.string.local_trust), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.local_trust_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          TitleWithInfo(stringResource(R.string.local_trust), stringResource(R.string.local_trust_summary))
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
             listOf(
               LocalTrustMode.OFF to R.string.local_trust_off,
@@ -651,8 +626,7 @@ fun SettingsScreen(
             .groupTopic()
             .padding(14.dp)
         ) {
-          Text(stringResource(R.string.webhook_services), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.webhook_services_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          TitleWithInfo(stringResource(R.string.webhook_services), stringResource(R.string.webhook_services_summary))
           settings.webhookServices.forEach { service ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
               Column(Modifier.weight(1f)) {
@@ -662,7 +636,7 @@ fun SettingsScreen(
               TextButton(onClick = { view.impulse(); editService = service }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
             }
           }
-          TextButton(onClick = { view.impulse(); editService = WebhookService(UUID.randomUUID().toString(), "", "") }, modifier = Modifier.padding(top = 4.dp)) {
+          OutlinedButton(onClick = { view.impulse(); editService = WebhookService(UUID.randomUUID().toString(), "", "") }, modifier = Modifier.padding(top = 4.dp)) {
             Text(stringResource(R.string.webhook_service_add), color = Color.White)
           }
         }
@@ -688,8 +662,7 @@ fun SettingsScreen(
             .groupTopic()
             .padding(14.dp)
         ) {
-          Text(stringResource(R.string.presets), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.presets_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          TitleWithInfo(stringResource(R.string.presets), stringResource(R.string.presets_summary))
           settings.automationPresets.forEach { preset ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
               Column(Modifier.weight(1f)) {
@@ -699,7 +672,7 @@ fun SettingsScreen(
               TextButton(onClick = { view.impulse(); editPreset = preset }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
             }
           }
-          TextButton(onClick = { view.impulse(); editPreset = AutomationPreset(UUID.randomUUID().toString(), "") }, modifier = Modifier.padding(top = 4.dp)) {
+          OutlinedButton(onClick = { view.impulse(); editPreset = AutomationPreset(UUID.randomUUID().toString(), "") }, modifier = Modifier.padding(top = 4.dp)) {
             Text(stringResource(R.string.preset_add), color = Color.White)
           }
         }
@@ -1187,6 +1160,15 @@ private fun Modifier.groupTopic() = fillMaxWidth().drawBehind {
   drawLine(Color.White.copy(alpha = 0.16f), Offset(inset, 0f), Offset(size.width - inset, 0f), strokeWidth = 1.dp.toPx())
 }
 
+/** A topic of a [SettingsGroup] that opens something when tapped; the arrow at its end tells so. */
+@Composable
+private fun TapTopic(onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+  Row(Modifier.groupTopic().clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f), content = content)
+    Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.padding(start = 8.dp).size(22.dp).rotate(-90f))
+  }
+}
+
 /** Opens the privacy policy on the web, as Google Play requires it to be reachable from the app. */
 @Composable
 private fun PrivacyLink(modifier: Modifier = Modifier) {
@@ -1267,13 +1249,12 @@ private fun KeptBackupsCard(settings: AppSettings, kept: KeptBackupsUi, onRestor
 
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
       Column(Modifier.weight(1f)) {
-        Text(stringResource(R.string.backup_auto), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.backup_auto_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        TitleWithInfo(stringResource(R.string.backup_auto), stringResource(R.string.backup_auto_summary))
       }
       Switch(settings.autoBackup, onCheckedChange = kept.onAutoBackup)
     }
     // The days to keep apply to all backups in the app, automatic or made by hand.
-    Text(stringResource(R.string.backup_keep_days), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+    TitleWithInfo(stringResource(R.string.backup_keep_days), stringResource(R.string.backup_keep_days_hint), modifier = Modifier.padding(top = 8.dp), fontSize = 14.sp)
     KeepDaysChooser(settings.backupKeepDays, kept.onKeepDays, Modifier.padding(top = 6.dp))
 
     val daily = kept.list.filter { it.daily }
@@ -1434,7 +1415,6 @@ private fun KeepDaysChooser(days: Int, onDays: (Int) -> Unit, modifier: Modifier
         digits.toIntOrNull()?.takeIf { it > 0 }?.let { onDays(it.coerceIn(1, BackupStore.MAX_KEEP_DAYS)) }
       },
       label = { Text(stringResource(R.string.backup_keep_days_custom)) },
-      supportingText = { Text(stringResource(R.string.backup_keep_days_hint)) },
       singleLine = true,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
       modifier = Modifier.fillMaxWidth().padding(top = 10.dp),

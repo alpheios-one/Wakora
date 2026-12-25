@@ -57,6 +57,8 @@ import androidx.compose.foundation.layout.FlowRow
 import app.wakora.data.AutomationTrigger
 import app.wakora.alarm.EarlyDismiss
 import app.wakora.ui.components.InfoBox
+import app.wakora.ui.components.InfoButton
+import app.wakora.ui.components.TitleWithInfo
 import app.wakora.ui.components.MethodChooser
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -178,12 +180,8 @@ fun AlarmSettingsPanel(
     delay(SAVE_DELAY_MS)
     save(latest.withSettingsOf(draft))
   }
-  var showGentleWakeHelp by rememberSaveable { mutableStateOf(false) }
-  var showCastPhoneHelp by rememberSaveable { mutableStateOf(false) }
   var editPreset by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(null) }
   var showSavePreset by rememberSaveable { mutableStateOf(false) }
-  var showSnoozeHelp by rememberSaveable { mutableStateOf(false) }
-  var showRingDurationHelp by rememberSaveable { mutableStateOf(false) }
   var showChallenges by rememberSaveable { mutableStateOf(false) }
   var showGentleWakeSounds by rememberSaveable { mutableStateOf(false) }
   var showSounds by rememberSaveable { mutableStateOf(false) }
@@ -257,7 +255,7 @@ fun AlarmSettingsPanel(
 
     Section {
       SettingRow(stringResource(R.string.gentle_wake), stringResource(R.string.gentle_wake_summary)) {
-        IconButton(onClick = { showGentleWakeHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
+        InfoButton(stringResource(R.string.gentle_wake), stringResource(R.string.gentle_wake_help, Alarm.GENTLE_WAKE_MINUTES))
         Switch(draft.gentleWake, { view.impulse(); draft = draft.copy(gentleWake = it) })
       }
       if (draft.gentleWake) {
@@ -285,10 +283,7 @@ fun AlarmSettingsPanel(
           steps = 18,
         )
         // How the phone takes part, with the details (falling back, leaving the Wi-Fi) behind an info button.
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-          Text(stringResource(R.string.cast_phone), color = Color.White, fontSize = 14.sp)
-          IconButton(onClick = { showCastPhoneHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
-        }
+        TitleWithInfo(stringResource(R.string.cast_phone), stringResource(R.string.cast_safety), stringResource(R.string.cast_left_home), modifier = Modifier.padding(top = 4.dp), fontSize = 14.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
           listOf(
             PhoneDuringCast.SILENT to R.string.cast_phone_silent,
@@ -308,10 +303,7 @@ fun AlarmSettingsPanel(
       }
       SettingRow(stringResource(R.string.vibrate), null) { Switch(draft.vibrate, { view.impulse(); draft = draft.copy(vibrate = it) }) }
       // How long a snooze lasts, chosen like the ring duration below.
-      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-        Text(stringResource(R.string.snooze_duration), color = Color.White, fontSize = 16.sp)
-        IconButton(onClick = { showSnoozeHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
-      }
+      TitleWithInfo(stringResource(R.string.snooze_duration), stringResource(R.string.snooze_duration_alarm_hint), modifier = Modifier.padding(top = 8.dp))
       SnoozeDurationChooser(
         minutes = draft.snoozeMinutes,
         onMinutes = { draft = draft.copy(snoozeMinutes = it) },
@@ -319,10 +311,7 @@ fun AlarmSettingsPanel(
         modifier = Modifier.padding(top = 6.dp),
       )
       // How long it rings, with the explanation behind an info button.
-      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-        Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp)
-        IconButton(onClick = { showRingDurationHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
-      }
+      TitleWithInfo(stringResource(R.string.ring_duration), stringResource(R.string.ring_duration_alarm_hint), modifier = Modifier.padding(top = 8.dp))
       RingDurationChooser(
         minutes = draft.ringMinutes,
         onMinutes = { draft = draft.copy(ringMinutes = it) },
@@ -509,47 +498,6 @@ fun AlarmSettingsPanel(
     )
   }
 
-  if (showSnoozeHelp) {
-    AlertDialog(
-      onDismissRequest = { showSnoozeHelp = false },
-      confirmButton = { TextButton(onClick = { showSnoozeHelp = false }) { Text(stringResource(R.string.ok)) } },
-      title = { Text(stringResource(R.string.snooze_duration)) },
-      text = { Text(stringResource(R.string.snooze_duration_alarm_hint)) },
-    )
-  }
-
-  if (showRingDurationHelp) {
-    AlertDialog(
-      onDismissRequest = { showRingDurationHelp = false },
-      confirmButton = { TextButton(onClick = { showRingDurationHelp = false }) { Text(stringResource(R.string.ok)) } },
-      title = { Text(stringResource(R.string.ring_duration)) },
-      text = { Text(stringResource(R.string.ring_duration_alarm_hint)) },
-    )
-  }
-
-  if (showCastPhoneHelp) {
-    AlertDialog(
-      onDismissRequest = { showCastPhoneHelp = false },
-      confirmButton = { TextButton(onClick = { showCastPhoneHelp = false }) { Text(stringResource(R.string.ok)) } },
-      title = { Text(stringResource(R.string.cast_phone)) },
-      text = {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-          Text(stringResource(R.string.cast_safety))
-          Text(stringResource(R.string.cast_left_home), modifier = Modifier.padding(top = 8.dp))
-        }
-      },
-    )
-  }
-
-  if (showGentleWakeHelp) {
-    AlertDialog(
-      onDismissRequest = { showGentleWakeHelp = false },
-      confirmButton = { TextButton(onClick = { showGentleWakeHelp = false }) { Text(stringResource(R.string.ok)) } },
-      title = { Text(stringResource(R.string.gentle_wake)) },
-      text = { Text(stringResource(R.string.gentle_wake_help, Alarm.GENTLE_WAKE_MINUTES)) },
-    )
-  }
-
   if (showChallenges) {
     var selected by remember { mutableStateOf(draft.challenge) }
     AlertDialog(
@@ -662,11 +610,20 @@ private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)? = n
       if (value != null) Text(value, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
     }
     trailing()
+    // The arrow tells that a tap opens a choice.
+    if (onClick != null) Image(painterResource(R.drawable.ic_chevron_down), null, Modifier.padding(start = 8.dp).size(22.dp).rotate(-90f))
   }
 }
 
 /** A trigger with its name and its symbol; the symbol alone tells it in the closed list. */
 private class TriggerInfo(val trigger: AutomationTrigger, val name: Int, val icon: Int)
+
+private val triggerHints = mapOf(
+  AutomationTrigger.SNOOZE to R.string.trigger_snooze_hint,
+  AutomationTrigger.DISMISS to R.string.trigger_dismiss_hint,
+  AutomationTrigger.MISSED to R.string.trigger_missed_hint,
+  AutomationTrigger.EARLY_DISMISS to R.string.trigger_early_dismiss_hint,
+)
 
 private val TRIGGERS = listOf(
   TriggerInfo(AutomationTrigger.BEFORE_RING, R.string.trigger_before_ring, R.drawable.ic_trigger_before_ring),
@@ -895,6 +852,11 @@ private fun AutomationEditor(
           }
         }
       }
+      // What each trigger means, in detail.
+      InfoButton(
+        stringResource(R.string.triggers_info_title),
+        *TRIGGERS.mapNotNull { info -> triggerHints[info.trigger]?.let { stringResource(info.name) + ": " + stringResource(it) } }.toTypedArray(),
+      )
     }
     if (AutomationTrigger.BEFORE_RING in automation.triggers) {
       Text(
@@ -911,21 +873,9 @@ private fun AutomationEditor(
         steps = Automation.MAX_OFFSET_MINUTES - 1,
       )
     }
-    if (AutomationTrigger.SNOOZE in automation.triggers) {
-      Text(stringResource(R.string.trigger_snooze_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
-    }
-    if (AutomationTrigger.DISMISS in automation.triggers) {
-      Text(stringResource(R.string.trigger_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-    }
-    if (AutomationTrigger.MISSED in automation.triggers) {
-      Text(stringResource(R.string.trigger_missed_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-    }
-    if (AutomationTrigger.EARLY_DISMISS in automation.triggers) {
-      Text(stringResource(R.string.trigger_early_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-      // Without a webhook before the ring there is no window to end the alarm in.
-      if (automation.enabled && earlyDismissMissing) {
-        Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-      }
+    // Without a webhook before the ring there is no window to end the alarm in.
+    if (AutomationTrigger.EARLY_DISMISS in automation.triggers && automation.enabled && earlyDismissMissing) {
+      Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
     }
     when (automation.type) {
       AutomationType.WEBHOOK -> {
