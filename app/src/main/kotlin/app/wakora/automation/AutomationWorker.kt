@@ -149,6 +149,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
      * may also call the phone itself over http (forwarded to a test server on the computer).
      */
     fun webhookUrlAllowed(context: Context, url: String): Boolean {
+      if (!WebhookServices.hasHost(url)) return false
       if (url.startsWith("https://", ignoreCase = true)) return true
       val debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
       return debuggable && (url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost"))

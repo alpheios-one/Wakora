@@ -192,6 +192,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   fun delete(id: Int) = viewModelScope.launch {
     val alarm = wakora.repository.get(id) ?: return@launch
+    _overlaps.update { shown -> shown.mapNotNull { it.without(id) } }
     // Noted before it is gone, so its page never disappears in between.
     _recentlyDeleted.update { list -> list.filterNot { it.id == id } + alarm.copy(snoozedUntil = null) }
     undoEnds.remove(id)?.cancel()
@@ -332,6 +333,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
       val available = if (settings) backup.settings.automationPresets else current.automationPresets
       wakora.controller.replaceAll(backup.alarms.map { AutomationPresets.dissolveMissing(it, available, known = backup.settings.automationPresets, services = backup.settings.webhookServices) }, Backups.nextId(backup))
       wakora.controller.rescheduleAll(reportLost = false)
+      // The hints were about the alarms before.
+      _overlaps.value = emptyList()
     }
     onDone()
   }

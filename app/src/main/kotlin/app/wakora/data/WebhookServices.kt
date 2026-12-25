@@ -67,6 +67,17 @@ object WebhookServices {
     return if (url == HTTPS) "" else url
   }
 
+  /** Whether a host follows the scheme of [url], so a slip while typing shows at once and not only when the alarm rings. */
+  fun hasHost(url: String): Boolean {
+    val rest = url.substringAfter("://", "")
+    val host = rest.takeWhile { it != '/' && it != '?' && it != '#' }
+    // A colon still without its port is fine while it is the last thing typed.
+    return HOST.matches(host) && !(host.endsWith(":") && host.length < rest.length)
+  }
+
+  /** A name or an IPv4 address, or an IPv6 address in brackets; before it perhaps a login, after it perhaps a port. */
+  private val HOST = Regex("""([^\s@]+@)?([^\s:@\[\]]+|\[[0-9a-fA-F:.%]+\])(:\d*)?""")
+
   /** [url] as an input field shows it behind a fixed https://. */
   fun withoutHttps(url: String): String = url.removePrefix(HTTPS)
 
