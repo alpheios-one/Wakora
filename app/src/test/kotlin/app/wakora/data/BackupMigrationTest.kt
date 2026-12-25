@@ -79,6 +79,20 @@ class BackupMigrationTest {
   }
 
   @Test
+  fun aServiceTakesTheMethodAllItsWebhooksShare() {
+    fun hook(service: String, method: String) = """{"type":"WEBHOOK","serviceId":"$service","method":"$method"}"""
+    fun service(id: String) = """{"id":"$id","name":"$id","baseUrl":"https://hub.example/$id"}"""
+    val text = """{"format":1,"createdAt":"t","appVersion":"0.4.23","nextId":3,"alarms":[
+      {"id":1,"hour":6,"minute":0,"automations":[${hook("same", "GET")},${hook("mixed", "GET")}]},
+      {"id":2,"hour":7,"minute":0,"automations":[${hook("same", "GET")},${hook("mixed", "POST")}]}],
+      "settings":{"webhookServices":[${service("same")},${service("mixed")},${service("unused")}]}}"""
+    val backup = Backups.read(text, appVersion = "0.4.24")!!.backup
+    assertEquals(listOf("GET", null, null), backup.settings.webhookServices.map { it.method })
+    // Webhooks of the mixed service are called as before.
+    assertEquals(listOf("GET", "POST"), backup.alarms.map { it.automations[1].effectiveMethod(backup.settings.webhookServices) })
+  }
+
+  @Test
   fun everySettingIsWrittenToTheFile() {
     val text = Backups.encode(Backups.create(emptyList(), 1, AppSettings(), appVersion = "0.4.12"))
     val written = Json.parseToJsonElement(text).jsonObject["settings"]!!.jsonObject.keys

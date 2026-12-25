@@ -25,6 +25,9 @@ import app.wakora.data.Automation
 import app.wakora.data.AutomationTrigger
 import app.wakora.data.AutomationType
 import app.wakora.data.LocalTrustMode
+import app.wakora.data.WebhookServices
+import app.wakora.data.effectiveMethod
+import app.wakora.data.steps
 import app.wakora.data.targetUrl
 import app.wakora.wakora
 import java.io.IOException
@@ -50,18 +53,20 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
 
   override suspend fun doWork(): Result {
     val alarmId = inputData.getInt(KEY_ALARM_ID, -1)
-    val index = inputData.getInt(KEY_INDEX, -1)
+    // Work enqueued by 0.4.23 and older names an own webhook by its position.
+    val step = inputData.getString(KEY_STEP) ?: inputData.getInt(KEY_INDEX, -1).toString()
     val ringAt = inputData.getLong(KEY_RING_AT, 0L)
     val trigger = inputData.getString(KEY_TRIGGER)?.let { runCatching { AutomationTrigger.valueOf(it) }.getOrNull() } ?: AutomationTrigger.BEFORE_RING
     val alarm = applicationContext.wakora.repository.get(alarmId) ?: return Result.failure()
-    val automation = alarm.automations.getOrNull(index)?.takeIf { it.enabled } ?: return Result.failure()
+    val presets = applicationContext.wakora.settings.settings.first().automationPresets
+    val automation = alarm.steps(presets).firstOrNull { it.key == step }?.automation ?: return Result.failure()
 
     // Retrying long after the alarm makes no sense.
     if (System.currentTimeMillis() > ringAt + GIVE_UP_AFTER_MS) return Result.failure()
 
     // Each automation runs once per ring time, however often the alarm is planned again.
     val sent = sentLog(applicationContext)
-    val key = "$alarmId-$index-$ringAt-$trigger"
+    val key = "$alarmId-$step-$ringAt-$trigger"
     if (sent.contains(key)) return Result.success()
 
     val result = when (automation.type) {
@@ -115,6 +120,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
   companion object {
     private const val TAG = "AutomationWorker"
     private const val KEY_ALARM_ID = "alarm_id"
+    private const val KEY_STEP = "step"
     private const val KEY_INDEX = "index"
     private const val KEY_RING_AT = "ring_at"
     private const val KEY_TRIGGER = "trigger"
@@ -154,7 +160,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
       val target = automation.targetUrl(settings.webhookServices)
       val url = try { URL(target) } catch (_: MalformedURLException) { null }
       if (url == null || !webhookUrlAllowed(context, target)) return@withContext WebhookOutcome.InvalidUrl
-      val method = automation.method.uppercase().takeIf { it in setOf("GET", "POST", "PUT") } ?: "POST"
+      val method = automation.effectiveMethod(settings.webhookServices).uppercase().takeIf { it in WebhookServices.METHODS } ?: "POST"
       val body = automation.body.ifBlank { defaultPayload(alarm, automation, ringAt, trigger) }
       val device = LocalTrust.deviceKey(url)
       var trust: LocalTrustManager? = null
@@ -216,14 +222,15 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
       return manager
     }
 
-    fun enqueue(context: Context, alarmId: Int, index: Int, ringAt: Long, trigger: AutomationTrigger = AutomationTrigger.BEFORE_RING) {
+    /** Runs the webhook [step] ([app.wakora.data.AutomationStep.key]) of an alarm, once for this ring and trigger. */
+    fun enqueue(context: Context, alarmId: Int, step: String, ringAt: Long, trigger: AutomationTrigger = AutomationTrigger.BEFORE_RING) {
       val request = OneTimeWorkRequestBuilder<AutomationWorker>()
-        .setInputData(workDataOf(KEY_ALARM_ID to alarmId, KEY_INDEX to index, KEY_RING_AT to ringAt, KEY_TRIGGER to trigger.name))
+        .setInputData(workDataOf(KEY_ALARM_ID to alarmId, KEY_STEP to step, KEY_RING_AT to ringAt, KEY_TRIGGER to trigger.name))
         .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
         .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
         .build()
-      WorkManager.getInstance(context).enqueueUniqueWork("automation-$alarmId-$index-$ringAt-$trigger", ExistingWorkPolicy.KEEP, request)
+      WorkManager.getInstance(context).enqueueUniqueWork("automation-$alarmId-$step-$ringAt-$trigger", ExistingWorkPolicy.KEEP, request)
     }
   }
 }

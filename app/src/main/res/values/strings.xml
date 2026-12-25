@@ -320,6 +320,18 @@
     <string name="webhook_service_base">Base address</string>
     <string name="webhook_service_base_hint">The address up to and including the equals sign before the event, e.g. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
     <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhooks linked with %2$s</string>
+    <string name="presets">Automation presets</string>
+    <string name="presets_summary">Put webhooks together once under a name, as in an alarm. In any alarm you then switch the preset on with one tap. If you change it here, it applies to all alarms using it.</string>
+    <string name="preset">Preset</string>
+    <string name="preset_add">+ Preset</string>
+    <string name="preset_save_as">Save as preset</string>
+    <string name="preset_save_as_hint">This alarm’s webhooks move into the preset, and the alarm uses it from now on. You can then switch the preset on in other alarms too.</string>
+    <string name="preset_name_hint">e.g. Morning light</string>
+    <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks: %1$d</string>
+    <string name="preset_delete">Delete preset</string>
+    <string name="preset_delete_hint">Alarms using this preset keep its webhooks as their own.</string>
+    <string name="webhook_service_method">Method</string>
+    <string name="webhook_service_method_hint">Applies to all webhooks of this service.</string>
     <string name="webhook_target">Target</string>
     <string name="webhook_target_own">Own address</string>
     <string name="webhook_event">Event</string>

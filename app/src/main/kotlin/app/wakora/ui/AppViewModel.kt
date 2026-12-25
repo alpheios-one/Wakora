@@ -20,6 +20,8 @@ import app.wakora.data.StoredBackup
 import app.wakora.data.Backup
 import app.wakora.data.ReadBackup
 import android.net.Uri
+import app.wakora.data.AutomationPreset
+import app.wakora.data.AutomationPresets
 import app.wakora.data.WebhookServices
 import app.wakora.data.WebhookService
 import app.wakora.sound.Sounds
@@ -158,8 +160,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
   private suspend fun checkOverlap(id: Int?) {
     val all = wakora.repository.all()
     val alarm = all.firstOrNull { it.id == id } ?: return
-    val ringMinutes = wakora.settings.settings.first().ringMinutes
-    _overlap.value = WebhookOverlap.check(alarm, all, ringMinutes, ZonedDateTime.now())
+    val settings = wakora.settings.settings.first()
+    _overlap.value = WebhookOverlap.check(alarm, all, settings.ringMinutes, ZonedDateTime.now(), settings.automationPresets)
   }
 
   fun setDefaultSound(sound: String?) = viewModelScope.launch {
@@ -209,7 +211,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
       val at = s.webhookServices.indexOfFirst { it.id == service.id }
       s.copy(webhookServices = if (at < 0) others + service else others.toMutableList().apply { add(at, service) })
     }
-    onLinked(wakora.repository.updateAutomations { WebhookServices.link(it, service).first })
+    var inPresets = 0
+    wakora.settings.update { s ->
+      inPresets = 0
+      s.copy(automationPresets = s.automationPresets.map { p ->
+        val (linked, count) = WebhookServices.link(p.automations, service)
+        inPresets += count
+        p.copy(automations = linked)
+      })
+    }
+    onLinked(wakora.repository.updateAutomations { WebhookServices.link(it, service).first } + inPresets)
   }
 
   /** Writes a backup of all alarms and settings to [uri]; [onDone] tells whether it worked. */
@@ -271,12 +282,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   /** Replaces the alarms (with [alarms]) and the settings (with [settings]) by those of [backup]; alarms are planned again. */
   fun restoreBackup(backup: Backup, alarms: Boolean, settings: Boolean, onDone: () -> Unit) = viewModelScope.launch {
+    val current = wakora.settings.settings.first()
+    // Presets that end up missing become the alarms' own webhooks, so none stops firing.
     if (settings) {
-      val current = wakora.settings.settings.first()
+      if (!alarms) wakora.repository.updateAll { AutomationPresets.dissolveMissing(it, available = backup.settings.automationPresets, known = current.automationPresets) }
       wakora.settings.update { Backups.restoredSettings(backup, current) }
     }
     if (alarms) {
-      wakora.controller.replaceAll(backup.alarms, Backups.nextId(backup))
+      val available = if (settings) backup.settings.automationPresets else current.automationPresets
+      wakora.controller.replaceAll(backup.alarms.map { AutomationPresets.dissolveMissing(it, available, known = backup.settings.automationPresets) }, Backups.nextId(backup))
       wakora.controller.rescheduleAll(reportLost = false)
     }
     onDone()
@@ -285,6 +299,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
   /** Removes a webhook service; its webhooks keep calling the same address, now as their own. */
   fun deleteService(service: WebhookService) = viewModelScope.launch {
     wakora.repository.updateAutomations { WebhookServices.unlink(it, service) }
-    wakora.settings.update { s -> s.copy(webhookServices = s.webhookServices.filterNot { it.id == service.id }) }
+    wakora.settings.update { s ->
+      s.copy(
+        webhookServices = s.webhookServices.filterNot { it.id == service.id },
+        automationPresets = s.automationPresets.map { it.copy(automations = WebhookServices.unlink(it.automations, service)) },
+      )
+    }
+  }
+
+  /** Adds or changes an automation preset; alarms using it follow at once. */
+  fun savePreset(preset: AutomationPreset) = updateSettings { s ->
+    val known = s.automationPresets.any { it.id == preset.id }
+    s.copy(automationPresets = if (known) s.automationPresets.map { if (it.id == preset.id) preset else it } else s.automationPresets + preset)
+  }
+
+  /** Removes an automation preset; the alarms that used it keep its webhooks as their own. */
+  fun deletePreset(id: String) = viewModelScope.launch {
+    val preset = wakora.settings.settings.first().automationPresets.firstOrNull { it.id == id } ?: return@launch
+    wakora.repository.updateAll { AutomationPresets.dissolve(it, preset) }
+    wakora.settings.update { s -> s.copy(automationPresets = s.automationPresets.filterNot { it.id == id }) }
   }
 }

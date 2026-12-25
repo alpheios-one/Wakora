@@ -57,6 +57,9 @@ import androidx.compose.foundation.layout.FlowRow
 import app.wakora.data.AutomationTrigger
 import app.wakora.alarm.EarlyDismiss
 import app.wakora.ui.components.InfoBox
+import app.wakora.ui.components.MethodChooser
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import app.wakora.alarm.AlarmRingService
 import app.wakora.data.PhoneDuringCast
 import androidx.compose.runtime.rememberCoroutineScope
@@ -69,6 +72,9 @@ import app.wakora.automation.AutomationWorker
 import app.wakora.ui.components.impulse
 import app.wakora.ui.components.edgeBump
 import app.wakora.data.Alarm
+import app.wakora.data.AutomationPreset
+import app.wakora.data.effectiveMethod
+import app.wakora.data.steps
 import app.wakora.data.targetUrl
 import app.wakora.data.WebhookServices
 import app.wakora.data.WebhookService
@@ -88,6 +94,7 @@ import app.wakora.ui.components.stepTick
 import app.wakora.ui.scrubber.TimeScrubberScreen
 import app.wakora.ui.theme.GradientTheme
 import java.time.DayOfWeek
+import java.util.UUID
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.TextStyle
@@ -115,14 +122,14 @@ private const val TRY_OUT_DELAY_MS = 600L
 private fun Alarm.sameSettings(other: Alarm) =
   days == other.days && date == other.date && label == other.label && gentleWake == other.gentleWake && challenge == other.challenge &&
     ringtoneUri == other.ringtoneUri && vibrate == other.vibrate && snoozeMinutes == other.snoozeMinutes && ringMinutes == other.ringMinutes &&
-    automations == other.automations && castDeviceId == other.castDeviceId && castDeviceName == other.castDeviceName &&
+    automations == other.automations && presetIds == other.presetIds && castDeviceId == other.castDeviceId && castDeviceName == other.castDeviceName &&
     castVolume == other.castVolume && phoneDuringCast == other.phoneDuringCast
 
 /** [this] with the settings edited in [AlarmSettingsPanel] taken from [draft]; time and switch stay. */
 private fun Alarm.withSettingsOf(draft: Alarm) = copy(
   days = draft.days, date = draft.date, label = draft.label, gentleWake = draft.gentleWake, challenge = draft.challenge,
   ringtoneUri = draft.ringtoneUri, vibrate = draft.vibrate, snoozeMinutes = draft.snoozeMinutes, ringMinutes = draft.ringMinutes,
-  automations = draft.automations, castDeviceId = draft.castDeviceId, castDeviceName = draft.castDeviceName,
+  automations = draft.automations, presetIds = draft.presetIds, castDeviceId = draft.castDeviceId, castDeviceName = draft.castDeviceName,
   castVolume = draft.castVolume, phoneDuringCast = draft.phoneDuringCast,
 )
 
@@ -145,6 +152,10 @@ fun AlarmSettingsPanel(
   defaultSnoozeMinutes: Int = Alarm.DEFAULT_SNOOZE_MINUTES,
   /** Webhook services from the settings, for webhooks to pick. */
   webhookServices: List<WebhookService> = emptyList(),
+  /** Automation presets from the settings, for the alarm to use. */
+  automationPresets: List<AutomationPreset> = emptyList(),
+  /** Adds a preset made from the webhooks of this alarm. */
+  onSavePreset: ((AutomationPreset) -> Unit)? = null,
 ) {
   val context = LocalContext.current
   val locale = LocalConfiguration.current.locales[0]
@@ -160,6 +171,7 @@ fun AlarmSettingsPanel(
   }
   var showGentleWakeHelp by rememberSaveable { mutableStateOf(false) }
   var showCastPhoneHelp by rememberSaveable { mutableStateOf(false) }
+  var showSavePreset by rememberSaveable { mutableStateOf(false) }
   var showSnoozeHelp by rememberSaveable { mutableStateOf(false) }
   var showRingDurationHelp by rememberSaveable { mutableStateOf(false) }
   var showChallenges by rememberSaveable { mutableStateOf(false) }
@@ -294,33 +306,25 @@ fun AlarmSettingsPanel(
     }
 
     Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary)) {
-      // Which webhooks are open, by position; a new one starts open, the others closed so the list stays short.
-      var openHooks by rememberSaveable { mutableStateOf(emptySet<Int>()) }
-      draft.automations.forEachIndexed { index, automation ->
-        // Retired types are removed at app start; never shown.
-        if (automation.type != AutomationType.WEBHOOK) return@forEachIndexed
-        AutomationEditor(
-          alarm = draft,
-          ringLimited = draft.ringLimitMinutes(defaultRingMinutes) > 0,
-          services = webhookServices,
-          automation = automation,
-          onChange = { changed -> draft = draft.copy(automations = draft.automations.toMutableList().also { it[index] = changed }) },
-          expanded = index in openHooks,
-          onToggle = { openHooks = if (index in openHooks) openHooks - index else openHooks + index },
-          onRemove = {
-            draft = draft.copy(automations = draft.automations.filterIndexed { i, _ -> i != index })
-            openHooks = openHooks.filter { it != index }.map { if (it > index) it - 1 else it }.toSet()
-          },
-        )
+      if (automationPresets.isNotEmpty()) {
+        PresetChooser(automationPresets, draft.presetIds, onChange = { draft = draft.copy(presetIds = it) })
+        // A preset alone cannot tell whether the alarm has a window to end it early; here it shows.
+        val early = draft.steps(automationPresets).any { it.key.contains('.') && AutomationTrigger.EARLY_DISMISS in it.automation.triggers }
+        if (early && EarlyDismiss.leadMinutes(draft, automationPresets) == null) {
+          Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        }
       }
-      if (draft.automations.size < Alarm.MAX_AUTOMATIONS) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
-          OutlinedButton(onClick = {
-            openHooks = openHooks + draft.automations.size
-            draft = draft.copy(automations = draft.automations + Automation(AutomationType.WEBHOOK))
-          }) {
-            Text(stringResource(R.string.add_webhook), color = Color.White)
-          }
+      AutomationList(
+        alarm = draft,
+        onChange = { draft = draft.copy(automations = it) },
+        ringLimited = draft.ringLimitMinutes(defaultRingMinutes) > 0,
+        services = webhookServices,
+        earlyDismissMissing = EarlyDismiss.leadMinutes(draft, automationPresets) == null,
+      )
+      // What was set up here can become a preset for other alarms too.
+      if (onSavePreset != null && draft.automations.isNotEmpty()) {
+        OutlinedButton(onClick = { view.impulse(); showSavePreset = true }, modifier = Modifier.padding(top = 4.dp)) {
+          Text(stringResource(R.string.preset_save_as), color = Color.White)
         }
       }
       // How the triggers work together, with an example.
@@ -403,6 +407,38 @@ fun AlarmSettingsPanel(
       onDismiss = { showSounds = false },
       // The open alarm must not save a deleted sound back.
       onDeleted = { uri -> if (draft.ringtoneUri == uri) draft = draft.copy(ringtoneUri = null) },
+    )
+  }
+
+  if (showSavePreset && onSavePreset != null) {
+    var name by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+      onDismissRequest = { showSavePreset = false },
+      title = { Text(stringResource(R.string.preset_save_as)) },
+      text = {
+        Column {
+          Text(stringResource(R.string.preset_save_as_hint))
+          OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(40) },
+            label = { Text(stringResource(R.string.webhook_service_name)) },
+            placeholder = { Text(stringResource(R.string.preset_name_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+          )
+        }
+      },
+      confirmButton = {
+        TextButton(enabled = name.isNotBlank(), onClick = {
+          showSavePreset = false
+          val preset = AutomationPreset(UUID.randomUUID().toString(), name.trim(), draft.automations)
+          onSavePreset(preset)
+          // The alarm uses the preset from now on, in place of its own webhooks.
+          draft = draft.copy(automations = emptyList(), presetIds = draft.presetIds + preset.id)
+        }) { Text(stringResource(R.string.save)) }
+      },
+      dismissButton = { TextButton(onClick = { showSavePreset = false }) { Text(stringResource(R.string.cancel)) } },
     )
   }
 
@@ -573,11 +609,104 @@ private val TRIGGERS = listOf(
   TriggerInfo(AutomationTrigger.MISSED, R.string.trigger_missed, R.drawable.ic_trigger_missed),
 )
 
+/** When [automation] fires, as symbols that fit side by side however many there are. */
+@Composable
+private fun TriggerSymbols(automation: Automation) {
+  Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+    TRIGGERS.filter { it.trigger in automation.triggers }.forEach { info ->
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(info.icon), stringResource(info.name), Modifier.size(22.dp))
+        // The lead time belongs to "before waking" only.
+        if (info.trigger == AutomationTrigger.BEFORE_RING && automation.offsetMinutes > 0) {
+          Text(stringResource(R.string.ring_minutes_short, automation.offsetMinutes), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp))
+        }
+      }
+    }
+  }
+}
+
+/** The presets from the settings to switch on and off for one alarm; below, what those chosen do. */
+@Composable
+private fun PresetChooser(presets: List<AutomationPreset>, chosen: List<String>, onChange: (List<String>) -> Unit) {
+  val view = LocalView.current
+  Text(stringResource(R.string.presets), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)) {
+    presets.forEach { preset ->
+      val on = preset.id in chosen
+      Text(
+        preset.name,
+        color = Color.White, fontSize = 13.sp,
+        modifier = Modifier
+          .clip(RoundedCornerShape(10.dp))
+          .background(Color.White.copy(alpha = if (on) 0.35f else 0.08f))
+          .toggleable(on, role = Role.Checkbox) {
+            view.impulse()
+            onChange(if (on) chosen - preset.id else chosen + preset.id)
+          }
+          .padding(horizontal = 12.dp, vertical = 6.dp),
+      )
+    }
+  }
+  presets.filter { it.id in chosen }.forEach { preset ->
+    Column(Modifier.padding(vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(12.dp)) {
+      Text(preset.name, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+      preset.automations.filter { it.enabled }.forEach { automation ->
+        Text(automation.label.ifBlank { stringResource(R.string.webhook) }, color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+        TriggerSymbols(automation)
+      }
+    }
+  }
+}
+
+/**
+ * The webhooks of [alarm] to edit, with "+ Webhook" below; as many as wanted. Also used for a preset,
+ * which then comes as an alarm that holds its webhooks.
+ */
+@Composable
+internal fun AutomationList(
+  alarm: Alarm,
+  onChange: (List<Automation>) -> Unit,
+  ringLimited: Boolean,
+  services: List<WebhookService>,
+  earlyDismissMissing: Boolean,
+) {
+  // Which webhooks are open, by position; a new one starts open, the others closed so the list stays short.
+  var openHooks by rememberSaveable { mutableStateOf(emptySet<Int>()) }
+  val automations = alarm.automations
+  automations.forEachIndexed { index, automation ->
+    // Retired types are removed at app start; never shown.
+    if (automation.type != AutomationType.WEBHOOK) return@forEachIndexed
+    AutomationEditor(
+      alarm = alarm,
+      ringLimited = ringLimited,
+      services = services,
+      earlyDismissMissing = earlyDismissMissing,
+      automation = automation,
+      onChange = { changed -> onChange(automations.toMutableList().also { it[index] = changed }) },
+      expanded = index in openHooks,
+      onToggle = { openHooks = if (index in openHooks) openHooks - index else openHooks + index },
+      onRemove = {
+        onChange(automations.filterIndexed { i, _ -> i != index })
+        openHooks = openHooks.filter { it != index }.map { if (it > index) it - 1 else it }.toSet()
+      },
+    )
+  }
+  OutlinedButton(
+    onClick = {
+      openHooks = openHooks + automations.size
+      onChange(automations + Automation(AutomationType.WEBHOOK))
+    },
+    modifier = Modifier.padding(top = 8.dp),
+  ) { Text(stringResource(R.string.add_webhook), color = Color.White) }
+}
+
 @Composable
 private fun AutomationEditor(
   alarm: Alarm,
   ringLimited: Boolean,
   services: List<WebhookService>,
+  /** There is no webhook with lead time, so the alarm cannot be ended early. */
+  earlyDismissMissing: Boolean,
   automation: Automation,
   onChange: (Automation) -> Unit,
   expanded: Boolean,
@@ -587,11 +716,12 @@ private fun AutomationEditor(
   // The address actually called: a service's base address with the event, or the own address.
   val target = automation.targetUrl(services)
   val service = automation.serviceId?.let { id -> services.firstOrNull { it.id == id } }
+  val method = automation.effectiveMethod(services)
   val view = LocalView.current
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   // Result of the last test: null = none yet; testing shows while a call runs.
-  var testResult by remember(target, automation.method, automation.body) { mutableStateOf<Pair<Int, Any?>?>(null) }
+  var testResult by remember(target, method, automation.body) { mutableStateOf<Pair<Int, Any?>?>(null) }
   var testing by remember { mutableStateOf(false) }
   // A device in the home network the user may trust now, after a test found it.
   var trustAsk by remember { mutableStateOf<WebhookOutcome.UntrustedDevice?>(null) }
@@ -639,18 +769,7 @@ private fun AutomationEditor(
             color = Color.White, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
           )
           if (!expanded) {
-            // When it fires, as symbols that fit side by side however many there are.
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-              TRIGGERS.filter { it.trigger in automation.triggers }.forEach { info ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                  Image(painterResource(info.icon), stringResource(info.name), Modifier.size(22.dp))
-                  // The lead time belongs to "before waking" only.
-                  if (info.trigger == AutomationTrigger.BEFORE_RING && automation.offsetMinutes > 0) {
-                    Text(stringResource(R.string.ring_minutes_short, automation.offsetMinutes), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp))
-                  }
-                }
-              }
-            }
+            TriggerSymbols(automation)
           }
         }
       }
@@ -726,7 +845,7 @@ private fun AutomationEditor(
     if (AutomationTrigger.EARLY_DISMISS in automation.triggers) {
       Text(stringResource(R.string.trigger_early_dismiss_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
       // Without a webhook before the ring there is no window to end the alarm in.
-      if (automation.enabled && EarlyDismiss.leadMinutes(alarm) == null) {
+      if (automation.enabled && earlyDismissMissing) {
         Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
       }
     }
@@ -743,7 +862,7 @@ private fun AutomationEditor(
                 .background(Color.White.copy(alpha = if (ownChosen) 0.35f else 0.08f))
                 .clickable {
                   // The own address starts as what was called so far.
-                  if (!ownChosen) onChange(automation.copy(serviceId = null, url = target, event = ""))
+                  if (!ownChosen) onChange(automation.copy(serviceId = null, url = target, event = "", method = method))
                 }
                 .padding(horizontal = 10.dp, vertical = 6.dp)
             ) { Text(stringResource(R.string.webhook_target_own), color = Color.White, fontSize = 13.sp) }
@@ -792,19 +911,9 @@ private fun AutomationEditor(
             modifier = Modifier.fillMaxWidth(),
           )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-          listOf("POST", "GET", "PUT").forEach { m ->
-            val sel = automation.method == m
-            Box(
-              Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.White.copy(alpha = if (sel) 0.35f else 0.08f))
-                .clickable { onChange(automation.copy(method = m)) }
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-            ) { Text(m, color = Color.White, fontSize = 13.sp) }
-          }
-        }
-        if (automation.method != "GET") {
+        // A service sets the method for all its webhooks; otherwise each has its own.
+        if (service?.method == null) MethodChooser(automation.method, onMethod = { onChange(automation.copy(method = it)) }, Modifier.padding(top = 6.dp))
+        if (method != "GET") {
           OutlinedTextField(
             value = automation.body,
             onValueChange = { onChange(automation.copy(body = it)) },

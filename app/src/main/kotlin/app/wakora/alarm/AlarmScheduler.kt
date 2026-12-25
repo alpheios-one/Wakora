@@ -9,8 +9,9 @@ import android.os.Build
 import app.wakora.MainActivity
 import app.wakora.automation.AutomationWorker
 import app.wakora.data.Alarm
-import app.wakora.data.AutomationTrigger
-import app.wakora.data.AutomationType
+import app.wakora.data.Automation
+import app.wakora.data.AutomationPreset
+import app.wakora.data.steps
 import app.wakora.data.DeviceStorage
 import java.time.ZonedDateTime
 
@@ -26,8 +27,10 @@ enum class AlarmEvent { RING, GENTLE_WAKE, AUTOMATION, SNOOZE, TIMER, CLOCK_PRER
  * The price: Android shows the earliest of them as the next alarm in the status bar and on the
  * lock screen.
  *
- * Each alarm owns [SLOTS] PendingIntent request codes starting at id * SLOTS:
- * 0 = ring, 1 = gentle wake, 2..(2+MAX_AUTOMATIONS-1) = automations, last = snooze.
+ * Each alarm owns [SLOTS] PendingIntent request codes starting at id * SLOTS: 0 = ring, 1 = gentle
+ * wake, last = snooze. Those between held one webhook each until 0.4.23; they are only cancelled now,
+ * and the number of slots stays, so alarms planned before an update are found again. Webhooks have
+ * codes of their own, one per minute before the ring ([automationRequestCode]).
  */
 class AlarmScheduler(private val context: Context) {
 
@@ -36,6 +39,9 @@ class AlarmScheduler(private val context: Context) {
    * system alarm [CLOCK_PREROLL_MS] before they ring, which starts the clock on the device.
    */
   var clockVideo: () -> Boolean = { false }
+
+  /** The automation presets from the settings, for alarms that use them. */
+  var presets: suspend () -> List<AutomationPreset> = { emptyList() }
 
   private val alarmManager = context.getSystemService(AlarmManager::class.java)
   private val earlyDismissNotifier = EarlyDismissNotifier(context)
@@ -53,7 +59,7 @@ class AlarmScheduler(private val context: Context) {
     Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
 
   /** Cancels everything for [alarm] and schedules its next occurrence. Returns the ring time. */
-  fun schedule(alarm: Alarm, now: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
+  suspend fun schedule(alarm: Alarm, now: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
     cancel(alarm.id, keepSnooze = true)
     val ringAt = NextAlarmCalculator.next(alarm, now) ?: return null
     if (!canScheduleExact()) {
@@ -81,17 +87,19 @@ class AlarmScheduler(private val context: Context) {
       if (startMillis > nowMillis) setAlarmClock(startMillis, eventIntent(alarm.id, AlarmEvent.GENTLE_WAKE, ringMillis))
     }
 
-    alarm.automations.take(Alarm.MAX_AUTOMATIONS).forEachIndexed { index, automation ->
-      if (!automation.enabled || automation.type != AutomationType.WEBHOOK || AutomationTrigger.BEFORE_RING !in automation.triggers) return@forEachIndexed
-      val fireMillis = ringMillis - automation.offsetMinutes * 60_000L
+    // One system alarm per minute at which webhooks fire, however many share it: so an alarm can have
+    // any number of webhooks without using up the system alarms Android grants an app.
+    val presets = presets()
+    alarm.steps(presets).filter { it.leadMinutes != null }.groupBy { it.leadMinutes!! }.forEach { (minutes, steps) ->
+      val fireMillis = ringMillis - minutes * 60_000L
       if (fireMillis > nowMillis) {
-        setAlarmClock(fireMillis, eventIntent(alarm.id, AlarmEvent.AUTOMATION, ringMillis, index))
+        setAlarmClock(fireMillis, automationIntent(alarm.id, minutes, ringMillis, PendingIntent.FLAG_UPDATE_CURRENT)!!)
       } else if (DeviceStorage.isUnlocked(context)) {
         // Set within the lead time: what it prepares should still happen, so it starts right away.
         // The worker remembers what it sent, so planning again (app start, reboot) sends nothing twice.
-        AutomationWorker.enqueue(context, alarm.id, index, ringMillis)
+        steps.forEach { AutomationWorker.enqueue(context, alarm.id, it.key, ringMillis) }
         // Its early-dismiss window is open already: show it (again, after a reboot or an edit).
-        if (EarlyDismiss.opensWindow(alarm, index)) earlyDismissNotifier.show(alarm, ringMillis)
+        if (EarlyDismiss.opensWindow(alarm, presets, minutes)) earlyDismissNotifier.show(alarm, ringMillis)
       }
     }
     return ringAt
@@ -170,7 +178,26 @@ class AlarmScheduler(private val context: Context) {
         pi.cancel()
       }
     }
+    for (minutes in 0..Automation.MAX_OFFSET_MINUTES) {
+      automationIntent(alarmId, minutes, 0L, PendingIntent.FLAG_NO_CREATE)?.let {
+        alarmManager.cancel(it)
+        it.cancel()
+      }
+    }
   }
+
+  /** Fires the webhooks of [alarmId] set for [minutes] before the ring at [ringMillis]. */
+  private fun automationIntent(alarmId: Int, minutes: Int, ringMillis: Long, flag: Int): PendingIntent? =
+    PendingIntent.getBroadcast(
+      context,
+      automationRequestCode(alarmId, minutes),
+      Intent(context, AlarmEventReceiver::class.java)
+        .setAction(ACTION_PREFIX + AlarmEvent.AUTOMATION.name)
+        .putExtra(EXTRA_ALARM_ID, alarmId)
+        .putExtra(EXTRA_RING_AT, ringMillis)
+        .putExtra(EXTRA_LEAD_MINUTES, minutes),
+      flag or PendingIntent.FLAG_IMMUTABLE,
+    )
 
   /** Cancels the clock video start ahead of [alarmId]'s next ring, or ahead of its snoozed ring. */
   fun cancelPreroll(alarmId: Int, snooze: Boolean = false) {
@@ -199,11 +226,11 @@ class AlarmScheduler(private val context: Context) {
     alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(atMillis, showIntent()), pi)
   }
 
-  private fun eventIntent(alarmId: Int, event: AlarmEvent, ringMillis: Long, automationIndex: Int = -1): PendingIntent {
+  private fun eventIntent(alarmId: Int, event: AlarmEvent, ringMillis: Long): PendingIntent {
     val slot = when (event) {
       AlarmEvent.RING -> 0
       AlarmEvent.GENTLE_WAKE -> 1
-      AlarmEvent.AUTOMATION -> 2 + automationIndex
+      AlarmEvent.AUTOMATION -> error("Webhooks use automationIntent()")
       AlarmEvent.SNOOZE -> SNOOZE_SLOT
       AlarmEvent.TIMER -> error("Timer uses timerIntent()")
       AlarmEvent.CLOCK_PREROLL -> error("The clock video start uses prerollIntent()")
@@ -212,7 +239,6 @@ class AlarmScheduler(private val context: Context) {
       .setAction(ACTION_PREFIX + event.name)
       .putExtra(EXTRA_ALARM_ID, alarmId)
       .putExtra(EXTRA_RING_AT, ringMillis)
-      .putExtra(EXTRA_AUTOMATION_INDEX, automationIndex)
     return PendingIntent.getBroadcast(
       context,
       alarmId * SLOTS + slot,
@@ -238,7 +264,7 @@ class AlarmScheduler(private val context: Context) {
 
   companion object {
     private const val TAG = "AlarmScheduler"
-    const val SLOTS = 2 + Alarm.MAX_AUTOMATIONS + 1
+    const val SLOTS = 9
     const val SNOOZE_SLOT = SLOTS - 1
     /** Alarm ids start at 1, so 0 marks the countdown timer. */
     const val TIMER_ALARM_ID = 0
@@ -247,6 +273,12 @@ class AlarmScheduler(private val context: Context) {
     /** Request codes of the clock video starts, far above all alarm slots. */
     private const val PREROLL_REQUEST_BASE = 1_000_000
     private const val SNOOZE_PREROLL_REQUEST_BASE = 2_000_000
+    /** Request codes of the webhooks before the ring, above the clock video starts. */
+    private const val AUTOMATION_REQUEST_BASE = 3_000_000
+
+    /** Request code of the webhooks of [alarmId] that fire [minutes] before the ring. */
+    internal fun automationRequestCode(alarmId: Int, minutes: Int) =
+      AUTOMATION_REQUEST_BASE + alarmId * (Automation.MAX_OFFSET_MINUTES + 1) + minutes
 
     /** Request code of the clock start ahead of [alarmId]'s next ring or of its snoozed ring. */
     internal fun prerollRequestCode(alarmId: Int, snooze: Boolean) =
@@ -256,6 +288,8 @@ class AlarmScheduler(private val context: Context) {
     const val ACTION_PREFIX = "app.wakora.alarm."
     const val EXTRA_ALARM_ID = "alarm_id"
     const val EXTRA_RING_AT = "ring_at"
+    const val EXTRA_LEAD_MINUTES = "lead_minutes"
+    /** Position of an own webhook, in system alarms planned by 0.4.23 and older. */
     const val EXTRA_AUTOMATION_INDEX = "automation_index"
   }
 }

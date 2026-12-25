@@ -8,10 +8,8 @@ import android.os.SystemClock
 import app.wakora.automation.AutomationWorker
 import app.wakora.cast.video.PhonePower
 import app.wakora.cast.video.ScreenDevices
-import app.wakora.data.Alarm
-import app.wakora.data.AutomationTrigger
-import app.wakora.data.AutomationType
 import app.wakora.data.DeviceStorage
+import app.wakora.data.steps
 import app.wakora.widget.ClockWidget
 import app.wakora.wakora
 import kotlinx.coroutines.CoroutineScope
@@ -43,9 +41,8 @@ class AlarmEventReceiver : BroadcastReceiver() {
               // other triggers, which could drop them before they fire. Start them here instead; the
               // unique work name keeps a trigger that still arrives from running them twice.
               if (DeviceStorage.isUnlocked(context)) {
-                context.wakora.repository.get(alarmId)?.automations?.take(Alarm.MAX_AUTOMATIONS)?.forEachIndexed { index, automation ->
-                  if (automation.enabled && automation.type == AutomationType.WEBHOOK && AutomationTrigger.BEFORE_RING in automation.triggers && automation.offsetMinutes == 0) AutomationWorker.enqueue(context, alarmId, index, ringAt)
-                }
+                val presets = context.wakora.settings.settings.first().automationPresets
+                context.wakora.repository.get(alarmId)?.steps(presets)?.filter { it.leadMinutes == 0 }?.forEach { AutomationWorker.enqueue(context, alarmId, it.key, ringAt) }
               }
               context.wakora.controller.onRang(alarmId, ringAt)
             }
@@ -96,22 +93,27 @@ class AlarmEventReceiver : BroadcastReceiver() {
         }
       }
       AlarmEvent.AUTOMATION -> {
+        val minutes = intent.getIntExtra(AlarmScheduler.EXTRA_LEAD_MINUTES, -1)
         val index = intent.getIntExtra(AlarmScheduler.EXTRA_AUTOMATION_INDEX, -1)
         // Background work is only available once the phone has been unlocked after a reboot.
-        if (index >= 0 && DeviceStorage.isUnlocked(context)) {
-          AutomationWorker.enqueue(context, alarmId, index, ringAt)
-          // The earliest webhook before the ring opens the early-dismiss window, if the alarm has one.
-          val pending = goAsync()
-          scope.launch {
-            try {
-              val alarm = context.wakora.repository.get(alarmId)
-              if (alarm != null && EarlyDismiss.opensWindow(alarm, index)) EarlyDismissNotifier(context).show(alarm, ringAt)
-            } finally {
-              pending.finish()
-            }
+        if (!DeviceStorage.isUnlocked(context)) {
+          EventLog.w(TAG, "Phone not unlocked since reboot, automations of alarm $alarmId skipped")
+          return
+        }
+        val pending = goAsync()
+        scope.launch {
+          try {
+            val alarm = context.wakora.repository.get(alarmId) ?: return@launch
+            val presets = context.wakora.settings.settings.first().automationPresets
+            // Planned by 0.4.23 or older: one webhook, by its position.
+            val lead = if (minutes >= 0) minutes else alarm.steps(presets).firstOrNull { it.key == "$index" }?.leadMinutes ?: return@launch
+            alarm.steps(presets).filter { it.leadMinutes == lead }.forEach { AutomationWorker.enqueue(context, alarmId, it.key, ringAt) }
+            // The earliest webhooks before the ring open the early-dismiss window, if the alarm has one.
+            if (EarlyDismiss.opensWindow(alarm, presets, lead)) EarlyDismissNotifier(context).show(alarm, ringAt)
+          } finally {
+            pending.finish()
           }
         }
-        else if (index >= 0) EventLog.w(TAG, "Phone not unlocked since reboot, automation $index of alarm $alarmId skipped")
       }
     }
   }

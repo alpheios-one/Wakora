@@ -1,6 +1,7 @@
 ## 0.4.24 | 2026-12-25
 - Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y se quedará arriba en la página de alarmas, mientras las demás se desplazan debajo.
 - La duración de la posposición tiene ahora un valor predeterminado en los ajustes; cada alarma lo sigue o tiene el suyo.
+- Preajustes: guarda los webhooks de una alarma como preajuste y actívalo en otras. Su número es ilimitado y un servicio fija su método.
 
 ## 0.4.23 | 2026-12-23
 - Nuevo en Dispositivos de transmisión: mientras el teléfono está en el cargador, con cable o inalámbrico, un dispositivo con pantalla muestra un reloj de paletas con el sonido de la alarma, también en el tiempo antes de la alarma. Sin cargador todo sigue como antes. Si el reloj no se puede mostrar, suena solo el sonido, y si el dispositivo falla, suena el teléfono como siempre.

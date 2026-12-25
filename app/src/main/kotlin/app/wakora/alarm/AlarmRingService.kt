@@ -27,8 +27,9 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.wakora.R
 import app.wakora.automation.AutomationWorker
-import app.wakora.data.AutomationType
+import app.wakora.data.AutomationPreset
 import app.wakora.data.AutomationTrigger
+import app.wakora.data.steps
 import app.wakora.data.MAX_CAST_SUCCESS_MINUTES
 import app.wakora.data.PhoneDuringCast
 import app.wakora.data.DeviceStorage
@@ -89,6 +90,8 @@ class AlarmRingService : Service() {
   private var ringLimitMinutes = 0
   /** From the alarm or the settings: minutes a snooze lasts. */
   private var snoozeMinutes = Alarm.DEFAULT_SNOOZE_MINUTES
+  /** From the settings: the automation presets alarms may use. */
+  private var presets = emptyList<AutomationPreset>()
   /** From the settings: minutes on a cast device after which losing it ends the alarm quietly; 0 = off. */
   private var castSuccessMinutes = 0
   /** Setting: the clock video on cast devices while the phone hangs on a charger. */
@@ -145,6 +148,7 @@ class AlarmRingService : Service() {
       }
       val settings = wakora.settings.settings.first()
       notificationColor = ringNotificationColor(ringTheme(settings, alarmId))
+      presets = settings.automationPresets
       _state.value = RingingState(alarm, mode)
       startForeground(buildNotification(alarm, mode))
       crescendoSeconds = settings.crescendoSeconds
@@ -394,12 +398,7 @@ class AlarmRingService : Service() {
    */
   private fun fireAutomations(alarm: Alarm, trigger: AutomationTrigger, ringAt: Long = System.currentTimeMillis()) {
     if (tryingOut || alarm.id == AlarmScheduler.TIMER_ALARM_ID || !DeviceStorage.isUnlocked(this)) return
-    val now = ringAt
-    alarm.automations.take(Alarm.MAX_AUTOMATIONS).forEachIndexed { index, automation ->
-      if (automation.enabled && automation.type == AutomationType.WEBHOOK && trigger in automation.triggers) {
-        AutomationWorker.enqueue(this, alarm.id, index, now, trigger)
-      }
-    }
+    alarm.steps(presets).filter { trigger in it.automation.triggers }.forEach { AutomationWorker.enqueue(this, alarm.id, it.key, ringAt, trigger) }
   }
 
   private fun snoozeAndStop() {

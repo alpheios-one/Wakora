@@ -38,10 +38,12 @@ object BackupChanges {
     BackupChange("0.4.20", "2026-12-23", "Setting confirmExit (the back key asks before closing the app); on in older files."),
     BackupChange("0.4.23", "2026-12-23", "Setting castClockVideo (flip clock video on cast devices while the phone charges); off in older files."),
     BackupChange("0.4.24", "2026-12-25", "Alarms can be pinned to the top of the alarm page (alarm.pinned); not pinned in older files."),
+    BackupChange("0.4.24", "2026-12-25", "Automation presets (settings.automationPresets, alarm.presetIds); none in older files."),
     BackupChange(
       "0.4.24", "2026-12-25",
-      "Setting snoozeMinutes (10 in older files); alarms follow it unless they have an own value. Alarms with the former fixed value of 10 follow it from now on.",
-      ::snoozeFollowsTheSetting,
+      "Setting snoozeMinutes (10 in older files); alarms follow it unless they have an own value. Alarms with the former fixed value of 10 follow it from now on. " +
+        "Webhook services hold the HTTP method (webhookService.method); they take over the one all their webhooks share.",
+      { file -> servicesTakeTheMethodOfTheirWebhooks(snoozeFollowsTheSetting(file)) },
     ),
   )
 
@@ -51,6 +53,20 @@ object BackupChanges {
     return JsonObject(file + ("alarms" to JsonArray(alarms.map { alarm ->
       if (alarm is JsonObject && (alarm["snoozeMinutes"] as? JsonPrimitive)?.intOrNull == Alarm.DEFAULT_SNOOZE_MINUTES) JsonObject(alarm - "snoozeMinutes") else alarm
     })))
+  }
+
+  /** Until 0.4.23 only webhooks had a method: a service takes it over where all its webhooks agree. */
+  private fun servicesTakeTheMethodOfTheirWebhooks(file: JsonObject): JsonObject {
+    val settings = file["settings"] as? JsonObject ?: return file
+    val services = settings["webhookServices"] as? JsonArray ?: return file
+    val webhooks = (file["alarms"] as? JsonArray).orEmpty()
+      .flatMap { ((it as? JsonObject)?.get("automations") as? JsonArray).orEmpty() }.filterIsInstance<JsonObject>()
+    val updated = services.map { service ->
+      if (service !is JsonObject || "method" in service) return@map service
+      val methods = webhooks.filter { it["serviceId"] is JsonPrimitive && it["serviceId"] == service["id"] }.map { it["method"] ?: JsonPrimitive("POST") }.distinct()
+      methods.singleOrNull()?.let { JsonObject(service + ("method" to it)) } ?: service
+    }
+    return JsonObject(file + ("settings" to JsonObject(settings + ("webhookServices" to JsonArray(updated)))))
   }
 
   /** The changes after [from] up to and including [to] (empty [to]: no upper end), oldest first. */

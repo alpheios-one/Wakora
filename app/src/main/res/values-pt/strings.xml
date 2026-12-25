@@ -321,6 +321,18 @@
     <string name="webhook_service_base">Endereço base</string>
     <string name="webhook_service_base_hint">O endereço até o sinal de igual antes do evento, inclusive, p. ex. https://…/webhook_trigger?webhooks_key=…&amp;event=</string>
     <string name="webhook_services_linked" tools:ignore="PluralsCandidate">%1$d webhooks vinculados a %2$s</string>
+    <string name="presets">Predefinições de automação</string>
+    <string name="presets_summary">Reúna webhooks uma vez sob um nome, como em um alarme. Em qualquer alarme, você ativa a predefinição com um toque. Se mudar aqui, vale para todos os alarmes que a usam.</string>
+    <string name="preset">Predefinição</string>
+    <string name="preset_add">+ Predefinição</string>
+    <string name="preset_save_as">Salvar como predefinição</string>
+    <string name="preset_save_as_hint">Os webhooks deste alarme passam para a predefinição, e o alarme a usa a partir de agora. Depois você também pode ativá-la em outros alarmes.</string>
+    <string name="preset_name_hint">p. ex. Luz da manhã</string>
+    <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks: %1$d</string>
+    <string name="preset_delete">Excluir predefinição</string>
+    <string name="preset_delete_hint">Os alarmes com esta predefinição mantêm os webhooks dela como próprios.</string>
+    <string name="webhook_service_method">Método</string>
+    <string name="webhook_service_method_hint">Vale para todos os webhooks deste serviço.</string>
     <string name="webhook_target">Destino</string>
     <string name="webhook_target_own">Endereço próprio</string>
     <string name="webhook_event">Evento</string>

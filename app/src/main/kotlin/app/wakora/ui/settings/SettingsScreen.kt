@@ -15,7 +15,10 @@ import androidx.compose.material3.OutlinedTextField
 import android.widget.Toast
 import java.util.UUID
 import app.wakora.automation.AutomationWorker
+import app.wakora.data.AutomationPreset
 import app.wakora.data.WebhookServices
+import app.wakora.ui.components.MethodChooser
+import androidx.compose.material3.LocalContentColor
 import app.wakora.data.WebhookService
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -204,6 +207,8 @@ fun SettingsScreen(
   onForgetDevice: (String) -> Unit,
   onSaveService: (WebhookService, onLinked: (Int) -> Unit) -> Unit,
   onDeleteService: (WebhookService) -> Unit,
+  onSavePreset: (AutomationPreset) -> Unit,
+  onDeletePreset: (String) -> Unit,
   onSaveBackup: (Uri, onDone: (Boolean) -> Unit) -> Unit,
   onReadBackup: (Uri, onRead: (ReadBackup?) -> Unit) -> Unit,
   onRestoreBackup: (Backup, alarms: Boolean, settings: Boolean, onDone: () -> Unit) -> Unit,
@@ -225,6 +230,7 @@ fun SettingsScreen(
   val view = LocalView.current
   val resources = LocalResources.current
   val results = rememberReliability()
+  val pageColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
   var showSounds by rememberSaveable { mutableStateOf(false) }
   var showTimerSounds by rememberSaveable { mutableStateOf(false) }
   /**
@@ -691,6 +697,43 @@ fun SettingsScreen(
         )
       }
 
+      // Webhooks set up once under a name: alarms switch them on with one tap.
+      var editPreset by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(null) }
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp)
+      ) {
+        Text(stringResource(R.string.presets), color = Color.White, fontSize = 16.sp)
+        Text(stringResource(R.string.presets_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        settings.automationPresets.forEach { preset ->
+          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            Column(Modifier.weight(1f)) {
+              Text(preset.name, color = Color.White.copy(alpha = 0.95f), fontSize = 14.sp)
+              Text(stringResource(R.string.preset_webhooks, preset.automations.size), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            }
+            TextButton(onClick = { view.impulse(); editPreset = preset }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
+          }
+        }
+        TextButton(onClick = { view.impulse(); editPreset = AutomationPreset(UUID.randomUUID().toString(), "") }, modifier = Modifier.padding(top = 4.dp)) {
+          Text(stringResource(R.string.preset_add), color = Color.White)
+        }
+      }
+      editPreset?.let { preset ->
+        PresetPage(
+          preset = preset,
+          isNew = settings.automationPresets.none { it.id == preset.id },
+          services = settings.webhookServices,
+          colors = pageColors,
+          onSave = { editPreset = null; onSavePreset(it) },
+          onDelete = { editPreset = null; onDeletePreset(preset.id) },
+          onDismiss = { editPreset = null },
+        )
+      }
+
     }
     if (page == SettingsPage.BACKUP) {
       PageIntro(stringResource(R.string.section_backup_summary))
@@ -809,7 +852,6 @@ fun SettingsScreen(
     Spacer(Modifier.height(48.dp))
   }
 
-  val pageColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
   if (showTimerSounds) {
     SoundPickerDialog(
       current = settings.timerSound,
@@ -1010,6 +1052,7 @@ private fun ServiceDialog(service: WebhookService, isNew: Boolean, onSave: (Webh
   val context = LocalContext.current
   var name by remember { mutableStateOf(service.name) }
   var base by remember { mutableStateOf(service.baseUrl) }
+  var method by remember { mutableStateOf(service.method) }
   val baseOk = base.isNotBlank() && AutomationWorker.webhookUrlAllowed(context, base.trim())
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -1032,10 +1075,14 @@ private fun ServiceDialog(service: WebhookService, isNew: Boolean, onSave: (Webh
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
           modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         )
+        Text(stringResource(R.string.webhook_service_method), fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+        MethodChooser(method, onMethod = { method = it }, Modifier.padding(top = 6.dp), color = LocalContentColor.current)
+        Text(stringResource(R.string.webhook_service_method_hint), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
       }
     },
     confirmButton = {
-      TextButton(enabled = name.isNotBlank() && baseOk, onClick = { onSave(service.copy(name = name.trim(), baseUrl = base.trim())) }) {
+      // A service from before the method was set here may stay without one: its webhooks then keep their own.
+      TextButton(enabled = name.isNotBlank() && baseOk && (method != null || !isNew), onClick = { onSave(service.copy(name = name.trim(), baseUrl = base.trim(), method = method)) }) {
         Text(stringResource(R.string.save))
       }
     },

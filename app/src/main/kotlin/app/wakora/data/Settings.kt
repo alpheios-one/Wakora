@@ -32,10 +32,11 @@ enum class LocalTrustMode { OFF, ASK, AUTO }
 /**
  * A webhook service set up once, e.g. a smart home hub: [baseUrl] is its address up to the event
  * (key included, e.g. "https://hub/api/trigger?key=…&event="). Webhooks of alarms pick it and
- * only add their event; see [Automation.targetUrl].
+ * only add their event; see [Automation.targetUrl]. [method] is how it is called and holds for all its
+ * webhooks; null (services from before it could be set, with webhooks that differ) leaves it to each webhook.
  */
 @Serializable
-data class WebhookService(val id: String, val name: String, val baseUrl: String)
+data class WebhookService(val id: String, val name: String, val baseUrl: String, val method: String? = null)
 
 /** A user-defined gradient, colors as ARGB. */
 /** An internet radio station the user added; usable as the sound of any alarm and the timer. */
@@ -89,6 +90,8 @@ data class AppSettings(
   val trustedDevices: Map<String, String> = emptyMap(),
   /** Webhook services set up once, picked by webhooks of alarms; see [WebhookService]. */
   val webhookServices: List<WebhookService> = emptyList(),
+  /** Webhooks set up once under a name, used by any number of alarms; see [AutomationPreset]. */
+  val automationPresets: List<AutomationPreset> = emptyList(),
   /** Page the app opens on; null opens [lastPage]. */
   val startPage: Page? = null,
   /** Page shown last, kept for the next start. */

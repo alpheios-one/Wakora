@@ -12,7 +12,14 @@ fun Automation.targetUrl(services: List<WebhookService>): String {
   return service.baseUrl + WebhookServices.encodeEvent(event)
 }
 
+/** The HTTP method this webhook is called with: its service's, if that sets one, otherwise its own. */
+fun Automation.effectiveMethod(services: List<WebhookService>): String =
+  serviceId?.let { id -> services.firstOrNull { it.id == id } }?.method ?: method
+
 object WebhookServices {
+
+  /** The methods a webhook can be called with. */
+  val METHODS = listOf("POST", "GET", "PUT")
 
   /** [event] as it goes into the address: spaces and other special characters percent-encoded. */
   fun encodeEvent(event: String): String = URLEncoder.encode(event, "UTF-8").replace("+", "%20")
@@ -41,10 +48,10 @@ object WebhookServices {
     return result to linked
   }
 
-  /** Webhooks of the removed [service] keep calling the same address, now as their own. */
+  /** Webhooks of the removed [service] keep calling the same address the same way, now as their own. */
   fun unlink(automations: List<Automation>, service: WebhookService): List<Automation> =
     automations.map { a ->
-      if (a.serviceId == service.id) a.copy(serviceId = null, url = a.targetUrl(listOf(service)), event = "") else a
+      if (a.serviceId == service.id) a.copy(serviceId = null, url = a.targetUrl(listOf(service)), event = "", method = a.effectiveMethod(listOf(service))) else a
     }
 
   /**

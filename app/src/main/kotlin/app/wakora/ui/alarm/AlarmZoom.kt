@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.rotate
 import app.wakora.data.Alarm
+import app.wakora.data.AutomationPreset
 import app.wakora.data.WebhookService
 import app.wakora.ui.components.AuroraBackground
 import app.wakora.ui.components.impulse
@@ -78,6 +79,9 @@ fun AlarmZoom(
   defaultSnoozeMinutes: Int,
   /** Webhook services from the settings, for webhooks to pick. */
   webhookServices: List<WebhookService>,
+  /** Automation presets from the settings, for the alarm to use. */
+  automationPresets: List<AutomationPreset>,
+  onSavePreset: (AutomationPreset) -> Unit,
   onToggle: (Boolean) -> Unit,
   onPin: (Boolean) -> Unit,
   onEditTime: () -> Unit,
@@ -182,7 +186,7 @@ fun AlarmZoom(
         if (suffix != null) Text(suffix, color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp))
       }
       Spacer(Modifier.height(8.dp))
-      AlarmSettingsPanel(alarm, defaultSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors, onDuplicate = onDuplicate, defaultRingMinutes = defaultRingMinutes, defaultSnoozeMinutes = defaultSnoozeMinutes, webhookServices = webhookServices)
+      AlarmSettingsPanel(alarm, defaultSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors, onDuplicate = onDuplicate, defaultRingMinutes = defaultRingMinutes, defaultSnoozeMinutes = defaultSnoozeMinutes, webhookServices = webhookServices, automationPresets = automationPresets, onSavePreset = onSavePreset)
       Spacer(Modifier.height(32.dp))
     }
   }
