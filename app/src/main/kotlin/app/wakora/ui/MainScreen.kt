@@ -282,6 +282,8 @@ fun MainScreen(
               zoomFrom = bounds
               openAlarm = a.id
             },
+            // Pinned or released while open: the alarm closes into the card's new place.
+            onMoved = { a, bounds -> if (a.id == openAlarm && zoomFrom != null) zoomFrom = bounds },
           )
           Page.CLOCK -> ClockPage(settings.clockStyle, settings.showSeconds, nextAlarm, onLongPress = { showClockStyles = true })
           Page.STOPWATCH -> StopwatchPage(stopwatch, stopwatchVm::toggle, stopwatchVm::lap, stopwatchVm::reset)
@@ -335,6 +337,7 @@ fun MainScreen(
       defaultRingMinutes = settings.ringMinutes,
       webhookServices = settings.webhookServices,
       onToggle = { on -> vm.setEnabled(alarm.id, on) },
+      onPin = { pinned -> vm.setPinned(alarm.id, pinned) },
       onEditTime = { editTimeOf = alarm.id },
       onSave = vm::update,
       onDelete = { vm.delete(alarm.id) },

@@ -43,7 +43,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -57,6 +59,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
@@ -114,7 +117,7 @@ fun daysSummary(days: Set<Int>): String = when {
  * The alarms, built up from the bottom where the thumb is: the last entry is an empty card that adds
  * an alarm. New alarms push the list up, deleted ones let it drop back down. Tapping a card anywhere
  * opens the alarm in full ([onOpen], with the card's bounds on screen so it can zoom out of the card);
- * the time is set there.
+ * the time is set there. Pinned alarms stay fixed above the list and do not scroll with it.
  */
 @Composable
 fun AlarmListPage(
@@ -127,10 +130,11 @@ fun AlarmListPage(
   onUndo: (Alarm) -> Unit = {},
   onDeletedGone: (Alarm) -> Unit = {},
   onOpen: ((Alarm, Rect) -> Unit)? = null,
+  /** The card of an alarm came to lie elsewhere on the screen, e.g. after it was pinned. */
+  onMoved: (Alarm, Rect) -> Unit = { _, _ -> },
   tourTargets: TourTargets? = null,
 ) {
   val is24h = DateFormat.is24HourFormat(LocalContext.current)
-  val view = LocalView.current
   // Moves on at every full minute, for the "rings in" part of the cards.
   val now by produceState(ZonedDateTime.now()) {
     while (true) {
@@ -138,96 +142,140 @@ fun AlarmListPage(
       value = ZonedDateTime.now()
     }
   }
-  // Reversed layout: the first item sits at the bottom and the list starts scrolled to the bottom.
-  LazyColumn(
-    modifier.fillMaxSize(),
-    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-    reverseLayout = true,
-    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
-  ) {
-    item(key = ADD_KEY) { AddAlarmCard(onAdd, Modifier.animateItem().tourTarget(TourTarget.ADD_ALARM, tourTargets)) }
-    // The guided tour lights up the alarm added last.
-    val newest = alarms.maxOfOrNull { it.id }
-    // Just deleted alarms keep their place (same key) and show "deleted, undo" there.
-    val shown = (alarms + deleted.filter { d -> alarms.none { it.id == d.id } }).sortedBy { it.hour * 60 + it.minute }
-    val deletedIds = deleted.map { it.id }.toSet()
-    items(shown.asReversed(), key = { it.id }) { alarm ->
-      if (alarm.id in deletedIds && alarms.none { it.id == alarm.id }) {
-        DeletedAlarmCard(alarm, is24h, onUndo = { onUndo(alarm) }, onGone = { onDeletedGone(alarm) }, modifier = Modifier.animateItem())
-        return@items
+  // The guided tour lights up the alarm added last.
+  val newest = alarms.maxOfOrNull { it.id }
+  // Just deleted alarms keep their place (same key) and show "deleted, undo" there.
+  val deletedNow = deleted.filter { d -> alarms.none { it.id == d.id } }
+  val deletedIds = deletedNow.map { it.id }.toSet()
+  val (pinned, others) = (alarms + deletedNow).sortedBy { it.hour * 60 + it.minute }.partition { it.pinned }
+  val entry: @Composable LazyItemScope.(Alarm) -> Unit = { alarm ->
+    if (alarm.id in deletedIds) {
+      DeletedAlarmCard(alarm, is24h, onUndo = { onUndo(alarm) }, onGone = { onDeletedGone(alarm) }, modifier = Modifier.animateItem())
+    } else {
+      AlarmCard(alarm, is24h, now, isNewest = alarm.id == newest, onToggle, onDelete, onOpen, onMoved, tourTargets, Modifier.animateItem())
+    }
+  }
+  BoxWithConstraints(modifier.fillMaxSize()) {
+    val pinnedMaxHeight = maxHeight * PINNED_MAX_SHARE
+    Column(Modifier.fillMaxSize()) {
+      // Pinned alarms stay put above the others; when they need more than their share, they scroll there.
+      if (pinned.isNotEmpty()) {
+        LazyColumn(
+          Modifier.fillMaxWidth().heightIn(max = pinnedMaxHeight),
+          contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 12.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          items(pinned, key = { it.id }) { entry(it) }
+        }
       }
-      val (time, suffix) = formatAlarmTime(alarm.hour, alarm.minute, is24h)
-      val alpha = if (alarm.enabled) 1f else 0.5f
-      val hold = remember { Animatable(0f) }
-      var bounds by remember { mutableStateOf(Rect.Zero) }
-      Column(
-        Modifier
-          .animateItem()
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(20.dp))
-          .background(Color.White.copy(alpha = 0.10f))
-          .onGloballyPositioned { bounds = it.boundsInRoot() }
-          .then(if (alarm.id == newest) Modifier.tourTarget(TourTarget.FIRST_ALARM, tourTargets) else Modifier)
-          // Holding the card fills it red from the left until it is deleted.
-          .drawWithContent {
-            drawContent()
-            if (hold.value > 0f) drawRect(DeleteColor.copy(alpha = 0.45f), size = Size(size.width * hold.value, size.height))
-          }
+      // Reversed layout: the first item sits at the bottom and the list starts scrolled to the bottom.
+      LazyColumn(
+        Modifier.fillMaxWidth().weight(1f),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (pinned.isEmpty()) 24.dp else 0.dp, bottom = 24.dp),
+        reverseLayout = true,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
       ) {
-        Column(
-          Modifier
-            .holdToDelete(hold) { onDelete(alarm) }
-            // A tap anywhere opens the alarm; a long press belongs to deleting and opens nothing.
-            .then(
-              if (onOpen != null) Modifier.combinedClickable(
-                onClickLabel = stringResource(R.string.open_alarm_settings),
-                hapticFeedbackEnabled = false,
-                onLongClick = {},
-                onClick = {
-                  view.impulse()
-                  onOpen(alarm, bounds)
-                },
-              ) else Modifier
-            )
-        ) {
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-          Row(
-            Modifier.padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.Bottom,
-          ) {
-            Text(time, color = Color.White.copy(alpha = alpha), fontSize = 48.sp, fontWeight = FontWeight.Thin)
-            if (suffix != null) Text(suffix, color = Color.White.copy(alpha = alpha), fontSize = 16.sp, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
-          }
-          Spacer(Modifier.weight(1f))
-          Switch(
-            checked = alarm.enabled,
-            onCheckedChange = {
-              view.impulse()
-              onToggle(alarm, it)
-            },
-            colors = SwitchDefaults.colors(checkedTrackColor = Color.White.copy(alpha = 0.45f), checkedThumbColor = Color.White),
-          )
-        }
-        // Lower part: summary.
-        Row(
-          Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 12.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          val snoozeText = alarm.snoozedUntil?.takeIf { it > System.currentTimeMillis() }?.let {
-            stringResource(R.string.snooze_until, DateFormat.getTimeFormat(LocalContext.current).format(java.util.Date(it)))
-          }
-          val ringsIn = if (snoozeText == null && alarm.enabled) NextAlarmCalculator.next(alarm, now)?.let { ringsInText(now, it) } else null
-          val details = listOfNotNull(snoozeText, alarm.label.takeIf { it.isNotBlank() }, scheduleSummary(alarm), ringsIn).joinToString(" · ")
-          Text(details, color = Color.White.copy(alpha = 0.75f * alpha), fontSize = 14.sp, fontWeight = FontWeight.Light, modifier = Modifier.weight(1f))
-          if (onOpen != null) {
-            // Points right: the alarm opens in full.
-            Image(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.open_alarm_settings), Modifier.size(24.dp).rotate(-90f))
-          }
-        }
-        }
+        item(key = ADD_KEY) { AddAlarmCard(onAdd, Modifier.animateItem().tourTarget(TourTarget.ADD_ALARM, tourTargets)) }
+        items(others.asReversed(), key = { it.id }) { entry(it) }
       }
+    }
+  }
+}
+
+/** Pinned alarms take at most this share of the page's height, so the others stay in reach. */
+private const val PINNED_MAX_SHARE = 0.5f
+
+/** One alarm of the list: time, switch and a summary; a tap opens it, holding it deletes it. */
+@Composable
+private fun AlarmCard(
+  alarm: Alarm,
+  is24h: Boolean,
+  now: ZonedDateTime,
+  isNewest: Boolean,
+  onToggle: (Alarm, Boolean) -> Unit,
+  onDelete: (Alarm) -> Unit,
+  onOpen: ((Alarm, Rect) -> Unit)?,
+  onMoved: (Alarm, Rect) -> Unit,
+  tourTargets: TourTargets?,
+  modifier: Modifier = Modifier,
+) {
+  val view = LocalView.current
+  val (time, suffix) = formatAlarmTime(alarm.hour, alarm.minute, is24h)
+  val alpha = if (alarm.enabled) 1f else 0.5f
+  val hold = remember { Animatable(0f) }
+  var bounds by remember { mutableStateOf(Rect.Zero) }
+  Column(
+    modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(20.dp))
+      .background(Color.White.copy(alpha = 0.10f))
+      .onGloballyPositioned {
+        val now = it.boundsInRoot()
+        if (now != bounds && !now.isEmpty) onMoved(alarm, now)
+        bounds = now
+      }
+      .then(if (isNewest) Modifier.tourTarget(TourTarget.FIRST_ALARM, tourTargets) else Modifier)
+      // Holding the card fills it red from the left until it is deleted.
+      .drawWithContent {
+        drawContent()
+        if (hold.value > 0f) drawRect(DeleteColor.copy(alpha = 0.45f), size = Size(size.width * hold.value, size.height))
+      }
+  ) {
+    Column(
+      Modifier
+        .holdToDelete(hold) { onDelete(alarm) }
+        // A tap anywhere opens the alarm; a long press belongs to deleting and opens nothing.
+        .then(
+          if (onOpen != null) Modifier.combinedClickable(
+            onClickLabel = stringResource(R.string.open_alarm_settings),
+            hapticFeedbackEnabled = false,
+            onLongClick = {},
+            onClick = {
+              view.impulse()
+              onOpen(alarm, bounds)
+            },
+          ) else Modifier
+        )
+    ) {
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        Modifier.padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.Bottom,
+      ) {
+        Text(time, color = Color.White.copy(alpha = alpha), fontSize = 48.sp, fontWeight = FontWeight.Thin)
+        if (suffix != null) Text(suffix, color = Color.White.copy(alpha = alpha), fontSize = 16.sp, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
+      }
+      Spacer(Modifier.weight(1f))
+      if (alarm.pinned) {
+        Image(painterResource(R.drawable.ic_pin_filled), stringResource(R.string.alarm_pinned), Modifier.padding(end = 12.dp).size(18.dp), alpha = 0.75f * alpha)
+      }
+      Switch(
+        checked = alarm.enabled,
+        onCheckedChange = {
+          view.impulse()
+          onToggle(alarm, it)
+        },
+        colors = SwitchDefaults.colors(checkedTrackColor = Color.White.copy(alpha = 0.45f), checkedThumbColor = Color.White),
+      )
+    }
+    // Lower part: summary.
+    Row(
+      Modifier
+        .fillMaxWidth()
+        .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      val snoozeText = alarm.snoozedUntil?.takeIf { it > System.currentTimeMillis() }?.let {
+        stringResource(R.string.snooze_until, DateFormat.getTimeFormat(LocalContext.current).format(java.util.Date(it)))
+      }
+      val ringsIn = if (snoozeText == null && alarm.enabled) NextAlarmCalculator.next(alarm, now)?.let { ringsInText(now, it) } else null
+      val details = listOfNotNull(snoozeText, alarm.label.takeIf { it.isNotBlank() }, scheduleSummary(alarm), ringsIn).joinToString(" · ")
+      Text(details, color = Color.White.copy(alpha = 0.75f * alpha), fontSize = 14.sp, fontWeight = FontWeight.Light, modifier = Modifier.weight(1f))
+      if (onOpen != null) {
+        // Points right: the alarm opens in full.
+        Image(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.open_alarm_settings), Modifier.size(24.dp).rotate(-90f))
+      }
+    }
     }
   }
 }

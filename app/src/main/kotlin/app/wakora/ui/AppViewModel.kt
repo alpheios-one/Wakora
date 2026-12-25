@@ -179,6 +179,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
   }
 
+  fun setPinned(id: Int, pinned: Boolean) = viewModelScope.launch { wakora.controller.setPinned(id, pinned) }
+
   fun delete(id: Int) = viewModelScope.launch {
     wakora.controller.delete(id)?.let { _events.send(UiEvent.AlarmDeleted(it)) }
   }
