@@ -29,7 +29,7 @@ say so.
 - **25.12.2026:** Settings: each group is one dark frame with its title at the top; its topics are part
   of the frame, with fine lines between them (tried with light tiles inside, too restless).
 - **25.12.2026:** Explanations longer than two lines sit behind the question mark in a circle, everywhere
-  (`InfoButton`); what warns or tells how to operate something stays visible. Rows that open something
+  (`InfoButton`); a tap folds the text out right below, a second one folds it in, without a window. What warns or tells how to operate something stays visible. Rows that open something
   when tapped show an arrow.
 - **25.12.2026:** Automation presets are linked, not copied: an alarm refers to a preset
   (`Alarm.presetIds`), and a change in the settings applies to every alarm using it. When a preset is

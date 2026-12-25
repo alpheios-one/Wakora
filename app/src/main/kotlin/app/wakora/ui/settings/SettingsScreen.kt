@@ -539,15 +539,7 @@ fun SettingsScreen(
 
       SettingsGroup(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary)) {
         // On a charger the phone sends a flip clock to the cast device, with the alarm sound under it.
-        Row(
-          Modifier
-            .groupTopic()
-            .padding(14.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(Modifier.weight(1f)) {
-            TitleWithInfo(stringResource(R.string.cast_clock_video), stringResource(R.string.cast_clock_video_summary))
-          }
+        TitleWithInfo(stringResource(R.string.cast_clock_video), stringResource(R.string.cast_clock_video_summary), modifier = Modifier.groupTopic().padding(14.dp)) {
           Switch(settings.castClockVideo, onCheckedChange = onCastClockVideo)
         }
         // After how long on a cast device its loss counts as "the user left": the alarm then ends instead of the phone ringing.
@@ -1251,10 +1243,7 @@ private fun KeptBackupsCard(settings: AppSettings, kept: KeptBackupsUi, onRestor
       modifier = Modifier.padding(top = 10.dp),
     ) { Text(stringResource(R.string.backup_keep_now), color = Color.White) }
 
-    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-      Column(Modifier.weight(1f)) {
-        TitleWithInfo(stringResource(R.string.backup_auto), stringResource(R.string.backup_auto_summary))
-      }
+    TitleWithInfo(stringResource(R.string.backup_auto), stringResource(R.string.backup_auto_summary), modifier = Modifier.padding(top = 12.dp)) {
       Switch(settings.autoBackup, onCheckedChange = kept.onAutoBackup)
     }
     // The days to keep apply to all backups in the app, automatic or made by hand.

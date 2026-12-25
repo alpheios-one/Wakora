@@ -58,6 +58,7 @@ import app.wakora.data.AutomationTrigger
 import app.wakora.alarm.EarlyDismiss
 import app.wakora.ui.components.InfoBox
 import app.wakora.ui.components.InfoButton
+import app.wakora.ui.components.InfoText
 import app.wakora.ui.components.TitleWithInfo
 import app.wakora.ui.components.MethodChooser
 import androidx.compose.foundation.selection.toggleable
@@ -254,10 +255,12 @@ fun AlarmSettingsPanel(
     }
 
     Section {
+      var gentleWakeInfo by rememberSaveable { mutableStateOf(false) }
       SettingRow(stringResource(R.string.gentle_wake), stringResource(R.string.gentle_wake_summary)) {
-        InfoButton(stringResource(R.string.gentle_wake), stringResource(R.string.gentle_wake_help, Alarm.GENTLE_WAKE_MINUTES))
+        InfoButton(stringResource(R.string.gentle_wake), gentleWakeInfo) { gentleWakeInfo = it }
         Switch(draft.gentleWake, { view.impulse(); draft = draft.copy(gentleWake = it) })
       }
+      InfoText(gentleWakeInfo, stringResource(R.string.gentle_wake_help, Alarm.GENTLE_WAKE_MINUTES))
       if (draft.gentleWake) {
         SettingRow(stringResource(R.string.gentle_wake_sound), gentleWakeTitle, onClick = { showGentleWakeSounds = true })
         if (!gentleWakeAvailable) Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
@@ -824,6 +827,7 @@ private fun AutomationEditor(
       keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
       modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp),
     )
+    var triggerInfo by rememberSaveable { mutableStateOf(false) }
     // When it fires: before the ring (with lead time), on snooze, on dismiss, or when ended early.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
       TRIGGERS.filter { info ->
@@ -852,12 +856,13 @@ private fun AutomationEditor(
           }
         }
       }
-      // What each trigger means, in detail.
-      InfoButton(
-        stringResource(R.string.triggers_info_title),
-        *TRIGGERS.mapNotNull { info -> triggerHints[info.trigger]?.let { stringResource(info.name) + ": " + stringResource(it) } }.toTypedArray(),
-      )
+      InfoButton(stringResource(R.string.triggers_info_title), triggerInfo) { triggerInfo = it }
     }
+    // What each trigger means, in detail.
+    InfoText(
+      triggerInfo,
+      *TRIGGERS.mapNotNull { info -> triggerHints[info.trigger]?.let { stringResource(info.name) + ": " + stringResource(it) } }.toTypedArray(),
+    )
     if (AutomationTrigger.BEFORE_RING in automation.triggers) {
       Text(
         if (automation.offsetMinutes == 0) stringResource(R.string.offset_at_ring) else stringResource(R.string.offset_before, automation.offsetMinutes),
