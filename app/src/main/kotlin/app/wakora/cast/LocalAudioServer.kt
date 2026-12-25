@@ -210,8 +210,8 @@ class LocalAudioServer private constructor(
   private fun typeOf(uri: Uri): String {
     val byResolver = if (uri.scheme == ContentResolver.SCHEME_CONTENT) context.contentResolver.getType(uri) else null
     val extension = uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase().orEmpty()
-    // The sound shipped with the app is a WAV file; its resource URI has no extension.
-    val byName = if (uri.scheme == ContentResolver.SCHEME_ANDROID_RESOURCE) "audio/wav" else MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+    // The sounds shipped with the app are MP3 or WAV; their resource URIs have no extension, so the file itself tells.
+    val byName = if (uri.scheme == ContentResolver.SCHEME_ANDROID_RESOURCE) (if (wavDataOffset() != null) "audio/wav" else "audio/mpeg") else MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
     return byResolver ?: byName ?: "audio/mpeg"
   }
 
