@@ -1,5 +1,10 @@
 ## 0.4.25 | 2026-12-25
-- L’avviso sui webhook che si sovrappongono compare ora anche quando modifichi un preset di automazione o la durata della suoneria nelle impostazioni.
+- Nuovo: scegli il suono del risveglio dolce, anche un tuo file o la radio.
+- Accanto al dispositivo Cast il telefono può anche suonare normalmente.
+- https:// è già presente nei webhook.
+- I preset si modificano dalla sveglia; Wakora chiede prima di eliminarne uno in uso.
+- L’avviso sui webhook sovrapposti arriva anche dopo modifiche nelle impostazioni.
+- Transizioni più morbide.
 
 ## 0.4.24 | 2026-12-25
 - Fissa una sveglia: tocca la puntina in alto nella sveglia aperta e passerà su una pagina a parte, a sinistra delle sveglie.

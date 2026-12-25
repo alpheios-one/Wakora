@@ -126,8 +126,16 @@ class WakoraApp : Application() {
 
   /** After an own sound file is deleted: alarms and settings that used it go back to the default. */
   suspend fun forgetSound(uri: String) {
-    settings.update { it.copy(defaultSound = it.defaultSound.takeIf { s -> s != uri }, timerSound = it.timerSound.takeIf { s -> s != uri }) }
-    repository.all().filter { it.ringtoneUri == uri }.forEach { controller.save(it.copy(ringtoneUri = null)) }
+    settings.update {
+      it.copy(
+        defaultSound = it.defaultSound.takeIf { s -> s != uri },
+        gentleWakeSound = it.gentleWakeSound.takeIf { s -> s != uri },
+        timerSound = it.timerSound.takeIf { s -> s != uri },
+      )
+    }
+    repository.all().filter { it.ringtoneUri == uri || it.gentleWakeSound == uri }.forEach {
+      controller.save(it.copy(ringtoneUri = it.ringtoneUri.takeIf { s -> s != uri }, gentleWakeSound = it.gentleWakeSound.takeIf { s -> s != uri }))
+    }
   }
 }
 

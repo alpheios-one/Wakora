@@ -1,5 +1,10 @@
 package app.wakora
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -9,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
@@ -35,6 +41,9 @@ import androidx.compose.ui.platform.LocalContext
 import app.wakora.data.Changelog
 import app.wakora.ui.theme.ThemePickerScreen
 
+/** A page slides in from the right over the one before and out again on the way back. */
+private val PageSlide = tween<IntOffset>(durationMillis = 350, easing = FastOutSlowInEasing)
+
 @Composable
 fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>? = null) {
   val backStack = rememberNavBackStack(Main)
@@ -54,6 +63,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
       SettingsScreen(
         settings = settings,
         onDefaultSound = vm::setDefaultSound,
+        onGentleWakeSound = vm::setGentleWakeSound,
         onTimerSound = vm::setTimerSound,
         onThemes = { backStack.add(Themes(themePage)) },
         onAppHaptics = { on -> vm.updateSettings { it.copy(appHaptics = on) } },
@@ -74,6 +84,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
         onDeleteService = vm::deleteService,
         onSavePreset = vm::savePreset,
         onDeletePreset = vm::deletePreset,
+        alarms = alarms.orEmpty(),
         onSaveBackup = { uri, onDone -> vm.saveBackup(uri, onDone) },
         onReadBackup = { uri, onRead -> vm.readBackup(uri, onRead) },
         onRestoreBackup = { backup, alarms, settings, onDone -> vm.restoreBackup(backup, alarms, settings, onDone) },
@@ -106,6 +117,10 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
   NavDisplay(
     backStack = backStack,
     onBack = { backStack.removeLastOrNull() },
+    transitionSpec = { slideInHorizontally(PageSlide) { it } togetherWith slideOutHorizontally(PageSlide) { -it / 4 } },
+    popTransitionSpec = { slideInHorizontally(PageSlide) { -it / 4 } togetherWith slideOutHorizontally(PageSlide) { it } },
+    // The back gesture moves the page along with the finger, by the same way.
+    predictivePopTransitionSpec = { slideInHorizontally(PageSlide) { -it / 4 } togetherWith slideOutHorizontally(PageSlide) { it } },
     entryProvider = entryProvider {
       entry<Main> {
         MainScreen(

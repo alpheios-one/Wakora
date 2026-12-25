@@ -47,16 +47,16 @@ object Sounds {
     uri != null && uri.toUri().scheme == ContentResolver.SCHEME_FILE && uri.toUri().path?.startsWith(dir(context).path) == true
 
   /**
-   * Sounds to try, in order: the alarm's own, the default from the settings, the system alarm,
+   * Sounds to try, in order: the [chosen] ones (such as the alarm's own and the default from the settings), the system alarm,
    * ringtone and notification sounds, and finally the built-in one. Missing ones are left out.
    * The ringing service still falls back to a generated tone if every entry fails to play.
    */
-  fun candidates(context: Context, alarmSound: String?, defaultSound: String?): List<Uri> {
+  fun candidates(context: Context, chosen: List<String>): List<Uri> {
     val system = listOf(RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_RINGTONE, RingtoneManager.TYPE_NOTIFICATION)
       .mapNotNull { RingtoneManager.getActualDefaultRingtoneUri(context, it) }
     // Streams are played and watched by the ringing service itself; this list is what follows them.
-    val chosen = listOfNotNull(alarmSound, defaultSound).filterNot { isStream(it) }.map { it.toUri() }
-    return (chosen + system + builtIn(context)).distinct().filter { isAvailable(context, it) }
+    val local = chosen.filterNot { isStream(it) }.map { it.toUri() }
+    return (local + system + builtIn(context)).distinct().filter { isAvailable(context, it) }
   }
 
   /** Whether [uri] still points to something that can be opened. */

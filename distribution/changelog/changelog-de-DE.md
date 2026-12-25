@@ -1,5 +1,10 @@
 ## 0.4.25 | 2026-12-25
-- Der Hinweis auf sich überschneidende Webhooks erscheint jetzt auch, wenn du ein Automations-Preset oder die Klingeldauer in den Einstellungen änderst.
+- Neu: Klang fürs sanfte Erwachen wählbar, auch eigene Datei oder Radio.
+- Neben dem Cast-Gerät kann das Handy auch normal mitklingeln.
+- https:// steht bei Webhooks schon da.
+- Presets lassen sich aus dem Wecker heraus bearbeiten; vor dem Löschen eines verwendeten fragt Wakora.
+- Der Hinweis auf sich überschneidende Webhooks kommt auch nach Änderungen in den Einstellungen.
+- Weichere Seitenübergänge.
 
 ## 0.4.24 | 2026-12-25
 - Wecker anpinnen: Tippe im geöffneten Wecker oben auf die Stecknadel, und er kommt auf eine eigene Seite links neben den Weckern.

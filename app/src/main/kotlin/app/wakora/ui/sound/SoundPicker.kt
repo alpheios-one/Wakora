@@ -79,10 +79,12 @@ val SoundMissingColor = Color(0xFFFFB4AB)
 
 /**
  * Text for a sound setting. [value] null means "the default": for an alarm ([defaultSound] given)
- * the default from the settings, in the settings themselves the Android alarm sound.
+ * the default from the settings, in the settings themselves the Android alarm sound. [defaultName]
+ * names the default where it is something else.
  */
-fun soundLabel(context: Context, value: String?, alarmMode: Boolean, defaultSound: String?, timer: Boolean = false): String = when {
+fun soundLabel(context: Context, value: String?, alarmMode: Boolean, defaultSound: String?, timer: Boolean = false, defaultName: String? = null): String = when {
   value != null -> Sounds.title(context, value)
+  defaultName != null -> defaultName
   alarmMode -> context.getString(R.string.sound_standard, Sounds.title(context, defaultSound))
   timer -> context.getString(R.string.sound_android_signal, Sounds.title(context, null))
   else -> context.getString(R.string.sound_android, Sounds.title(context, null))
@@ -105,8 +107,8 @@ fun soundKind(context: Context, value: String?, alarmMode: Boolean, defaultSound
 }
 
 /** Name of the sound and, after a dot, its kind; for the places that show the chosen sound. */
-fun soundSummary(context: Context, value: String?, alarmMode: Boolean, defaultSound: String?, timer: Boolean = false): String =
-  soundLabel(context, value, alarmMode, defaultSound, timer) + " · " + soundKind(context, value, alarmMode, defaultSound)
+fun soundSummary(context: Context, value: String?, alarmMode: Boolean, defaultSound: String?, timer: Boolean = false, defaultName: String? = null): String =
+  soundLabel(context, value, alarmMode, defaultSound, timer, defaultName) + " · " + soundKind(context, value, alarmMode, defaultSound)
 
 /** Plays a short preview on the alarm stream; stops when the caller leaves composition. */
 class SoundPreview(private val context: Context) {
@@ -125,7 +127,7 @@ class SoundPreview(private val context: Context) {
       playing = true
       return
     }
-    val uri = withContext(Dispatchers.IO) { Sounds.candidates(context, value, defaultSound).firstOrNull() } ?: return
+    val uri = withContext(Dispatchers.IO) { Sounds.candidates(context, listOfNotNull(value, defaultSound)).firstOrNull() } ?: return
     val mp = MediaPlayer()
     try {
       mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
@@ -163,7 +165,7 @@ fun rememberSoundPreview(): SoundPreview {
 /**
  * Choice of a sound: the default, the built-in Wakora sound, a system alarm or ringtone, or an own
  * audio file (copied into the app). [alarmMode] adds "Standard" for alarms that follow the settings.
- * [timer] only names the default "Android signal". The own files (as many as wanted) are the
+ * [timer] only names the default "Android signal", [defaultName] names it freely. The own files (as many as wanted) are the
  * same in every picker.
  */
 @Composable
@@ -176,6 +178,7 @@ fun SoundPickerDialog(
   title: String = stringResource(R.string.sound),
   colors: List<Color> = SOUND_PAGE_COLORS,
   timer: Boolean = false,
+  defaultName: String? = null,
   onDeleted: (String) -> Unit = {},
 ) {
   val context = LocalContext.current
@@ -286,7 +289,7 @@ fun SoundPickerDialog(
               ) {
                 RadioButton(selected == value, onClick = { choose(value) }, colors = RadioButtonDefaults.colors(selectedColor = Color.White, unselectedColor = Color.White.copy(alpha = 0.6f)))
                 Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                  Text(soundLabel(context, value, alarmMode, defaultSound, timer), color = Color.White, fontSize = 16.sp)
+                  Text(soundLabel(context, value, alarmMode, defaultSound, timer, defaultName), color = Color.White, fontSize = 16.sp)
                   Text(soundKind(context, value, alarmMode, defaultSound), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                 }
                 if (value in own || value in stationUrls) {

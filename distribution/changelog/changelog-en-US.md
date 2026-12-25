@@ -1,5 +1,10 @@
 ## 0.4.25 | 2026-12-25
-- The hint about overlapping webhooks now also appears when you change an automation preset or the ring duration in the settings.
+- New: choose the Gentle Wake sound, also an own file or radio.
+- Next to a cast device the phone can also ring along normally.
+- https:// is already there for webhooks.
+- Presets can be edited from the alarm; Wakora asks before deleting one in use.
+- The hint about overlapping webhooks also comes after changes in the settings.
+- Smoother page transitions.
 
 ## 0.4.24 | 2026-12-25
 - Pin an alarm: tap the pin at the top of the opened alarm, and it moves to a page of its own, left of the alarms.

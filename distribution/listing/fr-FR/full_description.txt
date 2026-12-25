@@ -11,7 +11,7 @@ RÉVEILS
 
 SONS
 • Le son Wakora intégré, les sons du téléphone, vos propres fichiers audio ou la radio Internet
-• Un son distinct pour le minuteur
+• Des sons à part pour le minuteur et le réveil en douceur
 • Toujours une solution de secours : si un flux ou un fichier échoue, Wakora sonne quand même
 
 SUR UNE ENCEINTE OU UN ÉCRAN

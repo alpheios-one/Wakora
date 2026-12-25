@@ -172,6 +172,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     wakora.settings.update { it.copy(defaultSound = sound) }
   }
 
+  /** Sound of Gentle Wake for alarms without an own one; null sounds like the alarm. */
+  fun setGentleWakeSound(sound: String?) = viewModelScope.launch {
+    wakora.settings.update { it.copy(gentleWakeSound = sound) }
+  }
+
   /** Sound of the timer; null rings with the Android alarm sound. */
   fun setTimerSound(sound: String?) = viewModelScope.launch {
     wakora.settings.update { it.copy(timerSound = sound) }

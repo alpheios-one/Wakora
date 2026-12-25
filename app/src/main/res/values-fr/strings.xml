@@ -90,6 +90,9 @@
     <string name="gentle_wake">Réveil en douceur</string>
     <string name="gentle_wake_summary">Un son discret qui monte doucement avant l\'alarme</string>
     <string name="gentle_wake_help" tools:ignore="PluralsCandidate">%1$d minutes avant ton alarme, Wakora joue un son très discret qui monte doucement. Si tu es dans une phase de sommeil léger, il peut te réveiller en douceur avant l\'alarme proprement dite.</string>
+    <string name="gentle_wake_sound">Son du réveil en douceur</string>
+    <string name="gentle_wake_sound_summary">Pour chaque alarme avec réveil en douceur qui n\'a pas son propre son pour cela.</string>
+    <string name="gentle_wake_sound_like_alarm">Comme l\'alarme</string>
     <string name="challenge">Défi de réveil</string>
     <string name="challenge_none">Aucun</string>
     <string name="challenge_shake">Secouer le téléphone</string>
@@ -107,7 +110,7 @@
     <string name="webhook">Webhook</string>
     <string name="offset_at_ring">À l\'heure de la sonnerie</string>
     <string name="offset_before" tools:ignore="PluralsCandidate">%1$d min avant l\'alarme</string>
-    <string name="webhook_url">URL (https://…)</string>
+    <string name="webhook_url">URL</string>
     <string name="webhook_https_only">Seules les adresses https:// sont autorisées</string>
     <string name="webhook_body">Corps (facultatif)</string>
     <string name="webhook_body_hint">Si vide, les détails de l\'alarme sont envoyés en JSON</string>
@@ -332,6 +335,9 @@
     <string name="preset_webhooks" tools:ignore="PluralsCandidate">Webhooks : %1$d</string>
     <string name="preset_delete">Supprimer le préréglage</string>
     <string name="preset_delete_hint">Les alarmes avec ce préréglage gardent ses webhooks comme les leurs.</string>
+    <string name="preset_delete_used">« %1$s » est utilisé par : %2$s. Ces alarmes gardent ses webhooks comme les leurs.</string>
+    <string name="preset_edit">Modifier le préréglage</string>
+    <string name="preset_edit_general">Tu es maintenant dans les réglages généraux et tu modifies le préréglage, pas seulement cette alarme. Les changements valent pour toutes les alarmes qui l\'utilisent : %1$s</string>
     <string name="webhook_service_method">Méthode</string>
     <string name="webhook_service_method_hint">S\'applique à tous les webhooks de ce service.</string>
     <string name="webhook_target">Cible</string>
@@ -430,6 +436,7 @@
     <string name="cast_phone">Le téléphone entre-temps</string>
     <string name="cast_phone_silent">Silencieux</string>
     <string name="cast_phone_quiet">Sonne doucement en même temps</string>
+    <string name="cast_phone_normal">Sonne normalement en même temps</string>
     <string name="cast_safety">Si le flux radio échoue, l\'appareil joue depuis le téléphone ton son par défaut. Si l\'appareil est injoignable, ne joue rien dans les 15 secondes ou devient silencieux, le téléphone sonne à plein volume et vibre, même s\'il doit sinon rester silencieux ou ne pas vibrer. Pour répéter sur l\'appareil : avec la radio, appuie une fois sur pause ; avec des sons du téléphone, deux fois (le premier appui relance le son par sécurité). « Hey Google, stop » met fin à l\'alarme.</string>
     <string name="cast_needs_permission">Sans accès aux appareils du réseau domestique, Wakora ne peut trouver aucun appareil Cast. Tu peux l\'autoriser dans les réglages Android de l\'appli.</string>
     <string name="check_local_network">Appareils du réseau domestique</string>

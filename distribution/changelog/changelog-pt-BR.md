@@ -1,5 +1,10 @@
 ## 0.4.25 | 2026-12-25
-- O aviso de webhooks sobrepostos agora também aparece quando você muda uma predefinição ou a duração do toque nas configurações.
+- Novo: escolha o som do despertar suave, também um arquivo próprio ou rádio.
+- Junto com o dispositivo Cast, o celular também pode tocar normalmente.
+- https:// já vem nos webhooks.
+- Predefinições podem ser editadas a partir do alarme; o Wakora pergunta antes de excluir uma em uso.
+- O aviso de webhooks sobrepostos também vem após mudanças nas configurações.
+- Transições mais suaves.
 
 ## 0.4.24 | 2026-12-25
 - Fixe um alarme: toque no alfinete no topo do alarme aberto e ele vai para uma página própria, à esquerda dos alarmes.

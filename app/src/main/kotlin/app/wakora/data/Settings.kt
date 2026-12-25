@@ -64,6 +64,8 @@ data class AppSettings(
   val lastAlarmMinutes: Int = 7 * 60,
   /** Sound for alarms that use the default; null means the Android alarm sound. See [app.wakora.sound.Sounds]. */
   val defaultSound: String? = null,
+  /** Sound of Gentle Wake for alarms without an own one; null sounds like the alarm itself. */
+  val gentleWakeSound: String? = null,
   /** Sound of the timer; null uses [defaultSound]. */
   val timerSound: String? = null,
   /** Radio stations the user added, in the order they were added; as many as wanted. */

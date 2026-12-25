@@ -73,6 +73,9 @@ import app.wakora.ui.components.impulse
 import app.wakora.ui.components.edgeBump
 import app.wakora.data.Alarm
 import app.wakora.data.AutomationPreset
+import app.wakora.data.AutomationPresets
+import app.wakora.ui.settings.PresetPage
+import app.wakora.ui.settings.PresetSaver
 import app.wakora.data.effectiveMethod
 import app.wakora.data.activeWebhooks
 import app.wakora.data.targetUrl
@@ -84,6 +87,7 @@ import app.wakora.data.AutomationType
 import app.wakora.data.Challenge
 import app.wakora.sound.Sounds
 import app.wakora.ui.sound.SoundMissingColor
+import app.wakora.ui.components.WebhookUrlField
 import app.wakora.ui.sound.SoundPickerDialog
 import app.wakora.ui.sound.soundSummary
 import app.wakora.ui.components.AuroraBackground
@@ -120,14 +124,14 @@ private const val SAVE_DELAY_MS = 400L
 private const val TRY_OUT_DELAY_MS = 600L
 
 private fun Alarm.sameSettings(other: Alarm) =
-  days == other.days && date == other.date && label == other.label && gentleWake == other.gentleWake && challenge == other.challenge &&
+  days == other.days && date == other.date && label == other.label && gentleWake == other.gentleWake && gentleWakeSound == other.gentleWakeSound && challenge == other.challenge &&
     ringtoneUri == other.ringtoneUri && vibrate == other.vibrate && snoozeMinutes == other.snoozeMinutes && ringMinutes == other.ringMinutes &&
     automations == other.automations && presetIds == other.presetIds && castDeviceId == other.castDeviceId && castDeviceName == other.castDeviceName &&
     castVolume == other.castVolume && phoneDuringCast == other.phoneDuringCast
 
 /** [this] with the settings edited in [AlarmSettingsPanel] taken from [draft]; time and switch stay. */
 private fun Alarm.withSettingsOf(draft: Alarm) = copy(
-  days = draft.days, date = draft.date, label = draft.label, gentleWake = draft.gentleWake, challenge = draft.challenge,
+  days = draft.days, date = draft.date, label = draft.label, gentleWake = draft.gentleWake, gentleWakeSound = draft.gentleWakeSound, challenge = draft.challenge,
   ringtoneUri = draft.ringtoneUri, vibrate = draft.vibrate, snoozeMinutes = draft.snoozeMinutes, ringMinutes = draft.ringMinutes,
   automations = draft.automations, presetIds = draft.presetIds, castDeviceId = draft.castDeviceId, castDeviceName = draft.castDeviceName,
   castVolume = draft.castVolume, phoneDuringCast = draft.phoneDuringCast,
@@ -142,6 +146,8 @@ private fun Alarm.withSettingsOf(draft: Alarm) = copy(
 fun AlarmSettingsPanel(
   alarm: Alarm,
   defaultSound: String?,
+  /** Gentle Wake sound from the settings; null sounds like the alarm. */
+  defaultGentleWakeSound: String?,
   onSave: (Alarm) -> Unit,
   onDelete: () -> Unit,
   pageColors: List<Color>? = null,
@@ -156,6 +162,9 @@ fun AlarmSettingsPanel(
   automationPresets: List<AutomationPreset> = emptyList(),
   /** Adds a preset made from the webhooks of this alarm. */
   onSavePreset: ((AutomationPreset) -> Unit)? = null,
+  onDeletePreset: (String) -> Unit = {},
+  /** All alarms, to tell which ones use a preset. */
+  alarms: List<Alarm> = emptyList(),
 ) {
   val context = LocalContext.current
   val locale = LocalConfiguration.current.locales[0]
@@ -171,10 +180,12 @@ fun AlarmSettingsPanel(
   }
   var showGentleWakeHelp by rememberSaveable { mutableStateOf(false) }
   var showCastPhoneHelp by rememberSaveable { mutableStateOf(false) }
+  var editPreset by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(null) }
   var showSavePreset by rememberSaveable { mutableStateOf(false) }
   var showSnoozeHelp by rememberSaveable { mutableStateOf(false) }
   var showRingDurationHelp by rememberSaveable { mutableStateOf(false) }
   var showChallenges by rememberSaveable { mutableStateOf(false) }
+  var showGentleWakeSounds by rememberSaveable { mutableStateOf(false) }
   var showSounds by rememberSaveable { mutableStateOf(false) }
   var showCast by rememberSaveable { mutableStateOf(false) }
   var showDatePicker by rememberSaveable { mutableStateOf(false) }
@@ -182,6 +193,13 @@ fun AlarmSettingsPanel(
   val soundAvailable = remember(draft.ringtoneUri, defaultSound) {
     Sounds.isAvailable(context, draft.ringtoneUri) && (draft.ringtoneUri != null || Sounds.isAvailable(context, defaultSound))
   }
+  // Gentle Wake without a sound of its own follows the settings, and without one there it sounds like the alarm.
+  val gentleWakeDefault = defaultGentleWakeSound ?: draft.ringtoneUri ?: defaultSound
+  val gentleWakeDefaultName = if (defaultGentleWakeSound == null) stringResource(R.string.gentle_wake_sound_like_alarm) else null
+  val gentleWakeTitle = remember(draft.gentleWakeSound, gentleWakeDefault, gentleWakeDefaultName) {
+    soundSummary(context, draft.gentleWakeSound, alarmMode = true, gentleWakeDefault, defaultName = gentleWakeDefaultName)
+  }
+  val gentleWakeAvailable = remember(draft.gentleWakeSound, gentleWakeDefault) { Sounds.isAvailable(context, draft.gentleWakeSound ?: gentleWakeDefault) }
 
   Column(Modifier.fillMaxWidth()) {
     // Days
@@ -242,6 +260,10 @@ fun AlarmSettingsPanel(
         IconButton(onClick = { showGentleWakeHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
         Switch(draft.gentleWake, { view.impulse(); draft = draft.copy(gentleWake = it) })
       }
+      if (draft.gentleWake) {
+        SettingRow(stringResource(R.string.gentle_wake_sound), gentleWakeTitle, onClick = { showGentleWakeSounds = true })
+        if (!gentleWakeAvailable) Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+      }
       SettingRow(stringResource(R.string.challenge), stringResource(challengeNames.getValue(draft.challenge)), onClick = { showChallenges = true })
       SettingRow(stringResource(R.string.sound), soundTitle, onClick = { showSounds = true })
       if (!soundAvailable) Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
@@ -267,8 +289,12 @@ fun AlarmSettingsPanel(
           Text(stringResource(R.string.cast_phone), color = Color.White, fontSize = 14.sp)
           IconButton(onClick = { showCastPhoneHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-          listOf(PhoneDuringCast.SILENT to R.string.cast_phone_silent, PhoneDuringCast.QUIET to R.string.cast_phone_quiet).forEach { (option, label) ->
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+          listOf(
+            PhoneDuringCast.SILENT to R.string.cast_phone_silent,
+            PhoneDuringCast.QUIET to R.string.cast_phone_quiet,
+            PhoneDuringCast.NORMAL to R.string.cast_phone_normal,
+          ).forEach { (option, label) ->
             val sel = draft.phoneDuringCast == option
             Box(
               Modifier
@@ -307,7 +333,7 @@ fun AlarmSettingsPanel(
 
     Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary)) {
       if (automationPresets.isNotEmpty()) {
-        PresetChooser(automationPresets, draft.presetIds, onChange = { draft = draft.copy(presetIds = it) })
+        PresetChooser(automationPresets, draft.presetIds, onChange = { draft = draft.copy(presetIds = it) }, onEdit = if (onSavePreset != null) ({ editPreset = it }) else null)
         // A preset alone cannot tell whether the alarm has a window to end it early; here it shows.
         val early = draft.copy(automations = emptyList()).activeWebhooks(automationPresets).any { AutomationTrigger.EARLY_DISMISS in it.triggers }
         if (early && EarlyDismiss.leadMinutes(draft, automationPresets) == null) {
@@ -394,6 +420,26 @@ fun AlarmSettingsPanel(
       onDismiss = { showCast = false },
     )
   }
+  // The open alarm must not save a deleted sound back.
+  val forgetDeleted: (String) -> Unit = { uri ->
+    draft = draft.copy(ringtoneUri = draft.ringtoneUri.takeIf { it != uri }, gentleWakeSound = draft.gentleWakeSound.takeIf { it != uri })
+  }
+  if (showGentleWakeSounds) {
+    SoundPickerDialog(
+      current = draft.gentleWakeSound,
+      alarmMode = true,
+      defaultSound = gentleWakeDefault,
+      defaultName = gentleWakeDefaultName,
+      title = stringResource(R.string.gentle_wake_sound),
+      colors = pageColors ?: listOf(Color(0xFF3F7DF2), Color(0xFF1531B8), Color(0xFF050B3A)),
+      onPick = {
+        draft = draft.copy(gentleWakeSound = it)
+        showGentleWakeSounds = false
+      },
+      onDismiss = { showGentleWakeSounds = false },
+      onDeleted = forgetDeleted,
+    )
+  }
   if (showSounds) {
     SoundPickerDialog(
       current = draft.ringtoneUri,
@@ -405,8 +451,29 @@ fun AlarmSettingsPanel(
         showSounds = false
       },
       onDismiss = { showSounds = false },
-      // The open alarm must not save a deleted sound back.
-      onDeleted = { uri -> if (draft.ringtoneUri == uri) draft = draft.copy(ringtoneUri = null) },
+      onDeleted = forgetDeleted,
+    )
+  }
+
+  // The page of the settings where the preset is edited for all alarms; back leads to this alarm again.
+  editPreset?.let { preset ->
+    if (onSavePreset == null) return@let
+    PresetPage(
+      preset = preset,
+      isNew = false,
+      services = webhookServices,
+      colors = pageColors ?: listOf(Color(0xFF3F7DF2), Color(0xFF1531B8), Color(0xFF050B3A)),
+      onSave = { editPreset = null; onSavePreset(it) },
+      onDelete = {
+        editPreset = null
+        // As the deletion does with the stored alarms, so the open one does not save the reference back.
+        automationPresets.firstOrNull { it.id == preset.id }?.let { draft = AutomationPresets.dissolve(draft, it, webhookServices) }
+        onDeletePreset(preset.id)
+      },
+      onDismiss = { editPreset = null },
+      // This alarm as edited here: its choice may not be saved yet.
+      usedBy = alarms.map { if (it.id == alarm.id) it.withSettingsOf(draft) else it }.filter { preset.id in it.presetIds },
+      fromAlarm = true,
     )
   }
 
@@ -625,9 +692,9 @@ private fun TriggerSymbols(automation: Automation) {
   }
 }
 
-/** The presets from the settings to switch on and off for one alarm; below, what those chosen do. */
+/** The presets from the settings to switch on and off for one alarm; below, what those chosen do. A tap there edits the preset ([onEdit]). */
 @Composable
-private fun PresetChooser(presets: List<AutomationPreset>, chosen: List<String>, onChange: (List<String>) -> Unit) {
+private fun PresetChooser(presets: List<AutomationPreset>, chosen: List<String>, onChange: (List<String>) -> Unit, onEdit: ((AutomationPreset) -> Unit)?) {
   val view = LocalView.current
   Text(stringResource(R.string.presets), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
   FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)) {
@@ -648,8 +715,19 @@ private fun PresetChooser(presets: List<AutomationPreset>, chosen: List<String>,
     }
   }
   presets.filter { it.id in chosen }.forEach { preset ->
-    Column(Modifier.padding(vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(12.dp)) {
-      Text(preset.name, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+    Column(
+      Modifier
+        .padding(vertical = 4.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(14.dp))
+        .background(Color.White.copy(alpha = 0.05f))
+        .clickable(enabled = onEdit != null, role = Role.Button) { view.impulse(); onEdit?.invoke(preset) }
+        .padding(12.dp)
+    ) {
+      Row {
+        Text(preset.name, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.weight(1f))
+        if (onEdit != null) Text(stringResource(R.string.preset_edit), color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
+      }
       preset.automations.filter { it.enabled }.forEach { automation ->
         Text(automation.label.ifBlank { stringResource(R.string.webhook) }, color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
         TriggerSymbols(automation)
@@ -898,16 +976,10 @@ private fun AutomationEditor(
             modifier = Modifier.fillMaxWidth(),
           )
         } else {
-          OutlinedTextField(
-            value = automation.url,
-            onValueChange = { onChange(automation.copy(url = WebhookServices.normalizeUrl(it))) },
-            label = { Text(stringResource(R.string.webhook_url)) },
-            singleLine = true,
-            isError = automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url),
-            supportingText = if (automation.url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(context, automation.url)) {
-              { Text(stringResource(R.string.webhook_https_only)) }
-            } else null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
+          WebhookUrlField(
+            url = automation.url,
+            onUrl = { onChange(automation.copy(url = it)) },
+            label = stringResource(R.string.webhook_url),
             modifier = Modifier.fillMaxWidth(),
           )
         }

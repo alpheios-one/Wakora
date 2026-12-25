@@ -6,6 +6,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 - **Live in the closed test "Alpha":** 0.4.24 (version code 121), approved on 25.12.2026
 - **Waiting for Google's review:** nothing
+- **In progress:** 0.4.25 (sound for Gentle Wake, phone rings along normally, presets edited from the
+  alarm, https:// given, overlap hint after changes in the settings, smoother transitions)
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
   application is around 04.01.2027.
 
@@ -14,7 +16,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 1. **Store listing:** the full descriptions of
    [`distribution/listing`](../../distribution/listing) were entered in the Play Console in all six
    languages on 24.12.2026 (backups, webhook overlap hint, flip clock) and approved with 0.4.23.
-   After the next change to the listing, enter it again from the files.
+   **To enter again with 0.4.25:** the line on separate sounds changed in all six languages.
 2. **Apply for production access**, from around 04.01.2027:
    - Questionnaire of 10 questions, each answered with at least 250-300 characters; mention the
      number of builds and the real changes.
