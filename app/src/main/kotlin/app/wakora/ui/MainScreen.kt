@@ -259,9 +259,9 @@ fun MainScreen(
       // While an alarm rings (also when it plays on a cast device), it can always be ended here.
       val ringing by AlarmRingService.state.collectAsState()
       ringing?.let { RingingBar(it.alarm.label, onSnooze = { AlarmRingService.snooze(context) }, onDismiss = { AlarmRingService.dismiss(context) }) }
-      // The webhooks of the alarm just set meet those of other alarms: a hint at the top, the user decides.
-      val overlap by vm.overlap.collectAsStateWithLifecycle()
-      overlap?.let { WebhookOverlapBanner(it, onClose = vm::dismissOverlap) }
+      // Webhooks of alarms meet, by the alarm just set or a change of the settings: a hint at the top, the user decides.
+      val overlaps by vm.overlaps.collectAsStateWithLifecycle()
+      overlaps.firstOrNull()?.let { WebhookOverlapBanner(it, onClose = vm::dismissOverlap) }
       // As long as something could keep alarms from ringing, on every page.
       ReliabilityBanner(lostAlarms = lostAlarms, onOpen = { onSettings(tabs[pagerState.currentPage.coerceIn(0, tabs.lastIndex)].page) })
       // Pages and the lists in them bump when they cannot go further.
@@ -442,7 +442,7 @@ private fun RingingBar(label: String, onSnooze: () -> Unit, onDismiss: () -> Uni
 
 /**
  * Tells that the webhooks of the alarm just set overlap with other alarms, and recommends switching
- * those off; says when an alarm without a ring limit was counted with a fixed time. Closed by the user.
+ * those off, or one of them if a change of the settings brought them together; says when an alarm without a ring limit was counted with a fixed time. Closed by the user.
  */
 @Composable
 private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> Unit) {
@@ -463,7 +463,7 @@ private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> U
     Column(Modifier.weight(1f)) {
       Text(stringResource(R.string.webhook_overlap_title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
       Text(
-        stringResource(R.string.webhook_overlap_text, timeOf(result.alarm), others),
+        stringResource(if (result.fromSettings) R.string.webhook_overlap_text_settings else R.string.webhook_overlap_text, timeOf(result.alarm), others),
         color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp),
       )
       if (unlimited) {

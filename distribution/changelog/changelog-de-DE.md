@@ -1,3 +1,6 @@
+## 0.4.25 | 2026-12-25
+- Der Hinweis auf sich überschneidende Webhooks erscheint jetzt auch, wenn du ein Automations-Preset oder die Klingeldauer in den Einstellungen änderst.
+
 ## 0.4.24 | 2026-12-25
 - Wecker anpinnen: Tippe im geöffneten Wecker oben auf die Stecknadel, und er kommt auf eine eigene Seite links neben den Weckern.
 - Die Schlummerdauer hat jetzt einen Standard in den Einstellungen; jeder Wecker folgt ihm oder hat eine eigene.

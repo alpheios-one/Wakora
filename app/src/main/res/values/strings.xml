@@ -380,6 +380,7 @@
     <string name="close">Close</string>
     <string name="webhook_overlap_title">Webhooks overlap</string>
     <string name="webhook_overlap_text">The webhooks of the alarm at %1$s overlap with the alarm at %2$s. Recommended: switch off the alarm at %2$s.</string>
+    <string name="webhook_overlap_text_settings">After changing the settings, the webhooks of the alarm at %1$s overlap with the alarm at %2$s. Recommended: switch one of them off.</string>
     <string name="webhook_overlap_unlimited">An alarm without a ring limit counts as ringing for %1$d minutes for this check.</string>
     <string name="restore_settings">Settings</string>
     <string name="restore_alarms">Alarms</string>

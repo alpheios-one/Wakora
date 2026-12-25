@@ -382,6 +382,7 @@
     <string name="close">Fermer</string>
     <string name="webhook_overlap_title">Les webhooks se chevauchent</string>
     <string name="webhook_overlap_text">Les webhooks du réveil de %1$s chevauchent le réveil de %2$s. Conseil : désactiver le réveil de %2$s.</string>
+    <string name="webhook_overlap_text_settings">Depuis la modification des réglages, les webhooks du réveil de %1$s chevauchent le réveil de %2$s. Conseil : désactive l\'un d\'eux.</string>
     <string name="webhook_overlap_unlimited">Un réveil sans limite de durée compte pour cette vérification %1$d minutes à partir de la sonnerie.</string>
     <string name="restore_settings">Réglages</string>
     <string name="restore_alarms">Réveils</string>
