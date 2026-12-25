@@ -8,7 +8,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 - **Waiting for Google's review:** nothing
 - **In progress:** 0.4.25 (sound for Gentle Wake, phone rings along normally, presets edited from the
   alarm, https:// given, overlap hint after changes in the settings, smoother transitions, new built-in tone)
-  Device test passed on the phone; ringing along normally while a cast device really plays was not
+  Device test passed on the phone, also after the code review; ringing along normally while a cast device really plays was not
   tried (no device around), the maintainer accepts that. Watch it at the next ring on the Nest Hub.
   The new tone was approved by the maintainer on 25.12.2026 (heard and measured on the phone). It is an
   MP3 file now (before: WAV) and has not been cast yet: listen to it on the Nest Hub, too.
