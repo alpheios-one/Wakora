@@ -5,3 +5,4 @@ Neu in Version 0.4.25:
 • Presets lassen sich aus dem Wecker heraus bearbeiten; vor dem Löschen eines verwendeten fragt Wakora.
 • Der Hinweis auf sich überschneidende Webhooks kommt auch nach Änderungen in den Einstellungen.
 • Weichere Seitenübergänge.
+• Behoben: Selten fehlte beim Klingeln der Knopf zum Beenden.

@@ -5,6 +5,7 @@
 - Presets can be edited from the alarm; Wakora asks before deleting one in use.
 - The hint about overlapping webhooks also comes after changes in the settings.
 - Smoother page transitions.
+- Fixed: in rare cases the button to end a ringing alarm was missing.
 
 ## 0.4.24 | 2026-12-25
 - Pin an alarm: tap the pin at the top of the opened alarm, and it moves to a page of its own, left of the alarms.

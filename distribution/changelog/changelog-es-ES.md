@@ -5,6 +5,7 @@
 - Los preajustes se editan desde la alarma; Wakora pregunta antes de borrar uno en uso.
 - El aviso de webhooks solapados llega también tras cambios en los ajustes.
 - Transiciones más suaves.
+- Corregido: a veces faltaba el botón para apagar la alarma.
 
 ## 0.4.24 | 2026-12-25
 - Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y pasará a una página propia, a la izquierda de las alarmas.

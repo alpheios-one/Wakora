@@ -5,3 +5,4 @@ New in version 0.4.25:
 • Presets can be edited from the alarm; Wakora asks before deleting one in use.
 • The hint about overlapping webhooks also comes after changes in the settings.
 • Smoother page transitions.
+• Fixed: in rare cases the button to end a ringing alarm was missing.

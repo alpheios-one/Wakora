@@ -5,6 +5,7 @@
 - Presets lassen sich aus dem Wecker heraus bearbeiten; vor dem Löschen eines verwendeten fragt Wakora.
 - Der Hinweis auf sich überschneidende Webhooks kommt auch nach Änderungen in den Einstellungen.
 - Weichere Seitenübergänge.
+- Behoben: Selten fehlte beim Klingeln der Knopf zum Beenden.
 
 ## 0.4.24 | 2026-12-25
 - Wecker anpinnen: Tippe im geöffneten Wecker oben auf die Stecknadel, und er kommt auf eine eigene Seite links neben den Weckern.

@@ -10,6 +10,9 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
   alarm, https:// given, overlap hint after changes in the settings, smoother transitions)
   Device test passed on the phone; ringing along normally while a cast device really plays was not
   tried (no device around), the maintainer accepts that. Watch it at the next ring on the Nest Hub.
+  Also fixed: a ring could keep the notification without buttons (seen on 25.12.2026). Android puts
+  the first of two notifications of a service back when the second comes within a few milliseconds;
+  the service now checks which one is shown and posts it again. The event log says when it happened.
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
   application is around 04.01.2027.
 
