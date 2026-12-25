@@ -70,6 +70,9 @@
     <string name="delete_alarm">Eliminar alarma</string>
     <string name="set_time">Ajustar hora</string>
     <string name="open_alarm_settings">Abrir ajustes de alarma</string>
+    <string name="pin_alarm">Fijar alarma arriba</string>
+    <string name="unpin_alarm">Dejar de fijar la alarma</string>
+    <string name="alarm_pinned">Fijada</string>
     <string name="alarm_deleted">Alarma eliminada</string>
     <string name="duplicate_alarm">Duplicar alarma</string>
     <string name="alarm_duplicated">Copia creada, desactivada por ahora</string>

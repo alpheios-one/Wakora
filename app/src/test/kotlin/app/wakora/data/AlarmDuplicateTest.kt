@@ -31,13 +31,14 @@ class AlarmDuplicateTest {
     phoneDuringCast = PhoneDuringCast.QUIET,
     snoozedUntil = 1_000L,
     skippedRingAt = 2_000L,
+    pinned = true,
   )
 
   @Test
   fun copyKeepsEverySetting() {
     val copy = original.duplicate()
     // Apart from the switch and the running state, the copy is the same alarm.
-    assertEquals(original.copy(enabled = false, snoozedUntil = null, skippedRingAt = null), copy)
+    assertEquals(original.copy(enabled = false, snoozedUntil = null, skippedRingAt = null, pinned = false), copy)
     assertEquals(original.automations, copy.automations)
   }
 
@@ -51,6 +52,11 @@ class AlarmDuplicateTest {
     val copy = original.duplicate()
     assertNull(copy.snoozedUntil)
     assertNull(copy.skippedRingAt)
+  }
+
+  @Test
+  fun copyIsNotPinned() {
+    assertFalse(original.duplicate().pinned)
   }
 
   @Test

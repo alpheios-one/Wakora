@@ -101,6 +101,8 @@ data class Alarm(
   val snoozedUntil: Long? = null,
   /** Wall-clock millis of a ring that was dismissed early and must not ring after all; see [app.wakora.alarm.EarlyDismiss]. */
   val skippedRingAt: Long? = null,
+  /** Stays fixed at the top of the alarm page while the other alarms scroll below. */
+  val pinned: Boolean = false,
 ) {
   init {
     require(hour in 0..23) { "hour out of range: $hour" }
@@ -115,10 +117,10 @@ data class Alarm(
 
   /**
    * A copy with all settings and webhooks, switched off so that it does not ring (and fire its
-   * webhooks) together with this alarm. A pending snooze or early dismiss stays with this alarm.
+   * webhooks) together with this alarm. A pending snooze, an early dismiss and the pin stay with this alarm.
    * The id is assigned when the copy is stored.
    */
-  fun duplicate(): Alarm = copy(enabled = false, snoozedUntil = null, skippedRingAt = null)
+  fun duplicate(): Alarm = copy(enabled = false, snoozedUntil = null, skippedRingAt = null, pinned = false)
 
   /** Minutes this alarm rings when nobody reacts, with [defaultMinutes] from the settings; 0 = without a limit. */
   fun ringLimitMinutes(defaultMinutes: Int): Int = (ringMinutes ?: defaultMinutes).coerceIn(0, MAX_RING_MINUTES)

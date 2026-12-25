@@ -77,6 +77,7 @@ fun AlarmZoom(
   /** Webhook services from the settings, for webhooks to pick. */
   webhookServices: List<WebhookService>,
   onToggle: (Boolean) -> Unit,
+  onPin: (Boolean) -> Unit,
   onEditTime: () -> Unit,
   onSave: (Alarm) -> Unit,
   onDelete: () -> Unit,
@@ -145,6 +146,19 @@ fun AlarmZoom(
       Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = close) { Image(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.back), Modifier.size(28.dp).rotate(90f)) }
         Spacer(Modifier.weight(1f))
+        IconButton(
+          onClick = {
+            view.impulse()
+            onPin(!alarm.pinned)
+          },
+          modifier = Modifier.padding(end = 8.dp),
+        ) {
+          Image(
+            painterResource(if (alarm.pinned) R.drawable.ic_pin_filled else R.drawable.ic_pin),
+            stringResource(if (alarm.pinned) R.string.unpin_alarm else R.string.pin_alarm),
+            Modifier.size(24.dp),
+          )
+        }
         Switch(
           checked = alarm.enabled,
           onCheckedChange = {

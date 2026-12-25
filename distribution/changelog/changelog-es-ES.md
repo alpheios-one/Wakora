@@ -1,3 +1,6 @@
+## 0.4.24 | 2026-12-25
+- Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y se quedará arriba en la página de alarmas, mientras las demás se desplazan debajo.
+
 ## 0.4.23 | 2026-12-23
 - Nuevo en Dispositivos de transmisión: mientras el teléfono está en el cargador, con cable o inalámbrico, un dispositivo con pantalla muestra un reloj de paletas con el sonido de la alarma, también en el tiempo antes de la alarma. Sin cargador todo sigue como antes. Si el reloj no se puede mostrar, suena solo el sonido, y si el dispositivo falla, suena el teléfono como siempre.
 

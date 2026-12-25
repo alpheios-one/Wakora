@@ -48,6 +48,11 @@ class AlarmController(
     return@withLock applySchedule(updated)
   }
 
+  /** Pins [id] to the top of the alarm page or releases it; its ring stays planned as it is. */
+  suspend fun setPinned(id: Int, pinned: Boolean) = mutex.withLock {
+    repository.get(id)?.let { repository.update(it.copy(pinned = pinned)) }
+  }
+
   suspend fun delete(id: Int): Alarm? = mutex.withLock {
     scheduler.cancel(id)
     snoozeNotifier.hide(id)
