@@ -84,9 +84,9 @@ class WebhookServicesTest {
 
   @Test
   fun anAddressNeedsAHost() {
-    listOf("https://hub", "https://hub:7681/x", "https://hub:", "https://192.168.1.20?e=Light on", "https://[fd12::1]:8443/x", "https://a:b@hub.example/x", "http://127.0.0.1:8787/x")
+    listOf("https://hub", "https://hub:7681/x", "https://hub:", "https://192.168.1.20?e=Light on", "https://[fd12::1]:8443/x", "https://[fe80::1%wlan0]:7681/x", "https://a:b@hub.example/x", "http://127.0.0.1:8787/x")
       .forEach { assertEquals(it, true, WebhookServices.hasHost(it)) }
-    listOf("", "https://", "https://my light", "https://http:/hub.example/x", "https:///x", "https://?event=", "https://hub:abc/x")
+    listOf("", "https://", "https://my light", "https://http:/hub.example/x", "https:///x", "https://?event=", "https://hub:abc/x", "https://[fe80::1%]/x", "https://[wlan0]/x")
       .forEach { assertEquals(it, false, WebhookServices.hasHost(it)) }
   }
 
