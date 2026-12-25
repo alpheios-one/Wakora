@@ -26,17 +26,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.wakora.R
 
-/** A short explanation: only its title shows; a tap opens or closes the text. */
+/** A short explanation: only its title shows; a tap opens or closes the text. [embedded]: without a box of its own, inside a frame. */
 @Composable
-fun InfoBox(title: String, text: String, modifier: Modifier = Modifier) {
+fun InfoBox(title: String, text: String, modifier: Modifier = Modifier, embedded: Boolean = false) {
   var open by rememberSaveable(title) { mutableStateOf(false) }
   Column(
     modifier
       .fillMaxWidth()
-      .clip(RoundedCornerShape(16.dp))
-      .background(Color.White.copy(alpha = 0.08f))
+      .then(if (embedded) Modifier else Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.08f)))
       .clickable { open = !open }
-      .padding(16.dp)
+      .padding(if (embedded) 14.dp else 16.dp)
       .animateContentSize()
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
