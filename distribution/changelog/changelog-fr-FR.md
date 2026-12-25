@@ -1,5 +1,6 @@
 ## 0.4.24 | 2026-12-25
-- Épingler une alarme : touche la punaise en haut de l'alarme ouverte, et elle reste fixée en haut de la page des alarmes pendant que les autres défilent en dessous.
+- Épingler un réveil : touche la punaise en haut du réveil ouvert, et il reste fixé en haut de la page des réveils pendant que les autres défilent en dessous.
+- La durée de répétition a maintenant une valeur par défaut dans les réglages ; chaque réveil la suit ou a la sienne.
 
 ## 0.4.23 | 2026-12-23
 - Nouveau sous Appareils de diffusion : tant que le téléphone est sur un chargeur, par câble ou sans fil, un appareil avec écran affiche une horloge à palettes avec le son de l’alarme, déjà dans le temps avant l’alarme. Sans chargeur, rien ne change. Si l’horloge ne peut pas s’afficher, le son joue seul, et si l’appareil tombe en panne, le téléphone sonne comme toujours.

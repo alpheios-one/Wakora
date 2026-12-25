@@ -1,2 +1,3 @@
 Nouveau dans la version 0.4.24 :
-• Épingler une alarme : touche la punaise en haut de l'alarme ouverte, et elle reste fixée en haut de la page des alarmes pendant que les autres défilent en dessous.
+• Épingler un réveil : touche la punaise en haut du réveil ouvert, et il reste fixé en haut de la page des réveils pendant que les autres défilent en dessous.
+• La durée de répétition a maintenant une valeur par défaut dans les réglages ; chaque réveil la suit ou a la sienne.

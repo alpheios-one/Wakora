@@ -282,6 +282,9 @@
     <string name="crescendo">Volume crescente</string>
     <string name="crescendo_summary">Quanto tempo impiega una sveglia a passare da piano al volume massimo, sul telefono e sui dispositivi Cast.</string>
     <string name="crescendo_off">Disattivo</string>
+    <string name="snooze_duration">Durata del posticipo</string>
+    <string name="snooze_duration_summary">Per quanto tempo una sveglia resta in silenzio dopo il posticipo. Vale per tutte le sveglie impostate su «Predefinita».</string>
+    <string name="snooze_duration_alarm_hint">Per quanto tempo questa sveglia resta in silenzio dopo il posticipo. «Predefinita» segue la durata del posticipo nelle impostazioni.</string>
     <string name="ring_duration">Durata della suoneria</string>
     <string name="ring_duration_summary">Per quanto tempo suona una sveglia se nessuno reagisce. Poi si zittisce e viene segnalata come persa. Vale per tutte le sveglie impostate su «Predefinita» e per il timer.</string>
     <string name="ring_unlimited">Senza limite</string>

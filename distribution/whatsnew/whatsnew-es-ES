@@ -1,2 +1,3 @@
 Novedades de la versión 0.4.24:
 • Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y se quedará arriba en la página de alarmas, mientras las demás se desplazan debajo.
+• La duración de la posposición tiene ahora un valor predeterminado en los ajustes; cada alarma lo sigue o tiene el suyo.

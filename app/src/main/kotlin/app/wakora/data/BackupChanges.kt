@@ -1,6 +1,9 @@
 package app.wakora.data
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
 /**
  * One change to what a backup holds: the app version that made it, when, and what it was. If files
@@ -35,7 +38,20 @@ object BackupChanges {
     BackupChange("0.4.20", "2026-12-23", "Setting confirmExit (the back key asks before closing the app); on in older files."),
     BackupChange("0.4.23", "2026-12-23", "Setting castClockVideo (flip clock video on cast devices while the phone charges); off in older files."),
     BackupChange("0.4.24", "2026-12-25", "Alarms can be pinned to the top of the alarm page (alarm.pinned); not pinned in older files."),
+    BackupChange(
+      "0.4.24", "2026-12-25",
+      "Setting snoozeMinutes (10 in older files); alarms follow it unless they have an own value. Alarms with the former fixed value of 10 follow it from now on.",
+      ::snoozeFollowsTheSetting,
+    ),
   )
+
+  /** Until 0.4.23 every alarm held its snooze minutes, 10 unless changed: those become "default". */
+  private fun snoozeFollowsTheSetting(file: JsonObject): JsonObject {
+    val alarms = file["alarms"] as? JsonArray ?: return file
+    return JsonObject(file + ("alarms" to JsonArray(alarms.map { alarm ->
+      if (alarm is JsonObject && (alarm["snoozeMinutes"] as? JsonPrimitive)?.intOrNull == Alarm.DEFAULT_SNOOZE_MINUTES) JsonObject(alarm - "snoozeMinutes") else alarm
+    })))
+  }
 
   /** The changes after [from] up to and including [to] (empty [to]: no upper end), oldest first. */
   fun between(from: String, to: String, changes: List<BackupChange> = all): List<BackupChange> =

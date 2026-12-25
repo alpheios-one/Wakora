@@ -1,5 +1,6 @@
 ## 0.4.24 | 2026-12-25
 - Fissa una sveglia: tocca la puntina in alto nella sveglia aperta e resterà in cima alla pagina delle sveglie, mentre le altre scorrono sotto.
+- La durata del posticipo ha ora un valore predefinito nelle impostazioni; ogni sveglia lo segue o ha il proprio.
 
 ## 0.4.23 | 2026-12-23
 - Novità in Dispositivi di trasmissione: mentre il telefono è in carica, con cavo o wireless, un dispositivo con schermo mostra un orologio a palette con il suono della sveglia, anche nel tempo prima della sveglia. Senza caricatore tutto resta come prima. Se l’orologio non si può mostrare, suona solo il suono, e se il dispositivo si guasta, suona il telefono come sempre.

@@ -65,6 +65,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
         },
         onCrescendo = { secs -> vm.updateSettings { it.copy(crescendoSeconds = secs) } },
         onRingMinutes = { minutes -> vm.updateSettings { it.copy(ringMinutes = minutes) } },
+        onSnoozeMinutes = { minutes -> vm.updateSettings { it.copy(snoozeMinutes = minutes) } },
         onCastSuccess = { minutes -> vm.updateSettings { it.copy(castSuccessMinutes = minutes) } },
         onCastClockVideo = { on -> vm.updateSettings { it.copy(castClockVideo = on) } },
         onLocalTrust = { mode -> vm.updateSettings { it.copy(localTrust = mode) } },

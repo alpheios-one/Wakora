@@ -33,7 +33,7 @@ class ReadBackup(val backup: Backup, val madeWith: String, val changes: List<Bac
 
 object Backups {
   /** Raised with every [BackupChange] that rewrites older files. */
-  const val FORMAT = 1
+  const val FORMAT = 2
 
   private val json = Json {
     prettyPrint = true

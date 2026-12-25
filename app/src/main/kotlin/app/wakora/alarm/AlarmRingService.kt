@@ -87,6 +87,8 @@ class AlarmRingService : Service() {
   private var crescendoSeconds = 30
   /** From the alarm or the settings: minutes it rings when nobody reacts; 0 = without a limit. */
   private var ringLimitMinutes = 0
+  /** From the alarm or the settings: minutes a snooze lasts. */
+  private var snoozeMinutes = Alarm.DEFAULT_SNOOZE_MINUTES
   /** From the settings: minutes on a cast device after which losing it ends the alarm quietly; 0 = off. */
   private var castSuccessMinutes = 0
   /** Setting: the clock video on cast devices while the phone hangs on a charger. */
@@ -147,6 +149,7 @@ class AlarmRingService : Service() {
       startForeground(buildNotification(alarm, mode))
       crescendoSeconds = settings.crescendoSeconds
       ringLimitMinutes = alarm.ringLimitMinutes(settings.ringMinutes)
+      snoozeMinutes = alarm.snoozeFor(settings.snoozeMinutes)
       castSuccessMinutes = settings.castSuccessMinutes.coerceIn(0, MAX_CAST_SUCCESS_MINUTES)
       castClockVideo = settings.castClockVideo
       // The timer does not follow the alarms' default: unless it has its own sound it plays the Android alarm sound.
@@ -407,14 +410,15 @@ class AlarmRingService : Service() {
     if (current != null && current.alarm.id != AlarmScheduler.TIMER_ALARM_ID && !tryingOut) {
       // App scope: the service stops right below, its own scope would cancel the work.
       val alarm = current.alarm
-      wakora.appScope.launch { wakora.controller.snooze(alarm.id, alarm.snoozeMinutes) }
+      val minutes = snoozeMinutes
+      wakora.appScope.launch { wakora.controller.snooze(alarm.id, minutes) }
     }
     stopRinging()
   }
 
   /** Snoozed with pause on the cast device: says so, and when the alarm rings again. */
   private fun notifySnoozedOnDevice(alarm: Alarm) {
-    val again = java.time.LocalTime.now().plusMinutes(alarm.snoozeMinutes.toLong())
+    val again = java.time.LocalTime.now().plusMinutes(snoozeMinutes.toLong())
     val text = getString(
       R.string.cast_snoozed_text,
       alarm.castDeviceName.ifBlank { getString(R.string.cast_device) },
