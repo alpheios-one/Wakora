@@ -75,8 +75,8 @@ object WebhookServices {
     return HOST.matches(host) && !(host.endsWith(":") && host.length < rest.length)
   }
 
-  /** A name or an IPv4 address, or an IPv6 address in brackets; before it perhaps a login, after it perhaps a port. */
-  private val HOST = Regex("""([^\s@]+@)?([^\s:@\[\]]+|\[[0-9a-fA-F:.%]+\])(:\d*)?""")
+  /** A name or an IPv4 address, or an IPv6 address in brackets, perhaps with its network (%wlan0); before it perhaps a login, after it perhaps a port. */
+  private val HOST = Regex("""([^\s@]+@)?([^\s:@\[\]]+|\[[0-9a-fA-F:.]+(%[^\s\]]+)?\])(:\d*)?""")
 
   /** [url] as an input field shows it behind a fixed https://. */
   fun withoutHttps(url: String): String = url.removePrefix(HTTPS)

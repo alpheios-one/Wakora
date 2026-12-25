@@ -40,6 +40,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** How long the settings must stay as they are before they are checked for overlapping webhooks. */
+private const val OVERLAPS_SETTLE_MS = 800L
+
 class AppViewModel(app: Application) : AndroidViewModel(app) {
   private val wakora = app.wakora
 
@@ -230,15 +233,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var before: AppSettings? = null
     var after: AppSettings? = null
     wakora.settings.update { s -> transform(s).also { before = s; after = it } }
-    checkOverlaps(before ?: return@launch, after ?: return@launch)
+    val (from, to) = (before ?: return@launch) to (after ?: return@launch)
+    if (from.ringMinutes != to.ringMinutes || from.automationPresets != to.automationPresets) checkOverlapsSince(from)
   }
 
-  /** The ring duration and the presets decide when the webhooks of many alarms fire: looks for overlaps that brings. */
-  private suspend fun checkOverlaps(before: AppSettings, after: AppSettings) {
-    if (before.ringMinutes == after.ringMinutes && before.automationPresets == after.automationPresets) return
-    val all = wakora.repository.all()
-    withContext(Dispatchers.Default) {
-      _overlaps.update { shown -> WebhookOverlap.afterSettings(all, shown, before, after, ZonedDateTime.now()) }
+  /** The settings before the changes not checked for overlaps yet, and the check waiting for the last of them. */
+  private var overlapsBefore: AppSettings? = null
+  private var overlapsJob: Job? = null
+
+  /**
+   * The ring duration and the presets decide when the webhooks of many alarms fire: looks for overlaps
+   * the change from [before] brings. Moving a slider or typing changes the settings many times; they
+   * count as one change, or a hint closed before would come back on the way.
+   */
+  private fun checkOverlapsSince(before: AppSettings) {
+    val from = overlapsBefore ?: before.also { overlapsBefore = it }
+    overlapsJob?.cancel()
+    overlapsJob = viewModelScope.launch {
+      delay(OVERLAPS_SETTLE_MS)
+      val all = wakora.repository.all()
+      val after = wakora.settings.settings.first()
+      withContext(Dispatchers.Default) {
+        _overlaps.update { shown -> WebhookOverlap.afterSettings(all, shown, from, after, ZonedDateTime.now()) }
+      }
+      overlapsBefore = null
     }
   }
 
@@ -334,7 +352,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
       wakora.controller.replaceAll(backup.alarms.map { AutomationPresets.dissolveMissing(it, available, known = backup.settings.automationPresets, services = backup.settings.webhookServices) }, Backups.nextId(backup))
       wakora.controller.rescheduleAll(reportLost = false)
       // The hints were about the alarms before.
+      overlapsJob?.cancel()
+      overlapsBefore = null
       _overlaps.value = emptyList()
+    } else if (settings) {
+      checkOverlapsSince(current)
     }
     onDone()
   }
