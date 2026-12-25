@@ -35,6 +35,14 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 8. **Development interface: "try it now" over adb** (asked for on 24.12.2026): a command in
    `tools/wakora-dev.sh` that rings an alarm at once as "Try it now" in the alarm editor does, so
    tests of the ring (sound, cast device, clock video) need no alarm set minutes ahead.
+9. **Pin alarms to the top** (asked for on 25.12.2026, not started): a pin in the header of the
+   opened alarm, left of the on/off switch, pins or unpins it (filled when pinned, outline when not).
+   Pinned alarms stay fixed at the top of the alarm page, right below its header, and do not scroll;
+   the other alarms scroll below them as now. A pinned card shows a small pin. With many pinned
+   alarms the fixed area takes at most about half the height and scrolls inside. A long press on a
+   card already deletes it, so it is not used for pinning. Open: order among pinned alarms (by time
+   is proposed). Needs a field in `Alarm` with a `BackupChanges` entry; to be released as 0.4.24
+   together with the waiting branch `feature/dev-try-now` (task 8).
 
 ## Done
 
