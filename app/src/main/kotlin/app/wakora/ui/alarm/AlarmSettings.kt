@@ -810,7 +810,7 @@ private fun AutomationEditor(
     scope.launch {
       val outcome = AutomationWorker.sendWebhook(context, alarm, automation, System.currentTimeMillis(), automation.triggers.first())
       testResult = when (outcome) {
-        WebhookOutcome.InvalidUrl -> R.string.test_invalid_url to null
+        WebhookOutcome.InvalidUrl -> (if (WebhookServices.showsHttps(target)) R.string.webhook_url_invalid else R.string.test_invalid_url) to null
         is WebhookOutcome.Failed ->
           // Without access to the home network, Android stops the call before it leaves the phone.
           if (LocalTrust.looksLocal(target) && !LocalTrust.permissionGranted(context)) R.string.test_no_local_network to null

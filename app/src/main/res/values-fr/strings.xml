@@ -112,6 +112,7 @@
     <string name="offset_before" tools:ignore="PluralsCandidate">%1$d min avant l\'alarme</string>
     <string name="webhook_url">URL</string>
     <string name="webhook_https_only">Seules les adresses https:// sont autorisées</string>
+    <string name="webhook_url_invalid">Cette adresse n\'est pas valide</string>
     <string name="webhook_body">Corps (facultatif)</string>
     <string name="webhook_body_hint">Si vide, les détails de l\'alarme sont envoyés en JSON</string>
 
@@ -476,7 +477,7 @@
     <string name="cast_success_off">Non</string>
     <string name="cast_success_custom">Durée personnalisée (minutes)</string>
     <string name="cast_success_off_hint">0 = désactivé : après toute panne, le téléphone sonne fort.</string>
-    <string name="cast_left_home">Si l’alarme a déjà joué assez longtemps sur l’appareil (voir les réglages) et que la connexion se coupe ensuite, par exemple parce que tu quittes le Wi-Fi, elle se termine et le téléphone ne sonne pas.</string>
+    <string name="cast_left_home">Si l’alarme a déjà joué assez longtemps sur l’appareil (voir les réglages) et que la connexion se coupe ensuite, par exemple parce que tu quittes le Wi-Fi, elle se termine et le téléphone ne sonne pas. Si le téléphone sonne normalement en même temps, il continue de sonner.</string>
     <plurals name="reliability_problems">
         <item quantity="one">%d point n’est pas en ordre</item>
         <item quantity="many">%d points ne sont pas en ordre</item>

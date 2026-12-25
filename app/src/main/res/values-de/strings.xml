@@ -109,6 +109,7 @@
     <string name="offset_before" tools:ignore="PluralsCandidate">%1$d Min. vor dem Wecker</string>
     <string name="webhook_url">URL</string>
     <string name="webhook_https_only">Nur https://-Adressen sind erlaubt</string>
+    <string name="webhook_url_invalid">Das ist keine gültige Adresse</string>
     <string name="webhook_body">Inhalt (optional)</string>
     <string name="webhook_body_hint">Leer sendet die Weckerdaten als JSON</string>
 
@@ -471,7 +472,7 @@
     <string name="cast_success_off">Aus</string>
     <string name="cast_success_custom">Eigene Dauer (Minuten)</string>
     <string name="cast_success_off_hint">0 = aus: Nach jedem Ausfall klingelt das Handy laut.</string>
-    <string name="cast_left_home">Hat der Wecker schon lange genug auf dem Gerät gespielt (siehe Einstellungen) und die Verbindung bricht dann ab, etwa weil du das WLAN verlässt, wird er stattdessen beendet, und das Handy klingelt nicht.</string>
+    <string name="cast_left_home">Hat der Wecker schon lange genug auf dem Gerät gespielt (siehe Einstellungen) und die Verbindung bricht dann ab, etwa weil du das WLAN verlässt, wird er stattdessen beendet, und das Handy klingelt nicht. Klingelt das Handy normal mit, klingelt es weiter.</string>
     <plurals name="reliability_problems">
         <item quantity="one">%d Punkt ist nicht in Ordnung</item>
         <item quantity="other">%d Punkte sind nicht in Ordnung</item>

@@ -63,7 +63,7 @@ class CastRinger(
   interface Listener {
     fun onPlaying()
     fun onFailed(reason: String)
-    /** It had played long enough, then the device or the connection was lost: the phone must not ring, the alarm ends. */
+    /** It had played long enough, then the device or the connection was lost: the phone must not start to ring loudly. */
     fun onGoneAfterSuccess(reason: String)
     fun onSnoozedOnDevice()
     fun onStoppedOnDevice()
@@ -479,7 +479,7 @@ class CastRinger(
   private fun fail(reason: String) {
     if (finished) return
     if (hasPlayedLongEnough(playedSince, SystemClock.elapsedRealtime(), successAfterMs)) {
-      EventLog.i(TAG, "Lost after it had played long enough ($reason): the alarm ends, the phone stays quiet")
+      EventLog.i(TAG, "Lost after it had played long enough ($reason): the phone does not take over")
       end { listener.onGoneAfterSuccess(reason) }
     } else {
       EventLog.w(TAG, "Cast failed: $reason")

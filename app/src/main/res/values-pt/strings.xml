@@ -111,6 +111,7 @@
     <string name="offset_before" tools:ignore="PluralsCandidate">%1$d min antes do alarme</string>
     <string name="webhook_url">URL</string>
     <string name="webhook_https_only">Só são permitidos endereços https://</string>
+    <string name="webhook_url_invalid">Este endereço não é válido</string>
     <string name="webhook_body">Corpo (opcional)</string>
     <string name="webhook_body_hint">Vazio envia os dados do alarme como JSON</string>
 
@@ -475,7 +476,7 @@
     <string name="cast_success_off">Não</string>
     <string name="cast_success_custom">Duração própria (minutos)</string>
     <string name="cast_success_off_hint">0 = desligado: após qualquer falha, o celular toca alto.</string>
-    <string name="cast_left_home">Se o alarme já tocou tempo suficiente no dispositivo (veja as configurações) e depois a conexão cai, por exemplo porque você sai do Wi-Fi, ele é encerrado e o celular não toca.</string>
+    <string name="cast_left_home">Se o alarme já tocou tempo suficiente no dispositivo (veja as configurações) e depois a conexão cai, por exemplo porque você sai do Wi-Fi, ele é encerrado e o celular não toca. Se o celular toca junto no volume normal, ele continua tocando.</string>
     <plurals name="reliability_problems">
         <item quantity="one">%d ponto não está em ordem</item>
         <item quantity="many">%d pontos não estão em ordem</item>

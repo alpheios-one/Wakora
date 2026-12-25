@@ -120,7 +120,8 @@ say so.
   sounds of the alarm follow, then the usual fallbacks.
 - **25.12.2026:** While the alarm plays on a cast device the phone is silent, rings quietly or rings
   as usual (its normal volume, growing louder). If the device fails, the phone still takes over at
-  full volume, whatever is set; also when it fails again after coming back.
+  full volume, whatever is set; also when it fails again after coming back. If the connection drops after
+  the time set for leaving the Wi-Fi, a phone that rings as usual rings on instead of ending the alarm.
 - **25.12.2026:** Pinned alarms have a page of their own directly left of the alarm page, built from
   the bottom like that one and sorted by time. It is there only while an alarm is pinned, and has no
   place of its own in the page settings. The pin sits in the header of the opened alarm; pinning or

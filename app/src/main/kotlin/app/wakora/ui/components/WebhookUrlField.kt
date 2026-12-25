@@ -21,7 +21,11 @@ import app.wakora.data.WebhookServices
 @Composable
 fun WebhookUrlField(url: String, onUrl: (String) -> Unit, label: String, modifier: Modifier = Modifier, hint: String? = null, singleLine: Boolean = true) {
   val wrong = url.isNotEmpty() && !AutomationWorker.webhookUrlAllowed(LocalContext.current, url)
-  val support = if (wrong) stringResource(R.string.webhook_https_only) else hint
+  val support = when {
+    !wrong -> hint
+    WebhookServices.showsHttps(url) -> stringResource(R.string.webhook_url_invalid)
+    else -> stringResource(R.string.webhook_https_only)
+  }
   OutlinedTextField(
     value = WebhookServices.withoutHttps(url),
     onValueChange = { onUrl(WebhookServices.normalizeUrl(it)) },

@@ -166,12 +166,19 @@ class AlarmRingService : Service() {
         else -> alarm.ringSounds(settings)
       }
       val candidates = withContext(Dispatchers.IO) { Sounds.candidates(this@AlarmRingService, chosen) }
+      // A missing sound of Gentle Wake gives way to the next one chosen, which may be a radio stream.
+      val wanted = if (mode == Mode.GENTLE_WAKE) {
+        withContext(Dispatchers.IO) { chosen.firstOrNull { Sounds.isAvailable(this@AlarmRingService, it) } } ?: chosen.firstOrNull()
+      } else {
+        chosen.firstOrNull()
+      }
       EventLog.i(
         TAG,
         "Alarm ${alarm.id} (%02d:%02d) rings: $mode${if (tryingOut) ", trying out" else ""}${if (afterSnooze) ", after snooze" else ""}"
           .format(alarm.hour, alarm.minute) + (alarm.castDeviceId?.let { ", cast device ${alarm.castDeviceName.ifBlank { it }}" } ?: ", on the phone"),
       )
-      play(alarm, mode, candidates, wanted = chosen.firstOrNull())
+      play(alarm, mode, candidates, wanted = wanted)
+      if (wanted != chosen.firstOrNull()) notifySoundMissing()
     }
     return START_NOT_STICKY
   }
@@ -311,9 +318,14 @@ class AlarmRingService : Service() {
           }, CAST_RETRY_MS)
         }
         override fun onGoneAfterSuccess(reason: String) {
-          // It had played long enough, so the user is up and probably out of the house: nothing rings, the alarm ends.
           castRinger = null
-          dismissAndStop()
+          if (alarm.phoneDuringCast == PhoneDuringCast.NORMAL) {
+            // The phone rings along as the user wants it, and nobody has answered: it rings on by itself.
+            EventLog.i(TAG, "The phone rings on without the cast device")
+          } else {
+            // It had played long enough, so the user is up and probably out of the house: nothing rings, the alarm ends.
+            dismissAndStop()
+          }
         }
         override fun onFallbackOnDevice() = notifyStreamFailed()
         override fun onSnoozedOnDevice() {
