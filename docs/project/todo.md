@@ -4,8 +4,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Versions (as of 25.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.23 (version code 109), approved on 24.12.2026 together
-  with the store listing
+- **Live in the closed test "Alpha":** 0.4.24 (version code 121), approved on 25.12.2026
 - **Waiting for Google's review:** nothing
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
   application is around 04.01.2027.
@@ -42,6 +41,13 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
   planning of the daily backup asked for services Android does not offer yet then.
 - **24.12.2026:** the development interface rings an alarm at once, as "Try it now" in the alarm
   editor does (`tools/wakora-dev.sh try <id>`), so tests of the ring need no alarm set ahead.
+
+0.4.24 (pinned alarms, automation presets, snooze default, crash after a reboot fixed) was merged on
+25.12.2026 in pull request #44 and approved by Google the same day. Tested on the device that day:
+conversion of the data of 0.4.23, the pinned page with undo, nine webhooks in one minute, a webhook
+held by alarm and preset sent once, a preset deleted within the lead time, the method of the service,
+early dismiss, snooze and dismiss. After a reboot it rang before the first unlock without a crash;
+0.4.23 crashed twice in the same boot.
 
 Versions 0.4.0 to 0.4.22 were built between 21.12. and 23.12.2026; see
 [`distribution/changelog`](../../distribution/changelog) and pull requests #14 to #37.
