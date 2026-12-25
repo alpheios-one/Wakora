@@ -1,3 +1,6 @@
+## 0.4.25 | 2026-12-25
+- The hint about overlapping webhooks now also appears when you change an automation preset or the ring duration in the settings.
+
 ## 0.4.24 | 2026-12-25
 - Pin an alarm: tap the pin at the top of the opened alarm, and it moves to a page of its own, left of the alarms.
 - The snooze duration now has a default in the settings; each alarm follows it or has its own.

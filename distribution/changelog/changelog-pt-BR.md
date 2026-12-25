@@ -1,3 +1,6 @@
+## 0.4.25 | 2026-12-25
+- O aviso de webhooks sobrepostos agora também aparece quando você muda uma predefinição ou a duração do toque nas configurações.
+
 ## 0.4.24 | 2026-12-25
 - Fixe um alarme: toque no alfinete no topo do alarme aberto e ele vai para uma página própria, à esquerda dos alarmes.
 - A duração da soneca agora tem um padrão nas configurações; cada alarme o segue ou tem a sua.

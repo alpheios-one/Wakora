@@ -1,3 +1,6 @@
+## 0.4.25 | 2026-12-25
+- L’avertissement sur les webhooks qui se chevauchent apparaît maintenant aussi quand tu modifies un préréglage ou la durée de sonnerie dans les réglages.
+
 ## 0.4.24 | 2026-12-25
 - Épingler un réveil : touche la punaise en haut du réveil ouvert, et il passe sur sa propre page, à gauche des réveils.
 - La durée de répétition a maintenant une valeur par défaut dans les réglages ; chaque réveil la suit ou a la sienne.

@@ -381,6 +381,7 @@
     <string name="close">Cerrar</string>
     <string name="webhook_overlap_title">Los webhooks se solapan</string>
     <string name="webhook_overlap_text">Los webhooks de la alarma de las %1$s se solapan con la alarma de las %2$s. Recomendación: desactivar la alarma de las %2$s.</string>
+    <string name="webhook_overlap_text_settings">Tras el cambio en los ajustes, los webhooks de la alarma de las %1$s se solapan con la alarma de las %2$s. Recomendación: desactiva una de ellas.</string>
     <string name="webhook_overlap_unlimited">Una alarma sin límite de duración cuenta para esta comprobación como %1$d minutos desde que suena.</string>
     <string name="restore_settings">Ajustes</string>
     <string name="restore_alarms">Alarmas</string>

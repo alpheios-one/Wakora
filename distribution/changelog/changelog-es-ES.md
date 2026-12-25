@@ -1,3 +1,6 @@
+## 0.4.25 | 2026-12-25
+- El aviso de webhooks que se solapan aparece ahora también al cambiar un preajuste o la duración del timbre en los ajustes.
+
 ## 0.4.24 | 2026-12-25
 - Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y pasará a una página propia, a la izquierda de las alarmas.
 - La duración de la posposición tiene ahora un valor predeterminado en los ajustes; cada alarma lo sigue o tiene el suyo.

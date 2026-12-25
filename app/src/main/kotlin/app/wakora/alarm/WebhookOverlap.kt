@@ -1,6 +1,7 @@
 package app.wakora.alarm
 
 import app.wakora.data.Alarm
+import app.wakora.data.AppSettings
 import app.wakora.data.AutomationPreset
 import app.wakora.data.activeWebhooks
 import app.wakora.data.leadMinutes
@@ -24,7 +25,12 @@ object WebhookOverlap {
   /** An other alarm overlapping, and whether a span was counted with [UNLIMITED_MINUTES]. */
   data class Overlap(val other: Alarm, val otherUnlimited: Boolean)
 
-  data class Result(val alarm: Alarm, val unlimited: Boolean, val overlaps: List<Overlap>)
+  /** [fromSettings]: a change of the settings brought them together, so neither alarm was set last. */
+  data class Result(val alarm: Alarm, val unlimited: Boolean, val overlaps: List<Overlap>, val fromSettings: Boolean = false) {
+    /** Without what concerns the alarm [id]; null if nothing is left. */
+    fun without(id: Int): Result? =
+      copy(overlaps = overlaps.filter { it.other.id != id }).takeIf { alarm.id != id && it.overlaps.isNotEmpty() }
+  }
 
   /**
    * The enabled alarms among [others] whose webhook spans meet those of [alarm], over the coming
@@ -40,6 +46,25 @@ object WebhookOverlap {
       .filter { other -> spans(other, defaultRingMinutes, now, presets).any { o -> mine.any { m -> m.first < o.second && o.first < m.second } } }
       .map { Overlap(it, unlimited(it, defaultRingMinutes)) }
     return if (overlaps.isEmpty()) null else Result(alarm, unlimited(alarm, defaultRingMinutes), overlaps)
+  }
+
+  /**
+   * The hints to show once the settings changed from [before] to [after] (the ring duration or a
+   * preset may move the webhooks of many alarms at once): of those [shown] what still applies, then
+   * the overlaps that are new. Those there before and not shown were closed by the user and stay so.
+   */
+  fun afterSettings(alarms: List<Alarm>, shown: List<Result>, before: AppSettings, after: AppSettings, now: ZonedDateTime): List<Result> {
+    fun all(settings: AppSettings) = alarms.mapNotNull { check(it, alarms, settings.ringMinutes, now, settings.automationPresets) }
+    fun pairs(results: List<Result>) = results.flatMap { r -> r.overlaps.map { setOf(r.alarm.id, it.other.id) } }.toSet()
+    val current = all(after)
+    val open = (pairs(current) intersect (pairs(shown) + (pairs(current) - pairs(all(before))))).toMutableSet()
+    fun take(result: Result, fromSettings: Boolean): Result? =
+      result.copy(overlaps = result.overlaps.filter { open.remove(setOf(result.alarm.id, it.other.id)) }, fromSettings = fromSettings).takeIf { it.overlaps.isNotEmpty() }
+    val kept = shown.mapNotNull { r ->
+      val others = r.overlaps.map { it.other.id }
+      current.firstOrNull { it.alarm.id == r.alarm.id }?.let { c -> take(c.copy(overlaps = c.overlaps.filter { it.other.id in others }), r.fromSettings) }
+    }
+    return kept + current.mapNotNull { take(it, fromSettings = true) }
   }
 
   private fun hasWebhooks(alarm: Alarm, presets: List<AutomationPreset>) = alarm.activeWebhooks(presets).isNotEmpty()

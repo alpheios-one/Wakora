@@ -149,20 +149,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     checkOverlap(alarm.id)
   }
 
-  /** Webhooks of the alarm saved or switched on last that overlap with other alarms; shown until closed. */
-  private val _overlap = MutableStateFlow<WebhookOverlap.Result?>(null)
-  val overlap: StateFlow<WebhookOverlap.Result?> = _overlap
+  /**
+   * Webhooks that overlap with other alarms, of the alarm saved or switched on last and since a change
+   * of the settings; the first is shown until closed, then the next.
+   */
+  private val _overlaps = MutableStateFlow<List<WebhookOverlap.Result>>(emptyList())
+  val overlaps: StateFlow<List<WebhookOverlap.Result>> = _overlaps
 
-  fun dismissOverlap() {
-    _overlap.value = null
-  }
+  fun dismissOverlap() = _overlaps.update { it.drop(1) }
 
   /** Looks whether the webhooks of alarm [id] meet those of other alarms (the one just set takes precedence). */
   private suspend fun checkOverlap(id: Int?) {
     val all = wakora.repository.all()
     val alarm = all.firstOrNull { it.id == id } ?: return
     val settings = wakora.settings.settings.first()
-    _overlap.value = WebhookOverlap.check(alarm, all, settings.ringMinutes, ZonedDateTime.now(), settings.automationPresets)
+    val result = WebhookOverlap.check(alarm, all, settings.ringMinutes, ZonedDateTime.now(), settings.automationPresets)
+    // The hint of the alarm set before this one goes; those of the settings stay unless this alarm is in them.
+    _overlaps.update { shown -> listOfNotNull(result) + shown.filter { it.fromSettings }.mapNotNull { it.without(alarm.id) } }
   }
 
   fun setDefaultSound(sound: String?) = viewModelScope.launch {
@@ -176,10 +179,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
   fun setEnabled(id: Int, enabled: Boolean) = viewModelScope.launch {
     wakora.controller.setEnabled(id, enabled)
-    if (enabled) checkOverlap(id) else if (_overlap.value?.let { r -> r.alarm.id == id || r.overlaps.any { it.other.id == id } } == true) {
-      // Switched off the alarm the hint was about: it no longer applies.
-      _overlap.value = null
-    }
+    // Switched off: hints about this alarm no longer apply.
+    if (enabled) checkOverlap(id) else _overlaps.update { shown -> shown.mapNotNull { it.without(id) } }
   }
 
   fun setPinned(id: Int, pinned: Boolean) = viewModelScope.launch { wakora.controller.setPinned(id, pinned) }
@@ -219,7 +220,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     forgetDeleted(alarm.id)
   }
 
-  fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch { wakora.settings.update(transform) }
+  fun updateSettings(transform: (AppSettings) -> AppSettings) = viewModelScope.launch {
+    var before: AppSettings? = null
+    var after: AppSettings? = null
+    wakora.settings.update { s -> transform(s).also { before = s; after = it } }
+    checkOverlaps(before ?: return@launch, after ?: return@launch)
+  }
+
+  /** The ring duration and the presets decide when the webhooks of many alarms fire: looks for overlaps that brings. */
+  private suspend fun checkOverlaps(before: AppSettings, after: AppSettings) {
+    if (before.ringMinutes == after.ringMinutes && before.automationPresets == after.automationPresets) return
+    val all = wakora.repository.all()
+    withContext(Dispatchers.Default) {
+      _overlaps.update { shown -> WebhookOverlap.afterSettings(all, shown, before, after, ZonedDateTime.now()) }
+    }
+  }
 
   /**
    * Adds or changes a webhook service, then links the webhooks whose own address starts with its

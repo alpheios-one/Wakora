@@ -45,6 +45,9 @@ say so.
 - **25.12.2026:** Snooze duration like the ring duration: a default in the settings, own value per
   alarm. Alarms with the former fixed value of 10 minutes follow the default after the update; other
   values stay as own ones. Snoozing cannot be switched off.
+- **25.12.2026:** The hint about overlapping webhooks also comes after a change to a preset or to the
+  default ring duration, but only for overlaps that change brought: those closed before stay closed.
+  Several are shown one after the other.
 - **23.12.2026:** Webhook overlap: only a hint at the top; Wakora changes nothing by itself. An
   alarm without a ring limit counts 60 minutes, and the hint says so.
 - **23.12.2026:** The development interface and the week-long event log include webhook

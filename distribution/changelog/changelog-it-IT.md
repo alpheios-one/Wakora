@@ -1,3 +1,6 @@
+## 0.4.25 | 2026-12-25
+- L’avviso sui webhook che si sovrappongono compare ora anche quando modifichi un preset di automazione o la durata della suoneria nelle impostazioni.
+
 ## 0.4.24 | 2026-12-25
 - Fissa una sveglia: tocca la puntina in alto nella sveglia aperta e passerà su una pagina a parte, a sinistra delle sveglie.
 - La durata del posticipo ha ora un valore predefinito nelle impostazioni; ogni sveglia lo segue o ha il proprio.
