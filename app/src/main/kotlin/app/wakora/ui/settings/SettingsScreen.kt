@@ -128,7 +128,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import app.wakora.ui.components.DeleteColor
 import app.wakora.ui.components.UNDO_MS
@@ -307,456 +310,410 @@ fun SettingsScreen(
 
     if (page == SettingsPage.DISPLAY) {
       PageIntro(stringResource(R.string.settings_display_intro))
-      SectionHeader(stringResource(R.string.section_pages), stringResource(R.string.section_pages_summary))
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.page_order), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.page_order_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        PageOrder(
-          order = settings.pages,
-          hidden = settings.hiddenPages,
-          colorsOf = { GradientThemes.resolve(settings.pageThemes[it], settings.customTheme).colors },
-          onReorder = onPageOrder,
-          onToggle = { page ->
-            val hidden = if (page in settings.hiddenPages) settings.hiddenPages - page else settings.hiddenPages + page
-            // At least one page stays shown.
-            if (hidden.size < Page.entries.size) {
-              view.impulse()
-              onHiddenPages(hidden)
-            } else {
-              view.edgeBump()
-            }
-          },
-        )
-      }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.start_page), color = Color.White, fontSize = 16.sp)
-        // One tile per choice, coloured like the page it opens; the chosen one is larger and outlined.
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-          (listOf<Page?>(null) + settings.shownPages).forEach { page ->
-            val shownPage = page ?: settings.lastPage
-            StartPageTile(
-              colors = GradientThemes.resolve(settings.pageThemes[shownPage], settings.customTheme).colors,
-              icon = if (page == null) R.drawable.ic_reset else pageIcon(page),
-              label = stringResource(if (page == null) R.string.start_page_last_short else pageTitle(page)),
-              selected = settings.startPage == page,
-            ) {
-              view.impulse()
-              onStartPage(page)
+      SettingsGroup(stringResource(R.string.section_pages), stringResource(R.string.section_pages_summary)) {
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.page_order), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.page_order_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          PageOrder(
+            order = settings.pages,
+            hidden = settings.hiddenPages,
+            colorsOf = { GradientThemes.resolve(settings.pageThemes[it], settings.customTheme).colors },
+            onReorder = onPageOrder,
+            onToggle = { page ->
+              val hidden = if (page in settings.hiddenPages) settings.hiddenPages - page else settings.hiddenPages + page
+              // At least one page stays shown.
+              if (hidden.size < Page.entries.size) {
+                view.impulse()
+                onHiddenPages(hidden)
+              } else {
+                view.edgeBump()
+              }
+            },
+          )
+        }
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.start_page), color = Color.White, fontSize = 16.sp)
+          // One tile per choice, coloured like the page it opens; the chosen one is larger and outlined.
+          Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+            (listOf<Page?>(null) + settings.shownPages).forEach { page ->
+              val shownPage = page ?: settings.lastPage
+              StartPageTile(
+                colors = GradientThemes.resolve(settings.pageThemes[shownPage], settings.customTheme).colors,
+                icon = if (page == null) R.drawable.ic_reset else pageIcon(page),
+                label = stringResource(if (page == null) R.string.start_page_last_short else pageTitle(page)),
+                selected = settings.startPage == page,
+              ) {
+                view.impulse()
+                onStartPage(page)
+              }
             }
           }
         }
       }
 
-      SectionHeader(stringResource(R.string.widget_section), stringResource(R.string.widget_section_summary))
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        SwitchRow(stringResource(R.string.widget_show_date), settings.widgetDate) { on ->
-          view.impulse()
-          onWidget { it.copy(widgetDate = on) }
-        }
-        SwitchRow(stringResource(R.string.widget_show_alarm), settings.widgetAlarm) { on ->
-          view.impulse()
-          onWidget { it.copy(widgetAlarm = on) }
-        }
-        Text(stringResource(R.string.widget_tap_opens), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
-          settings.shownPages.forEach { page ->
-            StartPageTile(
-              colors = GradientThemes.resolve(settings.pageThemes[page], settings.customTheme).colors,
-              icon = pageIcon(page),
-              label = stringResource(pageTitle(page)),
-              selected = settings.widgetPage == page,
-            ) {
-              view.impulse()
-              onWidget { it.copy(widgetPage = page) }
+      SettingsGroup(stringResource(R.string.widget_section), stringResource(R.string.widget_section_summary)) {
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          SwitchRow(stringResource(R.string.widget_show_date), settings.widgetDate) { on ->
+            view.impulse()
+            onWidget { it.copy(widgetDate = on) }
+          }
+          SwitchRow(stringResource(R.string.widget_show_alarm), settings.widgetAlarm) { on ->
+            view.impulse()
+            onWidget { it.copy(widgetAlarm = on) }
+          }
+          Text(stringResource(R.string.widget_tap_opens), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 12.dp))
+          Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+            settings.shownPages.forEach { page ->
+              StartPageTile(
+                colors = GradientThemes.resolve(settings.pageThemes[page], settings.customTheme).colors,
+                icon = pageIcon(page),
+                label = stringResource(pageTitle(page)),
+                selected = settings.widgetPage == page,
+              ) {
+                view.impulse()
+                onWidget { it.copy(widgetPage = page) }
+              }
             }
           }
         }
       }
 
-      SectionHeader(stringResource(R.string.section_look), stringResource(R.string.section_look_summary))
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .clickable(onClick = onThemes)
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.themes), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.themes_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      SettingsGroup(stringResource(R.string.section_look), stringResource(R.string.section_look_summary)) {
+        Column(
+          Modifier
+            .groupTile()
+            .clickable(onClick = onThemes)
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.themes), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.themes_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        Column(
+          Modifier
+            .groupTile()
+            .padding(vertical = 14.dp)
+        ) {
+          Text(stringResource(R.string.animation), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 14.dp))
+          // Each tile plays its animation on the alarm page's colours.
+          val tileColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
+          LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 12.dp)) {
+            items(BackgroundAnimation.entries) { kind ->
+              val chosen = settings.animation == kind
+              Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
+                view.impulse()
+                onAnimation(kind)
+              }) {
+                Box(
+                  Modifier
+                    .size(width = 64.dp, height = 96.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(if (chosen) 2.dp else 0.dp, Color.White, RoundedCornerShape(14.dp))
+                ) { AuroraBackground(colors = { tileColors }, animation = kind) }
+                Text(
+                  stringResource(animationNames.getValue(kind)),
+                  color = Color.White.copy(alpha = if (chosen) 1f else 0.7f), fontSize = 11.sp,
+                  fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+                  modifier = Modifier.padding(top = 4.dp),
+                )
+              }
+            }
+          }
+        }
       }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(vertical = 14.dp)
-      ) {
-        Text(stringResource(R.string.animation), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 14.dp))
-        // Each tile plays its animation on the alarm page's colours.
-        val tileColors = GradientThemes.resolve(settings.pageThemes[Page.ALARM], settings.customTheme).colors
-        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 12.dp)) {
-          items(BackgroundAnimation.entries) { kind ->
-            val chosen = settings.animation == kind
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
-              view.impulse()
-              onAnimation(kind)
-            }) {
-              Box(
-                Modifier
-                  .size(width = 64.dp, height = 96.dp)
-                  .clip(RoundedCornerShape(14.dp))
-                  .border(if (chosen) 2.dp else 0.dp, Color.White, RoundedCornerShape(14.dp))
-              ) { AuroraBackground(colors = { tileColors }, animation = kind) }
+
+      SettingsGroup(stringResource(R.string.section_use), stringResource(R.string.section_use_summary)) {
+        Row(
+          Modifier
+            .groupTile()
+            .padding(14.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.app_haptics), color = Color.White, fontSize = 16.sp)
+            Text(stringResource(R.string.app_haptics_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          }
+          Switch(settings.appHaptics, onCheckedChange = onAppHaptics)
+        }
+        Row(
+          Modifier
+            .groupTile()
+            .padding(14.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.confirm_exit), color = Color.White, fontSize = 16.sp)
+            Text(stringResource(R.string.confirm_exit_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          }
+          Switch(settings.confirmExit, onCheckedChange = onConfirmExit)
+        }
+      }
+    }
+    if (page == SettingsPage.WAKE) {
+      PageIntro(stringResource(R.string.settings_wake_intro))
+      SettingsGroup(stringResource(R.string.section_sound), stringResource(R.string.section_sound_summary)) {
+        Column(
+          Modifier
+            .groupTile()
+            .clickable { showSounds = true }
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.default_sound), color = Color.White, fontSize = 16.sp)
+          Text(soundSummary(context, settings.defaultSound, alarmMode = false, defaultSound = null), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+          if (!Sounds.isAvailable(context, settings.defaultSound)) {
+            Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+          }
+          Text(stringResource(R.string.default_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        Column(
+          Modifier
+            .groupTile()
+            .clickable { showGentleWakeSounds = true }
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.gentle_wake_sound), color = Color.White, fontSize = 16.sp)
+          Text(soundSummary(context, settings.gentleWakeSound, alarmMode = true, settings.defaultSound, defaultName = stringResource(R.string.gentle_wake_sound_like_alarm)), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+          if (!Sounds.isAvailable(context, settings.gentleWakeSound)) {
+            Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+          }
+          Text(stringResource(R.string.gentle_wake_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        Column(
+          Modifier
+            .groupTile()
+            .clickable { showTimerSounds = true }
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.timer_sound), color = Color.White, fontSize = 16.sp)
+          Text(soundSummary(context, settings.timerSound, alarmMode = false, defaultSound = null, timer = true), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+          if (!Sounds.isAvailable(context, settings.timerSound)) {
+            Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
+          }
+          Text(stringResource(R.string.timer_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        }
+        // How fast alarms grow loud; applies to the phone and to cast devices alike.
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.crescendo), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.crescendo_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+            listOf(0, 10, 30, 60).forEach { seconds ->
+              val chosen = settings.crescendoSeconds == seconds
               Text(
-                stringResource(animationNames.getValue(kind)),
-                color = Color.White.copy(alpha = if (chosen) 1f else 0.7f), fontSize = 11.sp,
+                if (seconds == 0) stringResource(R.string.crescendo_off) else stringResource(R.string.seconds_short, seconds),
+                color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
                 fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier
+                  .clip(RoundedCornerShape(18.dp))
+                  .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
+                  .clickable {
+                    view.impulse()
+                    onCrescendo(seconds)
+                  }
+                  .padding(horizontal = 14.dp, vertical = 8.dp),
               )
             }
           }
         }
+        // How long a snooze lasts, for alarms without an own duration.
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.snooze_duration), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.snooze_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          SnoozeDurationChooser(minutes = settings.snoozeMinutes, onMinutes = { if (it != null) onSnoozeMinutes(it) })
+        }
+        // How long alarms ring when nobody reacts: without a limit by default, or a duration chosen freely.
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.ring_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          RingDurationChooser(
+            minutes = settings.ringMinutes,
+            onMinutes = { onRingMinutes(it ?: 0) },
+            modifier = Modifier.padding(top = 6.dp),
+          )
+        }
+        // How alarms stay safe with web links and own files: there is always a sound.
+        InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 8.dp))
       }
 
-      SectionHeader(stringResource(R.string.section_use), stringResource(R.string.section_use_summary))
-      Row(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(Modifier.weight(1f)) {
-          Text(stringResource(R.string.app_haptics), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.app_haptics_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+      SettingsGroup(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary)) {
+        // On a charger the phone sends a flip clock to the cast device, with the alarm sound under it.
+        Row(
+          Modifier
+            .groupTile()
+            .padding(14.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.cast_clock_video), color = Color.White, fontSize = 16.sp)
+            Text(stringResource(R.string.cast_clock_video_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          }
+          Switch(settings.castClockVideo, onCheckedChange = onCastClockVideo)
         }
-        Switch(settings.appHaptics, onCheckedChange = onAppHaptics)
-      }
-      Row(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(Modifier.weight(1f)) {
-          Text(stringResource(R.string.confirm_exit), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.confirm_exit_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        // After how long on a cast device its loss counts as "the user left": the alarm then ends instead of the phone ringing.
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.cast_success_title), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.cast_success_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          CastSuccessChooser(minutes = settings.castSuccessMinutes, onMinutes = onCastSuccess, modifier = Modifier.padding(top = 10.dp))
         }
-        Switch(settings.confirmExit, onCheckedChange = onConfirmExit)
       }
 
-    }
-    if (page == SettingsPage.WAKE) {
-      PageIntro(stringResource(R.string.settings_wake_intro))
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .clickable { showSounds = true }
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.default_sound), color = Color.White, fontSize = 16.sp)
-        Text(soundSummary(context, settings.defaultSound, alarmMode = false, defaultSound = null), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
-        if (!Sounds.isAvailable(context, settings.defaultSound)) {
-          Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
-        }
-        Text(stringResource(R.string.default_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-      }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .clickable { showGentleWakeSounds = true }
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.gentle_wake_sound), color = Color.White, fontSize = 16.sp)
-        Text(soundSummary(context, settings.gentleWakeSound, alarmMode = true, settings.defaultSound, defaultName = stringResource(R.string.gentle_wake_sound_like_alarm)), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
-        if (!Sounds.isAvailable(context, settings.gentleWakeSound)) {
-          Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
-        }
-        Text(stringResource(R.string.gentle_wake_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-      }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .clickable { showTimerSounds = true }
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.timer_sound), color = Color.White, fontSize = 16.sp)
-        Text(soundSummary(context, settings.timerSound, alarmMode = false, defaultSound = null, timer = true), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
-        if (!Sounds.isAvailable(context, settings.timerSound)) {
-          Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
-        }
-        Text(stringResource(R.string.timer_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-      }
-      // How fast alarms grow loud; applies to the phone and to cast devices alike.
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.crescendo), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.crescendo_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
-          listOf(0, 10, 30, 60).forEach { seconds ->
-            val chosen = settings.crescendoSeconds == seconds
-            Text(
-              if (seconds == 0) stringResource(R.string.crescendo_off) else stringResource(R.string.seconds_short, seconds),
-              color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
-              fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
-              modifier = Modifier
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
-                .clickable {
-                  view.impulse()
-                  onCrescendo(seconds)
-                }
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            )
+      SettingsGroup(stringResource(R.string.section_webhooks), stringResource(R.string.section_webhooks_summary)) {
+        val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+        // Devices in the home network with a certificate of their own (a smart home hub): never, after asking, or by themselves.
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.local_trust), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.local_trust_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+            listOf(
+              LocalTrustMode.OFF to R.string.local_trust_off,
+              LocalTrustMode.ASK to R.string.local_trust_ask,
+              LocalTrustMode.AUTO to R.string.local_trust_auto,
+            ).forEach { (mode, label) ->
+              val chosen = settings.localTrust == mode
+              Text(
+                stringResource(label),
+                color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
+                fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
+                modifier = Modifier
+                  .clip(RoundedCornerShape(18.dp))
+                  .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
+                  .clickable {
+                    view.impulse()
+                    onLocalTrust(mode)
+                    // Trusting devices in the home network is pointless without access to it (Android 17 and later).
+                    if (mode != LocalTrustMode.OFF && !LocalTrust.permissionGranted(context)) askLocalNetwork.launch(LocalTrust.PERMISSION)
+                  }
+                  .padding(horizontal = 14.dp, vertical = 8.dp),
+              )
+            }
           }
-        }
-      }
-      // How long a snooze lasts, for alarms without an own duration.
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.snooze_duration), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.snooze_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        SnoozeDurationChooser(minutes = settings.snoozeMinutes, onMinutes = { if (it != null) onSnoozeMinutes(it) })
-      }
-      // How long alarms ring when nobody reacts: without a limit by default, or a duration chosen freely.
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.ring_duration), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.ring_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        RingDurationChooser(
-          minutes = settings.ringMinutes,
-          onMinutes = { onRingMinutes(it ?: 0) },
-          modifier = Modifier.padding(top = 6.dp),
-        )
-      }
-      // How alarms stay safe with web links and own files: there is always a sound.
-      InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.padding(top = 12.dp))
-      SectionHeader(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary))
-      // On a charger the phone sends a flip clock to the cast device, with the alarm sound under it.
-      Row(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(Modifier.weight(1f)) {
-          Text(stringResource(R.string.cast_clock_video), color = Color.White, fontSize = 16.sp)
-          Text(stringResource(R.string.cast_clock_video_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        }
-        Switch(settings.castClockVideo, onCheckedChange = onCastClockVideo)
-      }
-      // After how long on a cast device its loss counts as "the user left": the alarm then ends instead of the phone ringing.
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.cast_success_title), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.cast_success_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        CastSuccessChooser(minutes = settings.castSuccessMinutes, onMinutes = onCastSuccess, modifier = Modifier.padding(top = 10.dp))
-      }
-      SectionHeader(stringResource(R.string.section_webhooks), stringResource(R.string.section_webhooks_summary))
-      val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-      // Devices in the home network with a certificate of their own (a smart home hub): never, after asking, or by themselves.
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.local_trust), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.local_trust_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
-          listOf(
-            LocalTrustMode.OFF to R.string.local_trust_off,
-            LocalTrustMode.ASK to R.string.local_trust_ask,
-            LocalTrustMode.AUTO to R.string.local_trust_auto,
-          ).forEach { (mode, label) ->
-            val chosen = settings.localTrust == mode
-            Text(
-              stringResource(label),
-              color = Color.White.copy(alpha = if (chosen) 1f else 0.75f), fontSize = 14.sp,
-              fontWeight = if (chosen) FontWeight.Medium else FontWeight.Normal,
-              modifier = Modifier
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color.White.copy(alpha = if (chosen) 0.3f else 0.08f))
-                .clickable {
-                  view.impulse()
-                  onLocalTrust(mode)
-                  // Trusting devices in the home network is pointless without access to it (Android 17 and later).
-                  if (mode != LocalTrustMode.OFF && !LocalTrust.permissionGranted(context)) askLocalNetwork.launch(LocalTrust.PERMISSION)
+          Text(
+            stringResource(
+              when (settings.localTrust) {
+                LocalTrustMode.OFF -> R.string.local_trust_off_hint
+                LocalTrustMode.ASK -> R.string.local_trust_ask_hint
+                LocalTrustMode.AUTO -> R.string.local_trust_auto_hint
+              },
+            ),
+            color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp),
+          )
+          if (settings.trustedDevices.isNotEmpty()) {
+            Text(stringResource(R.string.trusted_devices), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+            settings.trustedDevices.keys.sorted().forEach { device ->
+              Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                  Text(device, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
+                  // The start of the fingerprint is enough to tell certificates apart at a glance.
+                  Text(settings.trustedDevices.getValue(device).take(23) + "…", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                 }
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            )
-          }
-        }
-        Text(
-          stringResource(
-            when (settings.localTrust) {
-              LocalTrustMode.OFF -> R.string.local_trust_off_hint
-              LocalTrustMode.ASK -> R.string.local_trust_ask_hint
-              LocalTrustMode.AUTO -> R.string.local_trust_auto_hint
-            },
-          ),
-          color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp),
-        )
-        if (settings.trustedDevices.isNotEmpty()) {
-          Text(stringResource(R.string.trusted_devices), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
-          settings.trustedDevices.keys.sorted().forEach { device ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-              Column(Modifier.weight(1f)) {
-                Text(device, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
-                // The start of the fingerprint is enough to tell certificates apart at a glance.
-                Text(settings.trustedDevices.getValue(device).take(23) + "…", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                TextButton(onClick = { view.impulse(); onForgetDevice(device) }) { Text(stringResource(R.string.trusted_device_remove), color = Color.White) }
               }
-              TextButton(onClick = { view.impulse(); onForgetDevice(device) }) { Text(stringResource(R.string.trusted_device_remove), color = Color.White) }
             }
           }
         }
-      }
 
-      // Services set up once (e.g. a smart home hub): alarms pick one and only add their event.
-      var editService by remember { mutableStateOf<WebhookService?>(null) }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.webhook_services), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.webhook_services_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        settings.webhookServices.forEach { service ->
-          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-            Column(Modifier.weight(1f)) {
-              Text(service.name, color = Color.White.copy(alpha = 0.95f), fontSize = 14.sp)
-              Text(WebhookServices.host(service.baseUrl), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        // Services set up once (e.g. a smart home hub): alarms pick one and only add their event.
+        var editService by remember { mutableStateOf<WebhookService?>(null) }
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.webhook_services), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.webhook_services_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          settings.webhookServices.forEach { service ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+              Column(Modifier.weight(1f)) {
+                Text(service.name, color = Color.White.copy(alpha = 0.95f), fontSize = 14.sp)
+                Text(WebhookServices.host(service.baseUrl), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+              }
+              TextButton(onClick = { view.impulse(); editService = service }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
             }
-            TextButton(onClick = { view.impulse(); editService = service }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
+          }
+          TextButton(onClick = { view.impulse(); editService = WebhookService(UUID.randomUUID().toString(), "", "") }, modifier = Modifier.padding(top = 4.dp)) {
+            Text(stringResource(R.string.webhook_service_add), color = Color.White)
           }
         }
-        TextButton(onClick = { view.impulse(); editService = WebhookService(UUID.randomUUID().toString(), "", "") }, modifier = Modifier.padding(top = 4.dp)) {
-          Text(stringResource(R.string.webhook_service_add), color = Color.White)
+        editService?.let { service ->
+          ServiceDialog(
+            service = service,
+            isNew = settings.webhookServices.none { it.id == service.id },
+            onSave = { saved ->
+              editService = null
+              onSaveService(saved) { linked ->
+                if (linked > 0) Toast.makeText(context, resources.getString(R.string.webhook_services_linked, linked, saved.name), Toast.LENGTH_LONG).show()
+              }
+            },
+            onDelete = { editService = null; onDeleteService(service) },
+            onDismiss = { editService = null },
+          )
         }
-      }
-      editService?.let { service ->
-        ServiceDialog(
-          service = service,
-          isNew = settings.webhookServices.none { it.id == service.id },
-          onSave = { saved ->
-            editService = null
-            onSaveService(saved) { linked ->
-              if (linked > 0) Toast.makeText(context, resources.getString(R.string.webhook_services_linked, linked, saved.name), Toast.LENGTH_LONG).show()
-            }
-          },
-          onDelete = { editService = null; onDeleteService(service) },
-          onDismiss = { editService = null },
-        )
-      }
 
-      // Webhooks set up once under a name: alarms switch them on with one tap.
-      var editPreset by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(null) }
-      Column(
-        Modifier
-          .padding(top = 12.dp)
-          .fillMaxWidth()
-          .clip(RoundedCornerShape(16.dp))
-          .background(Color.Black.copy(alpha = 0.2f))
-          .padding(14.dp)
-      ) {
-        Text(stringResource(R.string.presets), color = Color.White, fontSize = 16.sp)
-        Text(stringResource(R.string.presets_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
-        settings.automationPresets.forEach { preset ->
-          Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-            Column(Modifier.weight(1f)) {
-              Text(preset.name, color = Color.White.copy(alpha = 0.95f), fontSize = 14.sp)
-              Text(stringResource(R.string.preset_webhooks, preset.automations.size), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        // Webhooks set up once under a name: alarms switch them on with one tap.
+        var editPreset by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(null) }
+        Column(
+          Modifier
+            .groupTile()
+            .padding(14.dp)
+        ) {
+          Text(stringResource(R.string.presets), color = Color.White, fontSize = 16.sp)
+          Text(stringResource(R.string.presets_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+          settings.automationPresets.forEach { preset ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+              Column(Modifier.weight(1f)) {
+                Text(preset.name, color = Color.White.copy(alpha = 0.95f), fontSize = 14.sp)
+                Text(stringResource(R.string.preset_webhooks, preset.automations.size), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+              }
+              TextButton(onClick = { view.impulse(); editPreset = preset }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
             }
-            TextButton(onClick = { view.impulse(); editPreset = preset }) { Text(stringResource(R.string.webhook_service_edit), color = Color.White) }
+          }
+          TextButton(onClick = { view.impulse(); editPreset = AutomationPreset(UUID.randomUUID().toString(), "") }, modifier = Modifier.padding(top = 4.dp)) {
+            Text(stringResource(R.string.preset_add), color = Color.White)
           }
         }
-        TextButton(onClick = { view.impulse(); editPreset = AutomationPreset(UUID.randomUUID().toString(), "") }, modifier = Modifier.padding(top = 4.dp)) {
-          Text(stringResource(R.string.preset_add), color = Color.White)
+        editPreset?.let { preset ->
+          PresetPage(
+            preset = preset,
+            isNew = settings.automationPresets.none { it.id == preset.id },
+            services = settings.webhookServices,
+            colors = pageColors,
+            onSave = { editPreset = null; onSavePreset(it) },
+            onDelete = { editPreset = null; onDeletePreset(preset.id) },
+            onDismiss = { editPreset = null },
+            usedBy = alarms.filter { preset.id in it.presetIds },
+          )
         }
       }
-      editPreset?.let { preset ->
-        PresetPage(
-          preset = preset,
-          isNew = settings.automationPresets.none { it.id == preset.id },
-          services = settings.webhookServices,
-          colors = pageColors,
-          onSave = { editPreset = null; onSavePreset(it) },
-          onDelete = { editPreset = null; onDeletePreset(preset.id) },
-          onDismiss = { editPreset = null },
-          usedBy = alarms.filter { preset.id in it.presetIds },
-        )
-      }
-
     }
     if (page == SettingsPage.BACKUP) {
       PageIntro(stringResource(R.string.section_backup_summary))
@@ -974,7 +931,8 @@ private fun StartPageTile(colors: List<Color>, icon: Int, label: String, selecte
 }
 
 private val ORDER_TILE = 60.dp
-private val ORDER_GAP = 16.dp
+// Four tiles must fit into a tile of a group on a phone 360 dp wide.
+private val ORDER_GAP = 10.dp
 
 /**
  * The pages in their order as tiles; tap one to show or hide it, hold one and slide it sideways to
@@ -1085,7 +1043,6 @@ private val animationNames = mapOf(
   BackgroundAnimation.FIREFLIES to R.string.animation_fireflies,
 )
 
-/** Title of a group of settings with a line saying what it holds. */
 /** Name and base address of a webhook service; the base address must be https. */
 @Composable
 private fun ServiceDialog(service: WebhookService, isNew: Boolean, onSave: (WebhookService) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
@@ -1205,11 +1162,25 @@ private fun PageIntro(text: String) {
   Text(text, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
 }
 
+/** A group of settings: a dark frame with its title at the top, which holds the tiles that belong together. */
 @Composable
-private fun SectionHeader(title: String, summary: String) {
-  Text(title, color = Color.White, fontSize = 18.sp, modifier = Modifier.padding(top = 24.dp))
-  Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+private fun SettingsGroup(title: String, summary: String, content: @Composable ColumnScope.() -> Unit) {
+  Column(
+    Modifier
+      .padding(top = 18.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(22.dp))
+      .background(Color.Black.copy(alpha = 0.25f))
+      .padding(start = 8.dp, end = 8.dp, top = 13.dp, bottom = 8.dp)
+  ) {
+    Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() })
+    Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 2.dp))
+    content()
+  }
 }
+
+/** The light tile of one topic inside a [SettingsGroup]. */
+private fun Modifier.groupTile() = padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.15f))
 
 /** Opens the privacy policy on the web, as Google Play requires it to be reachable from the app. */
 @Composable

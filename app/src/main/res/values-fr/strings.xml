@@ -253,6 +253,8 @@
     <string name="section_look_summary">Couleurs et mouvement des arrière-plans.</string>
     <string name="section_pages">Pages</string>
     <string name="section_pages_summary">Quelles pages existent, dans quel ordre, et avec laquelle l\'appli s\'ouvre.</string>
+    <string name="section_sound">Son et durée</string>
+    <string name="section_sound_summary">Ce qui sonne, comment le volume monte et combien de temps.</string>
     <string name="section_use">Utilisation</string>
     <string name="section_use_summary">Le ressenti de l\'appli au toucher.</string>
     <string name="sound_more">Plus de sons</string>
