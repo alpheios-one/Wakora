@@ -438,7 +438,7 @@ fun SettingsScreen(
             .padding(14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Column(Modifier.weight(1f)) {
+          Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(stringResource(R.string.app_haptics), color = Color.White, fontSize = 16.sp)
             Text(stringResource(R.string.app_haptics_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
           }
@@ -450,7 +450,7 @@ fun SettingsScreen(
             .padding(14.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Column(Modifier.weight(1f)) {
+          Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(stringResource(R.string.confirm_exit), color = Color.White, fontSize = 16.sp)
             Text(stringResource(R.string.confirm_exit_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
           }
@@ -922,7 +922,11 @@ private fun PageOrder(
   onToggle: (Page) -> Unit,
 ) {
   val view = LocalView.current
-  var items by remember(order) { mutableStateOf(order) }
+  // The drag gesture lives on across a new order: it needs one lasting state and the latest saved order.
+  var items by remember { mutableStateOf(order) }
+  val saved by rememberUpdatedState(order)
+  val reorder by rememberUpdatedState(onReorder)
+  LaunchedEffect(order) { items = order }
   var dragged by remember { mutableStateOf<Page?>(null) }
   var dragX by remember { mutableFloatStateOf(0f) }
   val slotPx = with(LocalDensity.current) { (ORDER_TILE + ORDER_GAP).toPx() }
@@ -952,7 +956,7 @@ private fun PageOrder(
                 onDragEnd = {
                   dragged = null
                   dragX = 0f
-                  if (items != order) onReorder(items)
+                  if (items != saved) reorder(items)
                 },
                 onDragCancel = {
                   dragged = null
