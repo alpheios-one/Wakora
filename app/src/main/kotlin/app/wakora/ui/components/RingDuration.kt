@@ -74,6 +74,49 @@ fun RingDurationChooser(
   }
 }
 
+/**
+ * Chooses how long a snooze lasts (1..[Alarm.MAX_SNOOZE_MINUTES]). With [defaultMinutes] (for one
+ * alarm), "Default" follows the settings ([minutes] null) and the slider only shows for an own duration.
+ */
+@Composable
+fun SnoozeDurationChooser(
+  minutes: Int?,
+  onMinutes: (Int?) -> Unit,
+  modifier: Modifier = Modifier,
+  defaultMinutes: Int? = null,
+) {
+  val view = LocalView.current
+  // As in [RingDurationChooser]: the duration last chosen, offered again when switching back.
+  val lastOwn = remember { intArrayOf(minutes ?: defaultMinutes ?: Alarm.DEFAULT_SNOOZE_MINUTES) }
+  if (minutes != null) lastOwn[0] = minutes
+  val usesDefault = minutes == null && defaultMinutes != null
+
+  Column(modifier) {
+    if (defaultMinutes != null) {
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Chip(stringResource(R.string.ring_default, stringResource(R.string.ring_minutes_short, defaultMinutes)), usesDefault) { view.impulse(); onMinutes(null) }
+        Chip(stringResource(R.string.ring_own), !usesDefault) { view.impulse(); onMinutes(lastOwn[0]) }
+      }
+    }
+    if (!usesDefault) {
+      val value = minutes ?: lastOwn[0]
+      Text(stringResource(R.string.snooze_minutes, value), color = Color.White, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+      ValueSlider(
+        value = value.toFloat(),
+        onValueChange = {
+          val chosen = it.roundToInt()
+          if (chosen != value) {
+            view.stepTick()
+            onMinutes(chosen)
+          }
+        },
+        valueRange = 1f..Alarm.MAX_SNOOZE_MINUTES.toFloat(),
+        steps = Alarm.MAX_SNOOZE_MINUTES - 2,
+      )
+    }
+  }
+}
+
 @Composable
 private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
   Text(

@@ -69,6 +69,16 @@ class BackupMigrationTest {
   }
 
   @Test
+  fun theFormerFixedSnoozeFollowsTheSettingAndOwnValuesStay() {
+    val file = """{"format":1,"createdAt":"t","appVersion":"%s","alarms":[{"id":1,"hour":6,"minute":0,"snoozeMinutes":10},{"id":2,"hour":7,"minute":0,"snoozeMinutes":5}],"nextId":3}"""
+    val old = Backups.read(file.format("0.4.23"), appVersion = "0.4.24")!!.backup.alarms
+    assertEquals(listOf(null, 5), old.map { it.snoozeMinutes })
+    // From this version on, 10 is a value of its own.
+    val current = Backups.read(file.format("0.4.24"), appVersion = "0.4.24")!!.backup.alarms
+    assertEquals(listOf(10, 5), current.map { it.snoozeMinutes })
+  }
+
+  @Test
   fun everySettingIsWrittenToTheFile() {
     val text = Backups.encode(Backups.create(emptyList(), 1, AppSettings(), appVersion = "0.4.12"))
     val written = Json.parseToJsonElement(text).jsonObject["settings"]!!.jsonObject.keys
@@ -83,7 +93,7 @@ class BackupMigrationTest {
     assertEquals(versions.sortedWith { a, b -> Changelog.compareVersions(a, b) }, versions)
     val versionName = Regex("""versionName = "([^"]+)"""").find(File("build.gradle.kts").readText())!!.groupValues[1]
     assertTrue(versions.all { Changelog.compareVersions(it, versionName) <= 0 })
-    // A step that rewrites files needs a higher format; none so far.
+    // A step that rewrites files needs a higher format.
     assertEquals(BackupChanges.all.count { it.migrate != null } + 1, Backups.FORMAT)
   }
 }

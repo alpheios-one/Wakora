@@ -283,6 +283,9 @@
     <string name="crescendo">Volume croissant</string>
     <string name="crescendo_summary">Le temps que met une alarme pour passer du volume doux au volume maximal, sur le téléphone et sur les appareils Cast.</string>
     <string name="crescendo_off">Désactivé</string>
+    <string name="snooze_duration">Durée de répétition</string>
+    <string name="snooze_duration_summary">Durée pendant laquelle une alarme se tait après une répétition. S\'applique à toutes les alarmes réglées sur « Par défaut ».</string>
+    <string name="snooze_duration_alarm_hint">Durée pendant laquelle cette alarme se tait après une répétition. « Par défaut » suit la durée de répétition des réglages.</string>
     <string name="ring_duration">Durée de sonnerie</string>
     <string name="ring_duration_summary">Durée pendant laquelle une alarme sonne si personne ne réagit. Ensuite, elle se tait et est signalée comme manquée. S\'applique à toutes les alarmes réglées sur « Par défaut » et au minuteur.</string>
     <string name="ring_unlimited">Sans limite</string>

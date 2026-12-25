@@ -282,6 +282,9 @@
     <string name="crescendo">Aumentar o volume</string>
     <string name="crescendo_summary">Quanto tempo um alarme leva do volume baixo até o volume máximo, no celular e em dispositivos Cast.</string>
     <string name="crescendo_off">Desativado</string>
+    <string name="snooze_duration">Duração da soneca</string>
+    <string name="snooze_duration_summary">Por quanto tempo um alarme fica em silêncio após a soneca. Vale para todos os alarmes em «Padrão».</string>
+    <string name="snooze_duration_alarm_hint">Por quanto tempo este alarme fica em silêncio após a soneca. «Padrão» segue a duração da soneca nas configurações.</string>
     <string name="ring_duration">Duração do toque</string>
     <string name="ring_duration_summary">Por quanto tempo um alarme toca se ninguém reagir. Depois ele silencia e aparece como perdido. Vale para todos os alarmes em «Padrão» e para o timer.</string>
     <string name="ring_unlimited">Sem limite</string>

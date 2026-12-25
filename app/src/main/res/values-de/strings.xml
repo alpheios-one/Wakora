@@ -279,6 +279,9 @@
     <string name="crescendo">Lauter werden</string>
     <string name="crescendo_summary">Wie lange ein Wecker von leise bis zur vollen Lautstärke braucht, auf dem Handy und auf Cast-Geräten.</string>
     <string name="crescendo_off">Aus</string>
+    <string name="snooze_duration">Schlummerdauer</string>
+    <string name="snooze_duration_summary">Wie lange ein Wecker nach dem Schlummern ruhig bleibt. Gilt für alle Wecker mit «Standard».</string>
+    <string name="snooze_duration_alarm_hint">Wie lange dieser Wecker nach dem Schlummern ruhig bleibt. «Standard» folgt der Schlummerdauer in den Einstellungen.</string>
     <string name="ring_duration">Klingeldauer</string>
     <string name="ring_duration_summary">Wie lange ein Wecker klingelt, wenn niemand reagiert. Danach verstummt er und wird als verpasst gemeldet. Gilt für alle Wecker mit «Standard» und für den Timer.</string>
     <string name="ring_unlimited">Ohne Begrenzung</string>

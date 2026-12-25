@@ -335,6 +335,7 @@ fun MainScreen(
       theme = themeFor(Page.ALARM),
       defaultSound = settings.defaultSound,
       defaultRingMinutes = settings.ringMinutes,
+      defaultSnoozeMinutes = settings.snoozeMinutes,
       webhookServices = settings.webhookServices,
       onToggle = { on -> vm.setEnabled(alarm.id, on) },
       onPin = { pinned -> vm.setPinned(alarm.id, pinned) },

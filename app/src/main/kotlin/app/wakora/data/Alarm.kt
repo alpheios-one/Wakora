@@ -83,7 +83,8 @@ data class Alarm(
   /** Plays a quiet, slowly rising sound [GENTLE_WAKE_MINUTES] before the alarm. */
   val gentleWake: Boolean = false,
   val challenge: Challenge = Challenge.NONE,
-  val snoozeMinutes: Int = 10,
+  /** Minutes a snooze lasts (1..[MAX_SNOOZE_MINUTES]); null follows [AppSettings.snoozeMinutes]. */
+  val snoozeMinutes: Int? = null,
   /**
    * How long the alarm rings when nobody reacts: null follows [AppSettings.ringMinutes], 0 rings
    * without a limit, otherwise minutes (1..[MAX_RING_MINUTES]).
@@ -125,10 +126,16 @@ data class Alarm(
   /** Minutes this alarm rings when nobody reacts, with [defaultMinutes] from the settings; 0 = without a limit. */
   fun ringLimitMinutes(defaultMinutes: Int): Int = (ringMinutes ?: defaultMinutes).coerceIn(0, MAX_RING_MINUTES)
 
+  /** Minutes a snooze of this alarm lasts, with [defaultMinutes] from the settings. */
+  fun snoozeFor(defaultMinutes: Int): Int = (snoozeMinutes ?: defaultMinutes).coerceIn(1, MAX_SNOOZE_MINUTES)
+
   companion object {
     const val GENTLE_WAKE_MINUTES = 30
     /** Longest ring duration that can be set; 0 (without a limit) is the default. */
     const val MAX_RING_MINUTES = 120
+    const val DEFAULT_SNOOZE_MINUTES = 10
+    /** Longest snooze that can be set. */
+    const val MAX_SNOOZE_MINUTES = 30
     /** Per alarm the scheduler reserves this many PendingIntent slots for automations. */
     const val MAX_AUTOMATIONS = 6
   }

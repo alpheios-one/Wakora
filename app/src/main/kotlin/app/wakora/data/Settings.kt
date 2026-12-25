@@ -81,6 +81,8 @@ data class AppSettings(
    * limit, otherwise minutes. The timer follows it too.
    */
   val ringMinutes: Int = 0,
+  /** Minutes a snooze lasts, for alarms that use the default. */
+  val snoozeMinutes: Int = Alarm.DEFAULT_SNOOZE_MINUTES,
   /** See [LocalTrustMode]. */
   val localTrust: LocalTrustMode = LocalTrustMode.OFF,
   /** Devices in the home network trusted so far ("host:port"), each with its certificate's SHA-256 fingerprint. */

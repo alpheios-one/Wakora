@@ -281,6 +281,9 @@
     <string name="crescendo">Grow louder</string>
     <string name="crescendo_summary">How long an alarm takes from soft to full volume, on the phone and on cast devices.</string>
     <string name="crescendo_off">Off</string>
+    <string name="snooze_duration">Snooze duration</string>
+    <string name="snooze_duration_summary">How long an alarm stays quiet after snoozing. Applies to all alarms set to “Default”.</string>
+    <string name="snooze_duration_alarm_hint">How long this alarm stays quiet after snoozing. “Default” follows the snooze duration in the settings.</string>
     <string name="ring_duration">Ring duration</string>
     <string name="ring_duration_summary">How long an alarm rings when nobody reacts. Afterwards it falls silent and shows as missed. Applies to all alarms set to “Default” and to the timer.</string>
     <string name="ring_unlimited">Without a limit</string>

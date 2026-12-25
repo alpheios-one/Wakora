@@ -82,6 +82,7 @@ import app.wakora.ui.sound.SoundPickerDialog
 import app.wakora.ui.sound.soundSummary
 import app.wakora.ui.components.AuroraBackground
 import app.wakora.ui.components.RingDurationChooser
+import app.wakora.ui.components.SnoozeDurationChooser
 import app.wakora.ui.components.ValueSlider
 import app.wakora.ui.components.stepTick
 import app.wakora.ui.scrubber.TimeScrubberScreen
@@ -140,6 +141,8 @@ fun AlarmSettingsPanel(
   onDuplicate: ((Alarm) -> Unit)? = null,
   /** Ring duration from the settings, for alarms set to the default; 0 = without a limit. */
   defaultRingMinutes: Int = 0,
+  /** Snooze duration from the settings, for alarms set to the default. */
+  defaultSnoozeMinutes: Int = Alarm.DEFAULT_SNOOZE_MINUTES,
   /** Webhook services from the settings, for webhooks to pick. */
   webhookServices: List<WebhookService> = emptyList(),
 ) {
@@ -157,6 +160,7 @@ fun AlarmSettingsPanel(
   }
   var showGentleWakeHelp by rememberSaveable { mutableStateOf(false) }
   var showCastPhoneHelp by rememberSaveable { mutableStateOf(false) }
+  var showSnoozeHelp by rememberSaveable { mutableStateOf(false) }
   var showRingDurationHelp by rememberSaveable { mutableStateOf(false) }
   var showChallenges by rememberSaveable { mutableStateOf(false) }
   var showSounds by rememberSaveable { mutableStateOf(false) }
@@ -265,15 +269,16 @@ fun AlarmSettingsPanel(
         }
       }
       SettingRow(stringResource(R.string.vibrate), null) { Switch(draft.vibrate, { view.impulse(); draft = draft.copy(vibrate = it) }) }
-      Text(stringResource(R.string.snooze_minutes, draft.snoozeMinutes), color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
-      ValueSlider(
-        value = draft.snoozeMinutes.toFloat(),
-        onValueChange = {
-          if (it.toInt() != draft.snoozeMinutes) view.stepTick()
-          draft = draft.copy(snoozeMinutes = it.toInt())
-        },
-        valueRange = 1f..30f,
-        steps = 28,
+      // How long a snooze lasts, chosen like the ring duration below.
+      Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+        Text(stringResource(R.string.snooze_duration), color = Color.White, fontSize = 16.sp)
+        IconButton(onClick = { showSnoozeHelp = true }) { Image(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
+      }
+      SnoozeDurationChooser(
+        minutes = draft.snoozeMinutes,
+        onMinutes = { draft = draft.copy(snoozeMinutes = it) },
+        defaultMinutes = defaultSnoozeMinutes,
+        modifier = Modifier.padding(top = 6.dp),
       )
       // How long it rings, with the explanation behind an info button.
       Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
@@ -398,6 +403,15 @@ fun AlarmSettingsPanel(
       onDismiss = { showSounds = false },
       // The open alarm must not save a deleted sound back.
       onDeleted = { uri -> if (draft.ringtoneUri == uri) draft = draft.copy(ringtoneUri = null) },
+    )
+  }
+
+  if (showSnoozeHelp) {
+    AlertDialog(
+      onDismissRequest = { showSnoozeHelp = false },
+      confirmButton = { TextButton(onClick = { showSnoozeHelp = false }) { Text(stringResource(R.string.ok)) } },
+      title = { Text(stringResource(R.string.snooze_duration)) },
+      text = { Text(stringResource(R.string.snooze_duration_alarm_hint)) },
     )
   }
 

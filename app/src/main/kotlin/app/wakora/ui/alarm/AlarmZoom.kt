@@ -74,6 +74,8 @@ fun AlarmZoom(
   defaultSound: String?,
   /** Ring duration from the settings, for alarms set to the default; 0 = without a limit. */
   defaultRingMinutes: Int,
+  /** Snooze duration from the settings, for alarms set to the default. */
+  defaultSnoozeMinutes: Int,
   /** Webhook services from the settings, for webhooks to pick. */
   webhookServices: List<WebhookService>,
   onToggle: (Boolean) -> Unit,
@@ -180,7 +182,7 @@ fun AlarmZoom(
         if (suffix != null) Text(suffix, color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(start = 6.dp, bottom = 16.dp))
       }
       Spacer(Modifier.height(8.dp))
-      AlarmSettingsPanel(alarm, defaultSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors, onDuplicate = onDuplicate, defaultRingMinutes = defaultRingMinutes, webhookServices = webhookServices)
+      AlarmSettingsPanel(alarm, defaultSound, onSave = onSave, onDelete = onDelete, pageColors = theme.colors, onDuplicate = onDuplicate, defaultRingMinutes = defaultRingMinutes, defaultSnoozeMinutes = defaultSnoozeMinutes, webhookServices = webhookServices)
       Spacer(Modifier.height(32.dp))
     }
   }

@@ -70,6 +70,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.rotate
 import app.wakora.ui.components.InfoBox
 import app.wakora.ui.components.RingDurationChooser
+import app.wakora.ui.components.SnoozeDurationChooser
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
@@ -196,6 +197,7 @@ fun SettingsScreen(
   onStartTour: () -> Unit = {},
   onCrescendo: (Int) -> Unit,
   onRingMinutes: (Int) -> Unit,
+  onSnoozeMinutes: (Int) -> Unit,
   onCastSuccess: (Int) -> Unit,
   onCastClockVideo: (Boolean) -> Unit = {},
   onLocalTrust: (LocalTrustMode) -> Unit,
@@ -524,6 +526,19 @@ fun SettingsScreen(
             )
           }
         }
+      }
+      // How long a snooze lasts, for alarms without an own duration.
+      Column(
+        Modifier
+          .padding(top = 12.dp)
+          .fillMaxWidth()
+          .clip(RoundedCornerShape(16.dp))
+          .background(Color.Black.copy(alpha = 0.2f))
+          .padding(14.dp)
+      ) {
+        Text(stringResource(R.string.snooze_duration), color = Color.White, fontSize = 16.sp)
+        Text(stringResource(R.string.snooze_duration_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+        SnoozeDurationChooser(minutes = settings.snoozeMinutes, onMinutes = { if (it != null) onSnoozeMinutes(it) })
       }
       // How long alarms ring when nobody reacts: without a limit by default, or a duration chosen freely.
       Column(

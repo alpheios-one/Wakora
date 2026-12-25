@@ -282,6 +282,9 @@
     <string name="crescendo">Subir el volumen</string>
     <string name="crescendo_summary">Cuánto tarda una alarma en pasar de suave a volumen máximo, en el teléfono y en dispositivos Cast.</string>
     <string name="crescendo_off">Desactivado</string>
+    <string name="snooze_duration">Duración de la posposición</string>
+    <string name="snooze_duration_summary">Cuánto tiempo permanece en silencio una alarma tras posponerla. Se aplica a todas las alarmas con «Predeterminada».</string>
+    <string name="snooze_duration_alarm_hint">Cuánto tiempo permanece en silencio esta alarma tras posponerla. «Predeterminada» sigue la duración de la posposición de los ajustes.</string>
     <string name="ring_duration">Duración del sonido</string>
     <string name="ring_duration_summary">Cuánto tiempo suena una alarma si nadie reacciona. Después se silencia y se indica como perdida. Se aplica a todas las alarmas con «Predeterminada» y al temporizador.</string>
     <string name="ring_unlimited">Sin límite</string>
