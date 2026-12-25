@@ -1,8 +1,8 @@
 New in version 0.4.25:
-• New: choose the Gentle Wake sound, also an own file or radio.
-• Next to a cast device the phone can also ring along normally.
-• https:// is already there for webhooks.
-• Presets can be edited from the alarm; Wakora asks before deleting one in use.
-• The hint about overlapping webhooks also comes after changes in the settings.
+• The built-in Wakora tone is new: it starts calmly and turns rhythmic.
+• Gentle Wake with a sound of its own, also a file or radio.
+• The phone can ring along normally next to a cast device.
+• Edit presets from the alarm; Wakora asks before deleting one in use.
+• Webhooks: https:// is already there; the overlap hint also comes after changes in the settings.
 • Smoother page transitions.
 • Fixed: in rare cases the button to end a ringing alarm was missing.

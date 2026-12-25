@@ -1,9 +1,9 @@
 ## 0.4.25 | 2026-12-25
-- Nuovo: scegli il suono del risveglio dolce, anche un tuo file o la radio.
-- Accanto al dispositivo Cast il telefono può anche suonare normalmente.
-- https:// è già presente nei webhook.
-- I preset si modificano dalla sveglia; Wakora chiede prima di eliminarne uno in uso.
-- L’avviso sui webhook sovrapposti arriva anche dopo modifiche nelle impostazioni.
+- Il suono Wakora integrato è nuovo: inizia calmo e diventa ritmico.
+- Risveglio dolce con un suono proprio, anche file o radio.
+- Il telefono può suonare normalmente accanto al dispositivo Cast.
+- Modifica i preset dalla sveglia; Wakora chiede prima di eliminarne uno in uso.
+- Webhook: https:// già presente; avviso di sovrapposizione anche dopo modifiche nelle impostazioni.
 - Transizioni più morbide.
 - Corretto: a volte mancava il pulsante per spegnere la sveglia.
 

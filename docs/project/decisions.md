@@ -115,6 +115,12 @@ say so.
   gesture (before: the page shrank and faded).
 - **25.12.2026:** https:// stands fixed before the address of a webhook, so nobody types it; a pasted
   one may bring it along. It is never http://: webhooks stay HTTPS only (decision of 15.12.2026).
+- **25.12.2026:** The built-in Wakora tone is new and replaces the old one, also for alarms that use it
+  already: 40 s that begin calmly, turn rhythmic, get drums and lead back to the beginning. It is
+  calculated by [`tools/tone.py`](../../tools/tone.py), which also says how to mix for a phone's
+  speaker. A new version is always checked for distortion on the phone at full volume, beat by beat.
+  The file holds the tone three times (4.8 MB), because Android's player pauses for about 0.1 s
+  whenever it repeats a file.
 - **25.12.2026:** Gentle Wake has a sound of its own, chosen like the alarm sound: a default in the
   settings and one per alarm. Without a choice it sounds like the alarm. If it cannot play, the
   sounds of the alarm follow, then the usual fallbacks.

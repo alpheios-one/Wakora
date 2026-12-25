@@ -1,8 +1,8 @@
 Novidades na versão 0.4.25:
-• Novo: escolha o som do despertar suave, também um arquivo próprio ou rádio.
-• Junto com o dispositivo Cast, o celular também pode tocar normalmente.
-• https:// já vem nos webhooks.
-• Predefinições podem ser editadas a partir do alarme; o Wakora pergunta antes de excluir uma em uso.
-• O aviso de webhooks sobrepostos também vem após mudanças nas configurações.
+• O toque Wakora integrado é novo: começa calmo e fica rítmico.
+• Despertar suave com som próprio, também arquivo ou rádio.
+• O celular pode tocar normalmente junto com o dispositivo Cast.
+• Edite predefinições no alarme; o Wakora pergunta antes de excluir uma em uso.
+• Webhooks: https:// já está lá; aviso de sobreposição também após mudanças nas configurações.
 • Transições mais suaves.
 • Corrigido: às vezes faltava o botão para encerrar o alarme.

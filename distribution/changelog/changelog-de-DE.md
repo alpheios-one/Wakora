@@ -1,9 +1,9 @@
 ## 0.4.25 | 2026-12-25
-- Neu: Klang fürs sanfte Erwachen wählbar, auch eigene Datei oder Radio.
-- Neben dem Cast-Gerät kann das Handy auch normal mitklingeln.
-- https:// steht bei Webhooks schon da.
-- Presets lassen sich aus dem Wecker heraus bearbeiten; vor dem Löschen eines verwendeten fragt Wakora.
-- Der Hinweis auf sich überschneidende Webhooks kommt auch nach Änderungen in den Einstellungen.
+- Der eingebaute Wakora-Ton ist neu: beginnt ruhig, wird rhythmisch.
+- Sanftes Erwachen mit eigenem Klang, auch Datei oder Radio.
+- Das Handy kann neben dem Cast-Gerät normal mitklingeln.
+- Presets aus dem Wecker heraus bearbeiten; Rückfrage vor dem Löschen verwendeter.
+- Webhooks: https:// steht schon da; Hinweis auf Überschneidungen auch nach Änderungen in den Einstellungen.
 - Weichere Seitenübergänge.
 - Behoben: Selten fehlte beim Klingeln der Knopf zum Beenden.
 
