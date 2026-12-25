@@ -2,6 +2,7 @@ package app.wakora.ui
 
 import android.widget.Toast
 import android.Manifest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import app.wakora.ui.components.rememberEdgeHaptics
 import app.wakora.ui.components.impulse
@@ -38,6 +39,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -117,17 +119,22 @@ fun MainScreen(
   // Nothing is shown until it is known which page to open on, so no other page flashes up first.
   val startPage by vm.startPage.collectAsStateWithLifecycle()
   val initialPage = startPage ?: return
-  val pages = settings.shownPages
-  val pagerState = rememberPagerState(initialPage = pages.indexOf(initialPage).coerceAtLeast(0)) { pages.size }
+  // Nor until the alarms are known: they decide whether there is a page of pinned ones.
+  val allAlarms = alarms ?: return
+  /** Alarms just deleted; their cards show "deleted, undo" in place for a few seconds. */
+  val recentlyDeleted = remember { mutableStateListOf<Alarm>() }
+  val tabs = mainTabs(settings.shownPages, hasPinned = allAlarms.any { it.pinned } || recentlyDeleted.any { it.pinned })
+  val currentTabs by rememberUpdatedState(tabs)
+  val pagerState = rememberPagerState(initialPage = tabs.indexOf(MainTab.of(initialPage)).coerceAtLeast(0)) { tabs.size }
   // A page asked for from outside (the widget opens the alarm page).
   LaunchedEffect(pageRequest) {
     val page = pageRequest?.first ?: return@LaunchedEffect
-    pagerState.scrollToPage(pages.indexOf(page).coerceAtLeast(0))
+    pagerState.scrollToPage(currentTabs.indexOf(MainTab.of(page)).coerceAtLeast(0))
   }
   // Remember the page shown, for the next start.
   LaunchedEffect(pagerState) {
-    snapshotFlow { pagerState.settledPage }.drop(1).collect { index ->
-      vm.updateSettings { it.copy(lastPage = pages[index]) }
+    snapshotFlow { currentTabs.getOrNull(pagerState.settledPage)?.page }.distinctUntilChanged().drop(1).collect { page ->
+      if (page != null) vm.updateSettings { it.copy(lastPage = page) }
     }
   }
   val scope = rememberCoroutineScope()
@@ -159,7 +166,7 @@ fun MainScreen(
       failing = failing,
       onFix = {
         showReliability = false
-        onSettings(pages[pagerState.currentPage])
+        onSettings(tabs[pagerState.currentPage.coerceIn(0, tabs.lastIndex)].page)
       },
       onLater = { showReliability = false },
     )
@@ -198,8 +205,16 @@ fun MainScreen(
   val tour by vm.tour.collectAsStateWithLifecycle()
   val tourTargets = rememberTourTargets()
 
-  /** Alarms just deleted; their cards show "deleted, undo" in place for a few seconds. */
-  val recentlyDeleted = remember { mutableStateListOf<Alarm>() }
+  // Pinned or released while open: the main screen follows the alarm to its new page, so it closes there.
+  val openPinned = openAlarm?.let { id -> allAlarms.firstOrNull { it.id == id }?.pinned }
+  var shownPinned by remember(openAlarm) { mutableStateOf(openPinned) }
+  LaunchedEffect(openPinned, tabs) {
+    if (openPinned == null || openPinned == shownPinned) return@LaunchedEffect
+    val before = shownPinned
+    shownPinned = openPinned
+    if (before != null) tabs.indexOf(if (openPinned) MainTab.PINNED else MainTab.ALARM).takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) }
+  }
+
   LaunchedEffect(Unit) {
     vm.events.collect { event ->
       when (event) {
@@ -212,11 +227,11 @@ fun MainScreen(
   val edgeHaptics = rememberEdgeHaptics()
   // A small impulse whenever another page comes in.
   LaunchedEffect(pagerState) {
-    snapshotFlow { pagerState.currentPage }.drop(1).collect { view.impulse() }
+    snapshotFlow { currentTabs.getOrNull(pagerState.currentPage) }.distinctUntilChanged().drop(1).collect { view.impulse() }
   }
 
   fun themeFor(page: Page) = GradientThemes.resolve(settings.pageThemes[page], settings.customTheme)
-  fun themeOf(i: Int) = themeFor(pages[i])
+  fun themeOf(i: Int) = themeFor(tabs[i].page)
   // Swipe position, read only in draw and layer phases (changes every frame while swiping).
   val position = { pagerState.currentPage + pagerState.currentPageOffsetFraction }
 
@@ -224,22 +239,22 @@ fun MainScreen(
     // Background blends between the themes of the two pages being swiped between.
     AuroraBackground(colors = {
       val p = position()
-      val from = p.toInt().coerceIn(0, pages.lastIndex)
-      blend(themeOf(from), themeOf((from + 1).coerceAtMost(pages.lastIndex)), p - from)
+      val from = p.toInt().coerceIn(0, tabs.lastIndex)
+      blend(themeOf(from), themeOf((from + 1).coerceAtMost(tabs.lastIndex)), (p - from).coerceIn(0f, 1f))
     })
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
       // Page indicator icons (the current one is bright); settings at the right of the same row,
       // reached by tapping only, not by swiping.
       Box(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Row(Modifier.align(Alignment.Center)) {
-          pages.forEachIndexed { i, page ->
+          tabs.forEachIndexed { i, tab ->
             IconButton(
               onClick = { scope.launch { pagerState.animateScrollToPage(i) } },
-              modifier = if (page == Page.ALARM) Modifier.tourTarget(TourTarget.ALARM_PAGE, tourTargets) else Modifier,
+              modifier = if (tab == MainTab.ALARM) Modifier.tourTarget(TourTarget.ALARM_PAGE, tourTargets) else Modifier,
             ) {
               Image(
-                painterResource(pageIcon(page)),
-                stringResource(pageTitle(page)),
+                painterResource(if (tab == MainTab.PINNED) R.drawable.ic_pin else pageIcon(tab.page)),
+                stringResource(if (tab == MainTab.PINNED) R.string.page_pinned else pageTitle(tab.page)),
                 Modifier.size(24.dp).graphicsLayer { alpha = 1f - 0.7f * abs(position() - i).coerceAtMost(1f) },
               )
             }
@@ -248,7 +263,7 @@ fun MainScreen(
         IconButton(
           onClick = {
             vm.tourDone(TourStep.SETTINGS)
-            onSettings(pages[pagerState.currentPage])
+            onSettings(tabs[pagerState.currentPage.coerceIn(0, tabs.lastIndex)].page)
           },
           modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).tourTarget(TourTarget.SETTINGS, tourTargets),
         ) {
@@ -262,17 +277,18 @@ fun MainScreen(
       val overlap by vm.overlap.collectAsStateWithLifecycle()
       overlap?.let { WebhookOverlapBanner(it, onClose = vm::dismissOverlap) }
       // As long as something could keep alarms from ringing, on every page.
-      ReliabilityBanner(lostAlarms = lostAlarms, onOpen = { onSettings(pages[pagerState.currentPage]) })
+      ReliabilityBanner(lostAlarms = lostAlarms, onOpen = { onSettings(tabs[pagerState.currentPage.coerceIn(0, tabs.lastIndex)].page) })
       // Pages and the lists in them bump when they cannot go further.
-      HorizontalPager(pagerState, Modifier.weight(1f).nestedScroll(edgeHaptics)) { index ->
-        when (pages[index]) {
-          Page.ALARM -> AlarmListPage(
-            alarms.orEmpty(),
-            tourTargets = tourTargets,
+      // Keyed, so the page in view stays when the one of the pinned alarms comes or goes beside it.
+      HorizontalPager(pagerState, Modifier.weight(1f).nestedScroll(edgeHaptics), key = { tabs.getOrNull(it)?.name ?: it }) { index ->
+        when (val tab = tabs.getOrNull(index) ?: return@HorizontalPager) {
+          MainTab.PINNED, MainTab.ALARM -> AlarmListPage(
+            allAlarms.filter { it.pinned == (tab == MainTab.PINNED) },
+            tourTargets = tourTargets.takeIf { tab == MainTab.ALARM },
             onToggle = { a, on -> vm.setEnabled(a.id, on) },
-            onAdd = { editTimeOf = NEW_ALARM },
+            onAdd = if (tab == MainTab.ALARM) { { editTimeOf = NEW_ALARM } } else null,
             onDelete = { vm.delete(it.id) },
-            deleted = recentlyDeleted,
+            deleted = recentlyDeleted.filter { it.pinned == (tab == MainTab.PINNED) },
             onUndo = { a ->
               recentlyDeleted.remove(a)
               vm.undoDelete(a)
@@ -285,9 +301,9 @@ fun MainScreen(
             // Pinned or released while open: the alarm closes into the card's new place.
             onMoved = { a, bounds -> if (a.id == openAlarm && zoomFrom != null) zoomFrom = bounds },
           )
-          Page.CLOCK -> ClockPage(settings.clockStyle, settings.showSeconds, nextAlarm, onLongPress = { showClockStyles = true })
-          Page.STOPWATCH -> StopwatchPage(stopwatch, stopwatchVm::toggle, stopwatchVm::lap, stopwatchVm::reset)
-          Page.TIMER -> TimerPage(timer, timerVm::setDuration, timerVm::adjust, timerVm::toggle, timerVm::reset)
+          MainTab.CLOCK -> ClockPage(settings.clockStyle, settings.showSeconds, nextAlarm, onLongPress = { showClockStyles = true })
+          MainTab.STOPWATCH -> StopwatchPage(stopwatch, stopwatchVm::toggle, stopwatchVm::lap, stopwatchVm::reset)
+          MainTab.TIMER -> TimerPage(timer, timerVm::setDuration, timerVm::adjust, timerVm::toggle, timerVm::reset)
         }
       }
     }
@@ -303,9 +319,9 @@ fun MainScreen(
   // The tour moves on when the user does what a step says.
   if (tour != null) {
     val alarmCount = alarms.orEmpty().size
-    val onAlarmPage = pages.getOrNull(pagerState.currentPage) == Page.ALARM
+    val onAlarmPage = tabs.getOrNull(pagerState.currentPage) == MainTab.ALARM
     // Without the alarm page there is nothing to show.
-    LaunchedEffect(Page.ALARM in pages) { if (Page.ALARM !in pages) vm.endTour() }
+    LaunchedEffect(MainTab.ALARM in tabs) { if (MainTab.ALARM !in tabs) vm.endTour() }
     LaunchedEffect(tour, onAlarmPage) { if (onAlarmPage) vm.tourDone(TourStep.ALARM_PAGE) }
     // An alarm added: the next step opens it.
     var countAtStep by remember(tour) { mutableStateOf(alarmCount) }

@@ -71,9 +71,9 @@
     <string name="delete_alarm">Supprimer l\'alarme</string>
     <string name="set_time">Régler l\'heure</string>
     <string name="open_alarm_settings">Ouvrir les réglages de l\'alarme</string>
-    <string name="pin_alarm">Épingler l\'alarme en haut</string>
+    <string name="pin_alarm">Épingler l\'alarme</string>
     <string name="unpin_alarm">Désépingler l\'alarme</string>
-    <string name="alarm_pinned">Épinglée</string>
+    <string name="page_pinned">Alarmes épinglées</string>
     <string name="alarm_deleted">Alarme supprimée</string>
     <string name="duplicate_alarm">Dupliquer l\'alarme</string>
     <string name="alarm_duplicated">Copie créée, désactivée pour l\'instant</string>

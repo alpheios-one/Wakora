@@ -68,9 +68,9 @@
     <string name="delete_alarm">Wecker löschen</string>
     <string name="set_time">Zeit stellen</string>
     <string name="open_alarm_settings">Wecker-Einstellungen öffnen</string>
-    <string name="pin_alarm">Wecker oben anpinnen</string>
+    <string name="pin_alarm">Wecker anpinnen</string>
     <string name="unpin_alarm">Wecker nicht mehr anpinnen</string>
-    <string name="alarm_pinned">Angepinnt</string>
+    <string name="page_pinned">Angepinnte Wecker</string>
     <string name="alarm_deleted">Wecker gelöscht</string>
     <string name="duplicate_alarm">Wecker duplizieren</string>
     <string name="alarm_duplicated">Kopie erstellt, noch ausgeschaltet</string>

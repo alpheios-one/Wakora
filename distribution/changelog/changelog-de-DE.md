@@ -1,5 +1,5 @@
 ## 0.4.24 | 2026-12-25
-- Wecker anpinnen: Tippe im geöffneten Wecker oben auf die Stecknadel, und er bleibt zuoberst auf der Weckerseite stehen, während die anderen darunter scrollen.
+- Wecker anpinnen: Tippe im geöffneten Wecker oben auf die Stecknadel, und er kommt auf eine eigene Seite links neben den Weckern.
 - Die Schlummerdauer hat jetzt einen Standard in den Einstellungen; jeder Wecker folgt ihm oder hat eine eigene.
 - Automations-Presets: Speichere Webhooks eines Weckers als Preset oder lege es in den Einstellungen an und schalte es in jedem Wecker ein. Webhooks sind unbegrenzt, ein Dienst legt ihre Methode fest.
 

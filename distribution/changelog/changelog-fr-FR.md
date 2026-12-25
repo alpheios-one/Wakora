@@ -1,5 +1,5 @@
 ## 0.4.24 | 2026-12-25
-- Épingler un réveil : touche la punaise en haut du réveil ouvert, et il reste fixé en haut de la page des réveils pendant que les autres défilent en dessous.
+- Épingler un réveil : touche la punaise en haut du réveil ouvert, et il passe sur sa propre page, à gauche des réveils.
 - La durée de répétition a maintenant une valeur par défaut dans les réglages ; chaque réveil la suit ou a la sienne.
 - Préréglages : enregistre les webhooks d'un réveil comme préréglage et active-le dans d'autres. Leur nombre est illimité et un service fixe leur méthode.
 

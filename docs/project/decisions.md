@@ -24,6 +24,21 @@ say so.
 
 ## How the app behaves
 
+- **25.12.2026:** Automation presets are linked, not copied: an alarm refers to a preset
+  (`Alarm.presetIds`), and a change in the settings applies to every alarm using it. When a preset is
+  deleted, or missing after a restore, its webhooks become the alarm's own, so none stops firing.
+  Existing webhooks are not turned into presets by themselves; "Save as preset" in the alarm does it.
+- **25.12.2026:** A webhook of a preset that does the same as one the alarm holds itself (whatever
+  their names) fires only once, so a preset can be switched on before the alarm's own are removed.
+- **25.12.2026:** No limit on webhooks per alarm (was 6). The phone plans one system alarm per minute
+  before the ring at which webhooks fire, at most 31 per alarm, instead of one per webhook. The
+  request codes of rings stay as they were, so alarms planned before the update are found again.
+- **25.12.2026:** The HTTP method belongs to the webhook service and holds for all its webhooks. On
+  the update a service takes over the method its webhooks share; if they differ, each keeps its own
+  until a method is chosen for the service. Webhooks with an own address keep their own method.
+- **25.12.2026:** Snooze duration like the ring duration: a default in the settings, own value per
+  alarm. Alarms with the former fixed value of 10 minutes follow the default after the update; other
+  values stay as own ones. Snoozing cannot be switched off.
 - **23.12.2026:** Webhook overlap: only a hint at the top; Wakora changes nothing by itself. An
   alarm without a ring limit counts 60 minutes, and the hint says so.
 - **23.12.2026:** The development interface and the week-long event log include webhook
@@ -83,6 +98,11 @@ say so.
 
 ## Screens
 
+- **25.12.2026:** Pinned alarms have a page of their own directly left of the alarm page, built from
+  the bottom like that one and sorted by time. It is there only while an alarm is pinned, and has no
+  place of its own in the page settings. The pin sits in the header of the opened alarm; pinning or
+  releasing it takes the main screen to the alarm's new page. A copy of a pinned alarm is not pinned.
+  (Replaces the first idea of a fixed area at the top of the alarm page.)
 - **22.12.2026:** Settings as an overview of five tiles: display & use (pages, widget, look,
   use), waking (sounds, duration, cast devices, webhooks), backup, reliability, about. Large pages
   have section headings.

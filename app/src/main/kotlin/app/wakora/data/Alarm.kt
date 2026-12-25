@@ -104,7 +104,7 @@ data class Alarm(
   val snoozedUntil: Long? = null,
   /** Wall-clock millis of a ring that was dismissed early and must not ring after all; see [app.wakora.alarm.EarlyDismiss]. */
   val skippedRingAt: Long? = null,
-  /** Stays fixed at the top of the alarm page while the other alarms scroll below. */
+  /** Shown on the page of the pinned alarms, left of the alarm page, instead of on that. */
   val pinned: Boolean = false,
 ) {
   init {

@@ -1,5 +1,5 @@
 ## 0.4.24 | 2026-12-25
-- Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y se quedará arriba en la página de alarmas, mientras las demás se desplazan debajo.
+- Fija una alarma: toca la chincheta en la parte superior de la alarma abierta y pasará a una página propia, a la izquierda de las alarmas.
 - La duración de la posposición tiene ahora un valor predeterminado en los ajustes; cada alarma lo sigue o tiene el suyo.
 - Preajustes: guarda los webhooks de una alarma como preajuste y actívalo en otras. Su número es ilimitado y un servicio fija su método.
 

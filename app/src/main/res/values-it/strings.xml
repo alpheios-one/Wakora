@@ -70,9 +70,9 @@
     <string name="delete_alarm">Elimina sveglia</string>
     <string name="set_time">Imposta l\'ora</string>
     <string name="open_alarm_settings">Apri le impostazioni della sveglia</string>
-    <string name="pin_alarm">Fissa la sveglia in alto</string>
+    <string name="pin_alarm">Fissa la sveglia</string>
     <string name="unpin_alarm">Non fissare più la sveglia</string>
-    <string name="alarm_pinned">Fissata</string>
+    <string name="page_pinned">Sveglie fissate</string>
     <string name="alarm_deleted">Sveglia eliminata</string>
     <string name="duplicate_alarm">Duplica sveglia</string>
     <string name="alarm_duplicated">Copia creata, per ora disattivata</string>
