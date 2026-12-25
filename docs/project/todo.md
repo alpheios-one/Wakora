@@ -8,6 +8,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 - **Waiting for Google's review:** nothing
 - **In progress:** 0.4.25 (sound for Gentle Wake, phone rings along normally, presets edited from the
   alarm, https:// given, overlap hint after changes in the settings, smoother transitions)
+  Device test passed on the phone; ringing along normally while a cast device really plays was not
+  tried (no device around), the maintainer accepts that. Watch it at the next ring on the Nest Hub.
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
   application is around 04.01.2027.
 
