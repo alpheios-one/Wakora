@@ -1,5 +1,6 @@
 ## 0.4.28 | 2026-12-26
 - Une alarme sans libellé s'appelle désormais « Alarme » au lieu de « Wakora » quand elle sonne ou est reportée, aussi sur l'appareil Cast.
+- Le minuteur s'appelle simplement « Minuteur » quand il sonne, et un minuteur manqué n'est plus signalé comme une alarme.
 
 ## 0.4.27 | 2026-12-26
 - Des symboles sur les alarmes montrent ce qui est réglé : réveil en douceur, défi de réveil, appareil Cast, webhooks et son propre.

@@ -147,7 +147,7 @@ class AlarmRingService : Service() {
     loadJob = scope.launch {
       val alarm = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) {
         val now = java.time.LocalTime.now()
-        Alarm(id = alarmId, hour = now.hour, minute = now.minute, label = getString(R.string.timer_done))
+        Alarm(id = alarmId, hour = now.hour, minute = now.minute, label = getString(R.string.page_timer))
       } else {
         wakora.repository.get(alarmId) ?: Alarm(id = alarmId, hour = 0, minute = 0)
       }
@@ -649,7 +649,7 @@ class AlarmRingService : Service() {
   private fun onTimeout(alarm: Alarm) {
     EventLog.w(TAG, "Alarm ${alarm.id} missed: rang $ringLimitMinutes min without an answer")
     fireAutomations(alarm, AutomationTrigger.MISSED)
-    val text = getString(R.string.alarm_missed, "%02d:%02d".format(alarm.hour, alarm.minute))
+    val text = getString(if (alarm.id == AlarmScheduler.TIMER_ALARM_ID) R.string.timer_missed else R.string.alarm_missed, "%02d:%02d".format(alarm.hour, alarm.minute))
     getSystemService(NotificationManager::class.java).notify(
       Notifications.ID_MISSED,
       NotificationCompat.Builder(this, Notifications.CHANNEL_INFO)
@@ -726,7 +726,7 @@ class AlarmRingService : Service() {
   private fun placeholderNotification(alarmId: Int, mode: Mode): Notification =
     NotificationCompat.Builder(this, if (mode == Mode.RING) Notifications.CHANNEL_ALARM else Notifications.CHANNEL_GENTLE_WAKE)
       .setSmallIcon(R.drawable.ic_stat_alarm)
-      .setContentTitle(getString(if (alarmId == AlarmScheduler.TIMER_ALARM_ID) R.string.timer_done else R.string.alarm_unnamed))
+      .setContentTitle(getString(if (alarmId == AlarmScheduler.TIMER_ALARM_ID) R.string.page_timer else R.string.alarm_unnamed))
       .build()
 
   private fun buildNotification(alarm: Alarm, mode: Mode): Notification {

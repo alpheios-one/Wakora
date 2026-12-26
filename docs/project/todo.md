@@ -39,7 +39,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 ## Done
 
 - **26.12.2026, for 0.4.28:** an alarm without a label is called "Alarm" in the user's language, no longer
-  "Wakora", while it rings, on the cast device and while snoozing. Not yet tested on the device.
+  "Wakora", while it rings, on the cast device and while snoozing. The timer is called "Timer", also when
+  missed. Not yet tested on the device.
 - **26.12.2026, for 0.4.27:** symbols on the alarm cards for what is set up, hands of the dial like an
   ordinary clock. Both checked on the phone by the maintainer.
 - **25.12.2026, for 0.4.26:** each group of the settings in one frame with its title, long explanations

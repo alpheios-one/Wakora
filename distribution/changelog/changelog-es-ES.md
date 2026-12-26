@@ -1,5 +1,6 @@
 ## 0.4.28 | 2026-12-26
 - Una alarma sin etiqueta se llama ahora «Alarma» en lugar de «Wakora» al sonar y al posponerla, también en el dispositivo Cast.
+- El temporizador se llama simplemente «Temporizador» al sonar, y uno perdido ya no se muestra como alarma.
 
 ## 0.4.27 | 2026-12-26
 - Los símbolos en las alarmas muestran lo que está configurado: despertar suave, reto para despertar, dispositivo Cast, webhooks y sonido propio.

@@ -1,2 +1,3 @@
 Nouveau dans la version 0.4.28 :
 • Une alarme sans libellé s'appelle désormais « Alarme » au lieu de « Wakora » quand elle sonne ou est reportée, aussi sur l'appareil Cast.
+• Le minuteur s'appelle simplement « Minuteur » quand il sonne, et un minuteur manqué n'est plus signalé comme une alarme.

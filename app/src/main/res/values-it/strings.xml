@@ -12,7 +12,7 @@
     <string name="early_dismiss_text">«Spegni» annulla la sveglia</string>
     <string name="early_dismiss_cast_text">Pausa o Stop annulla la sveglia</string>
     <string name="automation_running">Automazione della sveglia in corso</string>
-    <string name="timer_done">Timer terminato</string>
+    <string name="timer_missed">Timer perso alle %1$s</string>
 
     <!-- Common actions -->
     <string name="snooze">Posticipa</string>
