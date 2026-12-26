@@ -188,16 +188,17 @@ private fun DrawScope.drawDial(minutes: Int, active: DialRing?, textMeasurer: Te
     drawText(label, topLeft = Offset(p.x - label.size.width / 2f, p.y - label.size.height / 2f))
   }
 
-  // Hands reach into their own ring; the one being moved in full white.
+  // As on an ordinary clock: a short, thick hour hand and a long, thin minute hand, although the hours
+  // are set in the outer ring and the minutes in the inner one. The one being moved is in full white.
   val hourAngle = (minutes / 60f % 12f) * 30f
   val minuteAngle = minutes % 60 * 6f
   drawLine(
     Color.White.copy(alpha = if (active == DialRing.MINUTES) 0.6f else 1f),
-    c, at(hourAngle, hourRadius - 16.dp.toPx()), 6.dp.toPx(), StrokeCap.Round,
+    c, at(hourAngle, inner - 30.dp.toPx()), 6.dp.toPx(), StrokeCap.Round,
   )
   drawLine(
     Color.White.copy(alpha = if (active == DialRing.HOURS) 0.6f else 1f),
-    c, at(minuteAngle, inner - 30.dp.toPx()), 3.dp.toPx(), StrokeCap.Round,
+    c, at(minuteAngle, hourRadius - 16.dp.toPx()), 3.dp.toPx(), StrokeCap.Round,
   )
   drawCircle(Color.White, 5.dp.toPx(), c)
 }
