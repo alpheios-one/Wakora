@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.wakora.R
+import app.wakora.data.AlarmFeature
+import app.wakora.ui.components.FeatureTitle
 import androidx.compose.foundation.layout.FlowRow
 import app.wakora.data.AutomationTrigger
 import app.wakora.alarm.EarlyDismiss
@@ -256,7 +258,7 @@ fun AlarmSettingsPanel(
 
     Section {
       var gentleWakeInfo by rememberSaveable { mutableStateOf(false) }
-      SettingRow(stringResource(R.string.gentle_wake), stringResource(R.string.gentle_wake_summary)) {
+      SettingRow(stringResource(R.string.gentle_wake), stringResource(R.string.gentle_wake_summary), AlarmFeature.GENTLE_WAKE) {
         InfoButton(stringResource(R.string.gentle_wake), gentleWakeInfo) { gentleWakeInfo = it }
         Switch(draft.gentleWake, { view.impulse(); draft = draft.copy(gentleWake = it) })
       }
@@ -265,12 +267,13 @@ fun AlarmSettingsPanel(
         SettingRow(stringResource(R.string.gentle_wake_sound), gentleWakeTitle, onClick = { showGentleWakeSounds = true })
         if (!gentleWakeAvailable) Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
       }
-      SettingRow(stringResource(R.string.challenge), stringResource(challengeNames.getValue(draft.challenge)), onClick = { showChallenges = true })
-      SettingRow(stringResource(R.string.sound), soundTitle, onClick = { showSounds = true })
+      SettingRow(stringResource(R.string.challenge), stringResource(challengeNames.getValue(draft.challenge)), AlarmFeature.CHALLENGE, onClick = { showChallenges = true })
+      SettingRow(stringResource(R.string.sound), soundTitle, AlarmFeature.OWN_SOUND, onClick = { showSounds = true })
       if (!soundAvailable) Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
       SettingRow(
         stringResource(R.string.cast_target),
         draft.castDeviceId?.let { draft.castDeviceName.ifBlank { stringResource(R.string.cast_device) } } ?: stringResource(R.string.cast_this_phone),
+        AlarmFeature.CAST,
         onClick = { showCast = true },
       )
       if (draft.castDeviceId != null) {
@@ -323,7 +326,7 @@ fun AlarmSettingsPanel(
       )
     }
 
-    Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary)) {
+    Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary), feature = AlarmFeature.WEBHOOKS) {
       if (automationPresets.isNotEmpty()) {
         PresetChooser(automationPresets, draft.presetIds, onChange = { draft = draft.copy(presetIds = it) }, onEdit = if (onSavePreset != null) ({ editPreset = it }) else null)
         // A preset alone cannot tell whether the alarm has a window to end it early; here it shows.
@@ -584,7 +587,7 @@ private fun AlarmDatePicker(date: LocalDate?, onPick: (LocalDate) -> Unit, onDis
 }
 
 @Composable
-private fun Section(title: String? = null, subtitle: String? = null, content: @Composable () -> Unit) {
+private fun Section(title: String? = null, subtitle: String? = null, feature: AlarmFeature? = null, content: @Composable () -> Unit) {
   Column(
     Modifier
       .padding(top = 16.dp)
@@ -593,14 +596,14 @@ private fun Section(title: String? = null, subtitle: String? = null, content: @C
       .background(Color.Black.copy(alpha = 0.18f))
       .padding(16.dp)
   ) {
-    if (title != null) Text(title, color = Color.White, fontSize = 18.sp)
+    if (title != null) FeatureTitle(title, feature, fontSize = 18.sp)
     if (subtitle != null) Text(subtitle, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
     content()
   }
 }
 
 @Composable
-private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
+private fun SettingRow(title: String, value: String?, feature: AlarmFeature? = null, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
   Row(
     Modifier
       .fillMaxWidth()
@@ -609,7 +612,7 @@ private fun SettingRow(title: String, value: String?, onClick: (() -> Unit)? = n
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(Modifier.weight(1f)) {
-      Text(title, color = Color.White, fontSize = 16.sp)
+      FeatureTitle(title, feature)
       if (value != null) Text(value, color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
     }
     trailing()

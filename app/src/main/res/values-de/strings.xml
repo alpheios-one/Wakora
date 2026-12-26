@@ -492,4 +492,5 @@
     <string name="settings_display_intro">Welche Seiten es gibt, das Widget, wie die App aussieht und sich bedienen lässt.</string>
     <string name="settings_wake_intro">Wie Wecker klingeln: Klang, Lautstärke, Dauer, Cast-Geräte und Webhooks.</string>
     <string name="settings_cast_section_summary">Wenn ein Wecker auf einem Cast-Gerät wie einem Nest Hub spielt.</string>
+    <string name="alarm_own_sound">Eigener Klang</string>
 </resources>
