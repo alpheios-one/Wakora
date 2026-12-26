@@ -2,9 +2,9 @@
 
 Updated with every decision, merge and approval by Google. Dates are given as DD.MM.YYYY.
 
-## Versions (as of 25.12.2026)
+## Versions (as of 26.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.26 (version code 139), approved on 25.12.2026
+- **Live in the closed test "Alpha":** 0.4.27 (version code 144), approved on 26.12.2026
 - **Waiting for Google's review:** nothing
 - **To watch:** the new built-in tone (an MP3 file now, before: WAV) has not been cast yet, and the phone
   ringing along as usual was not tried while a cast device really plays: listen to both on the Nest Hub.
@@ -39,7 +39,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 ## Done
 
 - **26.12.2026, for 0.4.27:** symbols on the alarm cards for what is set up, hands of the dial like an
-  ordinary clock.
+  ordinary clock. Both checked on the phone by the maintainer.
 - **25.12.2026, for 0.4.26:** each group of the settings in one frame with its title, long explanations
   fold out below a question mark, arrows on rows that open something; fixed moving the same page twice
   in a row. Checked on the phone; the folding out was tried by the maintainer.
