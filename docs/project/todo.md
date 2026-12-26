@@ -4,7 +4,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Versions (as of 26.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.27 (version code 144), approved on 26.12.2026
+- **Live in the closed test "Alpha":** 0.4.28 (version code 147), approved on 26.12.2026
 - **Waiting for Google's review:** nothing
 - **To watch:** the new built-in tone (an MP3 file now, before: WAV) has not been cast yet, and the phone
   ringing along as usual was not tried while a cast device really plays: listen to both on the Nest Hub.
@@ -40,7 +40,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 - **26.12.2026, for 0.4.28:** an alarm without a label is called "Alarm" in the user's language, no longer
   "Wakora", while it rings, on the cast device and while snoozing. The timer is called "Timer", also when
-  missed. Not yet tested on the device.
+  missed. Checked on the phone by the maintainer.
 - **26.12.2026, for 0.4.27:** symbols on the alarm cards for what is set up, hands of the dial like an
   ordinary clock. Both checked on the phone by the maintainer.
 - **25.12.2026, for 0.4.26:** each group of the settings in one frame with its title, long explanations
