@@ -8,6 +8,7 @@ import app.wakora.ui.components.DeleteColor
 import app.wakora.ui.components.holdToDelete
 
 import android.text.format.DateFormat
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.Rect
@@ -47,7 +48,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -218,7 +218,7 @@ private fun AlarmCard(
           ) else Modifier
         )
     ) {
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    CardHeader(Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 10.dp)) {
       Row(
         Modifier.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.Bottom,
@@ -226,7 +226,7 @@ private fun AlarmCard(
         Text(time, color = Color.White.copy(alpha = alpha), fontSize = 48.sp, fontWeight = FontWeight.Thin)
         if (suffix != null) Text(suffix, color = Color.White.copy(alpha = alpha), fontSize = 16.sp, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
       }
-      FeatureSymbols(alarm, features, alpha, Modifier.weight(1f).padding(end = 14.dp))
+      FeatureSymbols(alarm, features, alpha)
       Switch(
         checked = alarm.enabled,
         onCheckedChange = {
@@ -258,14 +258,36 @@ private fun AlarmCard(
   }
 }
 
-/** A symbol for each of the [features] of [alarm], beside the switch; a second row where one is too narrow. */
+/**
+ * Top of an alarm card with exactly three children: the time, the symbols and the switch. The symbols
+ * stand beside the switch; where that is too narrow (12-hour time, large font), in a line of their own below the time.
+ */
 @Composable
-private fun FeatureSymbols(alarm: Alarm, features: List<AlarmFeature>, alpha: Float, modifier: Modifier = Modifier) {
-  FlowRow(
-    modifier,
-    horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.End),
-    verticalArrangement = Arrangement.spacedBy(6.dp),
-  ) {
+private fun CardHeader(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+  Layout(content, modifier) { measurables, constraints ->
+    val loose = constraints.copy(minWidth = 0, minHeight = 0)
+    val width = constraints.maxWidth
+    val switch = measurables[2].measure(loose)
+    val time = measurables[0].measure(loose.copy(maxWidth = (width - switch.width).coerceAtLeast(0)))
+    val symbols = measurables[1].measure(loose)
+    val gap = 14.dp.roundToPx()
+    val beside = symbols.width == 0 || time.width + symbols.width + gap + switch.width <= width
+    val line = maxOf(time.height, switch.height)
+    val below = 4.dp.roundToPx()
+    layout(width, if (beside) line else line + symbols.height + 2 * below) {
+      time.placeRelative(0, (line - time.height) / 2)
+      switch.placeRelative(width - switch.width, (line - switch.height) / 2)
+      if (beside) symbols.placeRelative(width - switch.width - gap - symbols.width, (line - symbols.height) / 2)
+      // In line with the time, which has the same space before it.
+      else symbols.placeRelative(8.dp.roundToPx(), line + below)
+    }
+  }
+}
+
+/** A symbol for each of the [features] of [alarm], in one row; see [CardHeader]. */
+@Composable
+private fun FeatureSymbols(alarm: Alarm, features: List<AlarmFeature>, alpha: Float) {
+  Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
     features.forEach { feature ->
       val name = when (feature) {
         AlarmFeature.GENTLE_WAKE -> stringResource(R.string.gentle_wake)
