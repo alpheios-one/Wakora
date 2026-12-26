@@ -1,3 +1,6 @@
+## 0.4.28 | 2026-12-26
+- Um alarme sem nome agora se chama "Alarme" em vez de "Wakora" ao tocar e na soneca, também no dispositivo Cast.
+
 ## 0.4.27 | 2026-12-26
 - Símbolos nos alarmes mostram o que está configurado: despertar suave, desafio para acordar, dispositivo Cast, webhooks e som próprio.
 - O mostrador para ajustar a hora é como um relógio normal: ponteiro das horas curto, ponteiro dos minutos longo.

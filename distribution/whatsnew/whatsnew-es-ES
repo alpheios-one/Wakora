@@ -1,3 +1,2 @@
-Novedades de la versión 0.4.27:
-• Los símbolos en las alarmas muestran lo que está configurado: despertar suave, reto para despertar, dispositivo Cast, webhooks y sonido propio.
-• La esfera para ajustar la hora es como la de un reloj normal: aguja de las horas corta, minutero largo.
+Novedades de la versión 0.4.28:
+• Una alarma sin etiqueta se llama ahora «Alarma» en lugar de «Wakora» al sonar y al posponerla, también en el dispositivo Cast.

@@ -142,7 +142,7 @@ class AlarmRingService : Service() {
       return START_NOT_STICKY
     }
     // Must call startForeground right away, before loading anything.
-    startForeground(if (current != null) buildNotification(current.alarm, current.mode) else placeholderNotification(mode))
+    startForeground(if (current != null) buildNotification(current.alarm, current.mode) else placeholderNotification(alarmId, mode))
     loadJob?.cancel()
     loadJob = scope.launch {
       val alarm = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) {
@@ -306,7 +306,7 @@ class AlarmRingService : Service() {
       context = this,
       deviceId = deviceId,
       source = source,
-      title = alarm.label.ifBlank { getString(R.string.app_name) },
+      title = alarm.label.ifBlank { getString(R.string.alarm_unnamed) },
       volume = alarm.castVolume / 100.0,
       crescendoSeconds = crescendoSeconds,
       rampStartedAt = ringStartedAt,
@@ -723,15 +723,15 @@ class AlarmRingService : Service() {
     vibrator = null
   }
 
-  private fun placeholderNotification(mode: Mode): Notification =
+  private fun placeholderNotification(alarmId: Int, mode: Mode): Notification =
     NotificationCompat.Builder(this, if (mode == Mode.RING) Notifications.CHANNEL_ALARM else Notifications.CHANNEL_GENTLE_WAKE)
       .setSmallIcon(R.drawable.ic_stat_alarm)
-      .setContentTitle(getString(R.string.app_name))
+      .setContentTitle(getString(if (alarmId == AlarmScheduler.TIMER_ALARM_ID) R.string.timer_done else R.string.alarm_unnamed))
       .build()
 
   private fun buildNotification(alarm: Alarm, mode: Mode): Notification {
     val time = "%02d:%02d".format(alarm.hour, alarm.minute)
-    val title = alarm.label.ifBlank { getString(R.string.app_name) }
+    val title = alarm.label.ifBlank { getString(R.string.alarm_unnamed) }
     val ringIntent = PendingIntent.getActivity(
       this, 0, Intent(this, RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

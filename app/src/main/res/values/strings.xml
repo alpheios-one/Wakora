@@ -5,6 +5,8 @@
     <string name="channel_alarm">Alarms</string>
     <string name="channel_gentle_wake">Gentle Wake</string>
     <string name="channel_info">Information</string>
+    <!-- Name of an alarm without a label, where it rings or snoozes -->
+    <string name="alarm_unnamed">Alarm</string>
     <string name="alarm_missed">Missed alarm at %1$s</string>
     <string name="gentle_wake_running">Gentle Wake until %1$s</string>
     <string name="gentle_wake_skip">Skip</string>

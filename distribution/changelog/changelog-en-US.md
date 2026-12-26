@@ -1,3 +1,6 @@
+## 0.4.28 | 2026-12-26
+- An alarm without a label is now called "Alarm" instead of "Wakora" when it rings or snoozes, also on the cast device.
+
 ## 0.4.27 | 2026-12-26
 - Symbols on the alarms show what is set up: Gentle Wake, wake-up challenge, cast device, webhooks and an own sound.
 - The dial for setting the time looks like an ordinary clock: short hour hand, long minute hand.

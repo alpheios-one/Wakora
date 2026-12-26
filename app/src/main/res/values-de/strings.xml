@@ -3,6 +3,7 @@
     <string name="channel_alarm">Wecker</string>
     <string name="channel_gentle_wake">Sanftes Erwachen</string>
     <string name="channel_info">Informationen</string>
+    <string name="alarm_unnamed">Wecker</string>
     <string name="alarm_missed">Verpasster Wecker um %1$s</string>
     <string name="gentle_wake_running">Sanftes Erwachen bis %1$s</string>
     <string name="gentle_wake_skip">Überspringen</string>
