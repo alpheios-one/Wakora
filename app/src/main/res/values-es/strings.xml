@@ -3,6 +3,7 @@
     <string name="channel_alarm">Alarmas</string>
     <string name="channel_gentle_wake">Despertar suave</string>
     <string name="channel_info">Información</string>
+    <string name="alarm_unnamed">Alarma</string>
     <string name="alarm_missed">Alarma perdida a las %1$s</string>
     <string name="gentle_wake_running">Despertar suave hasta las %1$s</string>
     <string name="gentle_wake_skip">Omitir</string>

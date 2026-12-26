@@ -35,7 +35,7 @@ class SnoozeNotifier(private val context: Context) {
     val notification = NotificationCompat.Builder(context, Notifications.CHANNEL_SNOOZE)
       .setSmallIcon(R.drawable.ic_stat_alarm)
       .setContentTitle(context.getString(R.string.snooze_until, time))
-      .setContentText(alarm.label.ifBlank { context.getString(R.string.app_name) })
+      .setContentText(alarm.label.ifBlank { context.getString(R.string.alarm_unnamed) })
       .setOngoing(true)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setCategory(NotificationCompat.CATEGORY_ALARM)

@@ -3,6 +3,7 @@
     <string name="channel_alarm">Sveglie</string>
     <string name="channel_gentle_wake">Risveglio dolce</string>
     <string name="channel_info">Informazioni</string>
+    <string name="alarm_unnamed">Sveglia</string>
     <string name="alarm_missed">Sveglia persa alle %1$s</string>
     <string name="gentle_wake_running">Risveglio dolce fino alle %1$s</string>
     <string name="gentle_wake_skip">Salta</string>

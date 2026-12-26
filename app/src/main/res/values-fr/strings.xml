@@ -4,6 +4,7 @@
     <string name="channel_alarm">Alarmes</string>
     <string name="channel_gentle_wake">Réveil en douceur</string>
     <string name="channel_info">Informations</string>
+    <string name="alarm_unnamed">Alarme</string>
     <string name="alarm_missed">Alarme manquée à %1$s</string>
     <string name="gentle_wake_running">Réveil en douceur jusqu\'à %1$s</string>
     <string name="gentle_wake_skip">Passer</string>

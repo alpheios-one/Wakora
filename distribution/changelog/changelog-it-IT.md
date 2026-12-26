@@ -1,3 +1,6 @@
+## 0.4.28 | 2026-12-26
+- Una sveglia senza etichetta ora si chiama «Sveglia» invece di «Wakora» quando suona o è posticipata, anche sul dispositivo Cast.
+
 ## 0.4.27 | 2026-12-26
 - I simboli sulle sveglie mostrano che cosa è impostato: risveglio dolce, sfida di risveglio, dispositivo Cast, webhook e suono proprio.
 - Il quadrante per impostare l'ora è come un orologio normale: lancetta delle ore corta, lancetta dei minuti lunga.
