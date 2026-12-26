@@ -37,7 +37,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
@@ -48,6 +47,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,8 +72,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.wakora.R
+import app.wakora.ui.components.symbol
 import app.wakora.ui.components.impulse
 import app.wakora.data.Alarm
+import app.wakora.data.AlarmFeature
+import app.wakora.data.AppSettings
+import app.wakora.data.features
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -116,6 +120,7 @@ fun daysSummary(days: Set<Int>): String = when {
 @Composable
 fun AlarmListPage(
   alarms: List<Alarm>,
+  settings: AppSettings,
   onToggle: (Alarm, Boolean) -> Unit,
   modifier: Modifier = Modifier,
   /** Adds an alarm; null leaves out the card for it (page of the pinned alarms). */
@@ -154,16 +159,17 @@ fun AlarmListPage(
       if (alarm.id in deletedIds) {
         DeletedAlarmCard(alarm, is24h, onUndo = { onUndo(alarm) }, modifier = Modifier.animateItem())
       } else {
-        AlarmCard(alarm, is24h, now, isNewest = alarm.id == newest, onToggle, onDelete, onOpen, onMoved, tourTargets, Modifier.animateItem())
+        AlarmCard(alarm, alarm.features(settings), is24h, now, isNewest = alarm.id == newest, onToggle, onDelete, onOpen, onMoved, tourTargets, Modifier.animateItem())
       }
     }
   }
 }
 
-/** One alarm of the list: time, switch and a summary; a tap opens it, holding it deletes it. */
+/** One alarm of the list: time, symbols for what is set up in it, switch and a summary; a tap opens it, holding it deletes it. */
 @Composable
 private fun AlarmCard(
   alarm: Alarm,
+  features: List<AlarmFeature>,
   is24h: Boolean,
   now: ZonedDateTime,
   isNewest: Boolean,
@@ -220,7 +226,7 @@ private fun AlarmCard(
         Text(time, color = Color.White.copy(alpha = alpha), fontSize = 48.sp, fontWeight = FontWeight.Thin)
         if (suffix != null) Text(suffix, color = Color.White.copy(alpha = alpha), fontSize = 16.sp, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
       }
-      Spacer(Modifier.weight(1f))
+      FeatureSymbols(alarm, features, alpha, Modifier.weight(1f).padding(end = 14.dp))
       Switch(
         checked = alarm.enabled,
         onCheckedChange = {
@@ -248,6 +254,27 @@ private fun AlarmCard(
         Image(painterResource(R.drawable.ic_chevron_down), stringResource(R.string.open_alarm_settings), Modifier.size(24.dp).rotate(-90f))
       }
     }
+    }
+  }
+}
+
+/** A symbol for each of the [features] of [alarm], beside the switch; a second row where one is too narrow. */
+@Composable
+private fun FeatureSymbols(alarm: Alarm, features: List<AlarmFeature>, alpha: Float, modifier: Modifier = Modifier) {
+  FlowRow(
+    modifier,
+    horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.End),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    features.forEach { feature ->
+      val name = when (feature) {
+        AlarmFeature.GENTLE_WAKE -> stringResource(R.string.gentle_wake)
+        AlarmFeature.CHALLENGE -> stringResource(R.string.challenge)
+        AlarmFeature.CAST -> stringResource(R.string.cast_target) + " " + alarm.castDeviceName
+        AlarmFeature.WEBHOOKS -> stringResource(R.string.section_webhooks)
+        AlarmFeature.OWN_SOUND -> stringResource(R.string.alarm_own_sound)
+      }
+      Image(painterResource(feature.symbol), name, Modifier.size(19.dp), alpha = alpha)
     }
   }
 }

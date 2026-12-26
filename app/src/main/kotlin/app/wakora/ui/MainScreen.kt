@@ -270,6 +270,7 @@ fun MainScreen(
         when (val tab = tabs.getOrNull(index) ?: return@HorizontalPager) {
           MainTab.PINNED, MainTab.ALARM -> AlarmListPage(
             allAlarms.filter { it.pinned == (tab == MainTab.PINNED) },
+            settings,
             tourTargets = tourTargets.takeIf { tab == MainTab.ALARM },
             onToggle = { a, on -> vm.setEnabled(a.id, on) },
             onAdd = if (tab == MainTab.ALARM) { { editTimeOf = NEW_ALARM } } else null,

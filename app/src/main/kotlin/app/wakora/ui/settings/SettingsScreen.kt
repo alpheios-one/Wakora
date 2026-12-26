@@ -70,6 +70,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.wakora.R
+import app.wakora.data.AlarmFeature
+import app.wakora.ui.components.FeatureTitle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.rotate
 import app.wakora.ui.components.InfoBox
@@ -470,7 +472,7 @@ fun SettingsScreen(
           Text(stringResource(R.string.default_sound_summary), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
         TapTopic(onClick = { showGentleWakeSounds = true }) {
-          Text(stringResource(R.string.gentle_wake_sound), color = Color.White, fontSize = 16.sp)
+          FeatureTitle(stringResource(R.string.gentle_wake_sound), AlarmFeature.GENTLE_WAKE)
           Text(soundSummary(context, settings.gentleWakeSound, alarmMode = true, settings.defaultSound, defaultName = stringResource(R.string.gentle_wake_sound_like_alarm)), color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
           if (!Sounds.isAvailable(context, settings.gentleWakeSound)) {
             Text(stringResource(R.string.sound_not_found), color = SoundMissingColor, fontSize = 13.sp)
@@ -537,7 +539,7 @@ fun SettingsScreen(
         InfoBox(stringResource(R.string.sound_safety_title), stringResource(R.string.sound_safety_text), Modifier.groupTopic(), embedded = true)
       }
 
-      SettingsGroup(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary)) {
+      SettingsGroup(stringResource(R.string.settings_page_cast), stringResource(R.string.settings_cast_section_summary), AlarmFeature.CAST) {
         // On a charger the phone sends a flip clock to the cast device, with the alarm sound under it.
         TitleWithInfo(stringResource(R.string.cast_clock_video), stringResource(R.string.cast_clock_video_summary), modifier = Modifier.groupTopic().padding(14.dp)) {
           Switch(settings.castClockVideo, onCheckedChange = onCastClockVideo)
@@ -553,7 +555,7 @@ fun SettingsScreen(
         }
       }
 
-      SettingsGroup(stringResource(R.string.section_webhooks), stringResource(R.string.section_webhooks_summary)) {
+      SettingsGroup(stringResource(R.string.section_webhooks), stringResource(R.string.section_webhooks_summary), AlarmFeature.WEBHOOKS) {
         val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
         // Devices in the home network with a certificate of their own (a smart home hub): never, after asking, or by themselves.
         Column(
@@ -1135,7 +1137,7 @@ private fun PageIntro(text: String) {
 
 /** A group of settings: a dark frame with its title at the top, which holds the topics that belong together. */
 @Composable
-private fun SettingsGroup(title: String, summary: String, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsGroup(title: String, summary: String, feature: AlarmFeature? = null, content: @Composable ColumnScope.() -> Unit) {
   Column(
     Modifier
       .padding(top = 18.dp)
@@ -1144,7 +1146,7 @@ private fun SettingsGroup(title: String, summary: String, content: @Composable C
       .background(Color.Black.copy(alpha = 0.25f))
       .padding(top = 14.dp, bottom = 4.dp)
   ) {
-    Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 14.dp).semantics { heading() })
+    FeatureTitle(title, feature, Modifier.padding(horizontal = 14.dp).semantics(mergeDescendants = true) { heading() }, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
     Text(summary, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 12.dp))
     content()
   }

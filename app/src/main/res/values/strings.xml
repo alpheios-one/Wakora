@@ -494,4 +494,5 @@
     <string name="settings_display_intro">Which pages there are, the widget, how the app looks and feels.</string>
     <string name="settings_wake_intro">How alarms ring: sound, volume, duration, cast devices and webhooks.</string>
     <string name="settings_cast_section_summary">When an alarm plays on a cast device such as a Nest Hub.</string>
+    <string name="alarm_own_sound">Own sound</string>
 </resources>

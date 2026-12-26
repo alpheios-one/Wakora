@@ -498,4 +498,5 @@
     <string name="settings_display_intro">Les pages, le widget, l’apparence de l’app et son utilisation.</string>
     <string name="settings_wake_intro">Comment les alarmes sonnent : son, volume, durée, appareils de diffusion et webhooks.</string>
     <string name="settings_cast_section_summary">Quand une alarme joue sur un appareil de diffusion comme un Nest Hub.</string>
+    <string name="alarm_own_sound">Son propre</string>
 </resources>

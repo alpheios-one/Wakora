@@ -153,7 +153,7 @@ fun MainNavigation(vm: AppViewModel = viewModel(), pageRequest: Pair<Page, Long>
           startPage = key.page,
           preview = { page ->
             when (page) {
-              Page.ALARM -> AlarmListPage(alarms.orEmpty(), onToggle = { _, _ -> })
+              Page.ALARM -> AlarmListPage(alarms.orEmpty(), settings, onToggle = { _, _ -> })
               Page.CLOCK -> ClockPage(settings.clockStyle, settings.showSeconds, nextAlarm, onLongPress = {})
               Page.STOPWATCH -> StopwatchPage(StopwatchState(), onToggle = {}, onLap = {}, onReset = {})
               Page.TIMER -> TimerPage(TimerState(), {}, {}, {}, {})

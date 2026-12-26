@@ -497,4 +497,5 @@
     <string name="settings_display_intro">Quali pagine ci sono, il widget, l’aspetto dell’app e il suo utilizzo.</string>
     <string name="settings_wake_intro">Come suonano le sveglie: suono, volume, durata, dispositivi di trasmissione e webhook.</string>
     <string name="settings_cast_section_summary">Quando una sveglia suona su un dispositivo di trasmissione come un Nest Hub.</string>
+    <string name="alarm_own_sound">Suono proprio</string>
 </resources>
