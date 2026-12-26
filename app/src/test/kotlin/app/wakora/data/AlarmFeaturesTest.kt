@@ -22,6 +22,11 @@ class AlarmFeaturesTest {
     assertEquals(emptyList<AlarmFeature>(), plain.copy(automations = listOf(webhook.copy(enabled = false))).features(AppSettings()))
   }
 
+  @Test fun aWebhookWithoutAnAddressDoesNotCount() {
+    assertEquals(emptyList<AlarmFeature>(), plain.copy(automations = listOf(webhook.copy(url = ""))).features(AppSettings()))
+    assertEquals(emptyList<AlarmFeature>(), plain.copy(automations = listOf(webhook.copy(url = "https://"))).features(AppSettings()))
+  }
+
   @Test fun webhooksOfAPresetCount() {
     val settings = AppSettings(automationPresets = listOf(AutomationPreset(id = "p", name = "Light", automations = listOf(webhook))))
     assertEquals(listOf(AlarmFeature.WEBHOOKS), plain.copy(presetIds = listOf("p")).features(settings))

@@ -190,15 +190,16 @@ private fun DrawScope.drawDial(minutes: Int, active: DialRing?, textMeasurer: Te
 
   // As on an ordinary clock: a short, thick hour hand and a long, thin minute hand, although the hours
   // are set in the outer ring and the minutes in the inner one. The one being moved is in full white.
+  // On a very small dial (split screen) the fixed gaps would eat up the hands, so they keep a share of it.
   val hourAngle = (minutes / 60f % 12f) * 30f
   val minuteAngle = minutes % 60 * 6f
   drawLine(
     Color.White.copy(alpha = if (active == DialRing.MINUTES) 0.6f else 1f),
-    c, at(hourAngle, inner - 30.dp.toPx()), 6.dp.toPx(), StrokeCap.Round,
+    c, at(hourAngle, (inner - 30.dp.toPx()).coerceAtLeast(inner * 0.5f)), 6.dp.toPx(), StrokeCap.Round,
   )
   drawLine(
     Color.White.copy(alpha = if (active == DialRing.HOURS) 0.6f else 1f),
-    c, at(minuteAngle, hourRadius - 16.dp.toPx()), 3.dp.toPx(), StrokeCap.Round,
+    c, at(minuteAngle, (hourRadius - 16.dp.toPx()).coerceAtLeast(r * 0.6f)), 3.dp.toPx(), StrokeCap.Round,
   )
   drawCircle(Color.White, 5.dp.toPx(), c)
 }
