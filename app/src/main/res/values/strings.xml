@@ -15,7 +15,7 @@
     <string name="early_dismiss_text">“Dismiss” cancels the alarm</string>
     <string name="early_dismiss_cast_text">Pause or stop cancels the alarm</string>
     <string name="automation_running">Running alarm automation</string>
-    <string name="timer_done">Timer finished</string>
+    <string name="timer_missed">Missed timer at %1$s</string>
 
     <!-- Common actions -->
     <string name="snooze">Snooze</string>

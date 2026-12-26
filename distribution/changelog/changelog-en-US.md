@@ -1,5 +1,6 @@
 ## 0.4.28 | 2026-12-26
 - An alarm without a label is now called "Alarm" instead of "Wakora" when it rings or snoozes, also on the cast device.
+- The timer is simply called "Timer" when it rings, and a missed timer is no longer reported as an alarm.
 
 ## 0.4.27 | 2026-12-26
 - Symbols on the alarms show what is set up: Gentle Wake, wake-up challenge, cast device, webhooks and an own sound.

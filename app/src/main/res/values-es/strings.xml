@@ -12,7 +12,7 @@
     <string name="early_dismiss_text">«Detener» cancela la alarma</string>
     <string name="early_dismiss_cast_text">Pausa o Detener cancela la alarma</string>
     <string name="automation_running">Ejecutando la automatización de la alarma</string>
-    <string name="timer_done">Temporizador terminado</string>
+    <string name="timer_missed">Temporizador perdido a las %1$s</string>
 
     <!-- Common actions -->
     <string name="snooze">Posponer</string>

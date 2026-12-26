@@ -1,2 +1,3 @@
 Novidades na versão 0.4.28:
 • Um alarme sem nome agora se chama "Alarme" em vez de "Wakora" ao tocar e na soneca, também no dispositivo Cast.
+• O timer se chama simplesmente "Timer" ao tocar, e um timer perdido não aparece mais como alarme.

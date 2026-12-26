@@ -12,7 +12,7 @@
     <string name="early_dismiss_text">«Beenden» sagt den Wecker ab</string>
     <string name="early_dismiss_cast_text">Pause oder Stopp sagt den Wecker ab</string>
     <string name="automation_running">Wecker-Automation läuft</string>
-    <string name="timer_done">Timer abgelaufen</string>
+    <string name="timer_missed">Verpasster Timer um %1$s</string>
 
     <!-- Common actions -->
     <string name="snooze">Schlummern</string>

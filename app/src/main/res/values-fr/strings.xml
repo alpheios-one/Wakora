@@ -13,7 +13,7 @@
     <string name="early_dismiss_text">« Arrêter » annule l\'alarme</string>
     <string name="early_dismiss_cast_text">Pause ou Arrêt annule l\'alarme</string>
     <string name="automation_running">Automatisation de l\'alarme en cours</string>
-    <string name="timer_done">Minuteur terminé</string>
+    <string name="timer_missed">Minuteur manqué à %1$s</string>
 
     <!-- Common actions -->
     <string name="snooze">Répéter</string>

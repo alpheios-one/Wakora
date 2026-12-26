@@ -12,7 +12,7 @@
     <string name="early_dismiss_text">“Encerrar” cancela o alarme</string>
     <string name="early_dismiss_cast_text">Pausar ou Parar cancela o alarme</string>
     <string name="automation_running">Automação do alarme em execução</string>
-    <string name="timer_done">Timer concluído</string>
+    <string name="timer_missed">Timer perdido às %1$s</string>
 
     <!-- Common actions -->
     <string name="snooze">Soneca</string>

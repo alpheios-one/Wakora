@@ -115,7 +115,7 @@ say so.
 ## Screens
 
 - **26.12.2026:** An alarm without a label is called "Alarm" in the user's language wherever it needs a
-  name while ringing or snoozing (notification, cast device), never by the name of the app.
+  name while ringing or snoozing (notification, cast device), never by the name of the app. The timer is called "Timer", never "Alarm".
 - **26.12.2026:** The card of an alarm shows a symbol beside the switch for what is set up in it: Gentle
   Wake, challenge, cast device, webhooks (own or of a preset), own sound. Only what is on; vibration,
   snooze and ring duration belong to every alarm and get none. The symbols are not buttons.
