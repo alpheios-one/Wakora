@@ -114,6 +114,12 @@ say so.
 
 ## Screens
 
+- **26.12.2026:** The card of an alarm shows a symbol beside the switch for what is set up in it: Gentle
+  Wake, challenge, cast device, webhooks (own or of a preset), own sound. Only what is on; vibration,
+  snooze and ring duration belong to every alarm and get none. The symbols are not buttons.
+  The same symbol leads the title of the feature in the alarm editor and in the settings, so it is recognised.
+- **26.12.2026:** The dial of the time setter has hands like an ordinary clock, a short, thick one for
+  the hours and a long, thin one for the minutes. The rings stay: hours outside, minutes inside.
 - **25.12.2026:** A preset listed in an alarm opens its page of the settings with a tap; a note at the
   top says that this changes the preset for all alarms using it, and names them. Back leads to the alarm.
 - **25.12.2026:** Deleting a preset in use asks first and names its alarms; they keep its webhooks as

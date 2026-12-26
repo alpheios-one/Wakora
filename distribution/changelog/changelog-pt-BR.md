@@ -1,3 +1,7 @@
+## 0.4.27 | 2026-12-26
+- Símbolos nos alarmes mostram o que está configurado: despertar suave, desafio para acordar, dispositivo Cast, webhooks e som próprio.
+- O mostrador para ajustar a hora é como um relógio normal: ponteiro das horas curto, ponteiro dos minutos longo.
+
 ## 0.4.26 | 2026-12-25
 - Configurações mais claras: cada grupo fica com seu título em um só quadro.
 - As explicações longas ficam atrás de um ponto de interrogação: toque para abrir e fechar, também nos alarmes.

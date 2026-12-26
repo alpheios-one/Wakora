@@ -1,5 +1,3 @@
-Novidades na versão 0.4.26:
-• Configurações mais claras: cada grupo fica com seu título em um só quadro.
-• As explicações longas ficam atrás de um ponto de interrogação: toque para abrir e fechar, também nos alarmes.
-• Setas mostram quais linhas podem ser tocadas.
-• Corrigido: nas configurações, a mesma página não podia ser movida duas vezes seguidas.
+Novidades na versão 0.4.27:
+• Símbolos nos alarmes mostram o que está configurado: despertar suave, desafio para acordar, dispositivo Cast, webhooks e som próprio.
+• O mostrador para ajustar a hora é como um relógio normal: ponteiro das horas curto, ponteiro dos minutos longo.

@@ -1,5 +1,3 @@
-Novità nella versione 0.4.26:
-• Impostazioni più chiare: ogni gruppo sta con il suo titolo in un unico riquadro.
-• Le spiegazioni lunghe sono dietro un punto interrogativo: tocca per aprirle e richiuderle, anche nelle sveglie.
-• Le frecce mostrano quali righe si possono toccare.
-• Corretto: nelle impostazioni la stessa pagina non si poteva spostare due volte di seguito.
+Novità nella versione 0.4.27:
+• I simboli sulle sveglie mostrano che cosa è impostato: risveglio dolce, sfida di risveglio, dispositivo Cast, webhook e suono proprio.
+• Il quadrante per impostare l'ora è come un orologio normale: lancetta delle ore corta, lancetta dei minuti lunga.

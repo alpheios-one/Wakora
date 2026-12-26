@@ -1,3 +1,7 @@
+## 0.4.27 | 2026-12-26
+- Symbols on the alarms show what is set up: Gentle Wake, wake-up challenge, cast device, webhooks and an own sound.
+- The dial for setting the time looks like an ordinary clock: short hour hand, long minute hand.
+
 ## 0.4.26 | 2026-12-25
 - Clearer settings: each group now sits in one frame together with its title.
 - Long explanations are behind a question mark: tap to fold them out and in again, in alarms too.

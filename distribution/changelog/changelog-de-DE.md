@@ -1,3 +1,7 @@
+## 0.4.27 | 2026-12-26
+- Symbole auf den Weckern zeigen, was eingestellt ist: Sanftes Erwachen, Aufwach-Aufgabe, Cast-Gerät, Webhooks und eigener Klang.
+- Zifferblatt beim Einstellen der Zeit wie bei einer normalen Uhr: kurzer Stundenzeiger, langer Minutenzeiger.
+
 ## 0.4.26 | 2026-12-25
 - Einstellungen übersichtlicher: Jede Gruppe steht mit ihrem Titel in einem gemeinsamen Rahmen.
 - Lange Erklärungen stecken hinter einem Fragezeichen: Antippen klappt sie auf und wieder ein, auch im Wecker.
