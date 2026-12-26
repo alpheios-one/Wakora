@@ -1,3 +1,7 @@
+## 0.4.27 | 2026-12-26
+- Los símbolos en las alarmas muestran lo que está configurado: despertar suave, reto para despertar, dispositivo Cast, webhooks y sonido propio.
+- La esfera para ajustar la hora es como la de un reloj normal: aguja de las horas corta, minutero largo.
+
 ## 0.4.26 | 2026-12-25
 - Ajustes más claros: cada grupo está junto a su título en un mismo recuadro.
 - Las explicaciones largas están tras un signo de interrogación: toca para mostrarlas u ocultarlas, también en las alarmas.

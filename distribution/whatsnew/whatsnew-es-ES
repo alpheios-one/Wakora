@@ -1,5 +1,3 @@
-Novedades de la versión 0.4.26:
-• Ajustes más claros: cada grupo está junto a su título en un mismo recuadro.
-• Las explicaciones largas están tras un signo de interrogación: toca para mostrarlas u ocultarlas, también en las alarmas.
-• Las flechas indican qué filas se pueden tocar.
-• Corregido: en los ajustes no se podía mover la misma página dos veces seguidas.
+Novedades de la versión 0.4.27:
+• Los símbolos en las alarmas muestran lo que está configurado: despertar suave, reto para despertar, dispositivo Cast, webhooks y sonido propio.
+• La esfera para ajustar la hora es como la de un reloj normal: aguja de las horas corta, minutero largo.

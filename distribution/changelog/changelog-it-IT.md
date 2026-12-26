@@ -1,3 +1,7 @@
+## 0.4.27 | 2026-12-26
+- I simboli sulle sveglie mostrano che cosa è impostato: risveglio dolce, sfida di risveglio, dispositivo Cast, webhook e suono proprio.
+- Il quadrante per impostare l'ora è come un orologio normale: lancetta delle ore corta, lancetta dei minuti lunga.
+
 ## 0.4.26 | 2026-12-25
 - Impostazioni più chiare: ogni gruppo sta con il suo titolo in un unico riquadro.
 - Le spiegazioni lunghe sono dietro un punto interrogativo: tocca per aprirle e richiuderle, anche nelle sveglie.

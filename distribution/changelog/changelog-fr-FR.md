@@ -1,3 +1,7 @@
+## 0.4.27 | 2026-12-26
+- Des symboles sur les alarmes montrent ce qui est réglé : réveil en douceur, défi de réveil, appareil Cast, webhooks et son propre.
+- Le cadran pour régler l'heure ressemble à une horloge normale : petite aiguille des heures, grande aiguille des minutes.
+
 ## 0.4.26 | 2026-12-25
 - Réglages plus clairs : chaque groupe est réuni avec son titre dans un même cadre.
 - Les longues explications sont derrière un point d'interrogation : touche-le pour les afficher ou les masquer, aussi dans les alarmes.

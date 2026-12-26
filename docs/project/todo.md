@@ -38,6 +38,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **26.12.2026, for 0.4.27:** symbols on the alarm cards for what is set up, hands of the dial like an
+  ordinary clock.
 - **25.12.2026, for 0.4.26:** each group of the settings in one frame with its title, long explanations
   fold out below a question mark, arrows on rows that open something; fixed moving the same page twice
   in a row. Checked on the phone; the folding out was tried by the maintainer.
