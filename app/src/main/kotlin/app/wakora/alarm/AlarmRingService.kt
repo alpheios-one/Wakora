@@ -763,12 +763,12 @@ class AlarmRingService : Service() {
       notificationColor?.let { builder.setColor(it).setColorized(true) }
       // How long it has been ringing, on the line of the alarm time: only a view of our own can put it there.
       notificationColor?.takeIf { soundingSince > 0 }?.let { color ->
-        val content = ringContent(title, time, color)
+        val withButtons = ringContent(title, time, color, aboveButtons = true)
         builder.setShowWhen(false)
           .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-          .setCustomContentView(content)
-          .setCustomBigContentView(content)
-          .setCustomHeadsUpContentView(content)
+          .setCustomContentView(ringContent(title, time, color, aboveButtons = false))
+          .setCustomBigContentView(withButtons)
+          .setCustomHeadsUpContentView(withButtons)
       }
       builder.setCategory(NotificationCompat.CATEGORY_ALARM)
         .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -779,7 +779,9 @@ class AlarmRingService : Service() {
   }
 
   /** The name of the alarm, below it its time and, across from it, the time it has been ringing; the system does the counting. */
-  private fun ringContent(title: String, time: String, color: Int) = RemoteViews(packageName, R.layout.notification_ring).apply {
+  private fun ringContent(title: String, time: String, color: Int, aboveButtons: Boolean) = RemoteViews(packageName, R.layout.notification_ring).apply {
+    // Room to the buttons below; without buttons the notification is too low for it.
+    if (aboveButtons) setViewPadding(R.id.ring_root, 0, 0, 0, (RING_BUTTON_GAP_DP * resources.displayMetrics.density).toInt())
     setInt(R.id.ring_root, "setBackgroundColor", color)
     setTextViewText(R.id.ring_title, title)
     setTextViewText(R.id.ring_time, time)
@@ -808,6 +810,7 @@ class AlarmRingService : Service() {
     /** While the phone rings instead of the cast device, how often it looks for the device again. */
     private const val CAST_RETRY_MS = 10_000L
     private const val QUIET_VOLUME = 0.12f
+    private const val RING_BUTTON_GAP_DP = 10
     /** Token of the volume ramp's steps on the handler. */
     private val RAMP = Any()
 
