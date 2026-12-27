@@ -357,7 +357,7 @@ class AlarmRingService : Service() {
     if (!Sounds.isStream(wanted) || radioFailed) {
       synced?.release()
       synced = null
-      if (player == null && toneGenerator == null) startLocal(candidates, wanted = null)
+      if (player == null && stream == null && toneGenerator == null) startLocal(candidates, wanted = null) else applyVolume()
       return
     }
     if (stream != null || player != null || toneGenerator != null) return
