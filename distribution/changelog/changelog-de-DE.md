@@ -1,3 +1,6 @@
+## 0.4.30 | 2026-12-27
+- Tippe in der Zeile der angepinnten Wecker auf einen Wecker, um ihn direkt zu öffnen. Zurück führt wieder zur Weckerseite.
+
 ## 0.4.29 | 2026-12-27
 - Die Weckerseite zeigt oben in einer schmalen Zeile, welche angepinnten Wecker eingeschaltet sind.
 

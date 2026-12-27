@@ -38,8 +38,10 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **27.12.2026, for 0.4.30:** a tap on an alarm in the line of the pinned alarms opens it; closing it leads
+  back to the alarm page. Tried in a simulation of the app (Robolectric), not yet on the device.
 - **27.12.2026, for 0.4.29:** the alarm page names the pinned alarms that are switched on, in one line right
-  below the page symbols. Not yet tested on the device.
+  below the page symbols. Checked on the phone by the maintainer.
 - **26.12.2026, for 0.4.28:** an alarm without a label is called "Alarm" in the user's language, no longer
   "Wakora", while it rings, on the cast device and while snoozing. The timer is called "Timer", also when
   missed. Checked on the phone by the maintainer.

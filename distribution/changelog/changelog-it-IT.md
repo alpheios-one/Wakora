@@ -1,3 +1,6 @@
+## 0.4.30 | 2026-12-27
+- Tocca una sveglia nella riga delle sveglie fissate per aprirla subito. Indietro riporta alla pagina delle sveglie.
+
 ## 0.4.29 | 2026-12-27
 - La pagina delle sveglie mostra in alto, in una riga sottile, quali sveglie fissate sono attive.
 

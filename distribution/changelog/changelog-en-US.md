@@ -1,3 +1,6 @@
+## 0.4.30 | 2026-12-27
+- Tap an alarm in the line of pinned alarms to open it directly. Back returns to the alarm page.
+
 ## 0.4.29 | 2026-12-27
 - The alarm page shows in a slim line at the top which pinned alarms are switched on.
 

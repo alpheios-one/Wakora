@@ -140,6 +140,8 @@ fun MainScreen(
   /** Alarm shown in full (zoomed out of its card), and the card's bounds it zooms from. */
   var openAlarm by rememberSaveable { mutableStateOf<Int?>(null) }
   var zoomFrom by remember { mutableStateOf<Rect?>(null) }
+  /** The open alarm is a pinned one tapped in the line of the alarm page: it closes back to that page. */
+  var openedFromLine by rememberSaveable { mutableStateOf(false) }
   /** Alarm whose time is being set, [NEW_ALARM] for a new one; null while no time is being set. */
   var editTimeOf by rememberSaveable { mutableStateOf<Int?>(null) }
 
@@ -203,10 +205,11 @@ fun MainScreen(
   val tour by vm.tour.collectAsStateWithLifecycle()
   val tourTargets = rememberTourTargets()
 
-  // The main screen stays on the page of the open alarm (pinned, released or just copied), so it closes there.
+  // The main screen stays on the page of the open alarm (pinned, released or just copied), so it closes there;
+  // one opened from the line of the pinned alarms closes to the alarm page.
   val openPinned = openAlarm?.let { id -> allAlarms.firstOrNull { it.id == id }?.pinned }
   LaunchedEffect(openAlarm, openPinned) {
-    if (openPinned != null) currentTabs.indexOf(if (openPinned) MainTab.PINNED else MainTab.ALARM).takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) }
+    if (openPinned != null) currentTabs.indexOf(if (openPinned && !openedFromLine) MainTab.PINNED else MainTab.ALARM).takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) }
   }
 
   val view = LocalView.current
@@ -272,6 +275,11 @@ fun MainScreen(
             allAlarms.filter { it.pinned == (tab == MainTab.PINNED) },
             settings,
             pinned = if (tab == MainTab.ALARM) allAlarms.filter { it.pinned } else emptyList(),
+            onOpenPinned = { a, bounds ->
+              zoomFrom = bounds
+              openedFromLine = true
+              openAlarm = a.id
+            },
             tourTargets = tourTargets.takeIf { tab == MainTab.ALARM },
             onToggle = { a, on -> vm.setEnabled(a.id, on) },
             onAdd = if (tab == MainTab.ALARM) { { editTimeOf = NEW_ALARM } } else null,
@@ -280,6 +288,7 @@ fun MainScreen(
             onUndo = { vm.undoDelete(it) },
             onOpen = { a, bounds ->
               zoomFrom = bounds
+              openedFromLine = false
               openAlarm = a.id
             },
             // Pinned or released while open: the alarm closes into the card's new place.
@@ -346,11 +355,16 @@ fun MainScreen(
       onPin = { pinned -> vm.setPinned(alarm.id, pinned) },
       onEditTime = { editTimeOf = alarm.id },
       onSave = vm::update,
-      onDelete = { vm.delete(alarm.id) },
+      onDelete = {
+        // The way back for a deleted alarm is on its own page.
+        if (openedFromLine && alarm.pinned) scope.launch { currentTabs.indexOf(MainTab.PINNED).takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) } }
+        vm.delete(alarm.id)
+      },
       onDuplicate = { current ->
         vm.duplicate(current) { copyId ->
           // The copy opens in place of the alarm, without zooming in from a card.
           zoomFrom = null
+          openedFromLine = false
           openAlarm = copyId
           Toast.makeText(context, R.string.alarm_duplicated, Toast.LENGTH_SHORT).show()
         }
