@@ -130,7 +130,14 @@ class AlarmRingService : Service() {
         return START_NOT_STICKY
       }
     }
-    tryingOut = intent?.getBooleanExtra(EXTRA_TRY_OUT, false) == true
+    val tryOut = intent?.getBooleanExtra(EXTRA_TRY_OUT, false) == true
+    if (tryOut && !tryingOut && (_state.value != null || loadJob?.isActive == true)) {
+      EventLog.i(TAG, "Alarm $alarmId is not tried out: an alarm rings")
+      startForeground(_state.value?.let { buildNotification(it.alarm, it.mode) } ?: placeholderNotification(alarmId, Mode.RING))
+      return START_NOT_STICKY
+    }
+    val wasTryingOut = tryingOut
+    tryingOut = tryOut
     afterSnooze = intent?.getBooleanExtra(EXTRA_AFTER_SNOOZE, false) == true
     earlyRingAt = intent?.getLongExtra(EXTRA_EARLY_RING_AT, -1L)?.takeIf { it > 0 }
     val mode = intent?.getStringExtra(EXTRA_MODE)?.let { runCatching { Mode.valueOf(it) }.getOrNull() } ?: Mode.RING
@@ -154,7 +161,7 @@ class AlarmRingService : Service() {
       val settings = wakora.settings.settings.first()
       notificationColor = ringNotificationColor(ringTheme(settings, alarmId))
       webhookSettings = settings
-      if (_state.value.let { it?.alarm?.id != alarm.id || it.mode != mode }) soundingSince = System.currentTimeMillis()
+      if (_state.value.let { it?.alarm?.id != alarm.id || it.mode != mode } || wasTryingOut != tryingOut) soundingSince = System.currentTimeMillis()
       _state.value = RingingState(alarm, mode)
       startForeground(buildNotification(alarm, mode))
       launch { keepNotification(alarm, mode) }
@@ -315,7 +322,7 @@ class AlarmRingService : Service() {
           EventLog.i(TAG, "Playing on cast device")
           if (retry) phoneBackBehindCast(alarm.phoneDuringCast, candidates, wanted)
         }
-        override fun onFailed(reason: String) {
+        override fun onFailed(reason: String, again: Boolean) {
           castRinger = null
           if (!retry) {
             notifyCastFailed(alarm.castDeviceName)
@@ -326,11 +333,12 @@ class AlarmRingService : Service() {
             phoneTakesOver()
             ringPhone(candidates, wanted)
           }
+          if (!again) return
           handler.postDelayed({
             if (_state.value != null && castRinger == null) {
-              val again = castRinger(alarm, deviceId, source, candidates, wanted, retry = true)
-              castRinger = again
-              again.start()
+              val next = castRinger(alarm, deviceId, source, candidates, wanted, retry = true)
+              castRinger = next
+              next.start()
             }
           }, CAST_RETRY_MS)
         }
@@ -659,6 +667,7 @@ class AlarmRingService : Service() {
   }
 
   private fun stopRinging() {
+    loadJob?.cancel()
     releasePlayback()
     releaseAudioFocus()
     _state.value = null

@@ -326,15 +326,16 @@ class EarlyCastService : Service() {
     fun open(context: Context, alarm: Alarm, ringAtMillis: Long) {
       val app = context.applicationContext
       main.post {
-        val running = instance
         val device = alarm.castDeviceId
         if (device == null) {
           // No longer on a cast device: the window goes on in the notification only.
-          running?.takeIf { it.alarmId == alarm.id }?.closeNow(removeNotification = false)
+          instance?.takeIf { it.alarmId == alarm.id }?.closeNow(removeNotification = false)
           return@post
         }
         given.removeAll { it.second < System.currentTimeMillis() }
         if ((alarm.id to ringAtMillis) in given) return@post
+        // The window of a real alarm goes before one that is only tried out.
+        val running = instance?.let { if (it.trying) { it.closeNow(removeNotification = true); null } else it }
         if (gate.mustWait(alarm.id, device)) {
           EventLog.i(TAG, "Window of alarm ${alarm.id} waits: another alarm rings on its cast device")
           running?.takeIf { it.alarmId == alarm.id }?.closeNow(removeNotification = false)
@@ -405,7 +406,14 @@ class EarlyCastService : Service() {
       main.post {
         val device = alarm.castDeviceId
         if (instance?.trying == true) return@post
-        if (device == null || instance != null || AlarmRingService.state.value != null) return@post AlarmRingService.tryOut(app, alarm.id)
+        if (device == null || instance != null || AlarmRingService.state.value != null) {
+          try {
+            AlarmRingService.tryOut(app, alarm.id)
+          } catch (e: Exception) {
+            EventLog.w(TAG, "Cannot ring alarm ${alarm.id} to try it out", e)
+          }
+          return@post
+        }
         val intent = Intent(app, EarlyCastService::class.java)
           .putExtra(EXTRA_ALARM_ID, alarm.id)
           .putExtra(EXTRA_RING_AT, System.currentTimeMillis() + AlarmScheduler.CLOCK_PREROLL_MS)
@@ -446,6 +454,8 @@ class EarlyCastService : Service() {
      * Main thread.
      */
     fun ringing(alarmId: Int, deviceId: String?): ClockVideo? {
+      // The app has only one cast session: a countdown to try another alarm must not reach for it now.
+      instance?.takeIf { it.trying && it.alarmId != alarmId }?.closeNow(removeNotification = true)
       gate.ringing(alarmId, deviceId)
       val running = instance ?: return null
       if (running.alarmId == alarmId) return running.handToRing(deviceId)
@@ -457,7 +467,7 @@ class EarlyCastService : Service() {
         running.placeholder = null
         opened?.takeIf { it.first.id == alarmId && it.second == ringAt }?.let { gate.hold(alarmId, ringAt, it) }
         // The notification stays, with "Dismiss".
-        running.finish(removeNotification = running.trying)
+        running.finish(removeNotification = false)
       }
       return null
     }

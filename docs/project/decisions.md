@@ -82,6 +82,14 @@ say so.
   while the device answers, the sound alone on the device as without video; if the device is gone,
   the phone rings as before, or the alarm ends quietly after it played long enough. A failing radio
   under the video is replaced by the fallback sound in the same video.
+- **27.12.2026:** The clock is only shown when it started ahead of the ring. Begun at the ring, the
+  device has about four seconds of video, keeps stopping to load and hardly plays; it gets the
+  sound alone then. "Try it now" with the clock therefore starts it first and counts 45 seconds down,
+  with "Cancel"; a real alarm always goes before a try.
+- **27.12.2026:** A cast connection that ends before anything played is tried again up to three times,
+  a second apart, before the phone rings; the usual start timeouts still apply. A device that stops
+  to load for 6 of 20 seconds counts as broken: sound without the clock, one restart, then the phone
+  rings and goes on ringing, without trying that device again.
 - **24.12.2026:** The clock video looks like the smart display's own clock: digits in Google Sans
   (SIL Open Font License 1.1, no reserved font name; cut down to the digits and renamed "Wakora Clock
   Digits", licence in `app/src/main/assets/licenses`), dark grey cards with a light lower edge and

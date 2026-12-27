@@ -61,7 +61,8 @@ class CastRinger(
 ) {
   interface Listener {
     fun onPlaying()
-    fun onFailed(reason: String)
+    /** [again]: worth trying the device again while the phone rings; not if it answers but cannot keep playing. */
+    fun onFailed(reason: String, again: Boolean)
     /** It had played long enough, then the device or the connection was lost: the phone must not start to ring loudly. */
     fun onGoneAfterSuccess(reason: String)
     fun onSnoozedOnDevice()
@@ -393,11 +394,14 @@ class CastRinger(
           }
           if (stutter.tooMuch(now)) {
             stutter.reset()
+            loadingSince = 0L
             val trouble = "device keeps stopping to load"
             when {
               clock != null -> videoFailed(trouble)
-              streaming -> streamTrouble(trouble)
-              else -> restartOnDevice(trouble)
+              streaming && fallbackSound != null -> streamTrouble(trouble)
+              // One more try with the sound from the phone; then the phone rings and goes on ringing.
+              !streaming && reloads == 0 -> restartOnDevice(trouble)
+              else -> fail(trouble, stuttering = true)
             }
             if (finished) return
             handler.postDelayed(this, 2_000L)
@@ -525,14 +529,15 @@ class CastRinger(
     loadMedia()
   }
 
-  private fun fail(reason: String) {
+  /** [stuttering]: the device is there but hardly plays, so nobody has left and it is not tried again. */
+  private fun fail(reason: String, stuttering: Boolean = false) {
     if (finished) return
-    if (hasPlayedLongEnough(playedSince, SystemClock.elapsedRealtime(), successAfterMs)) {
+    if (!stuttering && hasPlayedLongEnough(playedSince, SystemClock.elapsedRealtime(), successAfterMs)) {
       EventLog.i(TAG, "Lost after it had played long enough ($reason): the phone does not take over")
       end { listener.onGoneAfterSuccess(reason) }
     } else {
       EventLog.w(TAG, "Cast failed: $reason")
-      end { listener.onFailed(reason) }
+      end { listener.onFailed(reason, again = !stuttering) }
     }
   }
 
