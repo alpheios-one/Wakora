@@ -3,4 +3,4 @@ Novidades na versão 0.4.31:
 • “Experimentar agora” com o relógio na tela carrega primeiro o vídeo e mostra uma contagem regressiva.
 • Corrigido: o telefone tocava alto quando a primeira conexão com o dispositivo caía logo.
 • Se o relógio travar repetidamente, o dispositivo toca só o som.
-• Um alarme aberto mostra na hora as mudanças feitas fora dele.
+• Um alarme novo começa com a hora atual.

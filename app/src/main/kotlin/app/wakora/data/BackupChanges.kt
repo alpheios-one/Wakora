@@ -48,6 +48,7 @@ object BackupChanges {
     ),
     BackupChange("0.4.25", "2026-12-25", "Gentle Wake has a sound of its own (settings.gentleWakeSound, alarm.gentleWakeSound); the sound of the alarm in older files."),
     BackupChange("0.4.25", "2026-12-25", "alarm.phoneDuringCast can be NORMAL (the phone rings along at its normal volume); older apps read it as SILENT."),
+    BackupChange("0.4.31", "2026-12-27", "settings.lastAlarmMinutes is gone: a new alarm starts at the current time; older files with it are read without it."),
   )
 
   /**

@@ -3,7 +3,7 @@
 - « Essayer maintenant » avec l’horloge à l’écran charge d’abord la vidéo et affiche un compte à rebours.
 - Corrigé : le téléphone sonnait fort si la première connexion à l’appareil était coupée aussitôt.
 - Si l’horloge se bloque sans cesse, l’appareil joue le son seul.
-- Une alarme ouverte affiche aussitôt les changements faits ailleurs.
+- Une nouvelle alarme part de l’heure actuelle.
 
 ## 0.4.30 | 2026-12-27
 - Touche une alarme dans la ligne des alarmes épinglées pour l’ouvrir directement. Retour ramène à la page des alarmes.

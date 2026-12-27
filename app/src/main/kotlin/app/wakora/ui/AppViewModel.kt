@@ -142,7 +142,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
   fun save(alarm: Alarm) = viewModelScope.launch {
     val isNew = wakora.repository.get(alarm.id) == null
     wakora.controller.save(alarm)
-    wakora.settings.update { it.copy(lastAlarmMinutes = alarm.hour * 60 + alarm.minute) }
     checkOverlap(if (isNew) wakora.repository.all().maxByOrNull { it.id }?.id else alarm.id)
   }
 

@@ -387,8 +387,10 @@ fun MainScreen(
       LaunchedEffect(id) { editTimeOf = null }
       return@let
     }
+    // A new alarm starts at the time it is when it is added.
+    val now = remember(id) { LocalTime.now().let { it.hour * 60 + it.minute } }
     TimeSetterDialog(
-      initialMinutes = existing?.let { it.hour * 60 + it.minute } ?: settings.lastAlarmMinutes,
+      initialMinutes = existing?.let { it.hour * 60 + it.minute } ?: now,
       theme = themeFor(Page.ALARM),
       timeInput = settings.timeInput,
       onTimeInputChange = { input -> vm.updateSettings { it.copy(timeInput = input) } },

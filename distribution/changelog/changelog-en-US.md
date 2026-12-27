@@ -3,7 +3,7 @@
 - "Try it now" with the clock on the display first loads the video stream and shows a countdown.
 - Fixed: the phone rang loudly when the first connection to the cast device broke off at once.
 - If the clock on the display keeps stopping, the device plays the sound alone.
-- An open alarm shows changes made elsewhere at once.
+- A new alarm starts at the current time.
 
 ## 0.4.30 | 2026-12-27
 - Tap an alarm in the line of pinned alarms to open it directly. Back returns to the alarm page.
