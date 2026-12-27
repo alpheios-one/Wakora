@@ -1,2 +1,2 @@
-New in version 0.4.29:
-• The alarm page shows in a slim line at the top which pinned alarms are switched on.
+New in version 0.4.30:
+• Tap an alarm in the line of pinned alarms to open it directly. Back returns to the alarm page.

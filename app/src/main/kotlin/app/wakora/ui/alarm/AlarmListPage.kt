@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
@@ -70,8 +71,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -98,11 +97,11 @@ fun formatAlarmDate(date: LocalDate, locale: Locale, today: LocalDate = LocalDat
   return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
 }
 
-/** The switched-on ones of [pinned] in one line, by time, each with its label if it has one; empty if none is on. */
-fun pinnedSummary(pinned: List<Alarm>, is24h: Boolean): String =
-  pinned.filter { it.enabled }.sortedBy { it.hour * 60 + it.minute }.joinToString("  ·  ") {
+/** The switched-on ones of [pinned] by time, each with its text: the time, and the label if it has one. */
+fun pinnedEntries(pinned: List<Alarm>, is24h: Boolean): List<Pair<Alarm, String>> =
+  pinned.filter { it.enabled }.sortedBy { it.hour * 60 + it.minute }.map {
     val (time, suffix) = formatAlarmTime(it.hour, it.minute, is24h)
-    listOfNotNull(time, suffix, it.label.trim().ifEmpty { null }).joinToString(" ")
+    it to listOfNotNull(time, suffix, it.label.trim().ifEmpty { null }).joinToString(" ")
   }
 
 /** When [alarm] rings: its date if it has one, otherwise its days. */
@@ -127,7 +126,7 @@ fun daysSummary(days: Set<Int>): String = when {
  * an alarm. New alarms push the list up, deleted ones let it drop back down. Tapping a card anywhere
  * opens the alarm in full ([onOpen], with the card's bounds on screen so it can zoom out of the card);
  * the time is set there. Pinned alarms have a page of their own, built the same way; the ones switched
- * on are named in a line at the top of the alarm page ([pinned]).
+ * on are named in a line at the top of the alarm page ([pinned]), where a tap opens them ([onOpenPinned]).
  */
 @Composable
 fun AlarmListPage(
@@ -137,6 +136,7 @@ fun AlarmListPage(
   modifier: Modifier = Modifier,
   /** The pinned alarms, to name those switched on at the top. */
   pinned: List<Alarm> = emptyList(),
+  onOpenPinned: (Alarm, Rect) -> Unit = { _, _ -> },
   /** Adds an alarm; null leaves out the card for it (page of the pinned alarms). */
   onAdd: (() -> Unit)? = {},
   onDelete: (Alarm) -> Unit = {},
@@ -161,14 +161,14 @@ fun AlarmListPage(
   val deletedNow = deleted.filter { d -> alarms.none { it.id == d.id } }
   val deletedIds = deletedNow.map { it.id }.toSet()
   val shown = (alarms + deletedNow).sortedBy { it.hour * 60 + it.minute }
-  val pinnedLine = pinnedSummary(pinned, is24h)
+  val pinnedOn = pinnedEntries(pinned, is24h)
   Column(modifier.fillMaxSize()) {
-    if (pinnedLine.isNotEmpty()) PinnedLine(pinnedLine)
+    if (pinnedOn.isNotEmpty()) PinnedLine(pinnedOn, onOpenPinned)
     // Reversed layout: the first item sits at the bottom and the list starts scrolled to the bottom.
     LazyColumn(
       Modifier.weight(1f).fillMaxWidth(),
       // The line of the pinned alarms takes the place of the space at the top.
-      contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (pinnedLine.isEmpty()) 24.dp else 8.dp, bottom = 24.dp),
+      contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (pinnedOn.isEmpty()) 24.dp else 0.dp, bottom = 24.dp),
       reverseLayout = true,
       verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
     ) {
@@ -184,21 +184,39 @@ fun AlarmListPage(
   }
 }
 
-/** The pinned alarms switched on ([pinnedSummary]) in one line right below the page symbols; too long for the screen, it scrolls sideways. */
+/** The pinned alarms switched on ([pinnedEntries]) in one line right below the page symbols; a tap opens one. Too long for the screen, it scrolls sideways. */
 @Composable
-private fun PinnedLine(text: String) {
-  val description = stringResource(R.string.page_pinned) + ": " + text
+private fun PinnedLine(entries: List<Pair<Alarm, String>>, onOpen: (Alarm, Rect) -> Unit) {
+  val view = LocalView.current
   Row(
-    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp),
     horizontalArrangement = Arrangement.Center,
+    verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(
-      text,
-      color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false,
-      modifier = Modifier.semantics { contentDescription = description },
-    )
+    entries.forEachIndexed { i, (alarm, text) ->
+      key(alarm.id) {
+        if (i > 0) PinnedText("·")
+        var bounds by remember { mutableStateOf(Rect.Zero) }
+        PinnedText(
+          text,
+          Modifier
+            .onGloballyPositioned { bounds = it.boundsInRoot() }
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClickLabel = stringResource(R.string.open_alarm_settings)) {
+              view.impulse()
+              onOpen(alarm, bounds)
+            }
+            // Part of the area to tap, so it is not only as high as the text.
+            .padding(horizontal = 6.dp, vertical = 5.dp),
+        )
+      }
+    }
   }
 }
+
+@Composable
+private fun PinnedText(text: String, modifier: Modifier = Modifier) =
+  Text(text, modifier, color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
 
 /** One alarm of the list: time, symbols for what is set up in it, switch and a summary; a tap opens it, holding it deletes it. */
 @Composable

@@ -1,3 +1,6 @@
+## 0.4.30 | 2026-12-27
+- Toca una alarma en la línea de alarmas fijadas para abrirla directamente. Atrás vuelve a la página de alarmas.
+
 ## 0.4.29 | 2026-12-27
 - La página de alarmas muestra arriba, en una línea fina, qué alarmas fijadas están activadas.
 

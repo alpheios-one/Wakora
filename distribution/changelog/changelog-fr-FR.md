@@ -1,3 +1,6 @@
+## 0.4.30 | 2026-12-27
+- Touche une alarme dans la ligne des alarmes épinglées pour l’ouvrir directement. Retour ramène à la page des alarmes.
+
 ## 0.4.29 | 2026-12-27
 - La page des alarmes montre en haut, sur une ligne fine, quelles alarmes épinglées sont activées.
 
