@@ -38,7 +38,8 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Tells the user in time that the Wi-Fi is off although an alarm is to play on a cast device: when
  * the phone goes on the charger, for the rings of the next [AHEAD]. Android does not let apps switch the
- * Wi-Fi on (since Android 10), so a tap opens its setting. Once per ring; gone when the Wi-Fi is on.
+ * Wi-Fi on (since Android 10), so a tap opens its setting. Once per ring, unless the Wi-Fi
+ * is switched off anew; gone when the Wi-Fi is on or that ring is no longer due.
  */
 object WifiOffHint {
   private const val TAG = "WifiOffHint"
@@ -97,10 +98,12 @@ object WifiOffHint {
       if (prefs.contains(KEY_SHOWN_FOR)) prefs.edit { remove(KEY_SHOWN_FOR) }
       return@withLock
     }
-    if (PhonePower.source(context) == null) return@withLock
     val (alarm, at) = next
     val ringAt = at.toInstant().toEpochMilli()
     if (prefs.getLong(KEY_SHOWN_FOR, 0L) == ringAt) return@withLock
+    // Shown for a ring that was moved, switched off or deleted since.
+    manager.cancel(Notifications.ID_WIFI_OFF)
+    if (PhonePower.source(context) == null) return@withLock
     prefs.edit { putLong(KEY_SHOWN_FOR, ringAt) }
     EventLog.i(TAG, "Wi-Fi is off with alarm ${alarm.id} set to play on a cast device: told the user")
     val text = context.getString(

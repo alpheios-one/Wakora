@@ -87,6 +87,8 @@ class WakoraApp : Application() {
     appScope.launch {
       repository.alarms.map { all -> all.any { it.enabled && it.castDeviceId != null } }.distinctUntilChanged().collect { WifiOffHint.plan(this@WakoraApp, it) }
     }
+    // A hint already shown follows changes of the alarms.
+    appScope.launch { repository.alarms.distinctUntilChanged().collect { WifiOffHint.check(this@WakoraApp) } }
     appScope.launch {
       settings.settings.collect {
         AppHaptics.enabled = it.appHaptics
