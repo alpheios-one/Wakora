@@ -264,6 +264,7 @@ fun SoundPickerDialog(
       onDismiss = { addStream = false },
       onAdd = { station ->
         addStream = false
+        deleted = deleted - station.url
         Sounds.streamNames = Sounds.streamNames + (station.url to station.name)
         scope.launch { app.addStation(station) }
         choose(station.url)
@@ -366,8 +367,8 @@ fun SoundPickerDialog(
  */
 @Composable
 private fun StreamPage(colors: List<Color>, onDismiss: () -> Unit, onAdd: (RadioStation) -> Unit, edited: RadioStation? = null) {
-  var name by rememberSaveable { mutableStateOf(edited?.name.orEmpty()) }
-  var url by rememberSaveable { mutableStateOf(edited?.url.orEmpty()) }
+  var name by remember { mutableStateOf(edited?.name.orEmpty()) }
+  var url by remember { mutableStateOf(edited?.url.orEmpty()) }
   val valid = Sounds.isStream(url) && url.toUri().host != null
   val fieldColors = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.White, unfocusedTextColor = Color.White,

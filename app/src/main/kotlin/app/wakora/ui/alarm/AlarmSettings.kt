@@ -206,14 +206,15 @@ fun AlarmSettingsPanel(
   var showSounds by rememberSaveable { mutableStateOf(false) }
   var showCast by rememberSaveable { mutableStateOf(false) }
   var showDatePicker by rememberSaveable { mutableStateOf(false) }
-  val soundTitle = remember(draft.ringtoneUri, defaultSound) { soundSummary(context, draft.ringtoneUri, alarmMode = true, defaultSound) }
+  // Read again after a page for sounds: a radio station may have a new name there.
+  val soundTitle = remember(draft.ringtoneUri, defaultSound, showSounds, showGentleWakeSounds) { soundSummary(context, draft.ringtoneUri, alarmMode = true, defaultSound) }
   val soundAvailable = remember(draft.ringtoneUri, defaultSound) {
     Sounds.isAvailable(context, draft.ringtoneUri) && (draft.ringtoneUri != null || Sounds.isAvailable(context, defaultSound))
   }
   // Gentle Wake without a sound of its own follows the settings, and without one there it sounds like the alarm.
   val gentleWakeDefault = defaultGentleWakeSound ?: draft.ringtoneUri ?: defaultSound
   val gentleWakeDefaultName = if (defaultGentleWakeSound == null) stringResource(R.string.gentle_wake_sound_like_alarm) else null
-  val gentleWakeTitle = remember(draft.gentleWakeSound, gentleWakeDefault, gentleWakeDefaultName) {
+  val gentleWakeTitle = remember(draft.gentleWakeSound, gentleWakeDefault, gentleWakeDefaultName, showSounds, showGentleWakeSounds) {
     soundSummary(context, draft.gentleWakeSound, alarmMode = true, gentleWakeDefault, defaultName = gentleWakeDefaultName)
   }
   val gentleWakeAvailable = remember(draft.gentleWakeSound, gentleWakeDefault) { Sounds.isAvailable(context, draft.gentleWakeSound ?: gentleWakeDefault) }
