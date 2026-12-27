@@ -447,6 +447,9 @@
     <string name="check_local_network_help">Une alarme est jouée sur un appareil Cast ou appelle un webhook du réseau domestique. Pour cela, Wakora a besoin d\'accéder aux appareils du réseau domestique ; sans cet accès, le téléphone sonne à la place de l\'appareil Cast et les webhooks du réseau domestique échouent.</string>
     <string name="ringing_now">Une alarme sonne</string>
     <string name="try_out">Essayer maintenant</string>
+    <string name="try_loading_title">Chargement de la vidéo</string>
+    <string name="try_loading_countdown">Sonne dans %1$d s</string>
+    <string name="try_loading_text">L\'appareil de diffusion reçoit l\'horloge à l\'avance, pour que l\'image et le son ne s\'interrompent pas. Une vraie alarme le fait d\'elle-même avant de sonner.</string>
     <string name="trigger_before_ring">Avant le réveil</string>
     <string name="trigger_snooze">Répétition</string>
     <string name="trigger_dismiss">Arrêt</string>

@@ -446,6 +446,9 @@
     <string name="check_local_network_help">Una sveglia suona su un dispositivo Cast o chiama un webhook nella rete domestica. Per questo Wakora ha bisogno di accedere ai dispositivi nella rete domestica; senza, suona il telefono al posto del dispositivo Cast e i webhook nella rete domestica non riescono.</string>
     <string name="ringing_now">Una sveglia sta suonando</string>
     <string name="try_out">Provala ora</string>
+    <string name="try_loading_title">Caricamento del video</string>
+    <string name="try_loading_countdown">Suona tra %1$d s</string>
+    <string name="try_loading_text">Il dispositivo di trasmissione riceve l\'orologio in anticipo, così immagine e suono non si interrompono. Una sveglia vera lo fa da sola prima di suonare.</string>
     <string name="trigger_before_ring">Prima del risveglio</string>
     <string name="trigger_snooze">Posticipo</string>
     <string name="trigger_dismiss">Spegnimento</string>

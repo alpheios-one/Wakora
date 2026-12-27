@@ -37,8 +37,6 @@ import app.wakora.data.PhoneDuringCast
 import app.wakora.data.DeviceStorage
 import app.wakora.cast.CastRinger
 import app.wakora.cast.video.ClockVideo
-import app.wakora.cast.video.PhonePower
-import app.wakora.cast.video.ScreenDevices
 import androidx.core.os.HandlerCompat
 import app.wakora.sound.StreamPlayer
 import android.os.SystemClock
@@ -46,6 +44,8 @@ import app.wakora.data.Alarm
 import app.wakora.data.AppSettings
 import app.wakora.data.Challenge
 import app.wakora.sound.Sounds
+import app.wakora.cast.video.PhonePower
+import app.wakora.cast.video.ScreenDevices
 import app.wakora.wakora
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -99,8 +99,8 @@ class AlarmRingService : Service() {
   private var castSuccessMinutes = 0
   /** Setting: the clock video on cast devices while the phone hangs on a charger. */
   private var castClockVideo = false
-  /** Whether this ring shows the clock video; decided once when it starts, also for retries. */
-  private var ringVideo = false
+  /** When what sounds now began (wall clock): the notification counts from here how long it rings. */
+  private var soundingSince = 0L
   /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
   private var notificationColor: Int? = null
   /** Held while the alarm sounds, so other playback pauses; see [holdAudioFocus]. */
@@ -154,6 +154,7 @@ class AlarmRingService : Service() {
       val settings = wakora.settings.settings.first()
       notificationColor = ringNotificationColor(ringTheme(settings, alarmId))
       webhookSettings = settings
+      if (_state.value.let { it?.alarm?.id != alarm.id || it.mode != mode }) soundingSince = System.currentTimeMillis()
       _state.value = RingingState(alarm, mode)
       startForeground(buildNotification(alarm, mode))
       launch { keepNotification(alarm, mode) }
@@ -240,7 +241,7 @@ class AlarmRingService : Service() {
         val toCast = castId != null && DeviceStorage.isUnlocked(this)
         // The early-dismiss window on the cast device ends: the alarm sound takes the place of its silence.
         // A clock video started ahead goes on as it plays, with the sound already in it.
-        val handed = if (!tryingOut) EarlyCastService.ringing(alarm.id, if (toCast) castId else null) else null
+        val handed = (if (toCast) castId else null).let { if (tryingOut) EarlyCastService.tryRinging(alarm.id, it) else EarlyCastService.ringing(alarm.id, it) }
         if (toCast) startCast(alarm, checkNotNull(castId), candidates, wanted, handed) else ringPhone(candidates, wanted)
         // A cast device that failed at once may have started the vibration already; with vibration on it simply stays.
         if (alarm.vibrate) {
@@ -283,13 +284,9 @@ class AlarmRingService : Service() {
       }
       PhoneDuringCast.NORMAL -> ringPhone(candidates, wanted)
     }
-    // On a charger the device shows the clock; taking the phone off the charger later changes nothing.
-    val power = if (castClockVideo) PhonePower.source(this) else null
-    val noScreen = ScreenDevices.noScreen(this, deviceId)
-    ringVideo = (power != null && !noScreen) || handed != null
+    // The clock is only shown when it started ahead: begun at the ring, the device would keep loading.
     if (handed != null) EventLog.i(TAG, "The clock video started ahead goes on for the ring")
-    else if (castClockVideo && noScreen) EventLog.i(TAG, "The cast device has no screen: sound only")
-    else if (castClockVideo) EventLog.i(TAG, if (power != null) "Phone on $power: clock video on the cast device" else "Phone not on a charger: sound only on the cast device")
+    else if (castClockVideo) EventLog.i(TAG, "No clock video started ahead: sound only on the cast device")
     // Remembered before it starts: a start that fails at once reports back before start() returns.
     val first = castRinger(alarm, deviceId, source, candidates, wanted, retry = false, takeOver = handed)
     castRinger = first
@@ -312,7 +309,6 @@ class AlarmRingService : Service() {
       rampStartedAt = ringStartedAt,
       fallbackSound = candidates.firstOrNull(),
       successAfterMs = castSuccessMinutes * 60_000L,
-      video = ringVideo,
       takeOver = takeOver,
       listener = object : CastRinger.Listener {
         override fun onPlaying() {
@@ -755,6 +751,8 @@ class AlarmRingService : Service() {
       // A colorized foreground notification in the color of the alarm's theme: the system picks
       // contrasting colors for the text and the action buttons, so they stand out from it.
       notificationColor?.let { builder.setColor(it).setColorized(true) }
+      // Counts up how long it has been ringing; the system does the counting.
+      if (soundingSince > 0) builder.setWhen(soundingSince).setShowWhen(true).setUsesChronometer(true)
       builder.setCategory(NotificationCompat.CATEGORY_ALARM)
         .setPriority(NotificationCompat.PRIORITY_MAX)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -809,6 +807,18 @@ class AlarmRingService : Service() {
         Intent(context, AlarmRingService::class.java).putExtra(EXTRA_ALARM_ID, alarmId).putExtra(EXTRA_MODE, mode.name)
           .putExtra(EXTRA_AFTER_SNOOZE, afterSnooze).putExtra(EXTRA_EARLY_RING_AT, earlyRingAt ?: -1L),
       )
+    }
+
+    /**
+     * Tries [alarmId] out as it would ring: with the clock video on its cast device, that starts first
+     * and the alarm rings after a countdown ([EarlyCastService.tryCountdown]); otherwise it rings now.
+     */
+    suspend fun tryOutAsSet(context: Context, alarmId: Int) {
+      val alarm = context.wakora.repository.get(alarmId)
+      val device = alarm?.castDeviceId
+      val clock = device != null && DeviceStorage.isUnlocked(context) && context.wakora.settings.settings.first().castClockVideo &&
+        !ScreenDevices.noScreen(context, device) && PhonePower.source(context) != null
+      if (clock) EarlyCastService.tryAhead(context, alarm) else tryOut(context, alarmId)
     }
 
     /** Rings [alarmId] now with all its settings, to try them out; snoozing it only ends it. */

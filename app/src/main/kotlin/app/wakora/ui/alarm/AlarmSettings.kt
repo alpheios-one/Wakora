@@ -128,11 +128,18 @@ private const val SAVE_DELAY_MS = 400L
 /** Lets the saved settings arrive before the try rings. */
 private const val TRY_OUT_DELAY_MS = 600L
 
-private fun Alarm.sameSettings(other: Alarm) =
+internal fun Alarm.sameSettings(other: Alarm) =
   days == other.days && date == other.date && label == other.label && gentleWake == other.gentleWake && gentleWakeSound == other.gentleWakeSound && challenge == other.challenge &&
     ringtoneUri == other.ringtoneUri && vibrate == other.vibrate && snoozeMinutes == other.snoozeMinutes && ringMinutes == other.ringMinutes &&
     automations == other.automations && presetIds == other.presetIds && castDeviceId == other.castDeviceId && castDeviceName == other.castDeviceName &&
     castVolume == other.castVolume && phoneDuringCast == other.phoneDuringCast
+
+/**
+ * The draft after the alarm was saved as [now], here or elsewhere: without edits of its own since
+ * [saved] it follows, otherwise the edits stay and are saved next.
+ */
+internal fun draftAfterChange(draft: Alarm, saved: Alarm, now: Alarm): Alarm =
+  if (draft.sameSettings(saved) && !now.sameSettings(saved)) now else draft
 
 /** [this] with the settings edited in [AlarmSettingsPanel] taken from [draft]; time and switch stay. */
 private fun Alarm.withSettingsOf(draft: Alarm) = copy(
@@ -176,11 +183,19 @@ fun AlarmSettingsPanel(
   val view = LocalView.current
   var draft by remember(alarm.id) { mutableStateOf(alarm) }
   val latest by rememberUpdatedState(alarm)
+  // The settings last known to be saved: the draft differs from them only by what was edited here since.
+  var saved by remember(alarm.id) { mutableStateOf(alarm) }
+  // Changed elsewhere (e.g. through the development interface) while this is open: shown at once.
+  LaunchedEffect(alarm) {
+    draft = draftAfterChange(draft, saved, alarm)
+    saved = alarm
+  }
   val save by rememberUpdatedState(onSave)
   val scope = rememberCoroutineScope()
   LaunchedEffect(draft) {
-    if (draft.sameSettings(latest)) return@LaunchedEffect
+    if (draft.sameSettings(saved)) return@LaunchedEffect
     delay(SAVE_DELAY_MS)
+    saved = draft
     save(latest.withSettingsOf(draft))
   }
   var editPreset by rememberSaveable(stateSaver = PresetSaver) { mutableStateOf<AutomationPreset?>(null) }
@@ -356,10 +371,11 @@ fun AlarmSettingsPanel(
     OutlinedButton(
       onClick = {
         view.impulse()
+        saved = draft
         save(latest.withSettingsOf(draft))
         scope.launch {
           delay(TRY_OUT_DELAY_MS)
-          AlarmRingService.tryOut(context, alarm.id)
+          AlarmRingService.tryOutAsSet(context, alarm.id)
         }
       },
       modifier = Modifier.padding(top = 16.dp).align(Alignment.CenterHorizontally),

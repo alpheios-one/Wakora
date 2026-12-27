@@ -1,3 +1,10 @@
+## 0.4.31 | 2026-12-27
+- La notificación muestra cuánto tiempo lleva sonando la alarma.
+- «Probar ahora» con el reloj en la pantalla carga primero el vídeo y muestra una cuenta atrás.
+- Corregido: el teléfono sonaba fuerte si la primera conexión con el dispositivo se cortaba enseguida.
+- Si el reloj se corta una y otra vez, el dispositivo reproduce solo el sonido.
+- Una alarma abierta muestra al instante los cambios hechos fuera.
+
 ## 0.4.30 | 2026-12-27
 - Toca una alarma en la línea de alarmas fijadas para abrirla directamente. Atrás vuelve a la página de alarmas.
 
