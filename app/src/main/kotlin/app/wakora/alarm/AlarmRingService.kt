@@ -359,7 +359,10 @@ class AlarmRingService : Service() {
    */
   private fun startCast(alarm: Alarm, deviceId: String, candidates: List<Uri>, wanted: String?, handed: ClockVideo? = null) {
     val source = if (Sounds.isStream(wanted)) Uri.parse(wanted) else candidates.firstOrNull()
-    if (source == null) return ringPhone(candidates, wanted)
+    if (source == null) {
+      handed?.stop()
+      return ringPhone(candidates, wanted)
+    }
     syncClock = handed?.takeIf { it.sound == source }
     when (alarm.phoneDuringCast) {
       PhoneDuringCast.SILENT -> Unit
@@ -404,8 +407,8 @@ class AlarmRingService : Service() {
         }
         override fun onFailed(reason: String, again: Boolean) {
           castRinger = null
-          // The phone goes on by itself at once.
-          endSync { startPhoneSound(candidates, wanted) }
+          // The phone goes on by itself at once, with a sound of its own: a radio stream would first have to load, maybe without a network.
+          endSync { startLocal(candidates, wanted = null) }
           if (!retry) {
             notifyCastFailed(alarm.castDeviceName)
             phoneTakesOver()
@@ -426,8 +429,8 @@ class AlarmRingService : Service() {
         }
         override fun onGoneAfterSuccess(reason: String) {
           castRinger = null
-          endSync { startPhoneSound(candidates, wanted) }
           if ((chosenPhoneMode ?: alarm.phoneDuringCast) == PhoneDuringCast.NORMAL) {
+            endSync { startLocal(candidates, wanted = null) }
             // The phone rings along as the user wants it, and nobody has answered: it rings on by itself.
             EventLog.i(TAG, "The phone rings on without the cast device")
           } else {
