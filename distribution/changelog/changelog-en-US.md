@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
-- If you move the volume of the cast device while the alarm rings, the device follows at once.
+- While the alarm rings on a cast device, its volume and what the phone does meanwhile change at once.
+- The clock on the display stops less often at the ring.
 - Radio streams can be edited later: tap the pencil where you choose a sound. Alarms with that station follow.
 
 ## 0.4.31 | 2026-12-27

@@ -322,7 +322,12 @@ fun AlarmSettingsPanel(
               Modifier
                 .clip(RoundedCornerShape(10.dp))
                 .background(Color.White.copy(alpha = if (sel) 0.35f else 0.08f))
-                .clickable { view.impulse(); draft = draft.copy(phoneDuringCast = option) }
+                .clickable {
+                  view.impulse()
+                  // While this alarm rings on the device the phone changes at once.
+                  AlarmRingService.choosePhoneMode(alarm.id, option)
+                  draft = draft.copy(phoneDuringCast = option)
+                }
                 .padding(horizontal = 12.dp, vertical = 6.dp)
             ) { Text(stringResource(label), color = Color.White, fontSize = 13.sp) }
           }

@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
-- Verschiebst du die Lautstärke am Cast-Gerät, während der Wecker klingelt, übernimmt das Gerät sie sofort.
+- Während der Wecker am Cast-Gerät klingelt, wirken Lautstärke und «Das Handy dabei» sofort.
+- Die Uhr auf dem Display stockt beim Klingeln seltener.
 - Radio-Streams lassen sich nachträglich bearbeiten: Tippe in der Klangauswahl auf den Stift. Wecker mit diesem Sender ziehen mit.
 
 ## 0.4.31 | 2026-12-27

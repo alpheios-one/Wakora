@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
-- Se cambi il volume del dispositivo di trasmissione mentre la sveglia suona, si applica subito.
+- Mentre la sveglia suona sul dispositivo, il volume e ciò che fa il telefono cambiano subito.
+- L’orologio sullo schermo si blocca meno quando suona.
 - Le radio si possono modificare in seguito: tocca la matita nella scelta del suono. Le sveglie con quella radio si aggiornano.
 
 ## 0.4.31 | 2026-12-27

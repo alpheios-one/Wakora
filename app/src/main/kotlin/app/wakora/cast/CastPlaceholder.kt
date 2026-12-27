@@ -149,7 +149,7 @@ class CastPlaceholder(
       }
     }
     if (clock == null) server = LocalAudioServer.start(context, silence()) ?: return gone("not in a home network")
-    // The clock waits for ten seconds of video before the device gets it, so it gets longer.
+    // The clock waits for fifteen seconds of video before the device gets it, so it gets longer.
     val timeout = if (clock != null) VIDEO_START_TIMEOUT_MS else START_TIMEOUT_MS
     handler.postDelayed({ if (!playing) gone("not playing after ${timeout / 1000} s") }, timeout)
     val task = try {
@@ -448,7 +448,7 @@ class CastPlaceholder(
     /** How often a connection that ends at once is tried again, and the pause before. */
     const val MAX_CONNECTS = 3
     const val CONNECT_AGAIN_MS = 1_000L
-    /** Pieces of two seconds the device gets before it starts: ten seconds ahead. */
+    /** Pieces of three seconds the device gets before it starts: fifteen seconds ahead. */
     const val READY_SEGMENTS = 5
     /**
      * The device sounds this much later than the position it reports; measured with the microphone

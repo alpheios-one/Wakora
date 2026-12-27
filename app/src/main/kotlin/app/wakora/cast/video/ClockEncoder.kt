@@ -110,10 +110,13 @@ class ClockEncoder private constructor(
     private const val TAG = "ClockEncoder"
     const val FPS = 30
     /**
-     * Length of a piece of the stream. The device starts about three pieces behind the newest; with
-     * one second that left too little ahead and it kept buffering, with two it plays smoothly.
+     * Length of a piece of the stream. The device starts about three pieces behind the newest, so
+     * longer pieces give it more ahead: with one second it kept buffering, with two it still did now
+     * and then (27.12.2026), with three it played smoothly.
      */
-    const val SEGMENT_SECONDS = 2
+    const val SEGMENT_SECONDS = 3
+    /** A key frame this much early still ends a piece; else chance would make some a second longer. */
+    const val SEGMENT_TOLERANCE_SECONDS = 0.2
     /** Key frames come more often than pieces, so a piece ends soon after its length is reached. */
     private const val KEY_FRAME_SECONDS = 1
     /** Display of a Nest Hub (2nd generation); used when the encoder takes this size. */
