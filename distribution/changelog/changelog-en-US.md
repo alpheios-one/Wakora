@@ -1,3 +1,6 @@
+## 0.4.32 | 2026-12-27
+- If you move the volume of the cast device while the alarm rings, the device follows at once.
+
 ## 0.4.31 | 2026-12-27
 - The notification shows how long the alarm has been ringing.
 - "Try it now" with the clock on the display first loads the video stream and shows a countdown.

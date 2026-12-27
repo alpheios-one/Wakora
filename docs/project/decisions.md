@@ -90,6 +90,8 @@ say so.
   a second apart, before the phone rings; the usual start timeouts still apply. A device that stops
   to load for 6 of 20 seconds counts as broken: sound without the clock, one restart, then the phone
   rings and goes on ringing, without trying that device again.
+- **27.12.2026:** The volume on the cast device follows its slider in the open alarm while that alarm
+  rings, exactly as set: growing louder ends there. The value is saved as always.
 - **27.12.2026:** A new alarm starts at the current time, no longer at the time of the alarm saved last.
 - **24.12.2026:** The clock video looks like the smart display's own clock: digits in Google Sans
   (SIL Open Font License 1.1, no reserved font name; cut down to the digits and renamed "Wakora Clock

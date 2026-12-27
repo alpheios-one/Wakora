@@ -1,6 +1,2 @@
-New in version 0.4.31:
-• The notification shows how long the alarm has been ringing.
-• "Try it now" with the clock on the display first loads the video stream and shows a countdown.
-• Fixed: the phone rang loudly when the first connection to the cast device broke off at once.
-• If the clock on the display keeps stopping, the device plays the sound alone.
-• A new alarm starts at the current time.
+New in version 0.4.32:
+• If you move the volume of the cast device while the alarm rings, the device follows at once.

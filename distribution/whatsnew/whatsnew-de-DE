@@ -1,6 +1,2 @@
-Neu in Version 0.4.31:
-• Die Benachrichtigung zeigt, wie lange der Wecker schon klingelt.
-• «Jetzt ausprobieren» mit Uhr auf dem Display lädt zuerst den Videostream und zeigt einen Countdown.
-• Behoben: Das Handy klingelte laut, wenn die erste Verbindung zum Cast-Gerät sofort abbrach.
-• Stockt die Uhr auf dem Display, spielt das Gerät den Ton allein.
-• Ein neuer Wecker beginnt mit der aktuellen Zeit.
+Neu in Version 0.4.32:
+• Verschiebst du die Lautstärke am Cast-Gerät, während der Wecker klingelt, übernimmt das Gerät sie sofort.

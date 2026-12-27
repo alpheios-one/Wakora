@@ -1,3 +1,6 @@
+## 0.4.32 | 2026-12-27
+- Se cambi il volume del dispositivo di trasmissione mentre la sveglia suona, si applica subito.
+
 ## 0.4.31 | 2026-12-27
 - La notifica mostra da quanto tempo suona la sveglia.
 - «Provala ora» con l’orologio sullo schermo carica prima il video e mostra un conto alla rovescia.

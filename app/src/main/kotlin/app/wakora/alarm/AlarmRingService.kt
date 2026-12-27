@@ -54,8 +54,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,6 +88,9 @@ class AlarmRingService : Service() {
   /** Current playback volume (0..1), also for a player that takes over later. */
   private var volume = 1f
   private var castRinger: CastRinger? = null
+  /** Volume on the cast device (percent) chosen while this alarm rings; null = as set when it began. */
+  private var chosenCastVolume: Int? = null
+  private var volumeJob: Job? = null
   /** When the current ring began (elapsed realtime); growing louder counts from here. */
   private var ringStartedAt = 0L
   /** Rung with "try it now": nothing about the real alarm changes. */
@@ -190,9 +201,27 @@ class AlarmRingService : Service() {
           .format(alarm.hour, alarm.minute) + (alarm.castDeviceId?.let { ", cast device ${alarm.castDeviceName.ifBlank { it }}" } ?: ", on the phone"),
       )
       play(alarm, mode, candidates, wanted = wanted)
+      followCastVolume(alarm, mode)
       if (wanted != chosen.firstOrNull()) notifySoundMissing()
     }
     return START_NOT_STICKY
+  }
+
+  /** The volume on the cast device changed while [alarm] rings, on the slider or saved from elsewhere: it applies at once. */
+  private fun followCastVolume(alarm: Alarm, mode: Mode) {
+    volumeJob?.cancel()
+    chosenCastVolume = null
+    if (mode != Mode.RING || alarm.castDeviceId == null) return
+    volumeJob = scope.launch {
+      val moved = castVolumeMoves.filter { it.first == alarm.id }.map { it.second }
+      val saved = wakora.repository.alarms.mapNotNull { all -> all.firstOrNull { it.id == alarm.id }?.castVolume }.distinctUntilChanged().drop(1)
+      merge(moved, saved).collect { percent ->
+        if (percent == (chosenCastVolume ?: alarm.castVolume)) return@collect
+        EventLog.i(TAG, "Volume on the cast device changed while ringing: $percent %")
+        chosenCastVolume = percent
+        castRinger?.changeVolume(percent / 100.0)
+      }
+    }
   }
 
   override fun onDestroy() {
@@ -312,8 +341,9 @@ class AlarmRingService : Service() {
       deviceId = deviceId,
       source = source,
       title = alarm.label.ifBlank { getString(R.string.alarm_unnamed) },
-      volume = alarm.castVolume / 100.0,
-      crescendoSeconds = crescendoSeconds,
+      volume = (chosenCastVolume ?: alarm.castVolume) / 100.0,
+      // Chosen while ringing, the volume is as chosen, without growing to it.
+      crescendoSeconds = if (chosenCastVolume != null) 0 else crescendoSeconds,
       rampStartedAt = ringStartedAt,
       fallbackSound = candidates.firstOrNull(),
       successAfterMs = castSuccessMinutes * 60_000L,
@@ -669,6 +699,7 @@ class AlarmRingService : Service() {
 
   private fun stopRinging() {
     loadJob?.cancel()
+    volumeJob?.cancel()
     releasePlayback()
     releaseAudioFocus()
     _state.value = null
@@ -855,6 +886,13 @@ class AlarmRingService : Service() {
         context,
         Intent(context, AlarmRingService::class.java).putExtra(EXTRA_ALARM_ID, alarmId).putExtra(EXTRA_MODE, Mode.RING.name).putExtra(EXTRA_TRY_OUT, true),
       )
+    }
+
+    private val castVolumeMoves = MutableSharedFlow<Pair<Int, Int>>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** The slider for the volume on the cast device of [alarmId] moves: heard at once if that alarm rings. Saving is up to the caller. */
+    fun moveCastVolume(alarmId: Int, percent: Int) {
+      castVolumeMoves.tryEmit(alarmId to percent)
     }
 
     fun dismiss(context: Context) {

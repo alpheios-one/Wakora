@@ -1,6 +1,2 @@
-Nouveau dans la version 0.4.31 :
-• La notification indique depuis combien de temps l’alarme sonne.
-• « Essayer maintenant » avec l’horloge à l’écran charge d’abord la vidéo et affiche un compte à rebours.
-• Corrigé : le téléphone sonnait fort si la première connexion à l’appareil était coupée aussitôt.
-• Si l’horloge se bloque sans cesse, l’appareil joue le son seul.
-• Une nouvelle alarme part de l’heure actuelle.
+Nouveau dans la version 0.4.32 :
+• Si tu règles le volume de l’appareil de diffusion pendant que l’alarme sonne, il change aussitôt.
