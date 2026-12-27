@@ -23,6 +23,7 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Plays an alarm on a cast device and watches it. The sound comes from the phone ([LocalAudioServer]).
@@ -371,7 +372,16 @@ class CastRinger(
   private var volumeAppliedAt = 0L
   private val applyVolume = Runnable {
     volumeAppliedAt = SystemClock.elapsedRealtime()
+    // One note once the slider rests, not one for every step.
+    lastVolumeLogged = volume
+    handler.removeCallbacks(logChosenVolume)
+    handler.postDelayed(logChosenVolume, 1_000L)
     setVolume(volume)
+  }
+  private val logChosenVolume = Runnable {
+    val now = try { session?.volume } catch (_: Exception) { null }
+    now?.let { lastReported = it }
+    EventLog.i(TAG, "Volume changed while ringing: ${(volume * 100).roundToInt()} %, the device reports ${now?.let { (it * 100).roundToInt() }} %")
   }
 
   private fun setVolume(v: Double) {
