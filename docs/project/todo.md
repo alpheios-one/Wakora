@@ -38,6 +38,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **27.12.2026, for 0.4.33:** with the clock video the phone plays the sound in step with the cast
+  device (measured with the microphone); without it the phone rings along on its own as before.
 - **27.12.2026, for 0.4.32 (device test open):** the volume on the cast device follows its slider while the
   alarm rings, and so does what the phone does meanwhile; the clock video no longer stops at the ring because of short pieces; name and address of a radio station can be edited, alarms and settings follow.
 - **27.12.2026, for 0.4.31:** a cast connection that ends at once is tried again

@@ -53,6 +53,9 @@ class DelayMeter {
   @Volatile var delayMs: Long? = null
     private set
 
+  /** Lowest and highest of the reports that count now, for the log. */
+  val spread: String get() = "${reports.minOrNull()} to ${reports.maxOrNull()} ms, ${reports.size} of them"
+
   fun report(ms: Long) {
     val now = delayMs
     reports.addLast(ms)
@@ -117,6 +120,8 @@ class SyncedSound(private val history: SoundHistory, private val delayMs: () -> 
       /** Frame of the history that is written next; -1 until the first time stamp. */
       var next = -1L
       var checkAt = 0L
+      /** The time stamps are rough while the track starts: the second look corrects finely, once. */
+      var fine = true
       var goodAt = System.nanoTime()
       while (running) {
         val now = System.nanoTime()
@@ -126,7 +131,8 @@ class SyncedSound(private val history: SoundHistory, private val delayMs: () -> 
             val heardAt = stamp.nanoTime + (written - stamp.framePosition) * 1_000_000_000L / rate
             val wanted = (heardAt - delay * 1_000_000L - history.startNs) * rate / 1_000_000_000L
             val off = (next - wanted) * 1000 / rate
-            if (next < 0 || abs(off) > ALLOWED_MS) {
+            if (next < 0 || abs(off) > (if (fine) FINE_MS else ALLOWED_MS)) {
+              fine = next < 0
               EventLog.i(TAG, if (next < 0) "The phone plays in step with the cast device, $delay ms behind the video" else "Back in step: was $off ms off, now $delay ms behind the video")
               if (next >= 0 && history.copy(next, chunk)) {
                 fade(chunk, out = true)
@@ -144,6 +150,7 @@ class SyncedSound(private val history: SoundHistory, private val delayMs: () -> 
               // What is written already must play out before the next look makes sense.
               checkAt = now + 2_000_000_000L
             } else {
+              fine = false
               checkAt = now + 1_000_000_000L
             }
           }
@@ -188,6 +195,7 @@ class SyncedSound(private val history: SoundHistory, private val delayMs: () -> 
     const val CHUNK_FRAMES = 441
     /** Off by more than this, the phone jumps back into step. */
     const val ALLOWED_MS = 25L
+    const val FINE_MS = 8L
     const val LOST_NS = 3_000_000_000L
   }
 }

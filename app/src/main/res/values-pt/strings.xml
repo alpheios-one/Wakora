@@ -439,6 +439,7 @@
     <string name="cast_page_hint">O som vem do celular; o dispositivo e o celular precisam estar na mesma rede Wi-Fi.</string>
     <string name="cast_volume">Volume no dispositivo: %1$d %%</string>
     <string name="cast_phone">O celular enquanto isso</string>
+    <string name="cast_phone_sync">Com o relógio de palhetas na tela, o celular toca o som ao mesmo tempo que o dispositivo. Sem ele, toca de forma independente.</string>
     <string name="cast_phone_silent">Mudo</string>
     <string name="cast_phone_quiet">Toca baixinho junto</string>
     <string name="cast_phone_normal">Toca junto no volume normal</string>

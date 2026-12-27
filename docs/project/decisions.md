@@ -94,6 +94,10 @@ say so.
   rings, exactly as set: growing louder ends there. The value is saved as always. Silent, quietly along
   or as usual on the phone also applies at once; the sound stays the one the ring began with. A phone
   standing in for a failed device rings on in full.
+- **27.12.2026:** With the clock video, a phone that rings along plays the video's sound in step with
+  the cast device, for alarm sounds and radio. Without the video it rings on its own: a radio stream
+  then comes to the device straight from the internet. If the video or the device fails, the phone
+  goes on by itself at once.
 - **27.12.2026:** A new alarm starts at the current time, no longer at the time of the alarm saved last.
 - **24.12.2026:** The clock video looks like the smart display's own clock: digits in Google Sans
   (SIL Open Font License 1.1, no reserved font name; cut down to the digits and renamed "Wakora Clock

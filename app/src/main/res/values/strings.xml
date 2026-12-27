@@ -438,6 +438,7 @@
     <string name="cast_page_hint">The sound comes from the phone; the device and the phone must be in the same Wi-Fi.</string>
     <string name="cast_volume">Volume on the device: %1$d %%</string>
     <string name="cast_phone">The phone meanwhile</string>
+    <string name="cast_phone_sync">With the flip clock on the display, the phone plays its sound in step with the device. Without it, the phone rings along independently of it.</string>
     <string name="cast_phone_silent">Silent</string>
     <string name="cast_phone_quiet">Rings quietly along</string>
     <string name="cast_phone_normal">Rings along normally</string>

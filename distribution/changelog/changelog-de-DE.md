@@ -1,3 +1,6 @@
+## 0.4.33 | 2026-12-27
+- Mit der Uhr auf dem Display klingelt das Handy jetzt synchron mit dem Cast-Gerät, mit Weckton und Radio.
+
 ## 0.4.32 | 2026-12-27
 - Während der Wecker am Cast-Gerät klingelt, wirken Lautstärke und «Das Handy dabei» sofort.
 - Die Uhr auf dem Display stockt beim Klingeln seltener.

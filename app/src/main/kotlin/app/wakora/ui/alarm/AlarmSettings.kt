@@ -310,7 +310,7 @@ fun AlarmSettingsPanel(
           steps = 18,
         )
         // How the phone takes part, with the details (falling back, leaving the Wi-Fi) behind an info button.
-        TitleWithInfo(stringResource(R.string.cast_phone), stringResource(R.string.cast_safety), stringResource(R.string.cast_left_home), modifier = Modifier.padding(top = 4.dp), fontSize = 14.sp)
+        TitleWithInfo(stringResource(R.string.cast_phone), stringResource(R.string.cast_phone_sync), stringResource(R.string.cast_safety), stringResource(R.string.cast_left_home), modifier = Modifier.padding(top = 4.dp), fontSize = 14.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
           listOf(
             PhoneDuringCast.SILENT to R.string.cast_phone_silent,

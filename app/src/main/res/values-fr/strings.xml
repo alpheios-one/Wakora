@@ -440,6 +440,7 @@
     <string name="cast_page_hint">Le son vient du téléphone ; l\'appareil et le téléphone doivent être sur le même Wi-Fi.</string>
     <string name="cast_volume">Volume sur l\'appareil : %1$d %%</string>
     <string name="cast_phone">Le téléphone entre-temps</string>
+    <string name="cast_phone_sync">Avec l’horloge à volets à l’écran, le téléphone joue le son en même temps que l’appareil. Sans elle, il sonne indépendamment de l’appareil.</string>
     <string name="cast_phone_silent">Silencieux</string>
     <string name="cast_phone_quiet">Sonne doucement en même temps</string>
     <string name="cast_phone_normal">Sonne normalement en même temps</string>

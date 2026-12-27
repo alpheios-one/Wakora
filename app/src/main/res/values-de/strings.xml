@@ -435,6 +435,7 @@
     <string name="cast_page_hint">Der Klang kommt vom Handy; Gerät und Handy müssen im selben WLAN sein.</string>
     <string name="cast_volume">Lautstärke am Gerät: %1$d %%</string>
     <string name="cast_phone">Das Handy dabei</string>
+    <string name="cast_phone_sync">Mit der Klappuhr auf dem Display spielt das Handy den Klang gleichzeitig mit dem Gerät. Ohne sie klingelt es unabhängig vom Gerät mit.</string>
     <string name="cast_phone_silent">Still</string>
     <string name="cast_phone_quiet">Klingelt leise mit</string>
     <string name="cast_phone_normal">Klingelt normal mit</string>
