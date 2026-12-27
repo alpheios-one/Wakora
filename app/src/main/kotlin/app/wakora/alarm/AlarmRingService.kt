@@ -89,6 +89,8 @@ class AlarmRingService : Service() {
   private var synced: SyncedSound? = null
   /** The clock video playing on the cast device with this alarm's sound; null without one. */
   private var syncClock: ClockVideo? = null
+  /** The radio failed on the cast device during this ring: the phone does not wait for it again. */
+  private var radioFailed = false
   /** Current playback volume (0..1), also for a player that takes over later. */
   private var volume = 1f
   private var castRinger: CastRinger? = null
@@ -352,7 +354,7 @@ class AlarmRingService : Service() {
     val video = syncClock
     syncClock = null
     if (synced == null && !needed) return
-    if (!Sounds.isStream(wanted)) {
+    if (!Sounds.isStream(wanted) || radioFailed) {
       synced?.release()
       synced = null
       if (player == null && toneGenerator == null) startLocal(candidates, wanted = null)
@@ -382,6 +384,9 @@ class AlarmRingService : Service() {
     val s = synced ?: return
     synced = null
     s.release()
+    // A stream still loading behind it goes too, or both would sound later.
+    stream?.release()
+    stream = null
     instead()
   }
 
@@ -481,6 +486,7 @@ class AlarmRingService : Service() {
           }
         }
         override fun onFallbackOnDevice() {
+          radioFailed = true
           // The device plays the new sound only seconds later: the phone does not wait for it.
           endSync { startLocal(candidates, wanted = null) }
           notifyStreamFailed()
@@ -860,6 +866,7 @@ class AlarmRingService : Service() {
     synced?.release()
     synced = null
     syncClock = null
+    radioFailed = false
     toneGenerator?.release()
     toneGenerator = null
     restoreAlarmVolume?.let { volume ->
