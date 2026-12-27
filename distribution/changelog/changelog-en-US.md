@@ -1,7 +1,5 @@
-## 0.4.33 | 2026-12-27
-- With the clock on the display, the phone now rings in step with the cast device, with alarm sounds and radio.
-
 ## 0.4.32 | 2026-12-27
+- With the clock on the display, the phone now rings in step with the cast device, with alarm sounds and radio.
 - While the alarm rings on a cast device, its volume and what the phone does meanwhile change at once.
 - The clock on the display stops less often at the ring.
 - Radio streams can be edited later: tap the pencil where you choose a sound. Alarms with that station follow.

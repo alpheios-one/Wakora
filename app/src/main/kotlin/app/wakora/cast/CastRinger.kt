@@ -210,17 +210,23 @@ class CastRinger(
       takeOver?.stop()
       return fail("not in a home network")
     }
-    if (takeOver != null && takeOver.sound == source && takeOver.soundFailed && (!streaming || fallbackSound == null)) {
-      // Its sound failed before the ring: the device gets the file as it is, without the clock.
+    if (takeOver != null && takeOver.sound == source && takeOver.soundFailed) {
+      // Its sound failed before the ring, so the device has seconds of silence ahead: it gets the sound
+      // alone at once, without the clock; for a radio stream the fallback sound.
       EventLog.w(TAG, "The sound does not play in the clock video: sound alone")
       takeOver.stop()
+      if (streaming && fallbackSound != null) {
+        onFallback = true
+        streaming = false
+        sound = fallbackSound
+        listener.onFallbackOnDevice()
+      }
     } else if (takeOver != null) {
       takeOver.listener = clockListener
       // Normally the sound is in it already, put in early so the device plays it on time.
       if (takeOver.sound != source) takeOver.playSound(source)
       clock = takeOver
       EventLog.i(TAG, "Clock video taken over as it plays, ${takeOver.size}")
-      if (takeOver.soundFailed) soundTroubleInVideo("it failed before the ring")
     }
     if (clock == null) startSoundOnly()
     if (finished) return

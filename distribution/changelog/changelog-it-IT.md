@@ -1,7 +1,5 @@
-## 0.4.33 | 2026-12-27
-- Con l’orologio sullo schermo, il telefono ora suona in sincronia con il dispositivo, con suoni e radio.
-
 ## 0.4.32 | 2026-12-27
+- Con l’orologio sullo schermo, il telefono ora suona in sincronia con il dispositivo, con suoni e radio.
 - Mentre la sveglia suona sul dispositivo, il volume e ciò che fa il telefono cambiano subito.
 - L’orologio sullo schermo si blocca meno quando suona.
 - Le radio si possono modificare in seguito: tocca la matita nella scelta del suono. Le sveglie con quella radio si aggiornano.

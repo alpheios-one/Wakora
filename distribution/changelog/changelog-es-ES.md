@@ -1,7 +1,5 @@
-## 0.4.33 | 2026-12-27
-- Con el reloj en la pantalla, el teléfono suena ahora sincronizado con el dispositivo, con tonos y radio.
-
 ## 0.4.32 | 2026-12-27
+- Con el reloj en la pantalla, el teléfono suena ahora sincronizado con el dispositivo, con tonos y radio.
 - Mientras la alarma suena en el dispositivo, su volumen y lo que hace el teléfono cambian al instante.
 - El reloj en la pantalla se corta menos al sonar.
 - Las emisoras se pueden editar después: toca el lápiz al elegir el sonido. Las alarmas con esa emisora se actualizan.
