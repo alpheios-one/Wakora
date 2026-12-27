@@ -446,6 +446,9 @@
     <string name="check_local_network_help">Una alarma suena en un dispositivo Cast o llama a un webhook de la red doméstica. Para eso, Wakora necesita acceso a los dispositivos de la red doméstica; sin él, suena el teléfono en lugar del dispositivo Cast y los webhooks de la red doméstica fallan.</string>
     <string name="ringing_now">Está sonando una alarma</string>
     <string name="try_out">Probar ahora</string>
+    <string name="try_loading_title">Cargando el vídeo</string>
+    <string name="try_loading_countdown">Suena en %1$d s</string>
+    <string name="try_loading_text">El dispositivo de transmisión recibe el reloj por adelantado para que la imagen y el sonido no se corten. Una alarma real lo hace por sí sola antes de sonar.</string>
     <string name="trigger_before_ring">Antes de despertar</string>
     <string name="trigger_snooze">Posponer</string>
     <string name="trigger_dismiss">Detener</string>

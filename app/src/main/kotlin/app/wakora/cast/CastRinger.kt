@@ -30,9 +30,9 @@ import kotlin.math.abs
  * found, no connection, not playing within [START_TIMEOUT_MS], connection lost, stream hanging.
  * Pause on the device means snooze, stop means dismiss. Use on the main thread.
  *
- * With [video] the phone makes a video of a flip clock with the sound under it ([ClockVideo]) and the
- * device plays that. If the video cannot start or breaks off while the device still answers, the
- * device plays the sound alone, as without video; only then the usual failures apply.
+ * With [takeOver] the device goes on with the video of a flip clock with the sound under it
+ * ([ClockVideo]). If the video breaks off or keeps stopping to load while the device still answers,
+ * the device plays the sound alone, as without video; only then the usual failures apply.
  */
 class CastRinger(
   private val context: Context,
@@ -52,11 +52,10 @@ class CastRinger(
    * then [Listener.onGoneAfterSuccess] is called instead of [Listener.onFailed]. 0 = never.
    */
   private val successAfterMs: Long = 0L,
-  /** Show the flip clock on the device: a video made on the phone, with the sound under it. */
-  private val video: Boolean = false,
   /**
    * A clock video that already plays on the device (started ahead of the ring); it is taken over as
-   * it is, so the device keeps what it has buffered, instead of starting a new one.
+   * it is, so the device keeps what it has buffered. Without one the device gets the sound alone: a
+   * video begun only now has too little ahead, and the device would keep loading.
    */
   private val takeOver: ClockVideo? = null,
 ) {
@@ -84,6 +83,11 @@ class CastRinger(
   private var playing = false
   private var finished = false
   private var reloads = 0
+  /** Connections tried again after one ended at once; while [connecting], the end of the old one is no news. */
+  private var connects = 0
+  private var connecting = false
+  /** Notices a device that says "playing" again and again but mostly loads. */
+  private val stutter = StutterWatch()
   /** For a radio stream: the phone listens along without sound, to notice silence or a hanging stream. */
   private var monitor: StreamPlayer? = null
   private var monitorSoundAt = 0L
@@ -113,14 +117,18 @@ class CastRinger(
   private val sessionListener = object : SessionManagerListener<CastSession> {
     override fun onSessionStarted(session: CastSession, sessionId: String) = load(session)
     override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = load(session)
-    override fun onSessionStartFailed(session: CastSession, error: Int) = fail("session start failed ($error)")
+    override fun onSessionStartFailed(session: CastSession, error: Int) = connectAgain("session start failed ($error)")
     override fun onSessionResumeFailed(session: CastSession, error: Int) = fail("session resume failed ($error)")
     override fun onSessionSuspended(session: CastSession, reason: Int) = fail("connection lost ($reason)")
     override fun onSessionEnded(session: CastSession, error: Int) {
       // Ended from the device or by the user there (also by voice) while it played: like stop. Anything else is a failure.
-      if (finished) return
+      if (finished || connecting) return
       val byUser = error == 0 || error == CastDevices.STOPPED_BY_VOICE
-      if (playing && byUser) end { listener.onStoppedOnDevice() } else fail("session ended ($error)")
+      when {
+        playing && byUser -> end { listener.onStoppedOnDevice() }
+        playedSince == 0L && takeOver == null -> connectAgain("session ended ($error)")
+        else -> fail("session ended ($error)")
+      }
     }
     override fun onSessionStarting(session: CastSession) = Unit
     override fun onSessionEnding(session: CastSession) = Unit
@@ -136,9 +144,14 @@ class CastRinger(
       if (c.mediaInfo?.contentId?.let { it != loadedUrl } == true) return
       // Only playing counts: a device that keeps loading is as good as silent.
       if (c.playerState == MediaStatus.PLAYER_STATE_PLAYING) soundingAt = SystemClock.elapsedRealtime()
+      if (playing) {
+        stutter.report(SystemClock.elapsedRealtime(), c.playerState == MediaStatus.PLAYER_STATE_PLAYING)
+        logLoading(c.playerState)
+      }
       when (c.playerState) {
         MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
           playing = true
+          stutter.reset()
           soundingAt = SystemClock.elapsedRealtime()
           if (playedSince == 0L) playedSince = soundingAt
           listener.onPlaying()
@@ -169,6 +182,21 @@ class CastRinger(
     }
   }
 
+  /** Notes when the device stops to load and when it plays on; without that the log would only say "playing". */
+  private fun logLoading(state: Int) {
+    val now = SystemClock.elapsedRealtime()
+    if (state == MediaStatus.PLAYER_STATE_BUFFERING || state == MediaStatus.PLAYER_STATE_LOADING) {
+      if (loadingSince == 0L) {
+        loadingSince = now
+        EventLog.i(TAG, "The device stops to load")
+      }
+    } else if (state == MediaStatus.PLAYER_STATE_PLAYING && loadingSince > 0L) {
+      EventLog.i(TAG, "The device plays on after loading ${(now - loadingSince) / 100 / 10.0} s")
+      loadingSince = 0L
+    }
+  }
+  private var loadingSince = 0L
+
   fun start() {
     // Without Wi-Fi (or Ethernet) no cast device can be reached: the phone rings at once.
     if (LocalAudioServer.homeNetworkAddress(context) == null) return fail("not in a home network")
@@ -178,8 +206,6 @@ class CastRinger(
       if (takeOver.sound != source) takeOver.playSound(source)
       clock = takeOver
       EventLog.i(TAG, "Clock video taken over as it plays, ${takeOver.size}")
-    } else if (video) {
-      startClock()
     }
     if (clock == null) startSoundOnly()
     if (finished) return
@@ -218,14 +244,37 @@ class CastRinger(
   /** Connects to the wanted device as soon as it is found. */
   private fun pickRoute() {
     val r = router ?: return
-    if (routeSelected || finished) return
+    if (routeSelected || finished || connecting) return
     val route = r.routes.firstOrNull { !it.isDefault && it.matchesSelector(CastDevices.selector) && CastDevices.targetOf(it)?.id == deviceId } ?: return
     routeSelected = true
     r.selectRoute(route)
   }
 
+  /**
+   * The Cast library sometimes ends a session it has only just begun (seen on 27.12.2026 with the
+   * undocumented code 2156, within 0.1 s). That says nothing about the device: it is tried again
+   * shortly, up to [MAX_CONNECTS] times and within the usual start timeout, before the phone rings.
+   */
+  private fun connectAgain(reason: String) {
+    if (finished || connecting) return
+    if (router == null || connects >= MAX_CONNECTS) return fail(reason)
+    connects++
+    connecting = true
+    EventLog.w(TAG, "$reason before anything played: connecting again ($connects)")
+    client?.unregisterCallback(clientCallback)
+    client = null
+    session = null
+    // Frees the route too: selecting one that still counts as selected would do nothing.
+    castContext?.sessionManager?.endCurrentSession(true)
+    handler.postDelayed({
+      connecting = false
+      routeSelected = false
+      pickRoute()
+    }, CONNECT_AGAIN_MS)
+  }
+
   private fun load(castSession: CastSession) {
-    if (finished || client != null) return
+    if (finished || connecting || client != null) return
     session = castSession
     val c = castSession.remoteMediaClient ?: return fail("no media control")
     client = c
@@ -342,6 +391,18 @@ class CastRinger(
             if (lastReported >= 0) EventLog.i(TAG, "Volume on the device is now ${(reported * 100).toInt()} %")
             lastReported = reported
           }
+          if (stutter.tooMuch(now)) {
+            stutter.reset()
+            val trouble = "device keeps stopping to load"
+            when {
+              clock != null -> videoFailed(trouble)
+              streaming -> streamTrouble(trouble)
+              else -> restartOnDevice(trouble)
+            }
+            if (finished) return
+            handler.postDelayed(this, 2_000L)
+            return
+          }
           val video = clock
           if (video != null) {
             // A radio under the video is checked as on the phone; the device must keep taking pieces of the video.
@@ -396,18 +457,6 @@ class CastRinger(
     handler.postDelayed({ if (!playing) fail("fallback not playing after ${FALLBACK_TIMEOUT_MS / 1000} s") }, FALLBACK_TIMEOUT_MS)
     loadMedia()
     listener.onFallbackOnDevice()
-  }
-
-  /** Starts the clock video with the sound; without it the device plays the sound alone. */
-  private fun startClock() {
-    val v = ClockVideo(context, clockListener)
-    if (v.start(source)) {
-      clock = v
-      EventLog.i(TAG, "Clock video for the device, ${v.size}")
-    } else {
-      v.stop()
-      EventLog.w(TAG, "Clock video not possible on this phone: sound only")
-    }
   }
 
   /** The sound alone, as without video: a radio stream the device opens itself, a sound of the phone from the phone. */
@@ -533,5 +582,8 @@ class CastRinger(
     const val ANSWER_MS = 4_000L
     const val FALLBACK_TIMEOUT_MS = 8_000L
     const val MAX_RELOADS = 3
+    /** How often a connection that ends at once is tried again, and the pause before. */
+    const val MAX_CONNECTS = 3
+    const val CONNECT_AGAIN_MS = 1_000L
   }
 }

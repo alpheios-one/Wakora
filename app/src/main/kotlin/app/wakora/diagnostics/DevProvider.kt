@@ -100,7 +100,7 @@ class DevProvider : ContentProvider() {
     val id = requireNotNull(text.trim().toIntOrNull()) { "Write the id of an alarm to try" }
     if (runBlocking { context.wakora.repository.get(id) } == null) return EventLog.w(TAG, "Alarm $id to try not found")
     EventLog.i(TAG, "Alarm $id tried now through the development interface")
-    AlarmRingService.tryOut(context, id)
+    runBlocking { AlarmRingService.tryOutAsSet(context, id) }
   }
 
   /** A pipe the caller reads [text] from. */

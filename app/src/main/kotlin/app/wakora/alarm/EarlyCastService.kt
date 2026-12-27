@@ -28,6 +28,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -60,6 +63,9 @@ class EarlyCastService : Service() {
   private var placeholder: CastPlaceholder? = null
   /** Only the start of the clock ahead of the ring, no early-dismiss window. */
   private var prerollOnly = false
+  /** The clock starts ahead of a ring that only tries the alarm out ([tryAhead]); this service then starts that ring. */
+  private var trying = false
+  private val ringTry = Runnable { ringTryNow() }
   private val closeLater = Runnable { closeNow(removeNotification = true) }
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -70,8 +76,9 @@ class EarlyCastService : Service() {
     val device = intent?.getStringExtra(EXTRA_DEVICE_ID)
     val label = intent?.getStringExtra(EXTRA_LABEL).orEmpty()
     val preroll = intent?.getBooleanExtra(EXTRA_PREROLL, false) == true
+    val tryOut = intent?.getBooleanExtra(EXTRA_TRY, false) == true
     // Must call startForeground right away, also when there turns out to be nothing to do.
-    startWindowForeground(id.coerceAtLeast(0), if (preroll) prerollNotification(label, at) else EarlyDismissNotifier(this).build(id, label, at))
+    startWindowForeground(id.coerceAtLeast(0), if (preroll) prerollNotification(label, at, tryOut) else EarlyDismissNotifier(this).build(id, label, at))
     val tooLate = if (preroll) at <= System.currentTimeMillis() else at <= System.currentTimeMillis() + EARLY_DISMISS_MARGIN_MS
     if (id < 0 || device == null || tooLate) {
       closeNow(removeNotification = false)
@@ -86,6 +93,10 @@ class EarlyCastService : Service() {
     deviceId = device
     this.label = label
     prerollOnly = preroll
+    trying = tryOut
+    _tryCountdown.value = if (tryOut) TryCountdown(id, at) else null
+    handler.removeCallbacks(ringTry)
+    if (tryOut) handler.postDelayed(ringTry, at - System.currentTimeMillis())
     // Should the ring never come (the alarm was changed or deleted meanwhile), the clock ends anyway.
     if (preroll) handler.postDelayed(closeLater, at - System.currentTimeMillis() + PREROLL_GRACE_MS)
     val time = DateFormat.getTimeFormat(this).format(Date(at))
@@ -101,7 +112,10 @@ class EarlyCastService : Service() {
         power != null -> "Phone on $power: clock video in the window"
         else -> "Phone not on a charger: silence in the window"
       })
-      if (preroll && power == null) return@launch closeNow(removeNotification = true)
+      if (preroll && power == null) {
+        if (trying) ringTryNow()
+        return@launch closeNow(removeNotification = true)
+      }
       startPlaceholder(device, time, video = power != null)
       // The alarm sound goes into the clock early, so the device plays it at the ring.
       if (power != null) {
@@ -135,6 +149,11 @@ class EarlyCastService : Service() {
         override fun onGone(reason: String) {
           // Not ended: the alarm rings as usual, and "Dismiss" stays in the notification.
           placeholder = null
+          if (trying) {
+            // No clock to wait for: rings now, as an alarm does whose clock did not start.
+            ringTryNow()
+            return finish(removeNotification = true)
+          }
           given.add(alarmId to ringAt)
           finish(removeNotification = false)
         }
@@ -148,21 +167,37 @@ class EarlyCastService : Service() {
     p.start()
   }
 
+  /** Rings the alarm tried out; not over an alarm that rings for real by now. */
+  private fun ringTryNow() {
+    if (!trying) return
+    if (AlarmRingService.state.value != null) return closeNow(removeNotification = true)
+    try {
+      AlarmRingService.tryOut(this, alarmId)
+    } catch (e: Exception) {
+      // Android may refuse a start once the app is in the background.
+      EventLog.w(TAG, "Cannot ring alarm $alarmId to try it out", e)
+      closeNow(removeNotification = true)
+    }
+  }
+
   override fun onDestroy() {
     scope.cancel()
     placeholder?.stop()
     placeholder = null
-    if (instance === this) instance = null
+    if (instance === this) {
+      instance = null
+      _tryCountdown.value = null
+    }
     handler.removeCallbacksAndMessages(null)
     super.onDestroy()
   }
 
   /** While the clock starts ahead of the ring: when it rings, without an action. */
-  private fun prerollNotification(label: String, ringAtMillis: Long): Notification {
+  private fun prerollNotification(label: String, ringAtMillis: Long, tryOut: Boolean): Notification {
     val time = DateFormat.getTimeFormat(this).format(Date(ringAtMillis))
     return NotificationCompat.Builder(this, Notifications.CHANNEL_UPCOMING)
       .setSmallIcon(R.drawable.ic_stat_alarm)
-      .setContentTitle(getString(R.string.cast_clock_preroll_title, time))
+      .setContentTitle(if (tryOut) getString(R.string.try_loading_title) else getString(R.string.cast_clock_preroll_title, time))
       .setContentText(label.ifBlank { getString(R.string.cast_clock_preroll_text) })
       .setOngoing(true)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -203,7 +238,8 @@ class EarlyCastService : Service() {
     scope.launch {
       val alarm = wakora.repository.get(alarmId)
       val on = wakora.settings.settings.first().castClockVideo
-      val rings = alarm != null && on && alarm.castDeviceId == deviceId && NextAlarmCalculator.ringsAt(alarm, ringAt, ZonedDateTime.now())
+      // Trying out has no ring of its own to check: it goes on while the alarm is there and on that device.
+      val rings = if (trying) alarm?.castDeviceId == deviceId else alarm != null && on && alarm.castDeviceId == deviceId && NextAlarmCalculator.ringsAt(alarm, ringAt, ZonedDateTime.now())
       if (!rings && prerollOnly && instance === this@EarlyCastService) {
         EventLog.i(TAG, "Alarm $alarmId no longer rings then on that device: the clock ahead stops")
         closeNow(removeNotification = true)
@@ -233,12 +269,31 @@ class EarlyCastService : Service() {
     // A placeholder still waiting for the settings must not start after the window closed.
     startJob?.cancel()
     placeholder = null
-    if (instance === this) instance = null
+    trying = false
+    if (instance === this) {
+      instance = null
+      _tryCountdown.value = null
+    }
     handler.removeCallbacksAndMessages(null)
     // Detached, the notification stays as a plain one: "Dismiss" still works from it.
     ServiceCompat.stopForeground(this, if (removeNotification) ServiceCompat.STOP_FOREGROUND_REMOVE else ServiceCompat.STOP_FOREGROUND_DETACH)
     stopSelf()
   }
+
+  /** Ends at the ring on [toDevice] (null = the phone): a clock playing there is returned for the ring to take over. */
+  private fun handToRing(toDevice: String?): ClockVideo? {
+    // Only what plays on the device the alarm rings on is handed over; elsewhere it stops.
+    val same = toDevice != null && deviceId == toDevice
+    val clock = placeholder?.let { p ->
+      (if (same) p.takeClock() else null).also { if (it == null) { if (same) p.handOver() else p.stop() } }
+    }
+    placeholder = null
+    finish(removeNotification = true)
+    return clock
+  }
+
+  /** The clock starting ahead of a ring that tries out [alarmId], which begins at [ringAt] (wall clock). */
+  data class TryCountdown(val alarmId: Int, val ringAt: Long)
 
   companion object {
     private const val TAG = "EarlyCastService"
@@ -247,10 +302,15 @@ class EarlyCastService : Service() {
     private const val EXTRA_DEVICE_ID = "device_id"
     private const val EXTRA_LABEL = "label"
     private const val EXTRA_PREROLL = "preroll"
+    private const val EXTRA_TRY = "try"
     /** A clock started ahead ends this long after its ring, if the ring did not take it over. */
     private const val PREROLL_GRACE_MS = 60_000L
     /** How long a closed window waits to be opened again by the planning that closed it. */
     private const val CLOSE_DELAY_MS = 1_500L
+
+    private val _tryCountdown = MutableStateFlow<TryCountdown?>(null)
+    /** While the clock loads on the device before an alarm is tried out; null otherwise. */
+    val tryCountdown: StateFlow<TryCountdown?> = _tryCountdown.asStateFlow()
 
     private val main = Handler(Looper.getMainLooper())
     /** The running window; only touched on the main thread. */
@@ -311,6 +371,8 @@ class EarlyCastService : Service() {
       val app = context.applicationContext
       main.post {
         val device = alarm.castDeviceId ?: return@post
+        // A real alarm goes before one that is only tried out.
+        instance?.takeIf { it.trying }?.closeNow(removeNotification = true)
         val running = instance
         if (running != null && running.alarmId == alarm.id && running.ringAt == ringAtMillis) return@post
         // One at a time: the window or clock of another alarm stays, also on another device.
@@ -333,6 +395,41 @@ class EarlyCastService : Service() {
       }
     }
 
+    /**
+     * Tries [alarm] out as it rings for real with the clock: the clock starts on the cast device now,
+     * and [AlarmScheduler.CLOCK_PREROLL_MS] later the alarm rings, with enough video ahead. Rings at
+     * once if the device is taken by the window of an alarm. From any thread.
+     */
+    fun tryAhead(context: Context, alarm: Alarm) {
+      val app = context.applicationContext
+      main.post {
+        val device = alarm.castDeviceId
+        if (instance?.trying == true) return@post
+        if (device == null || instance != null || AlarmRingService.state.value != null) return@post AlarmRingService.tryOut(app, alarm.id)
+        val intent = Intent(app, EarlyCastService::class.java)
+          .putExtra(EXTRA_ALARM_ID, alarm.id)
+          .putExtra(EXTRA_RING_AT, System.currentTimeMillis() + AlarmScheduler.CLOCK_PREROLL_MS)
+          .putExtra(EXTRA_DEVICE_ID, device)
+          .putExtra(EXTRA_LABEL, alarm.label)
+          .putExtra(EXTRA_PREROLL, true)
+          .putExtra(EXTRA_TRY, true)
+        try {
+          ContextCompat.startForegroundService(app, intent)
+        } catch (e: Exception) {
+          EventLog.w(TAG, "Cannot start the clock to try the alarm out", e)
+        }
+      }
+    }
+
+    /** Ends the countdown before trying out; nothing rings. From any thread. */
+    fun cancelTry() {
+      main.post { instance?.takeIf { it.trying }?.closeNow(removeNotification = true) }
+    }
+
+    /** The alarm [alarmId] rings to try it out: takes over the clock started for that. Main thread. */
+    fun tryRinging(alarmId: Int, deviceId: String?): ClockVideo? =
+      instance?.takeIf { it.trying && it.alarmId == alarmId }?.handToRing(deviceId)
+
     /** Closes the window of [alarmId] on its cast device, unless it is opened again right away. From any thread. */
     fun close(alarmId: Int) {
       main.post {
@@ -351,17 +448,8 @@ class EarlyCastService : Service() {
     fun ringing(alarmId: Int, deviceId: String?): ClockVideo? {
       gate.ringing(alarmId, deviceId)
       val running = instance ?: return null
-      var clock: ClockVideo? = null
-      if (running.alarmId == alarmId) {
-        running.placeholder?.let { p ->
-          // Only what plays on the device the alarm rings on is handed over; elsewhere it stops.
-          val same = deviceId != null && running.deviceId == deviceId
-          clock = if (same) p.takeClock() else null
-          if (clock == null) { if (same) p.handOver() else p.stop() }
-        }
-        running.placeholder = null
-        running.finish(removeNotification = true)
-      } else if (deviceId != null && running.deviceId == deviceId) {
+      if (running.alarmId == alarmId) return running.handToRing(deviceId)
+      if (deviceId != null && running.deviceId == deviceId) {
         EventLog.i(TAG, "Window of alarm ${running.alarmId} waits: alarm $alarmId rings on its cast device")
         val alarmId = running.alarmId
         val ringAt = running.ringAt
@@ -369,9 +457,9 @@ class EarlyCastService : Service() {
         running.placeholder = null
         opened?.takeIf { it.first.id == alarmId && it.second == ringAt }?.let { gate.hold(alarmId, ringAt, it) }
         // The notification stays, with "Dismiss".
-        running.finish(removeNotification = false)
+        running.finish(removeNotification = running.trying)
       }
-      return clock
+      return null
     }
 
     /** The alarm that rang is over (ended, snoozed or failed): a window that waited for its device opens now. From any thread. */

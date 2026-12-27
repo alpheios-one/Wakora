@@ -76,6 +76,9 @@ class CastPlaceholder(
   private var playing = false
   private var finished = false
   private var reloads = 0
+  /** Connections tried again after one ended at once; while [connecting], the end of the old one is no news. */
+  private var connects = 0
+  private var connecting = false
 
   private val routerCallback = object : MediaRouter.Callback() {
     override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) = pickRoute()
@@ -85,12 +88,17 @@ class CastPlaceholder(
   private val sessionListener = object : SessionManagerListener<CastSession> {
     override fun onSessionStarted(session: CastSession, sessionId: String) = load(session)
     override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = load(session)
-    override fun onSessionStartFailed(session: CastSession, error: Int) = gone("session start failed ($error)")
+    override fun onSessionStartFailed(session: CastSession, error: Int) = connectAgain("session start failed ($error)")
     override fun onSessionResumeFailed(session: CastSession, error: Int) = gone("session resume failed ($error)")
     override fun onSessionSuspended(session: CastSession, reason: Int) = gone("connection lost ($reason)")
     // Only a stop by voice ends the alarm; another app taking the device ends the session with other codes.
     override fun onSessionEnded(session: CastSession, error: Int) =
-      if (playing && error == CastDevices.STOPPED_BY_VOICE) ended() else gone("session ended ($error)")
+      when {
+        finished || connecting -> Unit
+        playing && error == CastDevices.STOPPED_BY_VOICE -> ended()
+        playingSince == 0L && !playing -> connectAgain("session ended ($error)")
+        else -> gone("session ended ($error)")
+      }
     override fun onSessionStarting(session: CastSession) = EventLog.i(TAG, "Connecting to the device")
     override fun onSessionEnding(session: CastSession) = Unit
     override fun onSessionResuming(session: CastSession, sessionId: String) = Unit
@@ -183,7 +191,7 @@ class CastPlaceholder(
 
   private fun pickRoute() {
     val r = router ?: return
-    if (routeSelected || finished) return
+    if (routeSelected || finished || connecting) return
     val route = r.routes.firstOrNull { !it.isDefault && it.matchesSelector(CastDevices.selector) && CastDevices.targetOf(it)?.id == deviceId } ?: return
     routeSelected = true
     EventLog.i(TAG, "Device found, selecting it")
@@ -191,8 +199,30 @@ class CastPlaceholder(
     r.selectRoute(route)
   }
 
+  /**
+   * The Cast library sometimes ends a session it has only just begun (seen on 27.12.2026 with the
+   * undocumented code 2156, within 0.1 s). That says nothing about the device: it is tried again
+   * shortly, up to [MAX_CONNECTS] times and within the usual start timeout, before the window is given up.
+   */
+  private fun connectAgain(reason: String) {
+    if (finished || connecting) return
+    if (router == null || connects >= MAX_CONNECTS) return gone(reason)
+    connects++
+    connecting = true
+    EventLog.w(TAG, "$reason before anything played: connecting again ($connects)")
+    client?.unregisterCallback(clientCallback)
+    client = null
+    // Frees the route too: selecting one that still counts as selected would do nothing.
+    castContext?.sessionManager?.endCurrentSession(true)
+    handler.postDelayed({
+      connecting = false
+      routeSelected = false
+      pickRoute()
+    }, CONNECT_AGAIN_MS)
+  }
+
   private fun load(session: CastSession) {
-    if (finished || client != null) return
+    if (finished || connecting || client != null) return
     EventLog.i(TAG, "Connected, loading ${if (clock != null) "the clock" else "the silence"}")
     val c = session.remoteMediaClient ?: return gone("no media control")
     client = c
@@ -352,7 +382,9 @@ class CastPlaceholder(
   fun stop() {
     if (finished) return
     val c = client
-    val ours = c != null && c.mediaInfo?.contentId == currentUrl
+    // Before anything was loaded, the connection just made is ours too and must not stay open.
+    val onDevice = c?.mediaInfo?.contentId
+    val ours = if (onDevice == null) routeSelected else onDevice == currentUrl
     release(closeServerAfterMs = 0L)
     if (ours) {
       try { c?.stop() } catch (_: Exception) { }
@@ -407,6 +439,9 @@ class CastPlaceholder(
     /** Longest the screen stays on for the search (it was found in under a second with the screen on). */
     const val SCREEN_ON_MS = 15_000L
     const val MAX_RELOADS = 3
+    /** How often a connection that ends at once is tried again, and the pause before. */
+    const val MAX_CONNECTS = 3
+    const val CONNECT_AGAIN_MS = 1_000L
     /** Pieces of two seconds the device gets before it starts: ten seconds ahead. */
     const val READY_SEGMENTS = 5
     /**

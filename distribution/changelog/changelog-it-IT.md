@@ -1,3 +1,10 @@
+## 0.4.31 | 2026-12-27
+- La notifica mostra da quanto tempo suona la sveglia.
+- «Provala ora» con l’orologio sullo schermo carica prima il video e mostra un conto alla rovescia.
+- Corretto: il telefono suonava forte se la prima connessione al dispositivo cadeva subito.
+- Se l’orologio si blocca di continuo, il dispositivo riproduce solo il suono.
+- Una sveglia aperta mostra subito le modifiche fatte altrove.
+
 ## 0.4.30 | 2026-12-27
 - Tocca una sveglia nella riga delle sveglie fissate per aprirla subito. Indietro riporta alla pagina delle sveglie.
 

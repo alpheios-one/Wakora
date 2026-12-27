@@ -445,6 +445,9 @@
     <string name="check_local_network_help">An alarm plays on a cast device or calls a webhook in the home network. For that, Wakora needs access to devices in the home network; without it the phone rings instead of the cast device, and webhooks in the home network fail.</string>
     <string name="ringing_now">An alarm is ringing</string>
     <string name="try_out">Try it now</string>
+    <string name="try_loading_title">Loading video stream</string>
+    <string name="try_loading_countdown">Rings in %1$d s</string>
+    <string name="try_loading_text">The cast device gets the clock ahead, so picture and sound do not stop to load. A real alarm does this by itself before it rings.</string>
     <string name="trigger_before_ring">Before waking</string>
     <string name="trigger_snooze">Snooze</string>
     <string name="trigger_dismiss">Dismiss</string>

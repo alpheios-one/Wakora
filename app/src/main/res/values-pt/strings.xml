@@ -446,6 +446,9 @@
     <string name="check_local_network_help">Um alarme toca em um dispositivo Cast ou chama um webhook na rede doméstica. Para isso, o Wakora precisa de acesso aos dispositivos na rede doméstica; sem ele, o telefone toca no lugar do dispositivo Cast e os webhooks na rede doméstica falham.</string>
     <string name="ringing_now">Um alarme está tocando</string>
     <string name="try_out">Experimentar agora</string>
+    <string name="try_loading_title">Carregando o vídeo</string>
+    <string name="try_loading_countdown">Toca em %1$d s</string>
+    <string name="try_loading_text">O dispositivo de transmissão recebe o relógio com antecedência, para que imagem e som não parem. Um alarme real faz isso sozinho antes de tocar.</string>
     <string name="trigger_before_ring">Antes de acordar</string>
     <string name="trigger_snooze">Soneca</string>
     <string name="trigger_dismiss">Encerrar</string>

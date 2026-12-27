@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.wakora.R
+import app.wakora.ui.alarm.TryCountdownDialog
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.collectAsState
 import app.wakora.alarm.AlarmRingService
@@ -197,6 +198,9 @@ fun MainScreen(
       dismissButton = { TextButton(onClick = { askExit = false }) { Text(stringResource(R.string.cancel)) } },
     )
   }
+
+  // Trying out an alarm with the clock video: the countdown until the cast device has enough of it.
+  TryCountdownDialog()
 
   // A short introduction on the first start of a new installation.
   val intro by vm.intro.collectAsStateWithLifecycle()

@@ -1,3 +1,10 @@
+## 0.4.31 | 2026-12-27
+- A notificação mostra há quanto tempo o alarme está tocando.
+- “Experimentar agora” com o relógio na tela carrega primeiro o vídeo e mostra uma contagem regressiva.
+- Corrigido: o telefone tocava alto quando a primeira conexão com o dispositivo caía logo.
+- Se o relógio travar repetidamente, o dispositivo toca só o som.
+- Um alarme aberto mostra na hora as mudanças feitas fora dele.
+
 ## 0.4.30 | 2026-12-27
 - Toque em um alarme na linha dos alarmes fixados para abri-lo diretamente. Voltar leva de novo à página de alarmes.
 
