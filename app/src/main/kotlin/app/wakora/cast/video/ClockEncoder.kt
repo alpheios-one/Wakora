@@ -185,6 +185,8 @@ class AacPump(
   private val pcm: ArrayBlockingQueue<ByteArray>,
   private val muxer: TsMuxer,
   private val ticks: (Long) -> Long,
+  /** Keeps the last sound, for the phone to play it in step with the device. */
+  private val history: SoundHistory,
   private val onFailed: (String) -> Unit,
 ) {
   @Volatile private var running = true
@@ -208,6 +210,7 @@ class AacPump(
     }
     val info = MediaCodec.BufferInfo()
     val startNs = System.nanoTime()
+    history.startNs = startNs
     var samples = 0L
     var silent = 0
     var lastReport = System.nanoTime()
@@ -223,6 +226,7 @@ class AacPump(
           Log.d("ClockAudio", "Sound at %.1f s of %.1f s, ${pcm.size} pieces waiting, $silent silent".format(
             java.util.Locale.ROOT, samples / Resampler.OUT_RATE.toDouble(), (System.nanoTime() - startNs) / 1e9))
         }
+        history.add(samples, piece)
         var at = 0
         while (at < piece.size && running) {
           val index = aac.dequeueInputBuffer(50_000)

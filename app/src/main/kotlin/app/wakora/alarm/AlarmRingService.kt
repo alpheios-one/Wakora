@@ -38,6 +38,7 @@ import app.wakora.data.PhoneDuringCast
 import app.wakora.data.DeviceStorage
 import app.wakora.cast.CastRinger
 import app.wakora.cast.video.ClockVideo
+import app.wakora.cast.video.SyncedSound
 import androidx.core.os.HandlerCompat
 import app.wakora.sound.StreamPlayer
 import android.os.SystemClock
@@ -84,6 +85,10 @@ class AlarmRingService : Service() {
   private var player: MediaPlayer? = null
   /** The radio stream while one plays; replaced by [player] if it fails or stays silent. */
   private var stream: StreamPlayer? = null
+  /** The sound of the clock video, played on the phone in step with the cast device. */
+  private var synced: SyncedSound? = null
+  /** The clock video playing on the cast device with this alarm's sound; null without one. */
+  private var syncClock: ClockVideo? = null
   /** Current playback volume (0..1), also for a player that takes over later. */
   private var volume = 1f
   private var castRinger: CastRinger? = null
@@ -314,7 +319,27 @@ class AlarmRingService : Service() {
   }
 
   private fun startPhoneSound(candidates: List<Uri>, wanted: String?) {
+    val inStep = syncClock?.syncedSound(onLost = {
+      synced = null
+      syncClock = null
+      startPhoneSound(candidates, wanted)
+    })
+    if (inStep != null) {
+      synced = inStep
+      inStep.volume = volume
+      inStep.start()
+      return
+    }
     if (Sounds.isStream(wanted)) startStream(checkNotNull(wanted), candidates) else startLocal(candidates, wanted)
+  }
+
+  /** The clock video no longer plays on the device: if the phone played its sound in step, [instead] has to start. */
+  private fun endSync(instead: () -> Unit) {
+    syncClock = null
+    val s = synced ?: return
+    synced = null
+    s.release()
+    instead()
   }
 
   /** The phone rings as usual, growing louder as set. */
@@ -324,7 +349,7 @@ class AlarmRingService : Service() {
     val total = crescendoSeconds * 1_000L
     val from = if (total <= 0) 1f else (0.3f + 0.7f * elapsed / total).coerceIn(0.3f, 1f)
     volume = from
-    if (player == null && stream == null && toneGenerator == null) startPhoneSound(candidates, wanted)
+    if (player == null && stream == null && synced == null && toneGenerator == null) startPhoneSound(candidates, wanted)
     rampVolume(from = from, to = 1f, durationMs = (total - elapsed).coerceAtLeast(0L))
   }
 
@@ -335,6 +360,7 @@ class AlarmRingService : Service() {
   private fun startCast(alarm: Alarm, deviceId: String, candidates: List<Uri>, wanted: String?, handed: ClockVideo? = null) {
     val source = if (Sounds.isStream(wanted)) Uri.parse(wanted) else candidates.firstOrNull()
     if (source == null) return ringPhone(candidates, wanted)
+    syncClock = handed?.takeIf { it.sound == source }
     when (alarm.phoneDuringCast) {
       PhoneDuringCast.SILENT -> Unit
       // Quietly along with the same sound; if the device fails, this sound simply grows loud.
@@ -378,6 +404,8 @@ class AlarmRingService : Service() {
         }
         override fun onFailed(reason: String, again: Boolean) {
           castRinger = null
+          // The phone goes on by itself at once.
+          endSync { startPhoneSound(candidates, wanted) }
           if (!retry) {
             notifyCastFailed(alarm.castDeviceName)
             phoneTakesOver()
@@ -398,6 +426,7 @@ class AlarmRingService : Service() {
         }
         override fun onGoneAfterSuccess(reason: String) {
           castRinger = null
+          endSync { startPhoneSound(candidates, wanted) }
           if ((chosenPhoneMode ?: alarm.phoneDuringCast) == PhoneDuringCast.NORMAL) {
             // The phone rings along as the user wants it, and nobody has answered: it rings on by itself.
             EventLog.i(TAG, "The phone rings on without the cast device")
@@ -406,7 +435,12 @@ class AlarmRingService : Service() {
             dismissAndStop()
           }
         }
-        override fun onFallbackOnDevice() = notifyStreamFailed()
+        override fun onFallbackOnDevice() {
+          // The device plays the new sound only seconds later: the phone does not wait for it.
+          endSync { startLocal(candidates, wanted = null) }
+          notifyStreamFailed()
+        }
+        override fun onVideoGone() = endSync { startPhoneSound(candidates, wanted) }
         override fun onSnoozedOnDevice() {
           EventLog.i(TAG, "Paused on the cast device: snooze")
           castRinger = null
@@ -469,9 +503,10 @@ class AlarmRingService : Service() {
     when (mode) {
       PhoneDuringCast.QUIET -> {
         volume = QUIET_VOLUME
-        if (player == null && stream == null && toneGenerator == null) startPhoneSound(candidates, wanted)
+        if (player == null && stream == null && synced == null && toneGenerator == null) startPhoneSound(candidates, wanted)
         player?.setVolume(volume, volume)
         stream?.volume = volume
+        synced?.volume = volume
       }
       // Rings on, growing louder from where it stands.
       PhoneDuringCast.NORMAL -> ringPhone(candidates, wanted)
@@ -481,6 +516,8 @@ class AlarmRingService : Service() {
         player = null
         stream?.release()
         stream = null
+        synced?.release()
+        synced = null
         toneGenerator?.release()
         toneGenerator = null
       }
@@ -679,6 +716,7 @@ class AlarmRingService : Service() {
         volume = from + (to - from) * i / steps
         player?.setVolume(volume, volume)
         stream?.volume = volume
+        synced?.volume = volume
       }, RAMP, i * stepMs)
     }
   }
@@ -770,6 +808,9 @@ class AlarmRingService : Service() {
     if (!tryingOut) EarlyCastService.ringEnded(this)
     stream?.release()
     stream = null
+    synced?.release()
+    synced = null
+    syncClock = null
     toneGenerator?.release()
     toneGenerator = null
     restoreAlarmVolume?.let { volume ->

@@ -70,6 +70,8 @@ class CastRinger(
     fun onStoppedOnDevice()
     /** The radio stream failed; the device now plays the fallback sound from the phone. */
     fun onFallbackOnDevice()
+    /** The clock video taken over is gone; the device plays the sound alone. */
+    fun onVideoGone()
   }
 
   private val handler = Handler(Looper.getMainLooper())
@@ -145,7 +147,10 @@ class CastRinger(
       // Taking over a session (e.g. from the silence of the early-dismiss window): its old item is not ours.
       if (c.mediaInfo?.contentId?.let { it != loadedUrl } == true) return
       // Only playing counts: a device that keeps loading is as good as silent.
-      if (c.playerState == MediaStatus.PLAYER_STATE_PLAYING) soundingAt = SystemClock.elapsedRealtime()
+      if (c.playerState == MediaStatus.PLAYER_STATE_PLAYING) {
+        soundingAt = SystemClock.elapsedRealtime()
+        clock?.reportPosition(c.approximateStreamPosition)
+      }
       if (playing) {
         stutter.report(SystemClock.elapsedRealtime(), c.playerState == MediaStatus.PLAYER_STATE_PLAYING)
         logLoading(c.playerState)
@@ -515,6 +520,7 @@ class CastRinger(
     EventLog.w(TAG, "Clock video failed ($reason): the device gets the sound alone")
     clock = null
     video.stop()
+    listener.onVideoGone()
     startSoundOnly()
     if (finished || client == null) return
     playing = false

@@ -12,6 +12,10 @@ class TsMuxer(private val segmentSeconds: Double, private val onSegment: (second
   private var current = ByteArrayOutputStream()
   private var segmentStart = -1L
 
+  /** Time of the first picture: position 0 of the stream; -1 before it. */
+  @Volatile var firstPts = -1L
+    private set
+
   /** One encoded picture in Annex B; [config] (SPS and PPS) is put in front of key frames. */
   @Synchronized fun video(frame: ByteArray, pts: Long, keyFrame: Boolean, config: ByteArray?) {
     if (keyFrame) {
@@ -22,6 +26,7 @@ class TsMuxer(private val segmentSeconds: Double, private val onSegment: (second
       }
       if (segmentStart < 0) {
         segmentStart = pts
+        if (firstPts < 0) firstPts = pts
         tables()
       }
     }
