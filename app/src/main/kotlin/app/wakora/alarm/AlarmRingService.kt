@@ -23,6 +23,7 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -99,7 +100,7 @@ class AlarmRingService : Service() {
   private var castSuccessMinutes = 0
   /** Setting: the clock video on cast devices while the phone hangs on a charger. */
   private var castClockVideo = false
-  /** When what sounds now began (wall clock): the notification counts from here how long it rings. */
+  /** When what sounds now began (elapsed realtime): the notification counts from here how long it rings. */
   private var soundingSince = 0L
   /** From the theme of the alarm's page: the color of the ringing notification; null until the settings are read. */
   private var notificationColor: Int? = null
@@ -161,7 +162,7 @@ class AlarmRingService : Service() {
       val settings = wakora.settings.settings.first()
       notificationColor = ringNotificationColor(ringTheme(settings, alarmId))
       webhookSettings = settings
-      if (_state.value.let { it?.alarm?.id != alarm.id || it.mode != mode } || wasTryingOut != tryingOut) soundingSince = System.currentTimeMillis()
+      if (_state.value.let { it?.alarm?.id != alarm.id || it.mode != mode } || wasTryingOut != tryingOut) soundingSince = SystemClock.elapsedRealtime()
       _state.value = RingingState(alarm, mode)
       startForeground(buildNotification(alarm, mode))
       launch { keepNotification(alarm, mode) }
@@ -760,14 +761,29 @@ class AlarmRingService : Service() {
       // A colorized foreground notification in the color of the alarm's theme: the system picks
       // contrasting colors for the text and the action buttons, so they stand out from it.
       notificationColor?.let { builder.setColor(it).setColorized(true) }
-      // Counts up how long it has been ringing; the system does the counting.
-      if (soundingSince > 0) builder.setWhen(soundingSince).setShowWhen(true).setUsesChronometer(true)
+      // How long it has been ringing, on the line of the alarm time: only a view of our own can put it there.
+      notificationColor?.takeIf { soundingSince > 0 }?.let { color ->
+        val content = ringContent(title, time, color)
+        builder.setShowWhen(false)
+          .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+          .setCustomContentView(content)
+          .setCustomBigContentView(content)
+          .setCustomHeadsUpContentView(content)
+      }
       builder.setCategory(NotificationCompat.CATEGORY_ALARM)
         .setPriority(NotificationCompat.PRIORITY_MAX)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setFullScreenIntent(ringIntent, true)
     }
     return builder.build()
+  }
+
+  /** The name of the alarm, below it its time and, across from it, the time it has been ringing; the system does the counting. */
+  private fun ringContent(title: String, time: String, color: Int) = RemoteViews(packageName, R.layout.notification_ring).apply {
+    setInt(R.id.ring_root, "setBackgroundColor", color)
+    setTextViewText(R.id.ring_title, title)
+    setTextViewText(R.id.ring_time, time)
+    setChronometer(R.id.ring_elapsed, soundingSince, null, true)
   }
 
   private fun serviceIntent(action: String): PendingIntent =
