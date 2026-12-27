@@ -2,9 +2,9 @@
 
 Updated with every decision, merge and approval by Google. Dates are given as DD.MM.YYYY.
 
-## Versions (as of 26.12.2026)
+## Versions (as of 27.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.28 (version code 147), approved on 26.12.2026
+- **Live in the closed test "Alpha":** 0.4.29 (version code 149), approved on 27.12.2026
 - **Waiting for Google's review:** nothing
 - **To watch:** the new built-in tone (an MP3 file now, before: WAV) has not been cast yet, and the phone
   ringing along as usual was not tried while a cast device really plays: listen to both on the Nest Hub.
