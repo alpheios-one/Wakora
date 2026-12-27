@@ -1,3 +1,6 @@
+## 0.4.33 | 2026-12-27
+- Si l’appareil de diffusion tombe en panne, le téléphone continue la radio. Le son par défaut ne vient que si la radio ne marche pas.
+
 ## 0.4.32 | 2026-12-27
 - Avec l’horloge à l’écran, le téléphone sonne désormais en même temps que l’appareil, avec les sons et la radio.
 - Pendant que l’alarme sonne sur l’appareil, son volume et le rôle du téléphone changent aussitôt.

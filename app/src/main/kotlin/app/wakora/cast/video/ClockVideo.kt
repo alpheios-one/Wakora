@@ -158,11 +158,12 @@ class ClockVideo(private val context: Context, listener: Listener) {
   /**
    * The sound of the video for the phone's own speaker, in step with the device. Null while the
    * device's delay is not known, or while it does not play the present sound yet: the phone would be
-   * silent until then.
+   * silent until then. With [afterEnd] also once the video has ended: what the device had not played
+   * yet is still there, some seconds of sound.
    */
-  fun syncedSound(onLost: () -> Unit): SyncedSound? {
+  fun syncedSound(afterEnd: Boolean = false, onLost: () -> Unit): SyncedSound? {
     val ms = delay.delayMs ?: return null
-    if (stopped || sound == null || soundFailed || System.nanoTime() - ms * 1_000_000 < soundSinceNs - EARLY_NS) return null
+    if (stopped && !afterEnd || sound == null || soundFailed || System.nanoTime() - ms * 1_000_000 < soundSinceNs - EARLY_NS) return null
     EventLog.i(TAG, "The device is behind by $ms ms (reports ${delay.spread})")
     return SyncedSound(history, { delay.delayMs }, onLost)
   }

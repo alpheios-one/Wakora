@@ -1,3 +1,6 @@
+## 0.4.33 | 2026-12-27
+- Si falla el dispositivo de transmisión, el teléfono sigue con la radio. El sonido predeterminado solo suena si la emisora no funciona.
+
 ## 0.4.32 | 2026-12-27
 - Con el reloj en la pantalla, el teléfono suena ahora sincronizado con el dispositivo, con tonos y radio.
 - Mientras la alarma suena en el dispositivo, su volumen y lo que hace el teléfono cambian al instante.

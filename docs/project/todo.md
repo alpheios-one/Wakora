@@ -5,7 +5,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 ## Versions (as of 27.12.2026)
 
 - **Live in the closed test "Alpha":** 0.4.31 (version code 157), approved on 27.12.2026
-- **Next:** 0.4.32, pull request open
+- **Uploaded, waiting for Google's review:** 0.4.32, 27.12.2026
+- **Next:** 0.4.33, in progress
 - **To watch:** the new built-in tone plays on the Nest Hub and grows louder (27.12.2026). The phone
   ringing along as usual worked there once the Hub played; with 0.4.31 also from the start.
   A ring that kept the notification without buttons is fixed in 0.4.25; the event log says when the
@@ -38,6 +39,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **27.12.2026, for 0.4.33 (device test open):** a phone taking over from the cast device plays the radio of the
+  alarm on; the default sound only comes if the stream does not play on the phone either.
 - **27.12.2026, for 0.4.32:** the volume on the cast device follows its slider while the alarm rings, and so
   does what the phone does meanwhile. With the clock video the phone plays the sound in step with the
   cast device (5 to 29 ms apart by microphone); without it the phone rings along on its own as before.
