@@ -1,3 +1,6 @@
+## 0.4.29 | 2026-12-27
+- La página de alarmas muestra arriba, en una línea fina, qué alarmas fijadas están activadas.
+
 ## 0.4.28 | 2026-12-26
 - Una alarma sin etiqueta se llama ahora «Alarma» en lugar de «Wakora» al sonar y al posponerla, también en el dispositivo Cast.
 - El temporizador se llama simplemente «Temporizador» al sonar, y uno perdido ya no se muestra como alarma.

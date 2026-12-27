@@ -46,6 +46,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,6 +70,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -94,6 +98,13 @@ fun formatAlarmDate(date: LocalDate, locale: Locale, today: LocalDate = LocalDat
   return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
 }
 
+/** The switched-on ones of [pinned] in one line, by time, each with its label if it has one; empty if none is on. */
+fun pinnedSummary(pinned: List<Alarm>, is24h: Boolean): String =
+  pinned.filter { it.enabled }.sortedBy { it.hour * 60 + it.minute }.joinToString("  ·  ") {
+    val (time, suffix) = formatAlarmTime(it.hour, it.minute, is24h)
+    listOfNotNull(time, suffix, it.label.trim().ifEmpty { null }).joinToString(" ")
+  }
+
 /** When [alarm] rings: its date if it has one, otherwise its days. */
 @Composable
 fun scheduleSummary(alarm: Alarm): String =
@@ -115,7 +126,8 @@ fun daysSummary(days: Set<Int>): String = when {
  * The alarms, built up from the bottom where the thumb is: the last entry is an empty card that adds
  * an alarm. New alarms push the list up, deleted ones let it drop back down. Tapping a card anywhere
  * opens the alarm in full ([onOpen], with the card's bounds on screen so it can zoom out of the card);
- * the time is set there. Pinned alarms have a page of their own, built the same way.
+ * the time is set there. Pinned alarms have a page of their own, built the same way; the ones switched
+ * on are named in a line at the top of the alarm page ([pinned]).
  */
 @Composable
 fun AlarmListPage(
@@ -123,6 +135,8 @@ fun AlarmListPage(
   settings: AppSettings,
   onToggle: (Alarm, Boolean) -> Unit,
   modifier: Modifier = Modifier,
+  /** The pinned alarms, to name those switched on at the top. */
+  pinned: List<Alarm> = emptyList(),
   /** Adds an alarm; null leaves out the card for it (page of the pinned alarms). */
   onAdd: (() -> Unit)? = {},
   onDelete: (Alarm) -> Unit = {},
@@ -147,21 +161,42 @@ fun AlarmListPage(
   val deletedNow = deleted.filter { d -> alarms.none { it.id == d.id } }
   val deletedIds = deletedNow.map { it.id }.toSet()
   val shown = (alarms + deletedNow).sortedBy { it.hour * 60 + it.minute }
-  // Reversed layout: the first item sits at the bottom and the list starts scrolled to the bottom.
-  LazyColumn(
-    modifier.fillMaxSize(),
-    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-    reverseLayout = true,
-    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
-  ) {
-    if (onAdd != null) item(key = ADD_KEY) { AddAlarmCard(onAdd, Modifier.animateItem().tourTarget(TourTarget.ADD_ALARM, tourTargets)) }
-    items(shown.asReversed(), key = { it.id }) { alarm ->
-      if (alarm.id in deletedIds) {
-        DeletedAlarmCard(alarm, is24h, onUndo = { onUndo(alarm) }, modifier = Modifier.animateItem())
-      } else {
-        AlarmCard(alarm, alarm.features(settings), is24h, now, isNewest = alarm.id == newest, onToggle, onDelete, onOpen, onMoved, tourTargets, Modifier.animateItem())
+  val pinnedLine = pinnedSummary(pinned, is24h)
+  Column(modifier.fillMaxSize()) {
+    if (pinnedLine.isNotEmpty()) PinnedLine(pinnedLine)
+    // Reversed layout: the first item sits at the bottom and the list starts scrolled to the bottom.
+    LazyColumn(
+      Modifier.weight(1f).fillMaxWidth(),
+      // The line of the pinned alarms takes the place of the space at the top.
+      contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (pinnedLine.isEmpty()) 24.dp else 8.dp, bottom = 24.dp),
+      reverseLayout = true,
+      verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
+    ) {
+      if (onAdd != null) item(key = ADD_KEY) { AddAlarmCard(onAdd, Modifier.animateItem().tourTarget(TourTarget.ADD_ALARM, tourTargets)) }
+      items(shown.asReversed(), key = { it.id }) { alarm ->
+        if (alarm.id in deletedIds) {
+          DeletedAlarmCard(alarm, is24h, onUndo = { onUndo(alarm) }, modifier = Modifier.animateItem())
+        } else {
+          AlarmCard(alarm, alarm.features(settings), is24h, now, isNewest = alarm.id == newest, onToggle, onDelete, onOpen, onMoved, tourTargets, Modifier.animateItem())
+        }
       }
     }
+  }
+}
+
+/** The pinned alarms switched on ([pinnedSummary]) in one line right below the page symbols; too long for the screen, it scrolls sideways. */
+@Composable
+private fun PinnedLine(text: String) {
+  val description = stringResource(R.string.page_pinned) + ": " + text
+  Row(
+    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+    horizontalArrangement = Arrangement.Center,
+  ) {
+    Text(
+      text,
+      color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false,
+      modifier = Modifier.semantics { contentDescription = description },
+    )
   }
 }
 

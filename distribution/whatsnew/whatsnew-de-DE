@@ -1,3 +1,2 @@
-Neu in Version 0.4.28:
-• Ein Wecker ohne Bezeichnung heisst beim Klingeln und Schlummern jetzt «Wecker» statt «Wakora», auch auf dem Cast-Gerät.
-• Der Timer heisst beim Klingeln einfach «Timer», und ein verpasster Timer wird nicht mehr als Wecker gemeldet.
+Neu in Version 0.4.29:
+• Die Weckerseite zeigt oben in einer schmalen Zeile, welche angepinnten Wecker eingeschaltet sind.
