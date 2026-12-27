@@ -37,6 +37,11 @@ class ClockVideo(private val context: Context, listener: Listener) {
   private var server: HlsServer? = null
   private var encoder: ClockEncoder? = null
   private var pump: AacPump? = null
+  private var muxer: TsMuxer? = null
+  private val history = SoundHistory()
+  private val delay = DelayMeter()
+  /** When the sound under the video was put in (System.nanoTime). */
+  private var soundSinceNs = 0L
   private var tap: PcmTap? = null
   private var wakeLock: PowerManager.WakeLock? = null
   private var wifiLock: WifiManager.WifiLock? = null
@@ -95,12 +100,13 @@ class ClockVideo(private val context: Context, listener: Listener) {
     }
     val enc = ClockEncoder.start(muxer, ::ticks, digits()) { reason -> handler.post { videoFailed(reason) } } ?: return false
     encoder = enc
+    this.muxer = muxer
     server = try { HlsServer(address, store) } catch (e: Exception) {
       EventLog.w(TAG, "Cannot serve the clock video", e)
       stop()
       return false
     }
-    pump = AacPump(pcm, muxer, ::ticks) { reason -> handler.post { videoFailed(reason) } }
+    pump = AacPump(pcm, muxer, ::ticks, history) { reason -> handler.post { videoFailed(reason) } }
     holdLocks()
     startedAt = SystemClock.elapsedRealtime()
     EventLog.i(TAG, "Clock video started, ${enc.width}x${enc.height}")
@@ -116,10 +122,31 @@ class ClockVideo(private val context: Context, listener: Listener) {
     tap = null
     pcm.clear()
     this.sound = sound
+    soundSinceNs = System.nanoTime()
     if (sound == null) return
     val isStream = sound.scheme == "http" || sound.scheme == "https"
     tap = PcmTap(context, pcm) { reason -> handler.post { if (!stopped) listener.onSoundFailed(reason) } }
       .also { it.start(sound, loop = !isStream) }
+  }
+
+  /** The device just reported that it plays [positionMs] of the stream. */
+  fun reportPosition(positionMs: Long) {
+    val first = muxer?.firstPts ?: return
+    if (first < 0 || positionMs <= 0) return
+    val zeroNs = baseNs + (first - 90_000) * 100_000 / 9
+    val ms = (System.nanoTime() - zeroNs) / 1_000_000 - positionMs
+    if (ms in 0..MAX_DELAY_MS) delay.report(ms + OUTPUT_DELAY_MS)
+  }
+
+  /**
+   * The sound of the video for the phone's own speaker, in step with the device. Null while the
+   * device's delay is not known, or while it does not play the present sound yet: the phone would be
+   * silent until then.
+   */
+  fun syncedSound(onLost: () -> Unit): SyncedSound? {
+    val ms = delay.delayMs ?: return null
+    if (stopped || sound == null || System.nanoTime() - ms * 1_000_000 < soundSinceNs - EARLY_NS) return null
+    return SyncedSound(history, { delay.delayMs }, onLost)
   }
 
   /** Pictures must keep coming; a stalled encoder ends the video. */
@@ -183,6 +210,12 @@ class ClockVideo(private val context: Context, listener: Listener) {
     /** About four seconds of sound waiting for the encoder. */
     const val PCM_PIECES = 400
     const val WATCH_MS = 2_000L
+    /** A Nest Hub sounds this much later than the position it reports (microphone next to both). */
+    const val OUTPUT_DELAY_MS = 1_200L
+    /** Further behind than the phone keeps the sound: no playing in step. */
+    const val MAX_DELAY_MS = 26_000L
+    /** So little silence before the sound is fine. */
+    const val EARLY_NS = 1_500_000_000L
     const val STALL_MS = 5_000L
     /** Longer than any window before an alarm plus its ring; released with [stop] anyway. */
     const val MAX_LOCK_MS = 3 * 60 * 60_000L

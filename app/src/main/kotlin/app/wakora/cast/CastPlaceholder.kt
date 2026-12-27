@@ -61,6 +61,8 @@ class CastPlaceholder(
   private var playingSince = 0L
   /** How far the device shows the video behind the phone (ms), once measured; see [measureDelay]. */
   private var delayMs = 0L
+  /** When the device was last asked for its status (elapsed realtime). */
+  private var askedAt = 0L
   /** Sound to put under the video so that it is heard at [soundAt] (wall-clock millis). */
   private var pendingSound: Uri? = null
   private var soundAt = 0L
@@ -111,6 +113,7 @@ class CastPlaceholder(
       // Only the silence counts; a status about anything else on the device is not ours.
       if (c.mediaInfo?.contentId?.let { it != currentUrl } == true) return gone("something else plays on the device")
       Log.i(TAG, "Device status: player ${c.playerState}, idle reason ${c.idleReason}")
+      if (c.playerState == MediaStatus.PLAYER_STATE_PLAYING) clock?.reportPosition(c.approximateStreamPosition)
       when (c.playerState) {
         MediaStatus.PLAYER_STATE_PLAYING -> if (!playing) {
           playing = true
@@ -261,8 +264,13 @@ class CastPlaceholder(
         v.setLead(delayMs)
         EventLog.i(TAG, "Device shows the clock ${delayMs / 100 / 10.0} s late (position ${position / 1000.0} s of ${made / 1000.0} s made)")
       }
+      if (now - askedAt >= 2_000L) {
+        askedAt = now
+        // Each answer tells its position anew.
+        try { c?.requestStatus() } catch (_: Exception) { }
+      }
       putSoundWhenDue()
-      handler.postDelayed(this, if (pendingSound != null) 250L else 5_000L)
+      handler.postDelayed(this, if (pendingSound != null) 250L else 2_000L)
     }
   }
 
