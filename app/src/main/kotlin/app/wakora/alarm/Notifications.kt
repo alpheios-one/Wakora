@@ -16,6 +16,7 @@ object Notifications {
   const val ID_MISSED = 2
   const val ID_AUTOMATION = 3
   const val ID_SOUND_MISSING = 4
+  const val ID_WIFI_OFF = 5
   /** Snooze notifications use this plus the alarm id. */
   const val ID_SNOOZE_BASE = 1000
   /** The early-dismiss window of an alarm uses this plus the alarm id. */

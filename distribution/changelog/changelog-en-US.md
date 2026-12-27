@@ -1,5 +1,6 @@
 ## 0.4.33 | 2026-12-27
 - If the cast device fails, the phone plays the radio on. The default sound only comes if the stream does not play.
+- If the Wi-Fi is off while the phone charges, Wakora reminds you when an alarm is due on a cast device.
 
 ## 0.4.32 | 2026-12-27
 - With the clock on the display, the phone now rings in step with the cast device, with alarm sounds and radio.

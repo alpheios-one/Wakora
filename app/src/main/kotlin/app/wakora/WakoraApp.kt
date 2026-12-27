@@ -10,6 +10,7 @@ import app.wakora.alarm.AlarmController
 import app.wakora.alarm.AlarmScheduler
 import app.wakora.alarm.Notifications
 import app.wakora.alarm.SnoozeNotifier
+import app.wakora.cast.WifiOffHint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -80,6 +81,11 @@ class WakoraApp : Application() {
         DailyBackupWorker.plan(this@WakoraApp, on)
         if (DeviceStorage.isUnlocked(this@WakoraApp)) runCatching { KeptBackups.store(this@WakoraApp).prune(days.coerceIn(1, BackupStore.MAX_KEEP_DAYS)) }
       }
+    }
+    // An alarm on a cast device needs the Wi-Fi: a hint when it is off while the phone charges.
+    WifiOffHint.listen(this)
+    appScope.launch {
+      repository.alarms.map { all -> all.any { it.enabled && it.castDeviceId != null } }.distinctUntilChanged().collect { WifiOffHint.plan(this@WakoraApp, it) }
     }
     appScope.launch {
       settings.settings.collect {

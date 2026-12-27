@@ -1,2 +1,3 @@
 Neu in Version 0.4.33:
 • Fällt das Cast-Gerät aus, spielt das Handy das Radio weiter. Erst wenn der Stream nicht läuft, kommt der Standardklang.
+• Ist das WLAN aus, wenn du das Handy lädst, erinnert dich Wakora daran, falls bald ein Wecker am Cast-Gerät klingelt.
