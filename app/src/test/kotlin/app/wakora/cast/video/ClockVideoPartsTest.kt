@@ -127,6 +127,21 @@ class ClockVideoPartsTest {
     assertTrue(store.playlist().contains("#EXT-X-TARGETDURATION:2"))
   }
 
+  @Test fun positionZeroIsTheFirstPieceTheDeviceGot() {
+    val store = SegmentStore(keep = 4, listed = 3, clock = { 0L })
+    repeat(5) { store.add(3.0, ByteArray(1)) }
+    assertEquals(0L, store.zeroMs)
+    store.playlist()
+    assertEquals(6_000L, store.zeroMs)
+    // Later playlists slide along, the position of the device goes on.
+    store.add(3.0, ByteArray(1))
+    store.playlist()
+    assertEquals(6_000L, store.zeroMs)
+    store.expectLoad()
+    store.playlist()
+    assertEquals(9_000L, store.zeroMs)
+  }
+
   @Test fun targetDurationNeverShrinks() {
     val store = SegmentStore(keep = 2, listed = 2, clock = { 0L })
     store.add(3.2, ByteArray(1))
