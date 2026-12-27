@@ -7,7 +7,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 - **Live in the closed test "Alpha":** 0.4.30 (version code 151), approved on 27.12.2026
 - **Waiting for Google's review:** nothing
 - **To watch:** the new built-in tone plays on the Nest Hub and grows louder (27.12.2026). The phone
-  ringing along as usual worked there once the Hub played; its start is to be heard again with 0.4.31.
+  ringing along as usual worked there once the Hub played; with 0.4.31 also from the start.
   A ring that kept the notification without buttons is fixed in 0.4.25; the event log says when the
   service had to post it again.
 - **Production:** no access yet. The 14 days with at least 12 testers are running; the earliest
@@ -38,10 +38,11 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
-- **27.12.2026, for 0.4.31 (device test open):** a cast connection that ends at once is tried again
+- **27.12.2026, for 0.4.31:** a cast connection that ends at once is tried again
   before the phone rings loudly; "Try it now" with the clock counts down while the device loads it; a
   device that keeps loading is noticed; the notification counts how long the alarm rings; an open alarm
-  shows changes made elsewhere.
+  shows changes made elsewhere. Device test with the Nest Hub passed; a device that keeps loading did not
+  occur in it, so that fallback is only covered by unit tests.
 - **27.12.2026, for 0.4.30:** a tap on an alarm in the line of the pinned alarms opens it; closing it leads
   back to the alarm page. Checked on the phone by the maintainer.
 - **27.12.2026, for 0.4.29:** the alarm page names the pinned alarms that are switched on, in one line right
