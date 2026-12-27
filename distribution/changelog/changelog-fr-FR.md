@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
 - Si tu règles le volume de l’appareil de diffusion pendant que l’alarme sonne, il change aussitôt.
+- Les radios peuvent être modifiées après coup : touche le crayon dans le choix du son. Les alarmes avec cette radio suivent.
 
 ## 0.4.31 | 2026-12-27
 - La notification indique depuis combien de temps l’alarme sonne.

@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
 - If you move the volume of the cast device while the alarm rings, the device follows at once.
+- Radio streams can be edited later: tap the pencil where you choose a sound. Alarms with that station follow.
 
 ## 0.4.31 | 2026-12-27
 - The notification shows how long the alarm has been ringing.

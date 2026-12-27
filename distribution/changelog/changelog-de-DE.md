@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
 - Verschiebst du die Lautstärke am Cast-Gerät, während der Wecker klingelt, übernimmt das Gerät sie sofort.
+- Radio-Streams lassen sich nachträglich bearbeiten: Tippe in der Klangauswahl auf den Stift. Wecker mit diesem Sender ziehen mit.
 
 ## 0.4.31 | 2026-12-27
 - Die Benachrichtigung zeigt, wie lange der Wecker schon klingelt.

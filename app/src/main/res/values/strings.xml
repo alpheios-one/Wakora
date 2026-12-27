@@ -272,6 +272,8 @@
     <string name="test_invalid_url">The address must start with https://.</string>
     <string name="sound_pick_stream">Radio stream …</string>
     <string name="stream_add_title">Add a radio stream</string>
+    <string name="stream_edit_title">Edit radio stream</string>
+    <string name="stream_edit_hint">Alarms and settings that use this station play the new address afterwards.</string>
     <string name="stream_url">Stream address</string>
     <string name="stream_url_hint">Starts with http:// or https://, e.g. from the station’s website.</string>
     <string name="stream_name">Name (optional)</string>

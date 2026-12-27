@@ -39,7 +39,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 ## Done
 
 - **27.12.2026, for 0.4.32 (device test open):** the volume on the cast device follows its slider while the
-  alarm rings.
+  alarm rings; name and address of a radio station can be edited, alarms and settings follow.
 - **27.12.2026, for 0.4.31:** a cast connection that ends at once is tried again
   before the phone rings loudly; "Try it now" with the clock counts down while the device loads it; a
   device that keeps loading is noticed; the notification counts how long the alarm rings; an open alarm
