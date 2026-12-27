@@ -269,6 +269,8 @@
     <string name="test_invalid_url">Die Adresse muss mit https:// beginnen.</string>
     <string name="sound_pick_stream">Radio-Stream …</string>
     <string name="stream_add_title">Radio-Stream hinzufügen</string>
+    <string name="stream_edit_title">Radio-Stream bearbeiten</string>
+    <string name="stream_edit_hint">Wecker und Einstellungen mit diesem Sender spielen danach die neue Adresse.</string>
     <string name="stream_url">Adresse des Streams</string>
     <string name="stream_url_hint">Beginnt mit http:// oder https://, z. B. von der Webseite des Senders.</string>
     <string name="stream_name">Name (optional)</string>

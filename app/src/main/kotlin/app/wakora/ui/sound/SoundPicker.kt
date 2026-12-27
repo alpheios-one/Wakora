@@ -180,6 +180,8 @@ fun SoundPickerDialog(
   timer: Boolean = false,
   defaultName: String? = null,
   onDeleted: (String) -> Unit = {},
+  /** The address of a radio station was changed here, from the first to the second. */
+  onStreamChanged: (String, String) -> Unit = { _, _ -> },
 ) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
@@ -191,6 +193,7 @@ fun SoundPickerDialog(
   // Deleted here: no longer offered, even if it was the sound this page was opened with.
   var deleted by remember { mutableStateOf(emptySet<String>()) }
   var addStream by remember { mutableStateOf(false) }
+  var editStream by remember { mutableStateOf<RadioStation?>(null) }
   val app = context.applicationContext as WakoraApp
   val stations by remember(app) { app.settings.settings.map { it.radioStations } }.collectAsState(emptyList())
   val builtIn = remember { Sounds.builtIn(context).toString() }
@@ -268,6 +271,25 @@ fun SoundPickerDialog(
     )
   }
 
+  editStream?.let { old ->
+    StreamPage(
+      colors = colors,
+      edited = old,
+      onDismiss = { editStream = null },
+      onAdd = { station ->
+        editStream = null
+        Sounds.streamNames = Sounds.streamNames - old.url + (station.url to station.name)
+        // The old address is no longer offered, even if this page was opened with it.
+        if (station.url != old.url) deleted = deleted + old.url - station.url
+        if (selected == old.url) selected = station.url
+        scope.launch {
+          app.changeStation(old.url, station)
+          if (station.url != old.url) onStreamChanged(old.url, station.url)
+        }
+      },
+    )
+  }
+
   // A page of its own over the screen it was opened from; back leaves it without a change.
   Dialog(
     onDismissRequest = { preview.stop(); onDismiss() },
@@ -291,6 +313,11 @@ fun SoundPickerDialog(
                 Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                   Text(soundLabel(context, value, alarmMode, defaultSound, timer, defaultName), color = Color.White, fontSize = 16.sp)
                   Text(soundKind(context, value, alarmMode, defaultSound), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                }
+                stations.firstOrNull { it.url == value }?.let { station ->
+                  IconButton(onClick = { preview.stop(); editStream = station }) {
+                    Image(painterResource(R.drawable.ic_edit), stringResource(R.string.stream_edit_title), Modifier.size(22.dp))
+                  }
                 }
                 if (value in own || value in stationUrls) {
                   IconButton(onClick = { preview.stop(); toDelete = value }) {
@@ -334,13 +361,13 @@ fun SoundPickerDialog(
 }
 
 /**
- * Name and address of a new radio station, as a page of its own like the other choosing pages; the
- * address must start with http:// or https://.
+ * Name and address of a new radio station, or of [edited] to change them, as a page of its own like
+ * the other choosing pages; the address must start with http:// or https://.
  */
 @Composable
-private fun StreamPage(colors: List<Color>, onDismiss: () -> Unit, onAdd: (RadioStation) -> Unit) {
-  var name by rememberSaveable { mutableStateOf("") }
-  var url by rememberSaveable { mutableStateOf("") }
+private fun StreamPage(colors: List<Color>, onDismiss: () -> Unit, onAdd: (RadioStation) -> Unit, edited: RadioStation? = null) {
+  var name by rememberSaveable { mutableStateOf(edited?.name.orEmpty()) }
+  var url by rememberSaveable { mutableStateOf(edited?.url.orEmpty()) }
   val valid = Sounds.isStream(url) && url.toUri().host != null
   val fieldColors = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.White, unfocusedTextColor = Color.White,
@@ -356,7 +383,7 @@ private fun StreamPage(colors: List<Color>, onDismiss: () -> Unit, onAdd: (Radio
     Box(Modifier.fillMaxSize()) {
       AuroraBackground(colors = { colors }, motes = false)
       Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
-        Text(stringResource(R.string.stream_add_title), color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
+        Text(stringResource(if (edited != null) R.string.stream_edit_title else R.string.stream_add_title), color = Color.White, fontSize = 22.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
         Column(Modifier.weight(1f).nestedScroll(rememberEdgeHaptics()).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
           OutlinedTextField(
             value = url,
@@ -377,6 +404,7 @@ private fun StreamPage(colors: List<Color>, onDismiss: () -> Unit, onAdd: (Radio
             colors = fieldColors,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
           )
+          if (edited != null) Text(stringResource(R.string.stream_edit_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
         }
         ConfirmBar(
           onCancel = onDismiss,

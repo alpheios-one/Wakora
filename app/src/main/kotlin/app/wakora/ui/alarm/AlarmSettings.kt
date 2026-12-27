@@ -93,6 +93,7 @@ import app.wakora.data.Challenge
 import app.wakora.sound.Sounds
 import app.wakora.ui.sound.SoundMissingColor
 import app.wakora.ui.components.WebhookUrlField
+import app.wakora.data.withSoundChanged
 import app.wakora.ui.sound.SoundPickerDialog
 import app.wakora.ui.sound.soundSummary
 import app.wakora.ui.components.AuroraBackground
@@ -439,6 +440,8 @@ fun AlarmSettingsPanel(
   val forgetDeleted: (String) -> Unit = { uri ->
     draft = draft.copy(ringtoneUri = draft.ringtoneUri.takeIf { it != uri }, gentleWakeSound = draft.gentleWakeSound.takeIf { it != uri })
   }
+  // Nor the old address of a radio station changed there.
+  val followStream: (String, String) -> Unit = { old, new -> draft = draft.withSoundChanged(old, new) }
   if (showGentleWakeSounds) {
     SoundPickerDialog(
       current = draft.gentleWakeSound,
@@ -453,6 +456,7 @@ fun AlarmSettingsPanel(
       },
       onDismiss = { showGentleWakeSounds = false },
       onDeleted = forgetDeleted,
+      onStreamChanged = followStream,
     )
   }
   if (showSounds) {
@@ -467,6 +471,7 @@ fun AlarmSettingsPanel(
       },
       onDismiss = { showSounds = false },
       onDeleted = forgetDeleted,
+      onStreamChanged = followStream,
     )
   }
 

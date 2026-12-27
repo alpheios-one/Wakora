@@ -273,6 +273,8 @@
     <string name="test_invalid_url">L\'adresse doit commencer par https://.</string>
     <string name="sound_pick_stream">Flux radio …</string>
     <string name="stream_add_title">Ajouter un flux radio</string>
+    <string name="stream_edit_title">Modifier la radio</string>
+    <string name="stream_edit_hint">Les alarmes et les réglages qui utilisent cette radio joueront ensuite la nouvelle adresse.</string>
     <string name="stream_url">Adresse du flux</string>
     <string name="stream_url_hint">Commence par http:// ou https://, p. ex. depuis le site web de la station.</string>
     <string name="stream_name">Nom (facultatif)</string>

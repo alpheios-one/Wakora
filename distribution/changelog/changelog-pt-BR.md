@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
 - Se você mudar o volume do dispositivo de transmissão enquanto o alarme toca, ele muda na hora.
+- As rádios podem ser editadas depois: toque no lápis ao escolher o som. Os alarmes com essa rádio acompanham.
 
 ## 0.4.31 | 2026-12-27
 - A notificação mostra há quanto tempo o alarme está tocando.

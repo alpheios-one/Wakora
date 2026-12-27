@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import app.wakora.data.SettingsRepository
 import app.wakora.data.RadioStation
+import app.wakora.data.withSoundChanged
+import app.wakora.data.withStationChanged
 import app.wakora.sound.Sounds
 import app.wakora.reliability.Reliability
 import app.wakora.data.jsonDataStore
@@ -116,6 +118,13 @@ class WakoraApp : Application() {
   /** Adds a radio station (or renames it, if its address is known already). */
   suspend fun addStation(station: RadioStation) {
     settings.update { s -> s.copy(radioStations = s.radioStations.filterNot { it.url == station.url } + station) }
+  }
+
+  /** Changes name or address of the station at [oldUrl]; alarms and settings that use it follow. */
+  suspend fun changeStation(oldUrl: String, station: RadioStation) {
+    settings.update { it.withStationChanged(oldUrl, station) }
+    // The times stay as they are, so nothing has to be planned anew.
+    if (oldUrl != station.url) repository.updateAll { it.withSoundChanged(oldUrl, station.url) }
   }
 
   /** Removes a radio station; alarms and settings that used it go back to the default. */

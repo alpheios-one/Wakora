@@ -272,6 +272,8 @@
     <string name="test_invalid_url">L\'indirizzo deve iniziare con https://.</string>
     <string name="sound_pick_stream">Radio in streaming …</string>
     <string name="stream_add_title">Aggiungi una radio in streaming</string>
+    <string name="stream_edit_title">Modifica la radio</string>
+    <string name="stream_edit_hint">Le sveglie e le impostazioni che usano questa radio riprodurranno poi il nuovo indirizzo.</string>
     <string name="stream_url">Indirizzo dello stream</string>
     <string name="stream_url_hint">Inizia con http:// o https://, ad esempio dal sito web dell\'emittente.</string>
     <string name="stream_name">Nome (facoltativo)</string>

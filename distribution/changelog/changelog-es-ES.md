@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
 - Si cambias el volumen del dispositivo de transmisión mientras suena la alarma, se aplica al instante.
+- Las emisoras se pueden editar después: toca el lápiz al elegir el sonido. Las alarmas con esa emisora se actualizan.
 
 ## 0.4.31 | 2026-12-27
 - La notificación muestra cuánto tiempo lleva sonando la alarma.
