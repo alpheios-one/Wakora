@@ -45,6 +45,10 @@ Findings that cost time to learn and are not obvious from the code.
   pixels, or the fine lower edge and the digits lose sharpness (24.12.2026).
 - While it plays a live stream, a Nest Hub reports its position in steps of about 5 s; the measured
   delay of the clock video swings between about 10 and 15 s with it (24.12.2026).
+- Asked every 2 s, a Nest Hub reports its position in the clock video to about 15 ms, and it sounds
+  about 170 ms earlier than that position says: in five rings with the phone's microphone next to
+  both, the difference stayed within some 40 ms. Playing in step (`SyncedSound`) rests on this value;
+  other devices were not measured (27.12.2026).
 - Only one alarm may hold a cast device at a time: the early-dismiss window of a later alarm waits
   while another alarm rings on the same device (`CastWindowGate`).
 

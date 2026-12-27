@@ -439,6 +439,7 @@
     <string name="cast_page_hint">El sonido viene del teléfono; el dispositivo y el teléfono deben estar en la misma red Wi-Fi.</string>
     <string name="cast_volume">Volumen en el dispositivo: %1$d %%</string>
     <string name="cast_phone">Mientras tanto, el teléfono</string>
+    <string name="cast_phone_sync">Con el reloj de láminas en la pantalla, el teléfono reproduce el sonido a la vez que el dispositivo. Sin él, suena de forma independiente.</string>
     <string name="cast_phone_silent">En silencio</string>
     <string name="cast_phone_quiet">Suena bajito a la vez</string>
     <string name="cast_phone_normal">Suena normal a la vez</string>

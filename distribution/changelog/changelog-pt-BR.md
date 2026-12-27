@@ -1,3 +1,6 @@
+## 0.4.33 | 2026-12-27
+- Com o relógio na tela, o telefone agora toca em sincronia com o dispositivo, com sons e rádio.
+
 ## 0.4.32 | 2026-12-27
 - Enquanto o alarme toca no dispositivo, o volume e o que o telefone faz mudam na hora.
 - O relógio na tela trava menos quando o alarme toca.

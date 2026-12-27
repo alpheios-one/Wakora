@@ -439,6 +439,7 @@
     <string name="cast_page_hint">Il suono arriva dal telefono; il dispositivo e il telefono devono essere sulla stessa rete Wi-Fi.</string>
     <string name="cast_volume">Volume sul dispositivo: %1$d %%</string>
     <string name="cast_phone">Nel frattempo il telefono</string>
+    <string name="cast_phone_sync">Con l’orologio a palette sullo schermo, il telefono riproduce il suono insieme al dispositivo. Senza, suona in modo indipendente.</string>
     <string name="cast_phone_silent">Muto</string>
     <string name="cast_phone_quiet">Suona piano insieme</string>
     <string name="cast_phone_normal">Suona insieme a volume normale</string>

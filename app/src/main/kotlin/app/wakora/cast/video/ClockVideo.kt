@@ -135,7 +135,7 @@ class ClockVideo(private val context: Context, listener: Listener) {
     if (first < 0 || positionMs <= 0) return
     val zeroNs = baseNs + (first - 90_000) * 100_000 / 9
     val ms = (System.nanoTime() - zeroNs) / 1_000_000 - positionMs
-    if (ms in 0..MAX_DELAY_MS) delay.report(ms + OUTPUT_DELAY_MS)
+    if (ms in 0..MAX_DELAY_MS) delay.report(ms + OUTPUT_OFFSET_MS)
   }
 
   /**
@@ -146,6 +146,7 @@ class ClockVideo(private val context: Context, listener: Listener) {
   fun syncedSound(onLost: () -> Unit): SyncedSound? {
     val ms = delay.delayMs ?: return null
     if (stopped || sound == null || System.nanoTime() - ms * 1_000_000 < soundSinceNs - EARLY_NS) return null
+    EventLog.i(TAG, "The device is behind by $ms ms (reports ${delay.spread})")
     return SyncedSound(history, { delay.delayMs }, onLost)
   }
 
@@ -210,8 +211,8 @@ class ClockVideo(private val context: Context, listener: Listener) {
     /** About four seconds of sound waiting for the encoder. */
     const val PCM_PIECES = 400
     const val WATCH_MS = 2_000L
-    /** A Nest Hub sounds this much later than the position it reports (microphone next to both). */
-    const val OUTPUT_DELAY_MS = 1_200L
+    /** A Nest Hub sounds this much later than the position it reports, here a little earlier (microphone next to both, 27.12.2026). */
+    const val OUTPUT_OFFSET_MS = -170L
     /** Further behind than the phone keeps the sound: no playing in step. */
     const val MAX_DELAY_MS = 26_000L
     /** So little silence before the sound is fine. */
