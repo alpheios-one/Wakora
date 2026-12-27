@@ -1,3 +1,6 @@
+## 0.4.33 | 2026-12-27
+- If the cast device fails, the phone plays the radio on. The default sound only comes if the stream does not play.
+
 ## 0.4.32 | 2026-12-27
 - With the clock on the display, the phone now rings in step with the cast device, with alarm sounds and radio.
 - While the alarm rings on a cast device, its volume and what the phone does meanwhile change at once.

@@ -94,6 +94,9 @@ say so.
   rings, exactly as set: growing louder ends there. The value is saved as always. Silent, quietly along
   or as usual on the phone also applies at once; the sound stays the one the ring began with. A phone
   standing in for a failed device rings on in full.
+- **27.12.2026:** A phone taking over from a failed cast device plays the radio of the alarm on, as only the
+  device may have a problem. It opens the stream itself and bridges the start with the seconds kept
+  from the clock video. If the stream does not sound within 10 seconds, the usual fallback sound follows.
 - **27.12.2026:** With the clock video, a phone that rings along plays the video's sound in step with
   the cast device, for alarm sounds and radio. Without the video it rings on its own: a radio stream
   then comes to the device straight from the internet. If the video or the device fails, the phone

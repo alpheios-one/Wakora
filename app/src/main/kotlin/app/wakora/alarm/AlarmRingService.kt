@@ -322,7 +322,8 @@ class AlarmRingService : Service() {
     val inStep = syncClock?.syncedSound(onLost = {
       synced = null
       syncClock = null
-      startPhoneSound(candidates, wanted)
+      // With the stream open already it only has to be heard.
+      if (stream != null) applyVolume() else startPhoneSound(candidates, wanted)
     })
     if (inStep != null) {
       synced = inStep
@@ -331,6 +332,48 @@ class AlarmRingService : Service() {
       return
     }
     if (Sounds.isStream(wanted)) startStream(checkNotNull(wanted), candidates) else startLocal(candidates, wanted)
+  }
+
+  /** While a radio stream loads behind the sound kept from the video, only the latter is heard. */
+  private fun applyVolume() {
+    player?.setVolume(volume, volume)
+    synced?.volume = volume
+    stream?.volume = if (synced != null) 0f else volume
+  }
+
+  /**
+   * The cast device or its video is gone and the phone goes on by itself with the sound of the alarm.
+   * A radio stream goes on too, as only the device may have a problem: the phone opens it itself and
+   * meanwhile plays the seconds kept from the video, so nothing breaks off. If the stream does not
+   * sound in time, a sound of the phone takes over ([startStream]).
+   * [needed]: the phone has to ring now, also if it was silent so far.
+   */
+  private fun goOnAlone(candidates: List<Uri>, wanted: String?, needed: Boolean) {
+    val video = syncClock
+    syncClock = null
+    if (synced == null && !needed) return
+    if (!Sounds.isStream(wanted)) {
+      synced?.release()
+      synced = null
+      if (player == null && toneGenerator == null) startLocal(candidates, wanted = null)
+      return
+    }
+    if (stream != null || player != null || toneGenerator != null) return
+    if (synced == null) {
+      synced = video?.syncedSound(afterEnd = true, onLost = { keptSoundEnded() })?.also {
+        it.volume = volume
+        it.start()
+      }
+    }
+    EventLog.i(TAG, "The phone opens the radio stream itself${if (synced != null) ", playing on what the video had ahead" else ""}")
+    startStream(checkNotNull(wanted), candidates)
+  }
+
+  /** The sound kept from the video is over: from now on the stream is heard. */
+  private fun keptSoundEnded() {
+    synced?.release()
+    synced = null
+    applyVolume()
   }
 
   /** The clock video no longer plays on the device: if the phone played its sound in step, [instead] has to start. */
@@ -407,8 +450,7 @@ class AlarmRingService : Service() {
         }
         override fun onFailed(reason: String, again: Boolean) {
           castRinger = null
-          // The phone goes on by itself at once, with a sound of its own: a radio stream would first have to load, maybe without a network.
-          endSync { startLocal(candidates, wanted = null) }
+          goOnAlone(candidates, wanted, needed = true)
           if (!retry) {
             notifyCastFailed(alarm.castDeviceName)
             phoneTakesOver()
@@ -430,7 +472,7 @@ class AlarmRingService : Service() {
         override fun onGoneAfterSuccess(reason: String) {
           castRinger = null
           if ((chosenPhoneMode ?: alarm.phoneDuringCast) == PhoneDuringCast.NORMAL) {
-            endSync { startLocal(candidates, wanted = null) }
+            goOnAlone(candidates, wanted, needed = false)
             // The phone rings along as the user wants it, and nobody has answered: it rings on by itself.
             EventLog.i(TAG, "The phone rings on without the cast device")
           } else {
@@ -443,7 +485,7 @@ class AlarmRingService : Service() {
           endSync { startLocal(candidates, wanted = null) }
           notifyStreamFailed()
         }
-        override fun onVideoGone() = endSync { startPhoneSound(candidates, wanted) }
+        override fun onVideoGone() = goOnAlone(candidates, wanted, needed = false)
         override fun onSnoozedOnDevice() {
           EventLog.i(TAG, "Paused on the cast device: snooze")
           castRinger = null
@@ -507,9 +549,7 @@ class AlarmRingService : Service() {
       PhoneDuringCast.QUIET -> {
         volume = QUIET_VOLUME
         if (player == null && stream == null && synced == null && toneGenerator == null) startPhoneSound(candidates, wanted)
-        player?.setVolume(volume, volume)
-        stream?.volume = volume
-        synced?.volume = volume
+        applyVolume()
       }
       // Rings on, growing louder from where it stands.
       PhoneDuringCast.NORMAL -> ringPhone(candidates, wanted)
@@ -610,14 +650,20 @@ class AlarmRingService : Service() {
   private fun startStream(url: String, fallback: List<Uri>) {
     val s = StreamPlayer(this) { handler.post { streamFailed(fallback) } }
     stream = s
-    s.volume = volume
+    applyVolume()
     s.start(url)
     var soundedAt = SystemClock.elapsedRealtime()
     val watch = object : Runnable {
       override fun run() {
         if (stream !== s) return
         val now = SystemClock.elapsedRealtime()
-        if (s.isAudible(now)) soundedAt = now
+        if (s.isAudible(now)) {
+          soundedAt = now
+          if (synced != null) {
+            EventLog.i(TAG, "The radio stream plays on the phone")
+            keptSoundEnded()
+          }
+        }
         if (now - soundedAt > STREAM_GRACE_MS) streamFailed(fallback) else handler.postDelayed(this, 1_000L)
       }
     }
@@ -628,6 +674,8 @@ class AlarmRingService : Service() {
     val s = stream ?: return
     stream = null
     s.release()
+    synced?.release()
+    synced = null
     EventLog.w(TAG, "Radio stream silent or unreachable, falling back")
     startLocal(fallback, wanted = null)
     notifyStreamFailed()
@@ -717,9 +765,7 @@ class AlarmRingService : Service() {
     for (i in 0..steps) {
       HandlerCompat.postDelayed(handler, {
         volume = from + (to - from) * i / steps
-        player?.setVolume(volume, volume)
-        stream?.volume = volume
-        synced?.volume = volume
+        applyVolume()
       }, RAMP, i * stepMs)
     }
   }
