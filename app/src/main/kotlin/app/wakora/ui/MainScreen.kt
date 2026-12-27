@@ -2,6 +2,11 @@ package app.wakora.ui
 
 import android.widget.Toast
 import android.Manifest
+import androidx.compose.foundation.clickable
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.lifecycleScope
+import app.wakora.cast.WifiOffHint
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import app.wakora.ui.components.rememberEdgeHaptics
@@ -269,6 +274,7 @@ fun MainScreen(
       // Webhooks of alarms meet, by the alarm just set or a change of the settings: a hint at the top, the user decides.
       val overlaps by vm.overlaps.collectAsStateWithLifecycle()
       overlaps.firstOrNull()?.let { WebhookOverlapBanner(it, onClose = vm::dismissOverlap) }
+      WifiOffBanner()
       // As long as something could keep alarms from ringing, on every page.
       ReliabilityBanner(lostAlarms = lostAlarms, onOpen = { onSettings(tabs[pagerState.currentPage.coerceIn(0, tabs.lastIndex)].page) })
       // Pages and the lists in them bump when they cannot go further.
@@ -499,6 +505,40 @@ private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> U
       }
     }
     IconButton(onClick = onClose) {
+      Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = Color.White)
+    }
+  }
+}
+
+/** The Wi-Fi is off although an alarm is soon due on a cast device; a tap opens its setting. As the notification says, here in the app too. */
+@Composable
+private fun WifiOffBanner() {
+  val context = LocalContext.current
+  // Back in the app the hint is right at once, without waiting for the next look.
+  LifecycleResumeEffect(Unit) {
+    val look = lifecycleScope.launch { WifiOffHint.check(context.applicationContext) }
+    onPauseOrDispose { look.cancel() }
+  }
+  val due = WifiOffHint.due.collectAsStateWithLifecycle().value ?: return
+  LaunchedEffect(due) {
+    delay((due.ringAt - System.currentTimeMillis()).coerceAtLeast(0L) + 1_000L)
+    WifiOffHint.check(context.applicationContext)
+  }
+  Row(
+    Modifier
+      .padding(horizontal = 20.dp, vertical = 8.dp)
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(14.dp))
+      .background(Color(0xFFD9480F).copy(alpha = 0.92f))
+      .clickable { runCatching { context.startActivity(WifiOffHint.openWifi()) } }
+      .padding(start = 14.dp, top = 10.dp, bottom = 12.dp),
+    verticalAlignment = Alignment.Top,
+  ) {
+    Column(Modifier.weight(1f)) {
+      Text(stringResource(R.string.wifi_off_title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+      Text(WifiOffHint.text(context, due), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+    IconButton(onClick = WifiOffHint::close) {
       Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = Color.White)
     }
   }

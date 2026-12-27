@@ -41,7 +41,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 - **27.12.2026, for 0.4.33 (device test open):** a phone taking over from the cast device plays the radio of the
   alarm on; the default sound only comes if the stream does not play on the phone either. A notification
-  says when the Wi-Fi is off while the phone charges and an alarm is due on a cast device within 12 hours.
+  says when the Wi-Fi is off while the phone charges and an alarm is due on a cast device within 12 hours;
+  the app itself shows it too, on every page.
 - **27.12.2026, for 0.4.32:** the volume on the cast device follows its slider while the alarm rings, and so
   does what the phone does meanwhile. With the clock video the phone plays the sound in step with the
   cast device (5 to 29 ms apart by microphone); without it the phone rings along on its own as before.

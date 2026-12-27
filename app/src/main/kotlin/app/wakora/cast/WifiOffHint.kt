@@ -31,6 +31,9 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import java.util.Date
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -49,6 +52,27 @@ object WifiOffHint {
   val AHEAD: Duration = Duration.ofHours(12)
 
   private val checking = Mutex()
+
+  /** The ring the hint is about: [device] cannot play it at [ringAt] (wall clock). */
+  data class Due(val ringAt: Long, val device: String)
+
+  private val _due = MutableStateFlow<Due?>(null)
+  /** What the hint says now, for the app itself: shown there as long as it holds, unless closed. */
+  val due: StateFlow<Due?> = _due.asStateFlow()
+  /** The ring whose hint was closed in the app. */
+  @Volatile private var closedFor = 0L
+
+  fun close() {
+    closedFor = _due.value?.ringAt ?: return
+    _due.value = null
+  }
+
+  /** Where the Wi-Fi is switched on: a small panel, before Android 10 the Wi-Fi settings. */
+  fun openWifi(): Intent = Intent(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Settings.Panel.ACTION_WIFI else Settings.ACTION_WIFI_SETTINGS)
+    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+  fun text(context: Context, due: Due): String =
+    context.getString(R.string.wifi_off_text, DateFormat.getTimeFormat(context).format(Date(due.ringAt)), due.device.ifBlank { context.getString(R.string.cast_device) })
 
   /** The next ring on a cast device within [AHEAD], with its alarm; null if there is none. */
   fun nextOnCast(alarms: List<Alarm>, now: ZonedDateTime): Pair<Alarm, ZonedDateTime>? =
@@ -95,24 +119,26 @@ object WifiOffHint {
     val wifiOn = context.getSystemService(WifiManager::class.java).isWifiEnabled || LocalAudioServer.homeNetworkAddress(context) != null
     if (wifiOn || next == null) {
       manager.cancel(Notifications.ID_WIFI_OFF)
+      _due.value = null
+      closedFor = 0L
       if (prefs.contains(KEY_SHOWN_FOR)) prefs.edit { remove(KEY_SHOWN_FOR) }
       return@withLock
     }
     val (alarm, at) = next
     val ringAt = at.toInstant().toEpochMilli()
-    if (prefs.getLong(KEY_SHOWN_FOR, 0L) == ringAt) return@withLock
+    val now = Due(ringAt, alarm.castDeviceName)
+    if (prefs.getLong(KEY_SHOWN_FOR, 0L) == ringAt) {
+      if (closedFor != ringAt) _due.value = now
+      return@withLock
+    }
     // Shown for a ring that was moved, switched off or deleted since.
     manager.cancel(Notifications.ID_WIFI_OFF)
+    _due.value = null
     if (PhonePower.source(context) == null) return@withLock
     prefs.edit { putLong(KEY_SHOWN_FOR, ringAt) }
     EventLog.i(TAG, "Wi-Fi is off with alarm ${alarm.id} set to play on a cast device: told the user")
-    val text = context.getString(
-      R.string.wifi_off_text,
-      DateFormat.getTimeFormat(context).format(Date(ringAt)),
-      alarm.castDeviceName.ifBlank { context.getString(R.string.cast_device) },
-    )
-    val open = Intent(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Settings.Panel.ACTION_WIFI else Settings.ACTION_WIFI_SETTINGS)
-      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    _due.value = now
+    val text = text(context, now)
     manager.notify(
       Notifications.ID_WIFI_OFF,
       NotificationCompat.Builder(context, Notifications.CHANNEL_INFO)
@@ -120,7 +146,7 @@ object WifiOffHint {
         .setContentTitle(context.getString(R.string.wifi_off_title))
         .setContentText(text)
         .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-        .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        .setContentIntent(PendingIntent.getActivity(context, 0, openWifi(), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         .setAutoCancel(true)
         // After the ring it says nothing useful any more.
         .setTimeoutAfter((ringAt - System.currentTimeMillis()).coerceAtLeast(1_000L))
