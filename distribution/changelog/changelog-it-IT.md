@@ -1,3 +1,6 @@
+## 0.4.29 | 2026-12-27
+- La pagina delle sveglie mostra in alto, in una riga sottile, quali sveglie fissate sono attive.
+
 ## 0.4.28 | 2026-12-26
 - Una sveglia senza etichetta ora si chiama «Sveglia» invece di «Wakora» quando suona o è posticipata, anche sul dispositivo Cast.
 - Il timer si chiama semplicemente «Timer» quando suona, e un timer perso non è più segnalato come sveglia.

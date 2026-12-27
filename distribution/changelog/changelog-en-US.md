@@ -1,3 +1,6 @@
+## 0.4.29 | 2026-12-27
+- The alarm page shows in a slim line at the top which pinned alarms are switched on.
+
 ## 0.4.28 | 2026-12-26
 - An alarm without a label is now called "Alarm" instead of "Wakora" when it rings or snoozes, also on the cast device.
 - The timer is simply called "Timer" when it rings, and a missed timer is no longer reported as an alarm.

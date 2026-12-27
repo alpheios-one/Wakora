@@ -271,6 +271,7 @@ fun MainScreen(
           MainTab.PINNED, MainTab.ALARM -> AlarmListPage(
             allAlarms.filter { it.pinned == (tab == MainTab.PINNED) },
             settings,
+            pinned = if (tab == MainTab.ALARM) allAlarms.filter { it.pinned } else emptyList(),
             tourTargets = tourTargets.takeIf { tab == MainTab.ALARM },
             onToggle = { a, on -> vm.setEnabled(a.id, on) },
             onAdd = if (tab == MainTab.ALARM) { { editTimeOf = NEW_ALARM } } else null,

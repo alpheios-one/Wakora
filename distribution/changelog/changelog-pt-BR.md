@@ -1,3 +1,6 @@
+## 0.4.29 | 2026-12-27
+- A página de alarmes mostra no topo, em uma linha fina, quais alarmes fixados estão ativados.
+
 ## 0.4.28 | 2026-12-26
 - Um alarme sem nome agora se chama "Alarme" em vez de "Wakora" ao tocar e na soneca, também no dispositivo Cast.
 - O timer se chama simplesmente "Timer" ao tocar, e um timer perdido não aparece mais como alarme.

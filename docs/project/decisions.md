@@ -114,6 +114,9 @@ say so.
 
 ## Screens
 
+- **27.12.2026:** The alarm page names the pinned alarms that are switched on in one line of text right below
+  the page symbols: time and label, sorted by time. It takes the place of the space above the list and
+  is there only while one is on; too long for the screen, it scrolls sideways.
 - **26.12.2026:** An alarm without a label is called "Alarm" in the user's language wherever it needs a
   name while ringing or snoozing (notification, cast device), never by the name of the app. The timer is called "Timer", never "Alarm".
 - **26.12.2026:** The card of an alarm shows a symbol beside the switch for what is set up in it: Gentle
