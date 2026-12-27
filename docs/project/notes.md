@@ -30,6 +30,7 @@ Findings that cost time to learn and are not obvious from the code.
   list; Wakora names it `CastDevices.STOPPED_BY_VOICE`.
 - A session just begun can end within 0.1 s with code 2156, also not in `CastStatusCodes`: three times
   out of three on 27.12.2026 with "Try it now", while the next connection 10 s later worked. Cause unknown.
+  Seen again the same evening with 0.4.31: connecting again after a second worked, the phone did not take over.
 - With two pieces of video (about 4 s) ahead a Nest Hub reports playing but keeps loading and stays
   nearly silent (27.12.2026); with five pieces (10 s), as ahead of a ring, it has enough.
 - The phone's video encoder (MediaTek) marks its output as full range (`color_range=pc`) and
