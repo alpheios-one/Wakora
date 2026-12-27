@@ -219,7 +219,6 @@ class AlarmRingService : Service() {
         // Never silent: the slider goes down to 5 %, a value written from elsewhere could be lower.
         val percent = value.coerceIn(MIN_CAST_VOLUME, 100)
         if (percent == (chosenCastVolume ?: alarm.castVolume)) return@collect
-        EventLog.i(TAG, "Volume on the cast device changed while ringing: $percent %")
         chosenCastVolume = percent
         castRinger?.changeVolume(percent / 100.0)
       }
