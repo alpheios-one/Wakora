@@ -632,7 +632,9 @@ class AlarmRingService : Service() {
     toneGenerator = generator
     val beep = object : Runnable {
       override fun run() {
-        toneGenerator?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 900)
+        // Released meanwhile, or another one beeps by now.
+        if (toneGenerator !== generator) return
+        generator.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 900)
         handler.postDelayed(this, 1_500L)
       }
     }
