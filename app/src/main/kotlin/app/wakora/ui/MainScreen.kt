@@ -514,6 +514,7 @@ private fun WebhookOverlapBanner(result: WebhookOverlap.Result, onClose: () -> U
 @Composable
 private fun WifiOffBanner() {
   val context = LocalContext.current
+  val scope = rememberCoroutineScope()
   // Back in the app the hint is right at once, without waiting for the next look.
   LifecycleResumeEffect(Unit) {
     val look = lifecycleScope.launch { WifiOffHint.check(context.applicationContext) }
@@ -538,7 +539,7 @@ private fun WifiOffBanner() {
       Text(stringResource(R.string.wifi_off_title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
       Text(WifiOffHint.text(context, due), color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
     }
-    IconButton(onClick = WifiOffHint::close) {
+    IconButton(onClick = { scope.launch { WifiOffHint.close(context.applicationContext, due) } }) {
       Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close), tint = Color.White)
     }
   }

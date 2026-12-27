@@ -49,6 +49,7 @@ object WifiOffHint {
   private const val WORK = "wifi-off-hint"
   private const val PREFS = "wifi_off_hint"
   private const val KEY_SHOWN_FOR = "shown_for"
+  private const val KEY_CLOSED_FOR = "closed_for"
   val AHEAD: Duration = Duration.ofHours(12)
 
   private val checking = Mutex()
@@ -59,12 +60,11 @@ object WifiOffHint {
   private val _due = MutableStateFlow<Due?>(null)
   /** What the hint says now, for the app itself: shown there as long as it holds, unless closed. */
   val due: StateFlow<Due?> = _due.asStateFlow()
-  /** The ring whose hint was closed in the app. */
-  @Volatile private var closedFor = 0L
 
-  fun close() {
-    closedFor = _due.value?.ringAt ?: return
-    _due.value = null
+  /** Closed in the app: stays away for this ring, also after a restart of the app. */
+  suspend fun close(context: Context, closed: Due) = checking.withLock {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putLong(KEY_CLOSED_FOR, closed.ringAt) }
+    if (_due.value?.ringAt == closed.ringAt) _due.value = null
   }
 
   /** Where the Wi-Fi is switched on: a small panel, before Android 10 the Wi-Fi settings. */
@@ -120,15 +120,14 @@ object WifiOffHint {
     if (wifiOn || next == null) {
       manager.cancel(Notifications.ID_WIFI_OFF)
       _due.value = null
-      closedFor = 0L
-      if (prefs.contains(KEY_SHOWN_FOR)) prefs.edit { remove(KEY_SHOWN_FOR) }
+      if (prefs.contains(KEY_SHOWN_FOR) || prefs.contains(KEY_CLOSED_FOR)) prefs.edit { remove(KEY_SHOWN_FOR).remove(KEY_CLOSED_FOR) }
       return@withLock
     }
     val (alarm, at) = next
     val ringAt = at.toInstant().toEpochMilli()
     val now = Due(ringAt, alarm.castDeviceName)
     if (prefs.getLong(KEY_SHOWN_FOR, 0L) == ringAt) {
-      if (closedFor != ringAt) _due.value = now
+      _due.value = now.takeIf { prefs.getLong(KEY_CLOSED_FOR, 0L) != ringAt }
       return@withLock
     }
     // Shown for a ring that was moved, switched off or deleted since.
