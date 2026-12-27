@@ -32,7 +32,11 @@ Findings that cost time to learn and are not obvious from the code.
   out of three on 27.12.2026 with "Try it now", while the next connection 10 s later worked. Cause unknown.
   Seen again the same evening with 0.4.31: connecting again after a second worked, the phone did not take over.
 - With two pieces of video (about 4 s) ahead a Nest Hub reports playing but keeps loading and stays
-  nearly silent (27.12.2026); with five pieces (10 s), as ahead of a ring, it has enough.
+  nearly silent (27.12.2026); with five pieces, as ahead of a ring, it has enough.
+- Pieces of the clock video varied by chance between two and three seconds. Mostly short ones left a
+  Nest Hub about 9 s behind: it kept loading and stopped at the ring for 4.6 s; with three-second
+  pieces it stayed about 15 s behind and played through (two rings on 27.12.2026). They are
+  three seconds long now.
 - The phone's video encoder (MediaTek) marks its output as full range (`color_range=pc`) and
   ignores `KEY_COLOR_RANGE`; a Nest Hub ignores that mark and shows the video as video range, so
   dark greys come out near black. The clock is therefore drawn in video range (16 to 235), while

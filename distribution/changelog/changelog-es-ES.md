@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
-- Si cambias el volumen del dispositivo de transmisión mientras suena la alarma, se aplica al instante.
+- Mientras la alarma suena en el dispositivo, su volumen y lo que hace el teléfono cambian al instante.
+- El reloj en la pantalla se corta menos al sonar.
 - Las emisoras se pueden editar después: toca el lápiz al elegir el sonido. Las alarmas con esa emisora se actualizan.
 
 ## 0.4.31 | 2026-12-27

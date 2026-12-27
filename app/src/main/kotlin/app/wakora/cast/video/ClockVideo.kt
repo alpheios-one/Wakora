@@ -68,7 +68,7 @@ class ClockVideo(private val context: Context, listener: Listener) {
     encoder?.leadMs = ms
   }
 
-  /** Enough of the video is ready for the device to start: [segments] pieces of two seconds. */
+  /** Enough of the video is ready for the device to start: [segments] pieces of [ClockEncoder.SEGMENT_SECONDS]. */
   fun ready(segments: Int = READY_SEGMENTS): Boolean {
     val ready = store.count() >= segments
     if (ready && !readyLogged) {
@@ -89,7 +89,7 @@ class ClockVideo(private val context: Context, listener: Listener) {
   /** Starts making the video with [sound] (null = silence). False if that cannot work here. */
   fun start(sound: Uri?): Boolean {
     val address = LocalAudioServer.homeNetworkAddress(context) ?: return false
-    val muxer = TsMuxer(ClockEncoder.SEGMENT_SECONDS.toDouble()) { seconds, data ->
+    val muxer = TsMuxer(ClockEncoder.SEGMENT_SECONDS - ClockEncoder.SEGMENT_TOLERANCE_SECONDS) { seconds, data ->
       store.add(seconds, data)
       android.util.Log.d(TAG, "Segment ${store.count() - 1}: %.2f s, ${data.size / 1024} KB".format(java.util.Locale.ROOT, seconds))
     }
@@ -178,7 +178,7 @@ class ClockVideo(private val context: Context, listener: Listener) {
 
   private companion object {
     const val TAG = "ClockVideo"
-    /** Segments the device gets to start with (two seconds each). */
+    /** Segments the device gets to start with (three seconds each). */
     const val READY_SEGMENTS = 2
     /** About four seconds of sound waiting for the encoder. */
     const val PCM_PIECES = 400

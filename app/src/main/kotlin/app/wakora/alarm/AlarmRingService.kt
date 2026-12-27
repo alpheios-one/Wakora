@@ -89,7 +89,10 @@ class AlarmRingService : Service() {
   private var castRinger: CastRinger? = null
   /** Volume on the cast device (percent) chosen while this alarm rings; null = as set when it began. */
   private var chosenCastVolume: Int? = null
+  /** What the phone does meanwhile, changed while it rings on the cast device; null = as the alarm was set. */
+  private var chosenPhoneMode: PhoneDuringCast? = null
   private var volumeJob: Job? = null
+  private var phoneModeJob: Job? = null
   /** When the current ring began (elapsed realtime); growing louder counts from here. */
   private var ringStartedAt = 0L
   /** Rung with "try it now": nothing about the real alarm changes. */
@@ -164,7 +167,9 @@ class AlarmRingService : Service() {
     loadJob?.cancel()
     // A volume chosen during the ring before is not for this one.
     volumeJob?.cancel()
+    phoneModeJob?.cancel()
     chosenCastVolume = null
+    chosenPhoneMode = null
     loadJob = scope.launch {
       val alarm = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) {
         val now = java.time.LocalTime.now()
@@ -204,6 +209,7 @@ class AlarmRingService : Service() {
       )
       play(alarm, mode, candidates, wanted = wanted)
       followCastVolume(alarm, mode)
+      followPhoneMode(alarm, mode, candidates, wanted)
       if (wanted != chosen.firstOrNull()) notifySoundMissing()
     }
     return START_NOT_STICKY
@@ -221,6 +227,22 @@ class AlarmRingService : Service() {
         if (percent == (chosenCastVolume ?: alarm.castVolume)) return@collect
         chosenCastVolume = percent
         castRinger?.changeVolume(percent / 100.0)
+      }
+    }
+  }
+
+  /** Silent, quietly along or as usual was changed while [alarm] rings: the phone changes at once. */
+  private fun followPhoneMode(alarm: Alarm, mode: Mode, candidates: List<Uri>, wanted: String?) {
+    if (mode != Mode.RING || alarm.castDeviceId == null) return
+    phoneModeJob = scope.launch {
+      val moved = phoneModeMoves.filter { it.first == alarm.id }.map { it.second }
+      val saved = wakora.repository.alarms.mapNotNull { all -> all.firstOrNull { it.id == alarm.id }?.phoneDuringCast }.distinctUntilChanged()
+      merge(moved, saved).collect { chosen ->
+        if (chosen == (chosenPhoneMode ?: alarm.phoneDuringCast)) return@collect
+        chosenPhoneMode = chosen
+        EventLog.i(TAG, "Phone while the cast device plays, changed while ringing: $chosen")
+        // While the phone stands in for a failed device it rings in full whatever is set; the choice counts once the device is back.
+        if (castRinger != null && !standingIn) phoneBackBehindCast(chosen, candidates, wanted)
       }
     }
   }
@@ -352,7 +374,7 @@ class AlarmRingService : Service() {
       listener = object : CastRinger.Listener {
         override fun onPlaying() {
           EventLog.i(TAG, "Playing on cast device")
-          if (retry) phoneBackBehindCast(alarm.phoneDuringCast, candidates, wanted)
+          if (retry) phoneBackBehindCast(chosenPhoneMode ?: alarm.phoneDuringCast, candidates, wanted)
         }
         override fun onFailed(reason: String, again: Boolean) {
           castRinger = null
@@ -376,7 +398,7 @@ class AlarmRingService : Service() {
         }
         override fun onGoneAfterSuccess(reason: String) {
           castRinger = null
-          if (alarm.phoneDuringCast == PhoneDuringCast.NORMAL) {
+          if ((chosenPhoneMode ?: alarm.phoneDuringCast) == PhoneDuringCast.NORMAL) {
             // The phone rings along as the user wants it, and nobody has answered: it rings on by itself.
             EventLog.i(TAG, "The phone rings on without the cast device")
           } else {
@@ -427,7 +449,7 @@ class AlarmRingService : Service() {
     }
   }
 
-  /** The cast device plays again: the phone stops standing in and goes back to silent, quiet or ringing as usual. */
+  /** The phone goes to silent, quiet or ringing as usual: the cast device plays again after it stood in, or that was changed while ringing. */
   private fun phoneBackBehindCast(mode: PhoneDuringCast, candidates: List<Uri>, wanted: String?) {
     standingIn = false
     handler.removeCallbacksAndMessages(RAMP)
@@ -447,6 +469,7 @@ class AlarmRingService : Service() {
     when (mode) {
       PhoneDuringCast.QUIET -> {
         volume = QUIET_VOLUME
+        if (player == null && stream == null && toneGenerator == null) startPhoneSound(candidates, wanted)
         player?.setVolume(volume, volume)
         stream?.volume = volume
       }
@@ -701,6 +724,7 @@ class AlarmRingService : Service() {
   private fun stopRinging() {
     loadJob?.cancel()
     volumeJob?.cancel()
+    phoneModeJob?.cancel()
     releasePlayback()
     releaseAudioFocus()
     _state.value = null
@@ -838,9 +862,9 @@ class AlarmRingService : Service() {
     private const val STREAM_GRACE_MS = 10_000L
     /** When to check that the full notification is shown: soon, and twice more to be sure. */
     private val NOTIFICATION_CHECKS_MS = longArrayOf(150L, 600L, 2_000L)
-    /** Phone volume while the alarm plays on a cast device and the phone rings along quietly. */
     /** While the phone rings instead of the cast device, how often it looks for the device again. */
     private const val CAST_RETRY_MS = 10_000L
+    /** Phone volume while the alarm plays on a cast device and the phone rings along quietly. */
     private const val QUIET_VOLUME = 0.12f
     private const val RING_BUTTON_GAP_DP = 10
     private const val MIN_CAST_VOLUME = 5
@@ -895,6 +919,13 @@ class AlarmRingService : Service() {
     /** The slider for the volume on the cast device of [alarmId] moves: heard at once if that alarm rings. Saving is up to the caller. */
     fun moveCastVolume(alarmId: Int, percent: Int) {
       castVolumeMoves.tryEmit(alarmId to percent)
+    }
+
+    private val phoneModeMoves = MutableSharedFlow<Pair<Int, PhoneDuringCast>>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** What the phone does while [alarmId] plays on its cast device was chosen anew: applies at once if that alarm rings. Saving is up to the caller. */
+    fun choosePhoneMode(alarmId: Int, mode: PhoneDuringCast) {
+      phoneModeMoves.tryEmit(alarmId to mode)
     }
 
     fun dismiss(context: Context) {

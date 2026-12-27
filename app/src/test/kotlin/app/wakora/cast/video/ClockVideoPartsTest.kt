@@ -63,6 +63,17 @@ class ClockVideoPartsTest {
     assertEquals(3 * TsMuxer.PACKET_SIZE, segments.first().size)
   }
 
+  @Test fun piecesKeepTheirLengthWhenKeyFramesComeALittleEarly() {
+    val lengths = mutableListOf<Double>()
+    TsMuxer(ClockEncoder.SEGMENT_SECONDS - ClockEncoder.SEGMENT_TOLERANCE_SECONDS) { seconds, _ -> lengths.add(seconds) }.apply {
+      // Key frames every second, some 30 ms early or late.
+      repeat(13) { i -> video(frame(100), pts = 90_000L * i + listOf(0L, 2_700L, -2_700L)[i % 3 * (i / 3 % 2)], keyFrame = true, config = null) }
+      video(frame(100), pts = 90_000L * 15 - 2_700, keyFrame = true, config = null)
+    }
+    assertEquals(5, lengths.size)
+    for (l in lengths) assertEquals(3.0, l, 0.1)
+  }
+
   @Test fun shortKeyFrameIntervalsJoinIntoOneSegment() {
     val segments = mux {
       video(frame(100), pts = 0, keyFrame = true, config = null)

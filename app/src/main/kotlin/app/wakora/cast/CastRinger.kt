@@ -616,7 +616,7 @@ class CastRinger(
     const val VIDEO_START_TIMEOUT_MS = 22_000L
     const val VIDEO_PLAY_MS = 12_000L
     /** The device fetches a piece of the video every second or two; this long without means it stopped. */
-    const val FETCH_MS = 6_000L
+    const val FETCH_MS = 9_000L
     /** Short, so a failing stream leaves only a brief gap before the fallback sound. */
     const val STALL_MS = 5_000L
     const val SILENT_MS = 5_000L

@@ -1,5 +1,6 @@
 ## 0.4.32 | 2026-12-27
-- Si tu règles le volume de l’appareil de diffusion pendant que l’alarme sonne, il change aussitôt.
+- Pendant que l’alarme sonne sur l’appareil, son volume et le rôle du téléphone changent aussitôt.
+- L’horloge à l’écran se bloque moins quand l’alarme sonne.
 - Les radios peuvent être modifiées après coup : touche le crayon dans le choix du son. Les alarmes avec cette radio suivent.
 
 ## 0.4.31 | 2026-12-27
