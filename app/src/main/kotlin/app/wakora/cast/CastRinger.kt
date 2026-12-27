@@ -346,6 +346,7 @@ class CastRinger(
       .setHlsVideoSegmentFormat(HlsVideoSegmentFormat.MPEG2_TS)
       .setMetadata(metadata)
       .build()
+    video.expectLoad()
     c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
   }
 

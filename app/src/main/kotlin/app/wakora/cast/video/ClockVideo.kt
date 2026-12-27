@@ -140,12 +140,18 @@ class ClockVideo(private val context: Context, listener: Listener) {
       .also { it.start(sound, loop = !isStream) }
   }
 
+  /** Where position 0 of the device lies in the video (ms). */
+  val zeroMs: Long get() = store.zeroMs
+
+  /** Call right before the device loads [url]. */
+  fun expectLoad() = store.expectLoad()
+
   /** The device just reported that it plays [positionMs] of the stream. */
   fun reportPosition(positionMs: Long) {
     val first = muxer?.firstPts ?: return
     if (first < 0 || positionMs <= 0) return
     val zeroNs = baseNs + (first - 90_000) * 100_000 / 9
-    val ms = (System.nanoTime() - zeroNs) / 1_000_000 - positionMs
+    val ms = (System.nanoTime() - zeroNs) / 1_000_000 - store.zeroMs - positionMs
     if (ms in 0..MAX_DELAY_MS) delay.report(ms + OUTPUT_OFFSET_MS)
   }
 

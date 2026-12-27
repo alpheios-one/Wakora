@@ -257,7 +257,7 @@ class CastPlaceholder(
       val c = client
       val now = SystemClock.elapsedRealtime()
       val made = now - v.startedAtElapsed
-      val position = try { c?.approximateStreamPosition ?: -1L } catch (_: Exception) { -1L }
+      val position = (try { c?.approximateStreamPosition ?: -1L } catch (_: Exception) { -1L }).let { if (it > 0) it + v.zeroMs else it }
       val measured = ((if (position in 1..made) made - position else playingSince - v.startedAtElapsed) + OUTPUT_DELAY_MS).coerceIn(0L, MAX_DELAY_MS)
       if (abs(measured - delayMs) > 300) {
         delayMs = measured
@@ -347,6 +347,7 @@ class CastPlaceholder(
           putString(MediaMetadata.KEY_SUBTITLE, subtitle)
         })
         .build()
+      v.expectLoad()
       c.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
       return
     }

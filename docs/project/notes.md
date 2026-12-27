@@ -49,6 +49,9 @@ Findings that cost time to learn and are not obvious from the code.
   about 170 ms earlier than that position says: in five rings with the phone's microphone next to
   both, the difference stayed within some 40 ms. Playing in step (`SyncedSound`) rests on this value;
   other devices were not measured (27.12.2026).
+- A Nest Hub counts its position in a live stream from the first piece of the first playlist it gets.
+  Connected late (measured with nine pieces made), it was off by the three pieces no longer listed:
+  the sound was put in 9 s too early. The first playlist now sets position 0 (27.12.2026).
 - Only one alarm may hold a cast device at a time: the early-dismiss window of a later alarm waits
   while another alarm rings on the same device (`CastWindowGate`).
 

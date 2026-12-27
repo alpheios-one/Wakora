@@ -14,7 +14,7 @@ import kotlin.concurrent.thread
 import kotlin.math.ceil
 
 /** One finished piece of the live stream. */
-class Segment(val sequence: Long, val seconds: Double, val data: ByteArray)
+class Segment(val sequence: Long, val seconds: Double, val data: ByteArray, /** Where it starts in the whole video. */ val startSeconds: Double = 0.0)
 
 private const val TAG = "HlsServer"
 
@@ -26,6 +26,17 @@ class SegmentStore(
 ) {
   private val segments = ArrayDeque<Segment>()
   private var next = 0L
+  private var madeSeconds = 0.0
+  private var zeroSeconds = -1.0
+
+  /**
+   * Where position 0 of the device lies in the whole video (ms): at the first piece of the first
+   * playlist it got. A device connected late does not get the oldest pieces any more.
+   */
+  val zeroMs: Long @Synchronized get() = (zeroSeconds.coerceAtLeast(0.0) * 1000).toLong()
+
+  /** The device is about to load the stream (anew): its next playlist sets [zeroMs]. */
+  @Synchronized fun expectLoad() { zeroSeconds = -1.0 }
   /** The target duration of the playlist only ever grows: HLS does not allow it to change downwards. */
   private var target = 1
 
@@ -33,7 +44,8 @@ class SegmentStore(
   val lastAddedAt = AtomicLong(0L)
 
   @Synchronized fun add(seconds: Double, data: ByteArray) {
-    segments.addLast(Segment(next++, seconds, data))
+    segments.addLast(Segment(next++, seconds, data, madeSeconds))
+    madeSeconds += seconds
     while (segments.size > keep) segments.removeFirst()
     lastAddedAt.set(clock())
   }
@@ -44,6 +56,7 @@ class SegmentStore(
 
   @Synchronized fun playlist(): String {
     val shown = segments.toList().takeLast(listed)
+    if (zeroSeconds < 0) zeroSeconds = shown.firstOrNull()?.startSeconds ?: -1.0
     target = maxOf(target, ceil(shown.maxOfOrNull { it.seconds } ?: 1.0).toInt())
     return buildString {
       append("#EXTM3U\n#EXT-X-VERSION:3\n")
