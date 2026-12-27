@@ -3,7 +3,7 @@
 - «Jetzt ausprobieren» mit Uhr auf dem Display lädt zuerst den Videostream und zeigt einen Countdown.
 - Behoben: Das Handy klingelte laut, wenn die erste Verbindung zum Cast-Gerät sofort abbrach.
 - Stockt die Uhr auf dem Display, spielt das Gerät den Ton allein.
-- Ein geöffneter Wecker zeigt Änderungen von aussen sofort.
+- Ein neuer Wecker beginnt mit der aktuellen Zeit.
 
 ## 0.4.30 | 2026-12-27
 - Tippe in der Zeile der angepinnten Wecker auf einen Wecker, um ihn direkt zu öffnen. Zurück führt wieder zur Weckerseite.

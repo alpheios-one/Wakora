@@ -60,8 +60,6 @@ data class AppSettings(
   val customTheme: CustomTheme? = null,
   /** Show seconds on the clock page. */
   val showSeconds: Boolean = true,
-  /** Time of the last saved alarm (minutes of day); new alarms start here. */
-  val lastAlarmMinutes: Int = 7 * 60,
   /** Sound for alarms that use the default; null means the Android alarm sound. See [app.wakora.sound.Sounds]. */
   val defaultSound: String? = null,
   /** Sound of Gentle Wake for alarms without an own one; null sounds like the alarm itself. */

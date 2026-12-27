@@ -3,7 +3,7 @@
 - «Provala ora» con l’orologio sullo schermo carica prima il video e mostra un conto alla rovescia.
 - Corretto: il telefono suonava forte se la prima connessione al dispositivo cadeva subito.
 - Se l’orologio si blocca di continuo, il dispositivo riproduce solo il suono.
-- Una sveglia aperta mostra subito le modifiche fatte altrove.
+- Una nuova sveglia parte dall’ora attuale.
 
 ## 0.4.30 | 2026-12-27
 - Tocca una sveglia nella riga delle sveglie fissate per aprirla subito. Indietro riporta alla pagina delle sveglie.
