@@ -367,7 +367,7 @@ fun AlarmSettingsPanel(
       InfoBox(stringResource(R.string.triggers_info_title), stringResource(R.string.triggers_info_text), Modifier.padding(top = 12.dp))
     }
 
-    // Rings the alarm now with everything set here, e.g. to hear it on a cast device.
+    // Rings the alarm with everything set here: now, or after a countdown when a cast device shows the clock.
     OutlinedButton(
       onClick = {
         view.impulse()

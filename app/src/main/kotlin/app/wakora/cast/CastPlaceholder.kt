@@ -206,7 +206,7 @@ class CastPlaceholder(
    */
   private fun connectAgain(reason: String) {
     if (finished || connecting) return
-    if (router == null || connects >= MAX_CONNECTS) return gone(reason)
+    if (router == null || connects >= MAX_CONNECTS || takenByOther()) return gone(reason)
     connects++
     connecting = true
     EventLog.w(TAG, "$reason before anything played: connecting again ($connects)")
@@ -216,13 +216,19 @@ class CastPlaceholder(
     castContext?.sessionManager?.endCurrentSession(true)
     handler.postDelayed({
       connecting = false
+      if (takenByOther()) return@postDelayed gone("the connection is used for another device")
       routeSelected = false
       pickRoute()
     }, CONNECT_AGAIN_MS)
   }
 
+  /** The app has one cast session at a time: one with another device belongs to a ring there and is left alone. */
+  private fun takenByOther(): Boolean =
+    castContext?.sessionManager?.currentCastSession?.castDevice?.deviceId.let { it != null && it != deviceId }
+
   private fun load(session: CastSession) {
     if (finished || connecting || client != null) return
+    if (session.castDevice?.deviceId.let { it != null && it != deviceId }) return gone("the connection is used for another device")
     EventLog.i(TAG, "Connected, loading ${if (clock != null) "the clock" else "the silence"}")
     val c = session.remoteMediaClient ?: return gone("no media control")
     client = c
