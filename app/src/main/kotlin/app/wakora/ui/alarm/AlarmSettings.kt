@@ -297,7 +297,11 @@ fun AlarmSettingsPanel(
           value = draft.castVolume.toFloat(),
           onValueChange = {
             val v = (it / 5).toInt() * 5
-            if (v != draft.castVolume) view.stepTick()
+            if (v != draft.castVolume) {
+              view.stepTick()
+              // While this alarm rings the device follows the slider.
+              AlarmRingService.moveCastVolume(alarm.id, v)
+            }
             draft = draft.copy(castVolume = v)
           },
           valueRange = 5f..100f,

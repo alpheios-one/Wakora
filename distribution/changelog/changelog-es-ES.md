@@ -1,3 +1,6 @@
+## 0.4.32 | 2026-12-27
+- Si cambias el volumen del dispositivo de transmisión mientras suena la alarma, se aplica al instante.
+
 ## 0.4.31 | 2026-12-27
 - La notificación muestra cuánto tiempo lleva sonando la alarma.
 - «Probar ahora» con el reloj en la pantalla carga primero el vídeo y muestra una cuenta atrás.

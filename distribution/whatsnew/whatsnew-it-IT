@@ -1,6 +1,2 @@
-Novità nella versione 0.4.31:
-• La notifica mostra da quanto tempo suona la sveglia.
-• «Provala ora» con l’orologio sullo schermo carica prima il video e mostra un conto alla rovescia.
-• Corretto: il telefono suonava forte se la prima connessione al dispositivo cadeva subito.
-• Se l’orologio si blocca di continuo, il dispositivo riproduce solo il suono.
-• Una nuova sveglia parte dall’ora attuale.
+Novità nella versione 0.4.32:
+• Se cambi il volume del dispositivo di trasmissione mentre la sveglia suona, si applica subito.

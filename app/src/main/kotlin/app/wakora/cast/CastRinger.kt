@@ -40,7 +40,7 @@ class CastRinger(
   private val source: Uri,
   private val title: String,
   /** 0..1 on the device. */
-  private val volume: Double,
+  private var volume: Double,
   private val crescendoSeconds: Int,
   /** When the ring began (elapsed realtime): the volume grows from then on, once, whatever plays where. */
   private val rampStartedAt: Long = SystemClock.elapsedRealtime(),
@@ -337,7 +337,7 @@ class CastRinger(
 
   /** Share of the set volume at [now]: from 30 % at the start of the ring up to full over the crescendo time. */
   private fun levelAt(now: Long): Double =
-    if (crescendoSeconds <= 0) 1.0 else (0.3 + 0.7 * (now - rampStartedAt) / (crescendoSeconds * 1_000.0)).coerceIn(0.3, 1.0)
+    if (volumeChosen) 1.0 else growingLevel(now - rampStartedAt, crescendoSeconds)
 
   /** Follows the growing volume, carrying on where it stands; a restart or a fallback never starts soft again. */
   private fun startCrescendo() {
@@ -352,6 +352,26 @@ class CastRinger(
       setVolume(volume * level)
       if (level < 1.0) handler.postDelayed(this, 1_000L)
     }
+  }
+
+  /**
+   * The volume of the alarm was changed while it plays: the device takes it at once, exactly as set,
+   * so growing louder is over. While a slider moves it is passed on every [VOLUME_STEP_MS] at most.
+   */
+  fun changeVolume(to: Double) {
+    if (finished) return
+    volume = to
+    volumeChosen = true
+    // Not connected yet: it starts with the new volume.
+    if (session == null) return
+    handler.removeCallbacks(applyVolume)
+    handler.postDelayed(applyVolume, (volumeAppliedAt + VOLUME_STEP_MS - SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+  }
+  private var volumeChosen = false
+  private var volumeAppliedAt = 0L
+  private val applyVolume = Runnable {
+    volumeAppliedAt = SystemClock.elapsedRealtime()
+    setVolume(volume)
   }
 
   private fun setVolume(v: Double) {
@@ -573,7 +593,13 @@ class CastRinger(
     fun hasPlayedLongEnough(playedSince: Long, now: Long, successAfterMs: Long): Boolean =
       successAfterMs > 0 && playedSince > 0 && now - playedSince >= successAfterMs
 
+    /** Share of the set volume after [elapsedMs] of ringing: from 30 % up to full over [crescendoSeconds] (0 = full at once). */
+    fun growingLevel(elapsedMs: Long, crescendoSeconds: Int): Double =
+      if (crescendoSeconds <= 0) 1.0 else (0.3 + 0.7 * elapsedMs / (crescendoSeconds * 1_000.0)).coerceIn(0.3, 1.0)
+
     private const val TAG = "CastRinger"
+    /** Shortest time between two volumes sent to the device while a slider moves. */
+    const val VOLUME_STEP_MS = 250L
     /** From the start until the device plays: finding it, connecting and loading. */
     const val START_TIMEOUT_MS = 15_000L
     /** With the clock video: it gets [VIDEO_PLAY_MS], then the sound alone gets the rest. */

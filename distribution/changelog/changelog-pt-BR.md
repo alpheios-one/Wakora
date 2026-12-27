@@ -1,3 +1,6 @@
+## 0.4.32 | 2026-12-27
+- Se você mudar o volume do dispositivo de transmissão enquanto o alarme toca, ele muda na hora.
+
 ## 0.4.31 | 2026-12-27
 - A notificação mostra há quanto tempo o alarme está tocando.
 - “Experimentar agora” com o relógio na tela carrega primeiro o vídeo e mostra uma contagem regressiva.
