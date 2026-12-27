@@ -1,7 +1,5 @@
-## 0.4.33 | 2026-12-27
-- Avec l’horloge à l’écran, le téléphone sonne désormais en même temps que l’appareil, avec les sons et la radio.
-
 ## 0.4.32 | 2026-12-27
+- Avec l’horloge à l’écran, le téléphone sonne désormais en même temps que l’appareil, avec les sons et la radio.
 - Pendant que l’alarme sonne sur l’appareil, son volume et le rôle du téléphone changent aussitôt.
 - L’horloge à l’écran se bloque moins quand l’alarme sonne.
 - Les radios peuvent être modifiées après coup : touche le crayon dans le choix du son. Les alarmes avec cette radio suivent.
