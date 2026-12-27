@@ -55,7 +55,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -163,6 +162,9 @@ class AlarmRingService : Service() {
     // Must call startForeground right away, before loading anything.
     startForeground(if (current != null) buildNotification(current.alarm, current.mode) else placeholderNotification(alarmId, mode))
     loadJob?.cancel()
+    // A volume chosen during the ring before is not for this one.
+    volumeJob?.cancel()
+    chosenCastVolume = null
     loadJob = scope.launch {
       val alarm = if (alarmId == AlarmScheduler.TIMER_ALARM_ID) {
         val now = java.time.LocalTime.now()
@@ -209,13 +211,13 @@ class AlarmRingService : Service() {
 
   /** The volume on the cast device changed while [alarm] rings, on the slider or saved from elsewhere: it applies at once. */
   private fun followCastVolume(alarm: Alarm, mode: Mode) {
-    volumeJob?.cancel()
-    chosenCastVolume = null
     if (mode != Mode.RING || alarm.castDeviceId == null) return
     volumeJob = scope.launch {
       val moved = castVolumeMoves.filter { it.first == alarm.id }.map { it.second }
-      val saved = wakora.repository.alarms.mapNotNull { all -> all.firstOrNull { it.id == alarm.id }?.castVolume }.distinctUntilChanged().drop(1)
-      merge(moved, saved).collect { percent ->
+      val saved = wakora.repository.alarms.mapNotNull { all -> all.firstOrNull { it.id == alarm.id }?.castVolume }.distinctUntilChanged()
+      merge(moved, saved).collect { value ->
+        // Never silent: the slider goes down to 5 %, a value written from elsewhere could be lower.
+        val percent = value.coerceIn(MIN_CAST_VOLUME, 100)
         if (percent == (chosenCastVolume ?: alarm.castVolume)) return@collect
         EventLog.i(TAG, "Volume on the cast device changed while ringing: $percent %")
         chosenCastVolume = percent
@@ -842,6 +844,7 @@ class AlarmRingService : Service() {
     private const val CAST_RETRY_MS = 10_000L
     private const val QUIET_VOLUME = 0.12f
     private const val RING_BUTTON_GAP_DP = 10
+    private const val MIN_CAST_VOLUME = 5
     /** Token of the volume ramp's steps on the handler. */
     private val RAMP = Any()
 
