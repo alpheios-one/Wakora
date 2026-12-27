@@ -68,6 +68,10 @@ class ClockVideo(private val context: Context, listener: Listener) {
   var sound: Uri? = null
     private set
 
+  /** [sound] cannot be played: the video is silent. Whoever takes the video over has to look, the report may have come before. */
+  var soundFailed = false
+    private set
+
   /** Draws the clock [ms] ahead, so the device, which shows the video late, shows the right time. */
   fun setLead(ms: Long) {
     encoder?.leadMs = ms
@@ -122,10 +126,17 @@ class ClockVideo(private val context: Context, listener: Listener) {
     tap = null
     pcm.clear()
     this.sound = sound
+    soundFailed = false
     soundSinceNs = System.nanoTime()
     if (sound == null) return
     val isStream = sound.scheme == "http" || sound.scheme == "https"
-    tap = PcmTap(context, pcm) { reason -> handler.post { if (!stopped) listener.onSoundFailed(reason) } }
+    tap = PcmTap(context, pcm) { reason ->
+      handler.post {
+        if (stopped || this.sound != sound) return@post
+        soundFailed = true
+        listener.onSoundFailed(reason)
+      }
+    }
       .also { it.start(sound, loop = !isStream) }
   }
 
@@ -145,7 +156,7 @@ class ClockVideo(private val context: Context, listener: Listener) {
    */
   fun syncedSound(onLost: () -> Unit): SyncedSound? {
     val ms = delay.delayMs ?: return null
-    if (stopped || sound == null || System.nanoTime() - ms * 1_000_000 < soundSinceNs - EARLY_NS) return null
+    if (stopped || sound == null || soundFailed || System.nanoTime() - ms * 1_000_000 < soundSinceNs - EARLY_NS) return null
     EventLog.i(TAG, "The device is behind by $ms ms (reports ${delay.spread})")
     return SyncedSound(history, { delay.delayMs }, onLost)
   }

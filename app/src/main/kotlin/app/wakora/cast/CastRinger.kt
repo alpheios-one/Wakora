@@ -206,13 +206,21 @@ class CastRinger(
 
   fun start() {
     // Without Wi-Fi (or Ethernet) no cast device can be reached: the phone rings at once.
-    if (LocalAudioServer.homeNetworkAddress(context) == null) return fail("not in a home network")
-    if (takeOver != null) {
+    if (LocalAudioServer.homeNetworkAddress(context) == null) {
+      takeOver?.stop()
+      return fail("not in a home network")
+    }
+    if (takeOver != null && takeOver.sound == source && takeOver.soundFailed && (!streaming || fallbackSound == null)) {
+      // Its sound failed before the ring: the device gets the file as it is, without the clock.
+      EventLog.w(TAG, "The sound does not play in the clock video: sound alone")
+      takeOver.stop()
+    } else if (takeOver != null) {
       takeOver.listener = clockListener
       // Normally the sound is in it already, put in early so the device plays it on time.
       if (takeOver.sound != source) takeOver.playSound(source)
       clock = takeOver
       EventLog.i(TAG, "Clock video taken over as it plays, ${takeOver.size}")
+      if (takeOver.soundFailed) soundTroubleInVideo("it failed before the ring")
     }
     if (clock == null) startSoundOnly()
     if (finished) return
