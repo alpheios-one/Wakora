@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Whether the Wi-Fi is off, for the hint before an alarm on a cast device. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- A cast device fetches the alarm sound from the phone in the home network. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 

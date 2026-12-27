@@ -1,5 +1,6 @@
 ## 0.4.33 | 2026-12-27
 - Si falla el dispositivo de transmisión, el teléfono sigue con la radio. El sonido predeterminado solo suena si la emisora no funciona.
+- Si el Wi-Fi está desactivado al cargar el teléfono, Wakora te avisa cuando una alarma va a sonar en un dispositivo.
 
 ## 0.4.32 | 2026-12-27
 - Con el reloj en la pantalla, el teléfono suena ahora sincronizado con el dispositivo, con tonos y radio.

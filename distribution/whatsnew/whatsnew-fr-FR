@@ -1,2 +1,3 @@
 Nouveau dans la version 0.4.33 :
 • Si l’appareil de diffusion tombe en panne, le téléphone continue la radio. Le son par défaut ne vient que si la radio ne marche pas.
+• Si le Wi-Fi est désactivé pendant la charge, Wakora te prévient quand une alarme doit sonner sur un appareil.

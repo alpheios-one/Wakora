@@ -1,0 +1,135 @@
+package app.wakora.cast
+
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.provider.Settings
+import android.text.format.DateFormat
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import app.wakora.R
+import app.wakora.alarm.NextAlarmCalculator
+import app.wakora.alarm.Notifications
+import app.wakora.cast.video.PhonePower
+import app.wakora.data.Alarm
+import app.wakora.data.DeviceStorage
+import app.wakora.diagnostics.EventLog
+import app.wakora.wakora
+import java.time.Duration
+import java.time.ZonedDateTime
+import java.util.Date
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Tells the user in time that the Wi-Fi is off although an alarm is to play on a cast device: when
+ * the phone goes on the charger, for the rings of the next [AHEAD]. Android does not let apps switch the
+ * Wi-Fi on (since Android 10), so a tap opens its setting. Once per ring; gone when the Wi-Fi is on.
+ */
+object WifiOffHint {
+  private const val TAG = "WifiOffHint"
+  private const val WORK = "wifi-off-hint"
+  private const val PREFS = "wifi_off_hint"
+  private const val KEY_SHOWN_FOR = "shown_for"
+  val AHEAD: Duration = Duration.ofHours(12)
+
+  private val checking = Mutex()
+
+  /** The next ring on a cast device within [AHEAD], with its alarm; null if there is none. */
+  fun nextOnCast(alarms: List<Alarm>, now: ZonedDateTime): Pair<Alarm, ZonedDateTime>? =
+    alarms.filter { it.castDeviceId != null }
+      .mapNotNull { alarm -> NextAlarmCalculator.nextRing(listOf(alarm), now)?.let { alarm to it } }
+      .minByOrNull { it.second.toInstant() }
+      ?.takeIf { !it.second.isAfter(now.plus(AHEAD)) }
+
+  /**
+   * Looks every quarter of an hour while the phone charges, as long as an alarm plays on a cast device
+   * ([on]). Android does not start an app for plugging in; while Wakora runs anyway, [listen] is quicker.
+   */
+  fun plan(context: Context, on: Boolean) {
+    if (!DeviceStorage.isUnlocked(context)) return
+    val work = WorkManager.getInstance(context)
+    if (!on) {
+      work.cancelUniqueWork(WORK)
+      return
+    }
+    val request = PeriodicWorkRequestBuilder<WifiOffWorker>(15, TimeUnit.MINUTES)
+      .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
+      .build()
+    work.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+  }
+
+  /** Looks at once when the phone is plugged in or the Wi-Fi is switched, while the app runs. */
+  fun listen(context: Context) {
+    val app = context.applicationContext
+    val receiver = object : BroadcastReceiver() {
+      override fun onReceive(c: Context, intent: Intent) {
+        app.wakora.appScope.launch { check(app) }
+      }
+    }
+    val filter = IntentFilter(Intent.ACTION_POWER_CONNECTED).apply { addAction(WifiManager.WIFI_STATE_CHANGED_ACTION) }
+    ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+  }
+
+  suspend fun check(context: Context) = checking.withLock {
+    // The notes on what was shown lie in the storage opened on unlock.
+    if (!DeviceStorage.isUnlocked(context)) return@withLock
+    val manager = context.getSystemService(NotificationManager::class.java)
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    val next = nextOnCast(context.wakora.repository.all(), ZonedDateTime.now())
+    val wifiOn = context.getSystemService(WifiManager::class.java).isWifiEnabled || LocalAudioServer.homeNetworkAddress(context) != null
+    if (wifiOn || next == null) {
+      manager.cancel(Notifications.ID_WIFI_OFF)
+      if (prefs.contains(KEY_SHOWN_FOR)) prefs.edit { remove(KEY_SHOWN_FOR) }
+      return@withLock
+    }
+    if (PhonePower.source(context) == null) return@withLock
+    val (alarm, at) = next
+    val ringAt = at.toInstant().toEpochMilli()
+    if (prefs.getLong(KEY_SHOWN_FOR, 0L) == ringAt) return@withLock
+    prefs.edit { putLong(KEY_SHOWN_FOR, ringAt) }
+    EventLog.i(TAG, "Wi-Fi is off with alarm ${alarm.id} set to play on a cast device: told the user")
+    val text = context.getString(
+      R.string.wifi_off_text,
+      DateFormat.getTimeFormat(context).format(Date(ringAt)),
+      alarm.castDeviceName.ifBlank { context.getString(R.string.cast_device) },
+    )
+    val open = Intent(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Settings.Panel.ACTION_WIFI else Settings.ACTION_WIFI_SETTINGS)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    manager.notify(
+      Notifications.ID_WIFI_OFF,
+      NotificationCompat.Builder(context, Notifications.CHANNEL_INFO)
+        .setSmallIcon(R.drawable.ic_stat_alarm)
+        .setContentTitle(context.getString(R.string.wifi_off_title))
+        .setContentText(text)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+        .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        .setAutoCancel(true)
+        // After the ring it says nothing useful any more.
+        .setTimeoutAfter((ringAt - System.currentTimeMillis()).coerceAtLeast(1_000L))
+        .build(),
+    )
+  }
+}
+
+/** Runs [WifiOffHint.check] while the phone charges. */
+class WifiOffWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+  override suspend fun doWork(): Result {
+    WifiOffHint.check(applicationContext)
+    return Result.success()
+  }
+}
