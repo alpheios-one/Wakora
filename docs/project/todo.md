@@ -2,10 +2,10 @@
 
 Updated with every decision, merge and approval by Google. Dates are given as DD.MM.YYYY.
 
-## Versions (as of 27.12.2026)
+## Versions (as of 28.12.2026)
 
-- **Live in the closed test "Alpha":** 0.4.32 (version code 171), approved on 27.12.2026
-- **Waiting for Google's review:** 0.4.33 (version code 181), uploaded on 27.12.2026
+- **Live in the closed test "Alpha":** 0.4.33 (version code 181), approved on 28.12.2026
+- **Waiting for Google's review:** nothing
 - **Next:** nothing in progress
 - **To watch:** the new built-in tone plays on the Nest Hub and grows louder (27.12.2026). The phone
   ringing along as usual worked there once the Hub played; with 0.4.31 also from the start.
