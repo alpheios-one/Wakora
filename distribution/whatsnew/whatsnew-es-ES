@@ -1,3 +1,2 @@
-Novedades de la versión 0.4.34:
-• Posponer se puede desactivar: pon la duración en 0 minutos, para todas las alarmas o solo para algunas.
-• Sin posponer, la pausa en el dispositivo detiene la alarma.
+Novedades de la versión 0.4.35:
+• El reloj del widget puede ser más grande, casi como en la pantalla de bloqueo. Para ello, ensancha el widget.

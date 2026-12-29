@@ -6,7 +6,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 - **Live in the closed test "Alpha":** 0.4.34 (version code 186), approved on 29.12.2026
 - **Waiting for Google's review:** nothing
-- **Next:** nothing in progress
+- **Next:** 0.4.35, pull request open
 - **To watch:** the new built-in tone plays on the Nest Hub and grows louder (27.12.2026). The phone
   ringing along as usual worked there once the Hub played; with 0.4.31 also from the start.
   A ring that kept the notification without buttons is fixed in 0.4.25; the event log says when the
@@ -39,6 +39,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **29.12.2026, for 0.4.35:** the time in the widget can get bigger. Seen on the phone in a widget 249 dp wide: digits
+  13 % taller, limited by the width; the full size in a wider widget is calculated, not seen.
 - **29.12.2026, for 0.4.34:** snooze can be switched off with 0 minutes, in the settings and
   per alarm; pause on a cast device then ends the alarm. Tested on the Nest Hub: pause
   ended the ring, the notification only offered to dismiss.

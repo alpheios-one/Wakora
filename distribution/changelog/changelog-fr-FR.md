@@ -1,3 +1,6 @@
+## 0.4.35 | 2026-12-29
+- L’horloge du widget peut devenir plus grande, presque comme sur l’écran de verrouillage. Élargis le widget pour cela.
+
 ## 0.4.34 | 2026-12-29
 - La répétition peut être désactivée : règle sa durée sur 0 minute, pour toutes les alarmes ou certaines.
 - Sans répétition, la pause sur l’appareil arrête l’alarme.

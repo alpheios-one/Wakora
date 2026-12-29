@@ -1,3 +1,6 @@
+## 0.4.35 | 2026-12-29
+- L’orologio del widget può diventare più grande, quasi come sulla schermata di blocco. Allarga il widget per farlo.
+
 ## 0.4.34 | 2026-12-29
 - Il posticipo si può disattivare: imposta la durata su 0 minuti, per tutte le sveglie o solo per alcune.
 - Senza posticipo, la pausa sul dispositivo spegne la sveglia.

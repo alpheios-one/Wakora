@@ -1,3 +1,6 @@
+## 0.4.35 | 2026-12-29
+- O relógio do widget pode ficar maior, quase como na tela de bloqueio. Para isso, alargue o widget.
+
 ## 0.4.34 | 2026-12-29
 - A soneca pode ser desativada: defina a duração como 0 minutos, para todos os alarmes ou só alguns.
 - Sem soneca, a pausa no dispositivo encerra o alarme.
