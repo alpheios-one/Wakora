@@ -446,7 +446,7 @@
     <string name="cast_phone_silent">Muto</string>
     <string name="cast_phone_quiet">Suona piano insieme</string>
     <string name="cast_phone_normal">Suona insieme a volume normale</string>
-    <string name="cast_safety">Se lo stream radio non funziona, il dispositivo riproduce il tuo suono predefinito dal telefono. Se il dispositivo non è raggiungibile, non riproduce entro 15 secondi o ammutolisce, suona il telefono al volume massimo e con vibrazione, anche se di solito deve restare muto o non vibrare. Per posticipare sul dispositivo: con la radio premi una volta pausa, con i suoni del telefono due volte (la prima pressione riavvia il suono, per sicurezza). «Hey Google, stop» termina la sveglia.</string>
+    <string name="cast_safety">Se lo stream radio non funziona, il dispositivo riproduce il tuo suono predefinito dal telefono. Se il dispositivo non è raggiungibile, non riproduce entro 15 secondi o ammutolisce, suona il telefono al volume massimo e con vibrazione, anche se di solito deve restare muto o non vibrare. Per posticipare sul dispositivo: con la radio premi una volta pausa, con i suoni del telefono due volte (la prima pressione riavvia il suono, per sicurezza). Con una durata del posticipo di 0 minuti, questo spegne la sveglia. «Hey Google, stop» termina la sveglia.</string>
     <string name="cast_needs_permission">Senza accesso ai dispositivi nella rete domestica, Wakora non trova nessun dispositivo Cast. Puoi consentirlo nelle impostazioni Android dell\'app.</string>
     <string name="check_local_network">Dispositivi nella rete domestica</string>
     <string name="check_local_network_help">Una sveglia suona su un dispositivo Cast o chiama un webhook nella rete domestica. Per questo Wakora ha bisogno di accedere ai dispositivi nella rete domestica; senza, suona il telefono al posto del dispositivo Cast e i webhook nella rete domestica non riescono.</string>
@@ -459,7 +459,7 @@
     <string name="trigger_snooze">Posticipo</string>
     <string name="trigger_dismiss">Spegnimento</string>
     <string name="trigger_snooze_hint">Scatta a ogni posticipo di questa sveglia, anche con la pausa su un dispositivo Cast.</string>
-    <string name="trigger_snooze_off">Questa sveglia non ha posticipo (0 minuti), quindi questo evento non scatta mai.</string>
+    <string name="trigger_snooze_off">Questa sveglia non ha posticipo (0 minuti), quindi questo attivatore non scatta mai.</string>
     <string name="trigger_dismiss_hint">Scatta quando termini questa sveglia, anche dopo una sfida di risveglio o con «Hey Google, stop». Non quando suona fino alla fine senza risposta.</string>
     <string name="trigger_early_dismiss">Spegnimento anticipato</string>
     <string name="trigger_early_dismiss_hint">Scatta quando spegni la sveglia prima dell\'orario. Dal primo webhook «Prima del risveglio» Wakora mostra per questo la sveglia con «Spegni» nella barra di stato e sulla schermata di blocco. La sveglia poi non suona. Se la sveglia suona su un dispositivo Cast, anche Pausa o Stop su di esso la spegne.</string>

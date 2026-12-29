@@ -442,7 +442,7 @@
     <string name="cast_phone_silent">Still</string>
     <string name="cast_phone_quiet">Klingelt leise mit</string>
     <string name="cast_phone_normal">Klingelt normal mit</string>
-    <string name="cast_safety">Fällt der Radio-Stream aus, spielt das Gerät deinen Standardklang vom Handy. Ist das Gerät nicht erreichbar, spielt nicht innert 15 Sekunden oder verstummt, klingelt das Handy mit voller Lautstärke und Vibration, auch wenn es sonst still bleiben oder nicht vibrieren soll. Zum Schlummern am Gerät: bei Radio einmal Pause, bei Klängen vom Handy zweimal (der erste Druck startet den Klang zur Sicherheit neu). «Hey Google, stopp» beendet den Wecker.</string>
+    <string name="cast_safety">Fällt der Radio-Stream aus, spielt das Gerät deinen Standardklang vom Handy. Ist das Gerät nicht erreichbar, spielt nicht innert 15 Sekunden oder verstummt, klingelt das Handy mit voller Lautstärke und Vibration, auch wenn es sonst still bleiben oder nicht vibrieren soll. Zum Schlummern am Gerät: bei Radio einmal Pause, bei Klängen vom Handy zweimal (der erste Druck startet den Klang zur Sicherheit neu). Bei einer Schlummerdauer von 0 Minuten beendet das den Wecker. «Hey Google, stopp» beendet den Wecker.</string>
     <string name="cast_needs_permission">Ohne Zugriff auf Geräte im Heimnetz findet Wakora keine Cast-Geräte. Du kannst ihn in den Android-Einstellungen der App erlauben.</string>
     <string name="check_local_network">Geräte im Heimnetz</string>
     <string name="check_local_network_help">Ein Wecker spielt auf einem Cast-Gerät oder ruft einen Webhook im Heimnetz auf. Dafür braucht Wakora Zugriff auf Geräte im Heimnetz; ohne ihn klingelt das Handy statt des Cast-Geräts, und Webhooks im Heimnetz schlagen fehl.</string>
