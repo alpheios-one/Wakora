@@ -70,7 +70,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** What is currently sounding; observed by [RingActivity]. */
-data class RingingState(val alarm: Alarm, val mode: AlarmRingService.Mode)
+data class RingingState(
+  val alarm: Alarm,
+  val mode: AlarmRingService.Mode,
+  /** Whether "Snooze" is offered: not for Gentle Wake, the timer or a snooze duration of 0. */
+  val canSnooze: Boolean,
+)
 
 /**
  * Foreground service that plays the alarm sound and vibration.
@@ -112,7 +117,7 @@ class AlarmRingService : Service() {
   private var crescendoSeconds = 30
   /** From the alarm or the settings: minutes it rings when nobody reacts; 0 = without a limit. */
   private var ringLimitMinutes = 0
-  /** From the alarm or the settings: minutes a snooze lasts. */
+  /** From the alarm or the settings: minutes a snooze lasts; 0 = no snooze. */
   private var snoozeMinutes = Alarm.DEFAULT_SNOOZE_MINUTES
   /** The settings, for the presets and webhook services alarms use. */
   private var webhookSettings = AppSettings()
@@ -147,7 +152,9 @@ class AlarmRingService : Service() {
     when (intent?.action) {
       ACTION_DISMISS -> { dismissAndStop(); return START_NOT_STICKY }
       ACTION_SNOOZE -> {
-        snoozeAndStop()
+        // Not offered then; should it come anyway, the alarm rings on.
+        if (_state.value?.canSnooze == false) EventLog.w(TAG, "Alarm ${_state.value?.alarm?.id} cannot be snoozed: rings on")
+        else snoozeAndStop()
         return START_NOT_STICKY
       }
     }
@@ -188,12 +195,12 @@ class AlarmRingService : Service() {
       notificationColor = ringNotificationColor(ringTheme(settings, alarmId))
       webhookSettings = settings
       if (_state.value.let { it?.alarm?.id != alarm.id || it.mode != mode } || wasTryingOut != tryingOut) soundingSince = SystemClock.elapsedRealtime()
-      _state.value = RingingState(alarm, mode)
+      snoozeMinutes = alarm.snoozeFor(settings.snoozeMinutes)
+      _state.value = RingingState(alarm, mode, canSnooze(alarm, mode))
       startForeground(buildNotification(alarm, mode))
       launch { keepNotification(alarm, mode) }
       crescendoSeconds = settings.crescendoSeconds
       ringLimitMinutes = alarm.ringLimitMinutes(settings.ringMinutes)
-      snoozeMinutes = alarm.snoozeFor(settings.snoozeMinutes)
       castSuccessMinutes = settings.castSuccessMinutes.coerceIn(0, MAX_CAST_SUCCESS_MINUTES)
       castClockVideo = settings.castClockVideo
       val chosen = when {
@@ -493,6 +500,13 @@ class AlarmRingService : Service() {
         }
         override fun onVideoGone() = goOnAlone(candidates, wanted, needed = false)
         override fun onSnoozedOnDevice() {
+          // Without a snooze, pause is the only button on the device: it ends the alarm.
+          if (snoozeMinutes == 0) {
+            EventLog.i(TAG, "Paused on the cast device, no snooze: dismissed")
+            castRinger = null
+            dismissAndStop()
+            return
+          }
           EventLog.i(TAG, "Paused on the cast device: snooze")
           castRinger = null
           if (!tryingOut) notifySnoozedOnDevice(alarm)
@@ -594,6 +608,8 @@ class AlarmRingService : Service() {
     if (tryingOut || alarm.id == AlarmScheduler.TIMER_ALARM_ID || !DeviceStorage.isUnlocked(this)) return
     alarm.steps(webhookSettings).filter { trigger in it.automation.triggers }.forEach { AutomationWorker.enqueue(this, alarm.id, it.key, ringAt, trigger) }
   }
+
+  private fun canSnooze(alarm: Alarm, mode: Mode) = mode == Mode.RING && alarm.id != AlarmScheduler.TIMER_ALARM_ID && snoozeMinutes > 0
 
   private fun snoozeAndStop() {
     val current = _state.value
@@ -912,7 +928,7 @@ class AlarmRingService : Service() {
         if (mode == Mode.RING && alarm.challenge != Challenge.NONE) ringIntent else serviceIntent(ACTION_DISMISS),
       )
     if (mode == Mode.RING) {
-      if (alarm.id != AlarmScheduler.TIMER_ALARM_ID) builder.addAction(0, getString(R.string.snooze), serviceIntent(ACTION_SNOOZE))
+      if (canSnooze(alarm, mode)) builder.addAction(0, getString(R.string.snooze), serviceIntent(ACTION_SNOOZE))
       // A colorized foreground notification in the color of the alarm's theme: the system picks
       // contrasting colors for the text and the action buttons, so they stand out from it.
       notificationColor?.let { builder.setColor(it).setColorized(true) }

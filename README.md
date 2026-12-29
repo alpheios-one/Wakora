@@ -10,7 +10,7 @@ Wakora has no account, no advertising and no tracking. Everything stays on your 
 ## Features
 
 **Alarms**
-- Once or on chosen weekdays, with snooze; its duration set for all alarms or per alarm
+- Once or on chosen weekdays, with snooze; its duration set for all alarms or per alarm, 0 minutes for none
 - Pin alarms to a page of their own
 - Gentle Wake: a soft sound that slowly grows louder before the alarm
 - Wake-up challenges: shake, maths, a pattern or matching pairs
@@ -25,7 +25,7 @@ Wakora has no account, no advertising and no tracking. Everything stays on your 
 **Casting**
 - Play an alarm on a cast device such as a smart speaker or display
 - Radio is opened by the device itself; sounds from the phone are streamed over the home network
-- Pause on the device snoozes, stop ends the alarm
+- Pause on the device snoozes (without snooze it ends the alarm), stop ends the alarm
 - If the device stops playing, the phone rings at once, and hands back when the device plays again
 
 **Automations**

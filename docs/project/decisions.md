@@ -28,6 +28,9 @@ say so.
 
 ## How the app behaves
 
+- **29.12.2026:** A snooze duration of 0 minutes switches snooze off, for all alarms or for one: no button to
+  snooze anywhere, webhooks on snooze never fire. Pause on a cast device then ends the alarm, as it does in the
+  early-dismiss window; from 1 minute on it snoozes as before.
 - **25.12.2026:** Settings: each group is one dark frame with its title at the top; its topics are part
   of the frame, with fine lines between them (tried with light tiles inside, too restless).
 - **25.12.2026:** Explanations longer than two lines sit behind the question mark in a circle, everywhere

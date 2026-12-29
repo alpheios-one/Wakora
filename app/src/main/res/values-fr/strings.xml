@@ -293,8 +293,9 @@
     <string name="crescendo_summary">Le temps que met une alarme pour passer du volume doux au volume maximal, sur le téléphone et sur les appareils Cast.</string>
     <string name="crescendo_off">Désactivé</string>
     <string name="snooze_duration">Durée de répétition</string>
-    <string name="snooze_duration_summary">Durée pendant laquelle une alarme se tait après une répétition. S\'applique à toutes les alarmes réglées sur « Par défaut ».</string>
-    <string name="snooze_duration_alarm_hint">Durée pendant laquelle cette alarme se tait après une répétition. « Par défaut » suit la durée de répétition des réglages.</string>
+    <string name="snooze_none">Sans répétition</string>
+    <string name="snooze_duration_summary">Durée pendant laquelle une alarme se tait après une répétition. S\'applique à toutes les alarmes réglées sur « Par défaut ». À 0 minute, il n\'y a pas de répétition ; la pause sur un appareil Cast arrête alors l\'alarme.</string>
+    <string name="snooze_duration_alarm_hint">Durée pendant laquelle cette alarme se tait après une répétition. « Par défaut » suit la durée de répétition des réglages. À 0 minute, il n\'y a pas de répétition ; la pause sur un appareil Cast arrête alors l\'alarme.</string>
     <string name="ring_duration">Durée de sonnerie</string>
     <string name="ring_duration_summary">Durée pendant laquelle une alarme sonne si personne ne réagit. Ensuite, elle se tait et est signalée comme manquée. S\'applique à toutes les alarmes réglées sur « Par défaut » et au minuteur.</string>
     <string name="ring_unlimited">Sans limite</string>
@@ -459,6 +460,7 @@
     <string name="trigger_snooze">Répétition</string>
     <string name="trigger_dismiss">Arrêt</string>
     <string name="trigger_snooze_hint">Se déclenche à chaque répétition de cette alarme, y compris avec la pause sur un appareil Cast.</string>
+    <string name="trigger_snooze_off">Cette alarme est sans répétition (0 minute) : ce déclencheur ne s\'active donc jamais.</string>
     <string name="trigger_dismiss_hint">Se déclenche quand tu mets fin à cette alarme, y compris après un défi de réveil ou avec « Hey Google, stop ». Pas quand elle sonne jusqu\'au bout sans réponse.</string>
     <string name="trigger_early_dismiss">Arrêt anticipé</string>
     <string name="trigger_early_dismiss_hint">Se déclenche quand tu arrêtes l\'alarme avant l\'heure. Dès le premier webhook « Avant le réveil », Wakora affiche pour cela l\'alarme avec « Arrêter » dans la barre d\'état et sur l\'écran de verrouillage. L\'alarme ne sonne alors pas. Si l\'alarme joue sur un appareil Cast, Pause ou Arrêt sur celui-ci la termine aussi.</string>

@@ -292,8 +292,9 @@
     <string name="crescendo_summary">How long an alarm takes from soft to full volume, on the phone and on cast devices.</string>
     <string name="crescendo_off">Off</string>
     <string name="snooze_duration">Snooze duration</string>
-    <string name="snooze_duration_summary">How long an alarm stays quiet after snoozing. Applies to all alarms set to “Default”.</string>
-    <string name="snooze_duration_alarm_hint">How long this alarm stays quiet after snoozing. “Default” follows the snooze duration in the settings.</string>
+    <string name="snooze_none">No snooze</string>
+    <string name="snooze_duration_summary">How long an alarm stays quiet after snoozing. Applies to all alarms set to “Default”. At 0 minutes there is no snooze; pause on a cast device then ends the alarm.</string>
+    <string name="snooze_duration_alarm_hint">How long this alarm stays quiet after snoozing. “Default” follows the snooze duration in the settings. At 0 minutes there is no snooze; pause on a cast device then ends the alarm.</string>
     <string name="ring_duration">Ring duration</string>
     <string name="ring_duration_summary">How long an alarm rings when nobody reacts. Afterwards it falls silent and shows as missed. Applies to all alarms set to “Default” and to the timer.</string>
     <string name="ring_unlimited">Without a limit</string>
@@ -457,6 +458,7 @@
     <string name="trigger_snooze">Snooze</string>
     <string name="trigger_dismiss">Dismiss</string>
     <string name="trigger_snooze_hint">Fires each time you snooze this alarm, also with pause on a cast device.</string>
+    <string name="trigger_snooze_off">This alarm has no snooze (0 minutes), so this trigger never fires.</string>
     <string name="trigger_dismiss_hint">Fires when you end this alarm, also after a wake-up challenge or with “Hey Google, stop”. Not when it rings out unanswered.</string>
     <string name="trigger_early_dismiss">Dismissed early</string>
     <string name="trigger_early_dismiss_hint">Fires when you end the alarm before its time. From the first “Before waking” webhook on, Wakora shows the alarm with “Dismiss” in the status bar and on the lock screen for this. The alarm then does not ring. If the alarm plays on a cast device, pause or stop there ends it too.</string>

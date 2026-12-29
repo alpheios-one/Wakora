@@ -1,3 +1,7 @@
+## 0.4.34 | 2026-12-29
+- Il posticipo si può disattivare: imposta la durata su 0 minuti, per tutte le sveglie o solo per alcune.
+- Senza posticipo, la pausa sul dispositivo spegne la sveglia.
+
 ## 0.4.33 | 2026-12-27
 - Se il dispositivo si guasta, il telefono continua con la radio. Il suono predefinito arriva solo se la radio non funziona.
 - Se il Wi-Fi è disattivato mentre il telefono si carica, Wakora ti avvisa quando una sveglia deve suonare su un dispositivo.

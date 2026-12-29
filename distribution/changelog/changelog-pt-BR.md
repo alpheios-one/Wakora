@@ -1,3 +1,7 @@
+## 0.4.34 | 2026-12-29
+- A soneca pode ser desativada: defina a duração como 0 minutos, para todos os alarmes ou só alguns.
+- Sem soneca, a pausa no dispositivo encerra o alarme.
+
 ## 0.4.33 | 2026-12-27
 - Se o dispositivo de transmissão falhar, o telefone continua com a rádio. O som padrão só toca se a rádio não funcionar.
 - Se o Wi-Fi estiver desligado ao carregar o telefone, o Wakora avisa quando um alarme vai tocar em um dispositivo.

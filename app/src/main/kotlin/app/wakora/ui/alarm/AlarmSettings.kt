@@ -352,13 +352,18 @@ fun AlarmSettingsPanel(
       )
     }
 
+    val snoozeOff = draft.snoozeFor(defaultSnoozeMinutes) == 0
     Section(title = stringResource(R.string.automations), subtitle = stringResource(R.string.automations_summary), feature = AlarmFeature.WEBHOOKS) {
       if (automationPresets.isNotEmpty()) {
         PresetChooser(automationPresets, draft.presetIds, onChange = { draft = draft.copy(presetIds = it) }, onEdit = if (onSavePreset != null) ({ editPreset = it }) else null)
         // A preset alone cannot tell whether the alarm has a window to end it early; here it shows.
-        val early = draft.copy(automations = emptyList()).activeWebhooks(automationPresets).any { AutomationTrigger.EARLY_DISMISS in it.triggers }
+        val ofPresets = draft.copy(automations = emptyList()).activeWebhooks(automationPresets)
+        val early = ofPresets.any { AutomationTrigger.EARLY_DISMISS in it.triggers }
         if (early && EarlyDismiss.leadMinutes(draft, automationPresets) == null) {
           Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+        if (snoozeOff && ofPresets.any { AutomationTrigger.SNOOZE in it.triggers }) {
+          Text(stringResource(R.string.trigger_snooze_off), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
       }
       AutomationList(
@@ -367,6 +372,7 @@ fun AlarmSettingsPanel(
         ringLimited = draft.ringLimitMinutes(defaultRingMinutes) > 0,
         services = webhookServices,
         earlyDismissMissing = EarlyDismiss.leadMinutes(draft, automationPresets) == null,
+        snoozeOff = snoozeOff,
       )
       // What was set up here can become a preset for other alarms too.
       if (onSavePreset != null && draft.automations.isNotEmpty()) {
@@ -741,6 +747,7 @@ internal fun AutomationList(
   ringLimited: Boolean,
   services: List<WebhookService>,
   earlyDismissMissing: Boolean,
+  snoozeOff: Boolean,
 ) {
   // Which webhooks are open, by position; a new one starts open, the others closed so the list stays short.
   var openHooks by rememberSaveable { mutableStateOf(emptySet<Int>()) }
@@ -753,6 +760,7 @@ internal fun AutomationList(
       ringLimited = ringLimited,
       services = services,
       earlyDismissMissing = earlyDismissMissing,
+      snoozeOff = snoozeOff,
       automation = automation,
       onChange = { changed -> onChange(automations.toMutableList().also { it[index] = changed }) },
       expanded = index in openHooks,
@@ -779,6 +787,8 @@ private fun AutomationEditor(
   services: List<WebhookService>,
   /** There is no webhook with lead time, so the alarm cannot be ended early. */
   earlyDismissMissing: Boolean,
+  /** The alarm cannot be snoozed (0 minutes), so a webhook on snooze never fires. */
+  snoozeOff: Boolean,
   automation: Automation,
   onChange: (Automation) -> Unit,
   expanded: Boolean,
@@ -915,6 +925,9 @@ private fun AutomationEditor(
     // Without a webhook before the ring there is no window to end the alarm in.
     if (AutomationTrigger.EARLY_DISMISS in automation.triggers && automation.enabled && earlyDismissMissing) {
       Text(stringResource(R.string.trigger_early_dismiss_missing), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+    if (AutomationTrigger.SNOOZE in automation.triggers && automation.enabled && snoozeOff) {
+      Text(stringResource(R.string.trigger_snooze_off), color = Color(0xFFFFCDD2), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
     }
     when (automation.type) {
       AutomationType.WEBHOOK -> {

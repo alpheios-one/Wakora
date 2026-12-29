@@ -100,10 +100,11 @@ internal fun PresetPage(
               // Stands in for the alarm, e.g. in what "Test" sends.
               alarm = Alarm(id = 0, hour = 7, minute = 0, label = shown.name, automations = shown.automations),
               onChange = { draft = shown.copy(automations = it) },
-              // Whether an alarm using it can be missed or ended early shows only there.
+              // Whether an alarm using it can be missed, ended early or snoozed shows only there.
               ringLimited = true,
               services = services,
               earlyDismissMissing = false,
+              snoozeOff = false,
             )
             InfoBox(stringResource(R.string.triggers_info_title), stringResource(R.string.triggers_info_text), Modifier.padding(top = 12.dp))
           }

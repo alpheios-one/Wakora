@@ -6,7 +6,7 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 - **Live in the closed test "Alpha":** 0.4.33 (version code 181), approved on 28.12.2026
 - **Waiting for Google's review:** nothing
-- **Next:** nothing in progress
+- **Next:** 0.4.34, in progress (device test open)
 - **To watch:** the new built-in tone plays on the Nest Hub and grows louder (27.12.2026). The phone
   ringing along as usual worked there once the Hub played; with 0.4.31 also from the start.
   A ring that kept the notification without buttons is fixed in 0.4.25; the event log says when the
@@ -39,6 +39,8 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **29.12.2026, for 0.4.34 (device test open):** snooze can be switched off with 0 minutes, in the settings and
+  per alarm; pause on a cast device then ends the alarm.
 - **27.12.2026, for 0.4.33:** a phone taking over from the cast device plays the radio of the
   alarm on; the default sound only comes if the stream does not play on the phone either. A notification
   says when the Wi-Fi is off while the phone charges and an alarm is due on a cast device within 12 hours;

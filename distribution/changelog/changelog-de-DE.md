@@ -1,3 +1,7 @@
+## 0.4.34 | 2026-12-29
+- Schlummern lässt sich abschalten: Stelle die Schlummerdauer auf 0 Minuten, für alle oder einzelne Wecker.
+- Ohne Schlummern beendet Pause am Cast-Gerät den Wecker.
+
 ## 0.4.33 | 2026-12-27
 - Fällt das Cast-Gerät aus, spielt das Handy das Radio weiter. Erst wenn der Stream nicht läuft, kommt der Standardklang.
 - Ist das WLAN aus, wenn du das Handy lädst, erinnert dich Wakora daran, falls bald ein Wecker am Cast-Gerät klingelt.
