@@ -87,7 +87,7 @@ data class Alarm(
   /** Sound of Gentle Wake; null follows [AppSettings.gentleWakeSound]. See [gentleWakeSounds]. */
   val gentleWakeSound: String? = null,
   val challenge: Challenge = Challenge.NONE,
-  /** Minutes a snooze lasts (1..[MAX_SNOOZE_MINUTES]); null follows [AppSettings.snoozeMinutes]. */
+  /** Minutes a snooze lasts (1..[MAX_SNOOZE_MINUTES]), 0 = no snooze; null follows [AppSettings.snoozeMinutes]. */
   val snoozeMinutes: Int? = null,
   /**
    * How long the alarm rings when nobody reacts: null follows [AppSettings.ringMinutes], 0 rings
@@ -133,8 +133,8 @@ data class Alarm(
   /** Minutes this alarm rings when nobody reacts, with [defaultMinutes] from the settings; 0 = without a limit. */
   fun ringLimitMinutes(defaultMinutes: Int): Int = (ringMinutes ?: defaultMinutes).coerceIn(0, MAX_RING_MINUTES)
 
-  /** Minutes a snooze of this alarm lasts, with [defaultMinutes] from the settings. */
-  fun snoozeFor(defaultMinutes: Int): Int = (snoozeMinutes ?: defaultMinutes).coerceIn(1, MAX_SNOOZE_MINUTES)
+  /** Minutes a snooze of this alarm lasts, with [defaultMinutes] from the settings; 0 = it cannot be snoozed. */
+  fun snoozeFor(defaultMinutes: Int): Int = (snoozeMinutes ?: defaultMinutes).coerceIn(0, MAX_SNOOZE_MINUTES)
 
   companion object {
     const val GENTLE_WAKE_MINUTES = 30

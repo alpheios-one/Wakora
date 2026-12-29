@@ -1,3 +1,7 @@
+## 0.4.34 | 2026-12-29
+- Snooze can be switched off: set the snooze duration to 0 minutes, for all alarms or single ones.
+- Without snooze, pause on the cast device ends the alarm.
+
 ## 0.4.33 | 2026-12-27
 - If the cast device fails, the phone plays the radio on. The default sound only comes if the stream does not play.
 - If the Wi-Fi is off while the phone charges, Wakora reminds you when an alarm is due on a cast device.

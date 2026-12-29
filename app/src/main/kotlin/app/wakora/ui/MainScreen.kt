@@ -270,7 +270,7 @@ fun MainScreen(
       }
       // While an alarm rings (also when it plays on a cast device), it can always be ended here.
       val ringing by AlarmRingService.state.collectAsState()
-      ringing?.let { RingingBar(it.alarm.label, onSnooze = { AlarmRingService.snooze(context) }, onDismiss = { AlarmRingService.dismiss(context) }) }
+      ringing?.let { RingingBar(it.alarm.label, onSnooze = if (it.canSnooze) ({ AlarmRingService.snooze(context) }) else null, onDismiss = { AlarmRingService.dismiss(context) }) }
       // Webhooks of alarms meet, by the alarm just set or a change of the settings: a hint at the top, the user decides.
       val overlaps by vm.overlaps.collectAsStateWithLifecycle()
       overlaps.firstOrNull()?.let { WebhookOverlapBanner(it, onClose = vm::dismissOverlap) }
@@ -455,7 +455,7 @@ private fun NotificationPermissionRequest() {
 
 /** Bar at the top while an alarm rings: snooze or end it right from the app. */
 @Composable
-private fun RingingBar(label: String, onSnooze: () -> Unit, onDismiss: () -> Unit) {
+private fun RingingBar(label: String, onSnooze: (() -> Unit)?, onDismiss: () -> Unit) {
   Row(
     Modifier
       .padding(horizontal = 20.dp, vertical = 6.dp)
@@ -466,7 +466,7 @@ private fun RingingBar(label: String, onSnooze: () -> Unit, onDismiss: () -> Uni
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(label.ifBlank { stringResource(R.string.ringing_now) }, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
-    TextButton(onClick = onSnooze) { Text(stringResource(R.string.snooze), color = Color.White) }
+    if (onSnooze != null) TextButton(onClick = onSnooze) { Text(stringResource(R.string.snooze), color = Color.White) }
     TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss), color = Color.White) }
   }
 }

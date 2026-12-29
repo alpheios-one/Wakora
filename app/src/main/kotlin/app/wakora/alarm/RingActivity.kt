@@ -122,7 +122,7 @@ private fun RingScreen(state: RingingState, theme: GradientTheme, onSnooze: () -
     if (state.alarm.label.isNotBlank()) Text(state.alarm.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Light)
     Spacer(Modifier.height(64.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-      if (state.mode == AlarmRingService.Mode.RING && state.alarm.id != AlarmScheduler.TIMER_ALARM_ID) {
+      if (state.canSnooze) {
         OutlinedButton(
           onClick = onSnooze,
           modifier = Modifier.heightIn(min = 56.dp),

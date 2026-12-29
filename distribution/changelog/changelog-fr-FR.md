@@ -1,3 +1,7 @@
+## 0.4.34 | 2026-12-29
+- La répétition peut être désactivée : règle sa durée sur 0 minute, pour toutes les alarmes ou certaines.
+- Sans répétition, la pause sur l’appareil arrête l’alarme.
+
 ## 0.4.33 | 2026-12-27
 - Si l’appareil de diffusion tombe en panne, le téléphone continue la radio. Le son par défaut ne vient que si la radio ne marche pas.
 - Si le Wi-Fi est désactivé pendant la charge, Wakora te prévient quand une alarme doit sonner sur un appareil.

@@ -1,3 +1,7 @@
+## 0.4.34 | 2026-12-29
+- Posponer se puede desactivar: pon la duración en 0 minutos, para todas las alarmas o solo para algunas.
+- Sin posponer, la pausa en el dispositivo detiene la alarma.
+
 ## 0.4.33 | 2026-12-27
 - Si falla el dispositivo de transmisión, el teléfono sigue con la radio. El sonido predeterminado solo suena si la emisora no funciona.
 - Si el Wi-Fi está desactivado al cargar el teléfono, Wakora te avisa cuando una alarma va a sonar en un dispositivo.

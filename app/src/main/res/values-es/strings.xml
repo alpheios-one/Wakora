@@ -292,8 +292,9 @@
     <string name="crescendo_summary">Cuánto tarda una alarma en pasar de suave a volumen máximo, en el teléfono y en dispositivos Cast.</string>
     <string name="crescendo_off">Desactivado</string>
     <string name="snooze_duration">Duración de la posposición</string>
-    <string name="snooze_duration_summary">Cuánto tiempo permanece en silencio una alarma tras posponerla. Se aplica a todas las alarmas con «Predeterminada».</string>
-    <string name="snooze_duration_alarm_hint">Cuánto tiempo permanece en silencio esta alarma tras posponerla. «Predeterminada» sigue la duración de la posposición de los ajustes.</string>
+    <string name="snooze_none">Sin posponer</string>
+    <string name="snooze_duration_summary">Cuánto tiempo permanece en silencio una alarma tras posponerla. Se aplica a todas las alarmas con «Predeterminada». Con 0 minutos no se puede posponer; la pausa en un dispositivo Cast detiene entonces la alarma.</string>
+    <string name="snooze_duration_alarm_hint">Cuánto tiempo permanece en silencio esta alarma tras posponerla. «Predeterminada» sigue la duración de la posposición de los ajustes. Con 0 minutos no se puede posponer; la pausa en un dispositivo Cast detiene entonces la alarma.</string>
     <string name="ring_duration">Duración del sonido</string>
     <string name="ring_duration_summary">Cuánto tiempo suena una alarma si nadie reacciona. Después se silencia y se indica como perdida. Se aplica a todas las alarmas con «Predeterminada» y al temporizador.</string>
     <string name="ring_unlimited">Sin límite</string>
@@ -458,6 +459,7 @@
     <string name="trigger_snooze">Posponer</string>
     <string name="trigger_dismiss">Detener</string>
     <string name="trigger_snooze_hint">Se activa cada vez que pospones esta alarma, también con la pausa en un dispositivo Cast.</string>
+    <string name="trigger_snooze_off">Esta alarma no se puede posponer (0 minutos), así que este activador nunca se activa.</string>
     <string name="trigger_dismiss_hint">Se activa cuando terminas esta alarma, también tras un reto para despertar o con «Hey Google, para». No cuando suena hasta el final sin respuesta.</string>
     <string name="trigger_early_dismiss">Detenida antes</string>
     <string name="trigger_early_dismiss_hint">Se activa cuando detienes la alarma antes de su hora. Desde el primer webhook «Antes de despertar», Wakora muestra para ello la alarma con «Detener» en la barra de estado y en la pantalla de bloqueo. La alarma entonces no suena. Si la alarma suena en un dispositivo Cast, Pausa o Detener en él también la termina.</string>
