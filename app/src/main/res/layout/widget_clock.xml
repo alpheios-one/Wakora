@@ -19,6 +19,7 @@
       fonts in widgets).
     -->
     <FrameLayout
+        android:id="@+id/widget_clock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 

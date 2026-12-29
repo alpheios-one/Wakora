@@ -12,7 +12,11 @@ internal data class WidgetSizes(val time: Float, val date: Float, val datePatter
  * Widths and heights are given per dp of text size, as the font measures them, so this needs no Android.
  */
 internal object WidgetFit {
-  const val MAX_TIME = 72f
+  /** As tall as the clock on the lock screen of the phone this was measured on (digits about 77 dp high). */
+  const val MAX_TIME = 104f
+  /** Room kept above and below the digits, per dp of text size, where the font's own is cut off. */
+  const val DIGIT_ROOM_ABOVE = 0.04f
+  const val DIGIT_ROOM_BELOW = 0.12f
   const val MIN_TEXT = 6f
   /** Room above the date and above the alarm, as in the layout. */
   const val DATE_GAP = 2f
@@ -30,7 +34,7 @@ internal object WidgetFit {
 
   /**
    * @param timeWidth width of the time per dp of text size
-   * @param timeHeight height of the time's line per dp of text size
+   * @param timeHeight height the time takes per dp of text size: its line, or the digits with a little room around them
    * @param lineHeight height of the date's or the alarm's line per dp of text size
    * @param dateWidths width of the widest date per dp of text size, for each pattern, longest first; empty when the date is not shown
    * @param alarmWidth width of the alarm text per dp of text size; null when the alarm is not shown

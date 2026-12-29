@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
@@ -123,11 +124,27 @@ class ClockWidget : AppWidgetProvider() {
       private val bold = paint(Typeface.BOLD)
       private val plain = paint(Typeface.NORMAL)
       val timeWidth = bold.measureText("00:00") / PAINT_SIZE
-      val timeHeight = bold.fontMetrics.let { it.descent - it.ascent } / PAINT_SIZE
+
+      /**
+       * Room of the time's line that no digit uses, above and below them, per dp of text size: cut off so
+       * the time can be bigger. Before Android 12 a widget cannot do that, the line keeps its height.
+       */
+      val cutAbove: Float
+      val cutBelow: Float
+      val timeHeight: Float
       val lineHeight = plain.fontMetrics.let { it.descent - it.ascent } / PAINT_SIZE
       val dateWidths = content.datePatterns.map { widestDate(it) }
       val alarmWidth = content.alarmText?.let { plain.measureText(it) / PAINT_SIZE }
       val fontScale = context.resources.configuration.fontScale
+
+      init {
+        val line = bold.fontMetrics
+        val digits = Rect().also { bold.getTextBounds("0123456789:", 0, 11, it) }
+        val cut = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        cutAbove = if (cut) ((digits.top - line.ascent) / PAINT_SIZE - WidgetFit.DIGIT_ROOM_ABOVE).coerceAtLeast(0f) else 0f
+        cutBelow = if (cut) ((line.descent - digits.bottom) / PAINT_SIZE - WidgetFit.DIGIT_ROOM_BELOW).coerceAtLeast(0f) else 0f
+        timeHeight = (line.descent - line.ascent) / PAINT_SIZE - cutAbove - cutBelow
+      }
 
       /** The widest the date gets with [pattern] over a whole year, so its size does not change from day to day. */
       private fun widestDate(pattern: String): Float {
@@ -165,6 +182,10 @@ class ClockWidget : AppWidgetProvider() {
       return RemoteViews(context.packageName, R.layout.widget_clock).apply {
         setOnClickPendingIntent(R.id.widget_root, openPage(context, content.page))
         for (layer in TIME_LAYERS) setTextViewTextSize(layer, TypedValue.COMPLEX_UNIT_DIP, fit.time)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+          setViewLayoutMargin(R.id.widget_clock, RemoteViews.MARGIN_TOP, -measure.cutAbove * fit.time, TypedValue.COMPLEX_UNIT_DIP)
+          setViewLayoutMargin(R.id.widget_clock, RemoteViews.MARGIN_BOTTOM, -measure.cutBelow * fit.time, TypedValue.COMPLEX_UNIT_DIP)
+        }
         if (content.datePatterns.isEmpty()) {
           setViewVisibility(R.id.widget_date, View.GONE)
         } else {
