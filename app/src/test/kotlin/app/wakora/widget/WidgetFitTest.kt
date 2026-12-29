@@ -44,6 +44,15 @@ class WidgetFitTest {
   }
 
   @Test
+  fun timeReachesTheLockScreenSizeInAThreeByTwoWidget() {
+    // About 267 x 142 dp, with the time's height counted without the unused room of its line.
+    val s = WidgetFit.fit(267f, 142f, 2.35f, 0.91f, lineHeight, dateWidths, alarmWidth, 16f, 14f)
+    assertTrue(s.time >= 100f)
+    assertEquals(16f, s.date, 0.01f)
+    assertEquals(14f, s.alarm, 0.01f)
+  }
+
+  @Test
   fun lowWidgetShowsAllThreeAndFits() {
     // The size that hid the alarm before: about 249 x 125 dp.
     val s = fit(249f, 124.7f)
