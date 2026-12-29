@@ -1,3 +1,6 @@
+## 0.4.35 | 2026-12-29
+- El reloj del widget puede ser más grande, casi como en la pantalla de bloqueo. Para ello, ensancha el widget.
+
 ## 0.4.34 | 2026-12-29
 - Posponer se puede desactivar: pon la duración en 0 minutos, para todas las alarmas o solo para algunas.
 - Sin posponer, la pausa en el dispositivo detiene la alarma.

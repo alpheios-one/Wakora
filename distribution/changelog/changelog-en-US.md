@@ -1,3 +1,6 @@
+## 0.4.35 | 2026-12-29
+- The clock in the widget can get bigger, about as big as on the lock screen. Make the widget wider for that.
+
 ## 0.4.34 | 2026-12-29
 - Snooze can be switched off: set the snooze duration to 0 minutes, for all alarms or single ones.
 - Without snooze, pause on the cast device ends the alarm.

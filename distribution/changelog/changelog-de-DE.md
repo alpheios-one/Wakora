@@ -1,3 +1,6 @@
+## 0.4.35 | 2026-12-29
+- Die Uhr im Widget kann grösser werden, etwa so gross wie auf dem Sperrbildschirm. Ziehe das Widget dafür breiter.
+
 ## 0.4.34 | 2026-12-29
 - Schlummern lässt sich abschalten: Stelle die Schlummerdauer auf 0 Minuten, für alle oder einzelne Wecker.
 - Ohne Schlummern beendet Pause am Cast-Gerät den Wecker.

@@ -28,6 +28,9 @@ say so.
 
 ## How the app behaves
 
+- **29.12.2026:** The time in the widget grows up to 104 dp (before: 72), about as tall as the clock on the
+  maintainer's lock screen, as far as the widget's width allows. Its digits keep their shape: they are not
+  squeezed to fit a narrow widget. Android does not tell apps the size of the lock screen's clock.
 - **29.12.2026:** A snooze duration of 0 minutes switches snooze off, for all alarms or for one: no button to
   snooze anywhere, webhooks on snooze never fire. Pause on a cast device then ends the alarm, as it does in the
   early-dismiss window; from 1 minute on it snoozes as before.
