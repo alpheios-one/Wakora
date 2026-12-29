@@ -270,7 +270,7 @@ fun MainScreen(
       }
       // While an alarm rings (also when it plays on a cast device), it can always be ended here.
       val ringing by AlarmRingService.state.collectAsState()
-      ringing?.let { RingingBar(it.alarm.label, onSnooze = if (it.canSnooze) ({ AlarmRingService.snooze(context) }) else null, onDismiss = { AlarmRingService.dismiss(context) }) }
+      ringing?.let { RingingBar(it.alarm.label, onSnooze = if (it.snoozeOff) null else ({ AlarmRingService.snooze(context) }), onDismiss = { AlarmRingService.dismiss(context) }) }
       // Webhooks of alarms meet, by the alarm just set or a change of the settings: a hint at the top, the user decides.
       val overlaps by vm.overlaps.collectAsStateWithLifecycle()
       overlaps.firstOrNull()?.let { WebhookOverlapBanner(it, onClose = vm::dismissOverlap) }
