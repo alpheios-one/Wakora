@@ -1,3 +1,6 @@
+## 0.4.36 | 2026-12-31
+- Cuando una alarma está pospuesta, la notificación muestra la hora completa incluso contraída, por ejemplo en la pantalla de bloqueo. Lo mismo ocurre con la notificación antes de que suene la alarma.
+
 ## 0.4.35 | 2026-12-29
 - El reloj del widget puede ser más grande, casi como en la pantalla de bloqueo. Para ello, ensancha el widget.
 

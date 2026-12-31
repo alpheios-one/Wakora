@@ -76,15 +76,15 @@ class EarlyDismissNotifier(private val context: Context) {
     )
     return NotificationCompat.Builder(context, Notifications.CHANNEL_UPCOMING)
       .setSmallIcon(R.drawable.ic_stat_alarm)
-      .setContentTitle(context.getString(R.string.early_dismiss_title, time))
-      .setContentText(label.ifBlank { context.getString(R.string.early_dismiss_text) })
+      .setCountdownContent(
+        context,
+        title = context.getString(R.string.early_dismiss_title, time),
+        text = label.ifBlank { context.getString(R.string.early_dismiss_text) },
+        untilMillis = ringAtMillis,
+      )
       .setOngoing(true)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setCategory(NotificationCompat.CATEGORY_ALARM)
-      // Counts down to the ring.
-      .setWhen(ringAtMillis)
-      .setUsesChronometer(true)
-      .setChronometerCountDown(true)
       .setContentIntent(open)
       .addAction(0, context.getString(R.string.dismiss), dismiss)
       .build()

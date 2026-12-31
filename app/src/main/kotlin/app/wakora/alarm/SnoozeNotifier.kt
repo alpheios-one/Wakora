@@ -34,15 +34,15 @@ class SnoozeNotifier(private val context: Context) {
     )
     val notification = NotificationCompat.Builder(context, Notifications.CHANNEL_SNOOZE)
       .setSmallIcon(R.drawable.ic_stat_alarm)
-      .setContentTitle(context.getString(R.string.snooze_until, time))
-      .setContentText(alarm.label.ifBlank { context.getString(R.string.alarm_unnamed) })
+      .setCountdownContent(
+        context,
+        title = context.getString(R.string.snooze_until, time),
+        text = alarm.label.ifBlank { context.getString(R.string.alarm_unnamed) },
+        untilMillis = untilMillis,
+      )
       .setOngoing(true)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setCategory(NotificationCompat.CATEGORY_ALARM)
-      // Counts down to the next ring.
-      .setWhen(untilMillis)
-      .setUsesChronometer(true)
-      .setChronometerCountDown(true)
       .setContentIntent(open)
       .addAction(0, context.getString(if (hasChallenge) R.string.snooze_solve else R.string.snooze_end), cancel)
       .build()

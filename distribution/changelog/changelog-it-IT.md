@@ -1,3 +1,6 @@
+## 0.4.36 | 2026-12-31
+- Quando una sveglia è posticipata, la notifica mostra l'ora completa anche se compressa, ad esempio nella schermata di blocco. Lo stesso vale per la notifica prima che la sveglia suoni.
+
 ## 0.4.35 | 2026-12-29
 - L’orologio del widget può diventare più grande, quasi come sulla schermata di blocco. Allarga il widget per farlo.
 

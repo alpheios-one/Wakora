@@ -197,14 +197,15 @@ class EarlyCastService : Service() {
     val time = DateFormat.getTimeFormat(this).format(Date(ringAtMillis))
     return NotificationCompat.Builder(this, Notifications.CHANNEL_UPCOMING)
       .setSmallIcon(R.drawable.ic_stat_alarm)
-      .setContentTitle(if (tryOut) getString(R.string.try_loading_title) else getString(R.string.cast_clock_preroll_title, time))
-      .setContentText(label.ifBlank { getString(R.string.cast_clock_preroll_text) })
+      .setCountdownContent(
+        this,
+        title = if (tryOut) getString(R.string.try_loading_title) else getString(R.string.cast_clock_preroll_title, time),
+        text = label.ifBlank { getString(R.string.cast_clock_preroll_text) },
+        untilMillis = ringAtMillis,
+      )
       .setOngoing(true)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setCategory(NotificationCompat.CATEGORY_ALARM)
-      .setWhen(ringAtMillis)
-      .setUsesChronometer(true)
-      .setChronometerCountDown(true)
       .build()
   }
 

@@ -1,2 +1,2 @@
-Novedades de la versión 0.4.35:
-• El reloj del widget puede ser más grande, casi como en la pantalla de bloqueo. Para ello, ensancha el widget.
+Novedades de la versión 0.4.36:
+• Cuando una alarma está pospuesta, la notificación muestra la hora completa incluso contraída, por ejemplo en la pantalla de bloqueo. Lo mismo ocurre con la notificación antes de que suene la alarma.

@@ -2,11 +2,11 @@
 
 Updated with every decision, merge and approval by Google. Dates are given as DD.MM.YYYY.
 
-## Versions (as of 29.12.2026)
+## Versions (as of 31.12.2026)
 
 - **Live in the closed test "Alpha":** 0.4.35 (version code 189), approved on 29.12.2026
 - **Waiting for Google's review:** nothing
-- **Next:** nothing in progress
+- **Next:** 0.4.36, pull request open
 - **To watch:** the new built-in tone plays on the Nest Hub and grows louder (27.12.2026). The phone
   ringing along as usual worked there once the Hub played; with 0.4.31 also from the start.
   A ring that kept the notification without buttons is fixed in 0.4.25; the event log says when the
@@ -39,6 +39,9 @@ Updated with every decision, merge and approval by Google. Dates are given as DD
 
 ## Done
 
+- **31.12.2026, for 0.4.36:** the notification of a snoozing alarm no longer cuts off the time while collapsed;
+  the one before the ring uses the same view. Seen on the phone's lock screen for the snooze: collapsed,
+  and expanded with its button. The one before the ring was not looked at.
 - **29.12.2026, for 0.4.35:** the time in the widget can get bigger. Seen on the phone in a widget 249 dp wide: digits
   13 % taller, limited by the width; the full size in a wider widget is calculated, not seen.
 - **29.12.2026, for 0.4.34:** snooze can be switched off with 0 minutes, in the settings and
