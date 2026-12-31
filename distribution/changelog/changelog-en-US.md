@@ -1,3 +1,6 @@
+## 0.4.36 | 2026-12-31
+- While an alarm is snoozing, the notification shows the full time even when collapsed, for example on the lock screen. The same goes for the notification before an alarm rings.
+
 ## 0.4.35 | 2026-12-29
 - The clock in the widget can get bigger, about as big as on the lock screen. Make the widget wider for that.
 

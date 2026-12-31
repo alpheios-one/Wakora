@@ -1,3 +1,6 @@
+## 0.4.36 | 2026-12-31
+- Durante a soneca, a notificação mostra o horário completo mesmo recolhida, por exemplo na tela de bloqueio. O mesmo vale para a notificação antes de o alarme tocar.
+
 ## 0.4.35 | 2026-12-29
 - O relógio do widget pode ficar maior, quase como na tela de bloqueio. Para isso, alargue o widget.
 

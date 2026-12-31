@@ -143,6 +143,10 @@ say so.
 
 ## Screens
 
+- **31.12.2026:** The notifications that count down to a ring (snooze, early-dismiss window, clock ahead of the ring) have
+  a view of their own: when it rings on the whole first line, below it the label and the countdown. In the system's
+  view the countdown takes the title's room, and the lock screen shows it collapsed. The button stays where it
+  was, below when expanded: in the collapsed view it would take room and be pressed by accident.
 - **27.12.2026:** The alarm page names the pinned alarms that are switched on in one line of text right below
   the page symbols: time and label, sorted by time. It takes the place of the space above the list and
   is there only while one is on; too long for the screen, it scrolls sideways.

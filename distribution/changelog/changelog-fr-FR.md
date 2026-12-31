@@ -1,3 +1,6 @@
+## 0.4.36 | 2026-12-31
+- Pendant la répétition d'une alarme, la notification affiche l'heure en entier même réduite, par exemple sur l'écran de verrouillage. Il en va de même pour la notification avant la sonnerie.
+
 ## 0.4.35 | 2026-12-29
 - L’horloge du widget peut devenir plus grande, presque comme sur l’écran de verrouillage. Élargis le widget pour cela.
 

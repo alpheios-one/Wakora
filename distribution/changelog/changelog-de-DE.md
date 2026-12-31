@@ -1,3 +1,6 @@
+## 0.4.36 | 2026-12-31
+- Schlummert ein Wecker, zeigt die Benachrichtigung auch eingeklappt die ganze Uhrzeit, etwa auf dem Sperrbildschirm. Dasselbe gilt für die Benachrichtigung vor dem Klingeln.
+
 ## 0.4.35 | 2026-12-29
 - Die Uhr im Widget kann grösser werden, etwa so gross wie auf dem Sperrbildschirm. Ziehe das Widget dafür breiter.
 
